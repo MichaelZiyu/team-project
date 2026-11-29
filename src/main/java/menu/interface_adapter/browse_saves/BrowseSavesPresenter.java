@@ -1,13 +1,13 @@
-package interface_adapter.browse_saves;
+package menu.interface_adapter.browse_saves;
 
-import interface_adapter.navigation.NavigationViewModel;
-import interface_adapter.navigation.ScreenId;
-import interface_adapter.save_list.SaveListViewModel;
-import interface_adapter.start_menu.StartMenuViewModel;
+import menu.interface_adapter.navigation.NavigationViewModel;
+import menu.interface_adapter.navigation.ScreenId;
+import menu.interface_adapter.save_list.SaveListViewModel;
+import menu.interface_adapter.start_menu.StartMenuViewModel;
 import java.util.List;
-import use_case.browse_saves.BrowseSavesOutputBoundary;
-import use_case.browse_saves.BrowseSavesOutputData;
-import use_case.save.SaveSummary;
+import menu.use_case.browse_saves.BrowseSavesOutputBoundary;
+import menu.use_case.browse_saves.BrowseSavesOutputData;
+import menu.use_case.save.SaveSummary;
 
 /**
  * Interface-adapter presenter for Browse Saves.

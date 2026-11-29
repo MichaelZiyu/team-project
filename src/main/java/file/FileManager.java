@@ -1,7 +1,7 @@
 
 package file;
 
-import game.World;
+import game.interactor.World;
 
 import java.awt.*;
 import java.io.*;

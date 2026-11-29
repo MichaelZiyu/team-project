@@ -1,4 +1,4 @@
-package interface_adapter.save_list;
+package menu.interface_adapter.save_list;
 
 import java.util.ArrayList;
 import java.util.List;

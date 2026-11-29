@@ -6,12 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import file.LocalSaveStorage;
-import interface_adapter.browse_saves.BrowseSavesController;
-import interface_adapter.browse_saves.BrowseSavesPresenter;
-import interface_adapter.navigation.NavigationViewModel;
-import interface_adapter.navigation.ScreenId;
-import interface_adapter.save_list.SaveListViewModel;
-import interface_adapter.start_menu.StartMenuViewModel;
+import menu.interface_adapter.browse_saves.BrowseSavesController;
+import menu.interface_adapter.browse_saves.BrowseSavesPresenter;
+import menu.interface_adapter.navigation.NavigationViewModel;
+import menu.interface_adapter.navigation.ScreenId;
+import menu.interface_adapter.save_list.SaveListViewModel;
+import menu.interface_adapter.start_menu.StartMenuViewModel;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -20,8 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import use_case.browse_saves.BrowseSavesInteractor;
-import use_case.save.SaveId;
+import menu.use_case.browse_saves.BrowseSavesInteractor;
+import menu.use_case.save.SaveId;
 
 class BrowseSavesFlowTest {
     @TempDir

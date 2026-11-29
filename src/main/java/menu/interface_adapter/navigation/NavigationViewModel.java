@@ -1,4 +1,4 @@
-package interface_adapter.navigation;
+package menu.interface_adapter.navigation;
 
 import java.util.ArrayList;
 import java.util.List;

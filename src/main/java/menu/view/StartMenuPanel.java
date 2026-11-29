@@ -1,6 +1,6 @@
 package menu.view;
 
-import interface_adapter.start_menu.StartMenuViewModel;
+import menu.interface_adapter.start_menu.StartMenuViewModel;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;

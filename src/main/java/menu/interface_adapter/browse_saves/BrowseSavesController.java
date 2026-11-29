@@ -1,6 +1,6 @@
-package interface_adapter.browse_saves;
+package menu.interface_adapter.browse_saves;
 
-import use_case.browse_saves.BrowseSavesInputBoundary;
+import menu.use_case.browse_saves.BrowseSavesInputBoundary;
 
 /**
  * Interface-adapter controller for the Start Game action.

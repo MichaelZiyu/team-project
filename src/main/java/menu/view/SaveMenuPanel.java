@@ -1,7 +1,7 @@
 package menu.view;
 
-import interface_adapter.save_list.SaveListViewModel;
-import interface_adapter.save_list.SaveListViewModel.Option;
+import menu.interface_adapter.save_list.SaveListViewModel;
+import menu.interface_adapter.save_list.SaveListViewModel.Option;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.util.List;

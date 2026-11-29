@@ -1,6 +1,6 @@
 package file;
 
-import game.World;
+import game.interactor.World;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -8,9 +8,9 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
-import use_case.browse_saves.SaveCatalog;
-import use_case.save.SaveId;
-import use_case.save.SaveSummary;
+import menu.use_case.browse_saves.SaveCatalog;
+import menu.use_case.save.SaveId;
+import menu.use_case.save.SaveSummary;
 
 /**
  * Filesystem gateway that implements the application-owned {@code SaveCatalog}.

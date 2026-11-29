@@ -1,4 +1,4 @@
-package interface_adapter.navigation;
+package menu.interface_adapter.navigation;
 
 /**
  * Presentation-layer identifier for an application screen.

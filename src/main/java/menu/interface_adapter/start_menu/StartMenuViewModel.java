@@ -1,4 +1,4 @@
-package interface_adapter.start_menu;
+package menu.interface_adapter.start_menu;
 
 import java.util.ArrayList;
 import java.util.List;

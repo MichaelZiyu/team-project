@@ -1,4 +1,4 @@
-package use_case.browse_saves;
+package menu.use_case.browse_saves;
 
 /**
  * Output boundary owned by the Browse Saves use case.

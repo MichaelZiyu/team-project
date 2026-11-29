@@ -3,16 +3,16 @@ package menu;
 import file.LocalSaveStorage;
 import game.GameController;
 import game.interactor.World;
-import interface_adapter.navigation.NavigationViewModel;
-import interface_adapter.navigation.ScreenId;
-import interface_adapter.save_list.SaveListViewModel;
+import menu.interface_adapter.navigation.NavigationViewModel;
+import menu.interface_adapter.navigation.ScreenId;
+import menu.interface_adapter.save_list.SaveListViewModel;
 import java.io.IOException;
 import javax.swing.*;
 
 import menu.view.SaveMenuPanel;
 import menu.view.SettingMenuPanel;
 import menu.view.StartMenuPanel;
-import use_case.save.SaveId;
+import menu.use_case.save.SaveId;
 
 /**
  * Assembles the Swing panels and maps screen IDs to them.

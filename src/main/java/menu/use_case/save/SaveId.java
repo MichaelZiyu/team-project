@@ -1,4 +1,4 @@
-package use_case.save;
+package menu.use_case.save;
 
 import java.util.Objects;
 

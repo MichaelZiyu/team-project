@@ -2,12 +2,12 @@ import menu.GameSettings;
 import menu.GameSettings.FrameSize;
 import file.FileManager;
 import file.LocalSaveStorage;
-import interface_adapter.browse_saves.BrowseSavesController;
-import interface_adapter.browse_saves.BrowseSavesPresenter;
-import interface_adapter.navigation.NavigationViewModel;
-import interface_adapter.navigation.ScreenId;
-import interface_adapter.save_list.SaveListViewModel;
-import interface_adapter.start_menu.StartMenuViewModel;
+import menu.interface_adapter.browse_saves.BrowseSavesController;
+import menu.interface_adapter.browse_saves.BrowseSavesPresenter;
+import menu.interface_adapter.navigation.NavigationViewModel;
+import menu.interface_adapter.navigation.ScreenId;
+import menu.interface_adapter.save_list.SaveListViewModel;
+import menu.interface_adapter.start_menu.StartMenuViewModel;
 import java.util.List;
 import javax.swing.SwingUtilities;
 import menu.PanelManager;
@@ -18,7 +18,7 @@ import menu.GameSettingsAccess;
 import menu.SettingsInteractor;
 import menu.UICommandBoundary;
 import menu.PanelStateController;
-import use_case.browse_saves.BrowseSavesInteractor;
+import menu.use_case.browse_saves.BrowseSavesInteractor;
 
 public class Main {
 

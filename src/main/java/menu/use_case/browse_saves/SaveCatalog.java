@@ -1,7 +1,7 @@
-package use_case.browse_saves;
+package menu.use_case.browse_saves;
 
 import java.util.List;
-import use_case.save.SaveSummary;
+import menu.use_case.save.SaveSummary;
 
 /**
  * Data access interface owned by the Browse Saves use case.

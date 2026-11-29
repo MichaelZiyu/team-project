@@ -1,4 +1,4 @@
-package use_case.browse_saves;
+package menu.use_case.browse_saves;
 
 /**
  * Use-case interactor that reads the save catalog on each request.
