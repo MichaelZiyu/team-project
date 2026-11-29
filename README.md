@@ -2,6 +2,25 @@ Notes for collaboration methods and class designs:
 - https://docs.google.com/document/d/1hk6UIoUFeQurILgY8SrJHeUEdcINJ-Gnw2gLwtYSpO0/edit?tab=t.0
 
 # Team Project
+## Milestone 2 MVP – Testing Guidelines
+
+### 1. Start the Game
+- Run `main` directly to launch the game.
+- If everything works correctly, the start menu should appear.
+
+### 2. Load the Sample World
+- Click **Start** in the start menu.
+- World generation has not been implemented yet. For testing purposes, a sample world is created in `main`, and clicking Start will take you directly to the Load Game menu.
+- Click **Load** to load the sample world and enter the game.
+
+### 3. Basic Gameplay
+- Use **W, A, S, D** to move the character in different directions and explore the map.
+- Hold **Shift** while moving to increase the character's movement speed.
+- Press **Esc** to exit the game.
+
+### 4. Multiplayer Feature
+- In the starting menu, there is an option to connect to a pre-determined server
+- Click the server, and you will join the world of whoever was first to connect to that server
 
 Please keep this up-to-date with information about your project throughout the term.
 
@@ -21,7 +40,6 @@ at the end of the term.
 - Yueheng Guan
 - Jimmy Zeng
 - Henry Xu
-- 
 ## Project Domain
 
 **Games and entertainment.** We are building a 2D sandbox adventure in Java with a Swing interface. 
@@ -38,7 +56,7 @@ A front-view side-scrolling mode is in development.
 | 1 | As a player, I want to configurate setting and save my world so I can resume progress between plays. |
 | 2 | As a player, I want to walk and run through a diverse overworld so I can discover new areas.         |
 | 3 | As a player, I want to fight a monster so I can get past threats while exploring.                    |
-| 4 | As a player, I want to interact with the structures in the world so I can enter and explore them.    |
+| 4 | As a player, I want to see and interact with other players in a shared world.|
 
 ## Use Cases
 
@@ -76,7 +94,7 @@ A front-view side-scrolling mode is in development.
 
 ## API Usage
 APIs in Project:
-1. Multiplayer or trading system or leaderboard
+1. Multiplayer
 2. Weather
 
 ## Design Diagrams
