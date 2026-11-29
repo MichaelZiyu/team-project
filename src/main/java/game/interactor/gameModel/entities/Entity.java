@@ -2,6 +2,7 @@ package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Inventory;
+import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
 import game.serverAccess.NetworkSerializable;
 import game.serverAccess.ServerSenderData;
@@ -44,5 +45,9 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
     @Override
     public String getId() {
         return id;
+    }
+
+    public Texture getTexture() {
+        return stateManager.getTexture();
     }
 }

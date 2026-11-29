@@ -30,10 +30,10 @@ public class EntityStateMachine implements Serializable {
     public enum Animation {
 
         REST("rest"),
-        FORWARD("forward"),
-        BACKWARD("backward"),
-        LEFT("left"),
-        RIGHT("right");
+        FORWARD("moveforward"),
+        BACKWARD("movebackward"),
+        LEFT("moveleft"),
+        RIGHT("moveright");
 
         private final String directory;
 
