@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+/** World synchronization payload mapping entity IDs to their location data. */
 public class WorldState {
 
     private Map<String, Object> stateMap;
