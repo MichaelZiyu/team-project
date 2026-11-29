@@ -1,19 +1,19 @@
+
 package game.controller;
 
 import menu.inputData.InitializeGameData;
 
 /**
- * Exposes session initialization and the blocking game loop to application startup code.
+ * Entry point for controlling the game lifecycle.
  */
 public interface GameControllerBoundary {
 
-    /**
-     * Runs the blocking simulation loop. Invoke on a worker thread to keep the EDT responsive.
-     */
-    void run();
+    /** Initializes the game world without starting the game loop. */
+    void initializeGame(InitializeGameData data);
 
-    /**
-     * initialize the game with InitializeGameData
-     */
-    void initializeGame (InitializeGameData data);
+    /** Starts the game loop on a dedicated thread. */
+    void start();
+
+    /** Runs the game loop on the calling thread. */
+    void run();
 }

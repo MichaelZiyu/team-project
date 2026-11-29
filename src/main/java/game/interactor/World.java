@@ -2,6 +2,7 @@ package game.interactor;
 
 import game.data.GamePersistenceBoundary;
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.scene.*;
@@ -119,17 +120,6 @@ public class World implements GameWorldBoundary, Serializable {
     }
 
     /**
-     * Captures the current renderable state of the game world.
-     *
-     * @return null while snapshot collection remains unimplemented
-     */
-    @Override
-    public RenderableData getSnapshot() {
-        // TODO: Collect renderable data from the scenes.
-        return null;
-    }
-
-    /**
      * Dispatches a command issued by the local player.
      *
      * Movement commands are mapped to player actions, while other
@@ -190,7 +180,33 @@ public class World implements GameWorldBoundary, Serializable {
     }
 
     private void loadTexture() {
+        player.loadTexture();
+    }
 
+    @Override
+    public RenderableData getSnapshot() {
+        double[] location = player.getLocation();
+
+        Texture animation = player.getTexture();
+
+        // Capture the current frame without sharing mutable playback state.
+        Texture frame = new Texture(
+                animation.getImage(),
+                animation.getWidth(),
+                animation.getHeight()
+        );
+
+        return new RenderableData(
+                location[0],
+                location[1],
+                List.of(RenderableData.Layer.inWorld(
+                        List.of(new RenderableData.RenderableItem(
+                                frame,
+                                (int) Math.round(location[0]),
+                                (int) Math.round(location[1])
+                        ))
+                ))
+        );
     }
 
     /**
