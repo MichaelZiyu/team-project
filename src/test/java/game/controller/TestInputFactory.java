@@ -1,4 +1,4 @@
-package game;
+package game.controller;
 
 import common.InputBuffer;
 import java.awt.Component;
@@ -8,11 +8,11 @@ import java.util.Locale;
 import javax.swing.JPanel;
 
 /** Creates ordered synthetic key and mouse-button events for tests. */
-public class FakeInputFactory {
+public class TestInputFactory {
 
     /** Creates a fresh buffer containing one signed key or mouse-button event. */
-    public static InputBuffer fakeInput(String command) {
-        return fakeInput(new String[] {command});
+    public static InputBuffer createInput(String command) {
+        return createInput(new String[] {command});
     }
 
     /**
@@ -26,7 +26,7 @@ public class FakeInputFactory {
      * @return a buffer containing all events in the supplied order
      * @throws IllegalArgumentException if the array or an entry is null, or a command is invalid
      */
-    public static InputBuffer fakeInput(String[] commands) {
+    public static InputBuffer createInput(String[] commands) {
         if (commands == null) {
             throw new IllegalArgumentException("Commands must not be null");
         }

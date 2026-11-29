@@ -17,7 +17,7 @@ public class WorldState {
         Map<String, Object> newMap = new HashMap<>();
         for(EntityObject object: objects)
         {
-            newMap.put(object.getStats().getId(), object.getStats().getLocation());
+            newMap.put(object.getId(), object.getLocation());
         }
         this.stateMap = newMap;
     }

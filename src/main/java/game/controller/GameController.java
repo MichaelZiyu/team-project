@@ -70,7 +70,7 @@ public class GameController implements GameControllerBoundary{
 
         while ((event = inputListener.getInput().poll()) != null) {
             CommandType command = translateLocalCommand(event);
-            world.handleLocalPlayerCommand(command);
+            world.handlePlayerCommand(command);
         }
     }
 
@@ -143,5 +143,7 @@ public class GameController implements GameControllerBoundary{
     public void initializeGame(InitializeGameData data) {
         // initialize the game
         // calling boundaries
+
+        world.initialize(data);
     }
 }

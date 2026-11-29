@@ -1,5 +1,8 @@
 package game.interactor;
 
+import game.data.GamePersistenceBoundary;
+import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.scene.*;
 import game.interactor.inputBoundaries.*;
@@ -9,10 +12,10 @@ import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
 import menu.inputData.InitializeGameData;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 
 /**
  * Represents the local game world and manages its lifecycle.
@@ -21,21 +24,20 @@ import java.util.function.Consumer;
  * commands, synchronizing world states, and providing renderable
  * snapshots.
  */
-public class World implements GameWorldBoundary {
+public class World implements GameWorldBoundary, Serializable {
+    private static final long serialVersionUID = 1L;
 
     /**
      * Scenes that constitute the game world, in update order.
      */
-    private final List<Scene> sceneList = List.of(
-            new Filter(),
-            new Entities(),
-            new GameMap()
-    );
+    private List<Scene> sceneList;
 
     /**
      * The player controlled by the local user.
      */
     private Player player;
+
+    private long seed;
 
     /**
      * Maps player IDs to their corresponding player instances.
@@ -50,12 +52,50 @@ public class World implements GameWorldBoundary {
     /**
      * Maps movement commands to actions performed by the local player.
      *
-     * The actions are bound to the local player instance during world
-     * initialization, which is currently unimplemented. This mapping is used exclusively for local player
-     * command handling and does not affect remote players.
+     * Each action resolves the current player at execution time,
+     * allowing the player instance to be replaced when a world is loaded.
      */
     private final Map<PlayerCommand.MovementCommandType, Runnable>
-            movementCommands = new HashMap<>();
+            movementCommands = Map.of(
+            PlayerCommand.MovementCommandType.MOVE_FORWARD,
+            () -> player.startMovingForward(),
+
+            PlayerCommand.MovementCommandType.CANCEL_FORWARD,
+            () -> player.stopMovingForward(),
+
+            PlayerCommand.MovementCommandType.MOVE_BACKWARD,
+            () -> player.startMovingBackward(),
+
+            PlayerCommand.MovementCommandType.CANCEL_BACKWARD,
+            () -> player.stopMovingBackward(),
+
+            PlayerCommand.MovementCommandType.MOVE_LEFT,
+            () -> player.startMovingLeft(),
+
+            PlayerCommand.MovementCommandType.CANCEL_LEFT,
+            () -> player.stopMovingLeft(),
+
+            PlayerCommand.MovementCommandType.MOVE_RIGHT,
+            () -> player.startMovingRight(),
+
+            PlayerCommand.MovementCommandType.CANCEL_RIGHT,
+            () -> player.stopMovingRight(),
+
+            PlayerCommand.MovementCommandType.RUN,
+            () -> player.startRunning(),
+
+            PlayerCommand.MovementCommandType.CANCEL_RUN,
+            () -> player.stopRunning()
+    );
+
+    private GamePersistenceBoundary gameLoader;
+    private LoadTextureBoundary textureLoader;
+
+    public World(GamePersistenceBoundary gameLoader,
+                 LoadTextureBoundary textureLoader) {
+        this.gameLoader = gameLoader;
+        this.textureLoader = textureLoader;
+    }
 
     /**
      * Advances the game world by one simulation tick.
@@ -100,7 +140,7 @@ public class World implements GameWorldBoundary {
      * @param command the command issued by the local player
      */
     @Override
-    public void handleLocalPlayerCommand(CommandType command) {
+    public void handlePlayerCommand(CommandType command) {
         if (command instanceof PlayerCommand.MovementCommandType movement) {
             movementCommands.get(movement).run();
         } else if (command instanceof PlayerCommand.OtherCommandType other) {
@@ -111,13 +151,46 @@ public class World implements GameWorldBoundary {
     }
 
     /**
-     * Initializes the game world using the provided initialization data.
+     * Initializes the world by loading an existing save or generating
+     * a new world.
+     *
+     * Runtime dependencies and command mappings are preserved.
      *
      * @param data the data required to initialize the game session
      */
     @Override
     public void initialize(InitializeGameData data) {
-        // TODO: Initialize scenes and players.
+        if (data.load()) {
+            World world = gameLoader.loadGame(data.filename());
+
+            this.player = world.player;
+            this.sceneList = world.sceneList;
+
+            this.playerRegistry.clear();
+            this.playerRegistry.putAll(world.playerRegistry);
+
+        } else {
+            player = new Player(data.playerId(), textureLoader);
+            this.sceneList = List.of(
+                    new Filter(),
+                    new Entities(),
+                    new GameMap()
+            );
+            addEntity(player);
+            playerRegistry.put(data.playerId(), player);
+        }
+        this.seed = data.seed();
+        this.end = false;
+
+        loadTexture();
+    }
+
+    private void addEntity(Entity entity) {
+        ((Entities) sceneList.get(1)).addEntity(entity);
+    }
+
+    private void loadTexture() {
+
     }
 
     /**
