@@ -1,8 +1,6 @@
 package menu;
 
 import file.LocalSaveStorage;
-import game.controller.GameController;
-import game.controller.GameControllerBoundary;
 import game.interactor.World;
 import menu.interface_adapter.navigation.NavigationViewModel;
 import menu.interface_adapter.navigation.ScreenId;
@@ -11,7 +9,7 @@ import java.io.IOException;
 import javax.swing.*;
 
 import menu.view.SaveMenuPanel;
-import menu.view.SettingMenuPanel;
+import menu.view.SettingsMenuPanel;
 import menu.view.StartMenuPanel;
 import menu.use_case.save.SaveId;
 
@@ -30,10 +28,10 @@ public class PanelManager {
     private final NavigationViewModel navigation;
 
     public PanelManager(
-            StartMenuPanel startMenuPanel, SettingMenuPanel settingMenuPanel,
+            StartMenuPanel startMenuPanel, SettingsMenuPanel settingsMenuPanel,
             SaveListViewModel saveList, LocalSaveStorage saveStorage, NavigationViewModel navigation) {
         this.startMenuPanel = startMenuPanel;
-        this.settingMenuPanel = settingMenuPanel;
+        this.settingMenuPanel = settingsMenuPanel;
         this.navigation = navigation;
         Runnable onBack = () -> navigation.requestScreen(ScreenId.TITLE);
         this.newWorldPanel = createNewWorldPanel(onBack);

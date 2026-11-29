@@ -1,5 +1,5 @@
-import menu.GameSettings;
-import menu.GameSettings.FrameSize;
+import menu.use_case.settings.Settings;
+import menu.use_case.settings.Settings.FrameSize;
 import file.FileManager;
 import file.LocalSaveStorage;
 import menu.interface_adapter.browse_saves.BrowseSavesController;
@@ -11,12 +11,12 @@ import menu.interface_adapter.start_menu.StartMenuViewModel;
 import java.util.List;
 import javax.swing.SwingUtilities;
 import menu.PanelManager;
-import menu.view.SettingMenuPanel;
+import menu.view.SettingsMenuPanel;
 import menu.view.StartMenuPanel;
 import menu.WindowManager;
-import menu.GameSettingsAccess;
-import menu.SettingsInteractor;
-import menu.UICommandBoundary;
+import menu.use_case.settings.SettingsAccess;
+import menu.use_case.settings.SettingsInteractor;
+import menu.use_case.settings.SettingsInputBoundary;
 import menu.PanelStateController;
 import menu.use_case.browse_saves.BrowseSavesInteractor;
 
@@ -46,20 +46,20 @@ public class Main {
                 new FrameSize(WindowManager.MIN_FRAME_WIDTH, WindowManager.MIN_FRAME_HEIGHT),
                 new FrameSize(WindowManager.MAX_FRAME_WIDTH, WindowManager.MAX_FRAME_HEIGHT));
         WindowManager window = new WindowManager();
-        GameSettingsAccess settingsAccess = new GameSettingsAccess() {
+        SettingsAccess settingsAccess = new SettingsAccess() {
             @Override
-            public GameSettings read() {
-                return new GameSettings(new FrameSize(WindowManager.FRAME_WIDTH, WindowManager.FRAME_HEIGHT));
+            public Settings read() {
+                return new Settings(new FrameSize(WindowManager.FRAME_WIDTH, WindowManager.FRAME_HEIGHT));
             }
 
             @Override
-            public void apply(GameSettings requestedSettings) {
+            public void apply(Settings requestedSettings) {
                 FrameSize frame_size = requestedSettings.frameSize();
                 window.setWindowSize(frame_size.width(), frame_size.height());
             }
         };
-        UICommandBoundary settingsCommands = new SettingsInteractor(settingsAccess, frameSizes);
-        SettingMenuPanel settingMenu = new SettingMenuPanel(
+        SettingsInputBoundary settingsCommands = new SettingsInteractor(settingsAccess, frameSizes);
+        SettingsMenuPanel settingMenu = new SettingsMenuPanel(
                 settingsCommands, frameSizes,
                 () -> navigation.requestScreen(ScreenId.SETTINGS),
                 () -> navigation.requestScreen(ScreenId.TITLE));

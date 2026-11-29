@@ -1,8 +1,7 @@
 package menu.view;
 
-import menu.GameSettings;
-import menu.GameSettings.FrameSize;
-import menu.*;
+import menu.use_case.settings.*;
+import menu.use_case.settings.Settings.FrameSize;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -21,7 +20,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 /** Displays the controls for the settings menu. */
-public class SettingMenuPanel extends BackgroundMenuPanel implements UIListener {
+public class SettingsMenuPanel extends BackgroundMenuPanel implements SettingsOutputBoundary {
 
     // Put image at: src/main/resources/textures/menu/background.png
     private static final String BACKGROUND_PATH =
@@ -29,16 +28,16 @@ public class SettingMenuPanel extends BackgroundMenuPanel implements UIListener 
 
     private static final Color TEXT_COLOR = new Color(240, 235, 220);
 
-    private final UICommandBoundary commands;
+    private final SettingsInputBoundary commands;
     private final Runnable onOpen;
     private final Runnable onBack;
     private final List<FrameSize> frameSizes;
     private final JComboBox<FrameSize> frameSizeInput;
     private final JLabel status = new JLabel(" ");
-    private GameSettings appliedSettings;
+    private Settings appliedSettings;
 
-    public SettingMenuPanel(
-            UICommandBoundary commands, List<FrameSize> frameSizes, Runnable onOpen, Runnable onBack) {
+    public SettingsMenuPanel(
+            SettingsInputBoundary commands, List<FrameSize> frameSizes, Runnable onOpen, Runnable onBack) {
         super(BACKGROUND_PATH, new GridBagLayout());
         this.commands = commands;
         this.onOpen = onOpen;
@@ -75,13 +74,13 @@ public class SettingMenuPanel extends BackgroundMenuPanel implements UIListener 
         card.add(options, BorderLayout.CENTER);
 
         JButton back = new JButton("Back");
-        back.addActionListener(event -> commands.execute(StaticUICommand.BACK, this));
+        back.addActionListener(event -> commands.execute(StaticSettingsCommand.BACK, this));
         JButton apply = new JButton("Apply");
         apply.addActionListener(event -> {
             FrameSize frame_size = (FrameSize) frameSizeInput.getSelectedItem();
             if (appliedSettings != null && frame_size != null) {
-                GameSettings requestedSettings = appliedSettings.withFrameSize(frame_size);
-                commands.execute(new DynamicUICommand(requestedSettings), this);
+                Settings requestedSettings = appliedSettings.withFrameSize(frame_size);
+                commands.execute(new DynamicSettingsCommand(requestedSettings), this);
             }
         });
 
@@ -101,7 +100,7 @@ public class SettingMenuPanel extends BackgroundMenuPanel implements UIListener 
     }
 
     public void openSettings() {
-        commands.execute(StaticUICommand.OPEN_SETTINGS, this);
+        commands.execute(StaticSettingsCommand.OPEN_SETTINGS, this);
     }
 
     @Override
