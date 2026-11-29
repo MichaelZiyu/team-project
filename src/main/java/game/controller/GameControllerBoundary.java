@@ -13,6 +13,11 @@ public interface GameControllerBoundary {
     void run();
 
     /**
+     * start the game
+     */
+    void start();
+
+    /**
      * initialize the game with InitializeGameData
      */
     void initializeGame (InitializeGameData data);

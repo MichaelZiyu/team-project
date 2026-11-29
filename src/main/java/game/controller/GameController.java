@@ -13,6 +13,8 @@ import menu.inputData.InitializeGameData;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.BooleanSupplier;
+import javax.swing.SwingUtilities;
 
 /**
  * Controller of the game
@@ -30,6 +32,10 @@ public class GameController implements GameControllerBoundary{
     private GameSnapshotBoundary gameSnapshot;
     // game snapshot knows an input data structure that game renderer relies on
 
+    private Thread gameThread;
+    private final BooleanSupplier gameEnded;
+    private final Runnable onGameExit;
+
     private final InputBuffer localInputListener = new InputBuffer();
 
 
@@ -38,6 +44,8 @@ public class GameController implements GameControllerBoundary{
                           GameTickBoundary gameTick,
                           GameRendererBoundary gameRenderer,
                           GameSnapshotBoundary gameSnapshot,
+                          BooleanSupplier gameEnded,
+                          Runnable onGameExit,
                           InitializeWorldBoundary worldInitializer) {
 
         this.commandBoundary = commandBoundary;
@@ -45,6 +53,8 @@ public class GameController implements GameControllerBoundary{
         this.gameTick = gameTick;
         this.gameRenderer = gameRenderer;
         this.gameSnapshot = gameSnapshot;
+        this.gameEnded = gameEnded;
+        this.onGameExit = onGameExit;
         this.worldInitializer = worldInitializer;
 
     }
@@ -117,7 +127,7 @@ public class GameController implements GameControllerBoundary{
         final long frameTime = 1_000_000_000L / GameSettings.FPS;
         final long frameRemainder = 1_000_000_000L % GameSettings.FPS;
 
-        while (true) {
+        while (!gameEnded.getAsBoolean() && !Thread.currentThread().isInterrupted()) {
 
             // the only execution part
             render();
@@ -140,15 +150,31 @@ public class GameController implements GameControllerBoundary{
                 LockSupport.parkNanos(remaining);
 
                 if (Thread.currentThread().isInterrupted()) {
-                    return;
+                    break;
                 }
             }
+        } // end of game loop
+
+        SwingUtilities.invokeLater(onGameExit);
+    } // end of run()
+
+    /**
+     * start the game loop on a thread
+     */
+    @Override
+    public synchronized void start() {
+        if (gameThread != null && gameThread.isAlive()) {
+            return;
         }
+
+        gameThread = new Thread(this::run, "GameLoop");
+        gameThread.start();
     }
 
     @Override
     public void initializeGame(InitializeGameData data) {
         // initialize the game
+        worldInitializer.initialize(data);
         // calling boundaries
     }
 }

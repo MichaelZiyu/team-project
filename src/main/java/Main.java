@@ -1,3 +1,7 @@
+import game.controller.GameController;
+import game.controller.GameControllerBoundary;
+import game.gameOutput.GameRenderer;
+import game.interactor.World;
 import menu.GameSettings;
 import menu.GameSettings.FrameSize;
 import file.FileManager;
@@ -38,6 +42,20 @@ public class Main {
         SaveListViewModel saveListModel = new SaveListViewModel();
         NavigationViewModel navigation = new NavigationViewModel();
 
+        World world = new World();
+        GameRenderer renderer = new GameRenderer();
+
+        GameControllerBoundary gameController = new GameController(
+                world,          // GameCommandBoundary
+                world,          // GameSynchronizationBoundary
+                world,          // GameTickBoundary
+                renderer,       // GameRendererBoundary
+                world,          // GameSnapshotBoundary
+                world,          // InitializeWorldBoundary
+                world::hasEnded,
+                () -> navigation.requestScreen(ScreenId.SAVES)
+        );
+
         BrowseSavesPresenter presenter = new BrowseSavesPresenter(startMenuModel, saveListModel, navigation);
         BrowseSavesInteractor interactor = new BrowseSavesInteractor(saveStorage, presenter);
         BrowseSavesController controller = new BrowseSavesController(interactor);
@@ -69,7 +87,7 @@ public class Main {
                 controller::browseSaves,
                 settingMenu::openSettings,
                 window::requestClose);
-        PanelManager panels = new PanelManager(startMenu, settingMenu, saveListModel, saveStorage, navigation);
+        PanelManager panels = new PanelManager(startMenu, settingMenu, saveListModel, saveStorage, navigation, gameController);
         PanelStateController.setGameExitHandler(() -> navigation.requestScreen(ScreenId.SAVES));
         navigation.addScreenListener(screen -> window.setWindow(panels.panelFor(screen)));
         window.open();

@@ -1,7 +1,8 @@
 package menu;
 
 import file.LocalSaveStorage;
-import game.GameController;
+import game.controller.GameController;
+import game.controller.GameControllerBoundary;
 import game.interactor.World;
 import menu.interface_adapter.navigation.NavigationViewModel;
 import menu.interface_adapter.navigation.ScreenId;
@@ -27,13 +28,18 @@ public class PanelManager {
     private final JPanel newWorldPanel;
     private final JPanel gamePanel = createGamePanel();
     private final NavigationViewModel navigation;
+    private final GameControllerBoundary gameController;
 
     public PanelManager(
             StartMenuPanel startMenuPanel, SettingMenuPanel settingMenuPanel,
-            SaveListViewModel saveList, LocalSaveStorage saveStorage, NavigationViewModel navigation) {
+            SaveListViewModel saveList, LocalSaveStorage saveStorage,
+            NavigationViewModel navigation, GameControllerBoundary gameController) {
+
         this.startMenuPanel = startMenuPanel;
         this.settingMenuPanel = settingMenuPanel;
         this.navigation = navigation;
+        this.gameController = gameController;
+
         Runnable onBack = () -> navigation.requestScreen(ScreenId.TITLE);
         this.newWorldPanel = createNewWorldPanel(onBack);
         this.loadMenuPanel = new SaveMenuPanel(
@@ -55,9 +61,9 @@ public class PanelManager {
     private void loadGame(LocalSaveStorage saveStorage, String selectionKey) {
         try {
             World world = saveStorage.loadSave(new SaveId(selectionKey));
-            GameController.initializeGame(world, gamePanel);
+            gameController.initializeGame(data);
             navigation.requestScreen(ScreenId.GAME);
-            GameController.start();
+            gameController.start();
         } catch (IOException | RuntimeException exception) {
             navigation.requestScreen(ScreenId.SAVES);
             System.getLogger(PanelManager.class.getName())
