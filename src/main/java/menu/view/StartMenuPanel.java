@@ -71,8 +71,10 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
                 new EmptyBorder(30, 35, 30, 35)
         ));
 
-        // TODO: Title needed
-        JLabel title = new JLabel("Title?");
+        JLabel title = new JLabel("<html><div style='text-align: center;'>HalfGame 14 online<br>" +
+                "Revival-The Finale Royal Edition<br>" +
+                "Remastered Early Access<br>" +
+                "beta test ver.6.7a</div></html>");
         title.setFont(new Font(Font.SERIF, Font.BOLD, 38));
         title.setForeground(TEXT_COLOR);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
