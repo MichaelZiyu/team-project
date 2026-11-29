@@ -28,6 +28,7 @@ public class GameController implements GameControllerBoundary{
     private InputBuffer inputListener;
 
 
+    /** Stores the world, renderer port and input queue. Construction does not start a game loop. */
     public GameController(GameWorldBoundary world,
                           GameRendererBoundary gameRenderer,
                           InputBuffer inputListener) {
@@ -47,19 +48,23 @@ public class GameController implements GameControllerBoundary{
         gameRenderer.submitSnapshot(world.getSnapshot());
     }
 
+    /** Passes the fetched remote state to the world. Fetching currently returns null. */
     private void synchronize() {
         world.synchronize(fetchWorldState());
     }
 
+    /** Placeholder for remote state retrieval. Currently returns null. */
     private WorldState fetchWorldState() {
         //fetch string from server and build a WorldState object
         return null;
     }
 
+    /** Dispatches the local input accumulated since the previous iteration. */
     private void handleCommand() {
         handleLocalCommand();
     }
 
+    /** Drains queued events in FIFO order and forwards translated commands to the world. */
     private void handleLocalCommand() {
         AWTEvent event;
 
@@ -69,6 +74,7 @@ public class GameController implements GameControllerBoundary{
         }
     }
 
+    /** Translates key presses/releases using AWT key text. Other event types return null. */
     private CommandType translateLocalCommand(AWTEvent event) {
         if (event instanceof KeyEvent) {
             KeyEvent keyEvent = (KeyEvent) event;
@@ -86,12 +92,13 @@ public class GameController implements GameControllerBoundary{
         return null;
     }
 
+    /** Advances the world by one simulation tick. */
     private void tick() {
         world.tick();
     }
 
     /**
-     * run the game by having a loop that updates the game 60 fps
+     * Runs until the world ends, at GameSettings.FPS ticks per second. Blocks the calling thread.
      */
     @Override
     public void run() {
@@ -101,9 +108,9 @@ public class GameController implements GameControllerBoundary{
         final long frameTime = 1_000_000_000L / GameSettings.FPS;
         final long frameRemainder = 1_000_000_000L % GameSettings.FPS;
 
-        while (true) {
+        while (!world.isEnd()) {
 
-            // the only execution part
+            // Publish the previous state before synchronization, input handling and the next tick.
             render();
             synchronize();
             handleCommand();
@@ -113,6 +120,7 @@ public class GameController implements GameControllerBoundary{
             nextFrame += frameTime;
             remainder += frameRemainder;
 
+            // Carry fractional nanoseconds forward to avoid integer-division timing drift.
             if (remainder >= GameSettings.FPS) {
                 nextFrame++;
                 remainder -= GameSettings.FPS;
@@ -131,6 +139,7 @@ public class GameController implements GameControllerBoundary{
     }
 
     @Override
+    /** Initialization hook. Currently performs no work and does not initialize the world. */
     public void initializeGame(InitializeGameData data) {
         // initialize the game
         // calling boundaries

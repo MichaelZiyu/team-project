@@ -48,18 +48,14 @@ public class World implements GameWorldBoundary {
     private boolean end = false;
 
     /**
-     * Maps movement command types to their corresponding player actions.
+     * Maps movement commands to actions performed by the local player.
      *
-     * Each action accepts a Player instance, allowing the command
-     * mappings to remain independent of any particular player or
-     * world instance.
+     * The actions are bound to the local player instance during world
+     * initialization, which is currently unimplemented. This mapping is used exclusively for local player
+     * command handling and does not affect remote players.
      */
-    private static final Map<
-            PlayerCommand.MovementCommandType,
-            Consumer<Player>
-            > MOVEMENT_COMMANDS = Map.of(
-            // TODO: Define movement command mappings.
-    );
+    private final Map<PlayerCommand.MovementCommandType, Runnable>
+            movementCommands = new HashMap<>();
 
     /**
      * Advances the game world by one simulation tick.
@@ -85,7 +81,7 @@ public class World implements GameWorldBoundary {
     /**
      * Captures the current renderable state of the game world.
      *
-     * @return a snapshot containing the data required for rendering
+     * @return null while snapshot collection remains unimplemented
      */
     @Override
     public RenderableData getSnapshot() {
@@ -99,21 +95,14 @@ public class World implements GameWorldBoundary {
      * Movement commands are mapped to player actions, while other
      * commands are handled directly by the world.
      *
+     * Movement entries must be registered before dispatch to avoid a null action.
+     *
      * @param command the command issued by the local player
      */
     @Override
     public void handleLocalPlayerCommand(CommandType command) {
         if (command instanceof PlayerCommand.MovementCommandType movement) {
-            Consumer<Player> action = MOVEMENT_COMMANDS.get(movement);
-
-            if (action == null) {
-                throw new IllegalArgumentException(
-                        "Unregistered movement command: " + movement
-                );
-            }
-
-            action.accept(this.player);
-
+            movementCommands.get(movement).run();
         } else if (command instanceof PlayerCommand.OtherCommandType other) {
             switch (other) {
                 case EXIT -> this.end = true;

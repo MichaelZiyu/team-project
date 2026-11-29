@@ -1,7 +1,7 @@
 package game.interactor.gameModel;
 
 /**
- * Inventory of an entity. Holds a list of items
+ * Placeholder for an entity inventory. Item storage and operations are not implemented yet.
  */
 public class Inventory {
 }

@@ -7,5 +7,6 @@ import game.interactor.outputData.RenderableData;
  */
 public interface GameSnapshotBoundary {
 
+    /** Captures rendering data. Published lists and images must remain stable during rendering. */
     public RenderableData getSnapshot();
 }

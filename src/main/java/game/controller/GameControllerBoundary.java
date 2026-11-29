@@ -3,12 +3,12 @@ package game.controller;
 import menu.inputData.InitializeGameData;
 
 /**
- * provides a run method for EDT thread to start the game
+ * Exposes session initialization and the blocking game loop to application startup code.
  */
 public interface GameControllerBoundary {
 
     /**
-     * run the game
+     * Runs the blocking simulation loop. Invoke on a worker thread to keep the EDT responsive.
      */
     void run();
 

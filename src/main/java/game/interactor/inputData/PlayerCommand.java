@@ -2,8 +2,10 @@ package game.interactor.inputData;
 
 import java.util.Map;
 
+/** Maps case-sensitive signed key names to domain commands. */
 public class PlayerCommand {
 
+    /** Movement start/stop commands, including the run modifier. */
     public enum MovementCommandType implements CommandType {
         // character movements
         MOVE_FORWARD,
@@ -18,6 +20,7 @@ public class PlayerCommand {
         CANCEL_RUN,
     }
 
+    /** Interaction and lifecycle commands, with NULL representing an unmapped input. */
     public enum OtherCommandType implements CommandType{
 
         // character interaction
@@ -44,6 +47,7 @@ public class PlayerCommand {
             Map.entry("+esc", OtherCommandType.EXIT)
     );
 
+    /** Looks up an exact signed key name such as +w. Unmapped names return OtherCommandType.NULL. */
     public static CommandType getCommand(String command) {
         CommandType playerCommand = COMMAND_MAP.get(command);
         if (playerCommand != null) return playerCommand;

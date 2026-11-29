@@ -9,6 +9,7 @@ import game.interactor.World;
 public class GameMap extends Scene {
 
     @Override
+    /** Reserved map update hook. Terrain and item updates are not implemented yet. */
     public void tick(World world) {
     }
 }

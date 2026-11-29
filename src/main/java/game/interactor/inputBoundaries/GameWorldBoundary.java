@@ -1,5 +1,6 @@
 package game.interactor.inputBoundaries;
 
+/** Combined world operations required by the controller, including initialization and lifecycle. */
 public interface GameWorldBoundary extends GameCommandBoundary,
         GameSnapshotBoundary,
         GameSynchronizationBoundary,
