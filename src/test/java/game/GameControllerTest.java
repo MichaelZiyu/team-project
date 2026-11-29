@@ -1,6 +1,7 @@
-package gameModelTests;
+package game;
 
 import common.InputBuffer;
+import game.FakeInputFactory;
 import game.controller.GameController;
 import game.controller.GameControllerBoundary;
 import game.gameOutput.GameRenderer;
@@ -27,15 +28,8 @@ public class GameControllerTest {
                 GameSettings.FRAME_WIDTH,
                 GameSettings.FRAME_HEIGHT);
 
-        InputBuffer input = new InputBuffer();
-        input.keyPressed(new KeyEvent(
-                gamePanel,
-                KeyEvent.KEY_PRESSED,
-                System.currentTimeMillis(),
-                0,
-                KeyEvent.VK_ESCAPE,
-                KeyEvent.CHAR_UNDEFINED
-        ));
+        InputBuffer input = FakeInputFactory.fakeInput("+esc");
+
         GameController controller = new GameController(world, renderer, input);
         assertTimeoutPreemptively(
                 Duration.ofSeconds(2),
