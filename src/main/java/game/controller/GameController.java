@@ -1,10 +1,9 @@
 package game.controller;
 
 import common.InputBuffer;
-import game.gameOutput.GameRenderer;
-import game.interactor.World;
 import game.interactor.inputBoundaries.*;
-import game.interactor.inputData.LocalPlayerCommand;
+import game.interactor.inputData.CommandType;
+import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
 import game.gameOutput.GameRendererBoundary;
 import game.settings.GameSettings;
@@ -21,31 +20,21 @@ import java.util.concurrent.locks.LockSupport;
  */
 public class GameController implements GameControllerBoundary{
 
-    private GameCommandBoundary commandBoundary;
-    private GameSynchronizationBoundary synchronizer;
-    private GameTickBoundary gameTick;
-    private InitializeWorldBoundary worldInitializer;
+    private GameWorldBoundary world;
 
     private GameRendererBoundary gameRenderer;
-    private GameSnapshotBoundary gameSnapshot;
     // game snapshot knows an input data structure that game renderer relies on
 
-    private final InputBuffer localInputListener = new InputBuffer();
+    private InputBuffer inputListener;
 
 
-    public GameController(GameCommandBoundary commandBoundary,
-                          GameSynchronizationBoundary synchronizer,
-                          GameTickBoundary gameTick,
+    public GameController(GameWorldBoundary world,
                           GameRendererBoundary gameRenderer,
-                          GameSnapshotBoundary gameSnapshot,
-                          InitializeWorldBoundary worldInitializer) {
+                          InputBuffer inputListener) {
 
-        this.commandBoundary = commandBoundary;
-        this.synchronizer = synchronizer;
-        this.gameTick = gameTick;
+        this.world = world;
         this.gameRenderer = gameRenderer;
-        this.gameSnapshot = gameSnapshot;
-        this.worldInitializer = worldInitializer;
+        this.inputListener = inputListener;
 
     }
     /**
@@ -55,11 +44,11 @@ public class GameController implements GameControllerBoundary{
     private void render() {
         // renderer maintains an atomic reference inside class.
         // .submitSnapshot method submit the newest snapshot to the renderer
-        gameRenderer.submitSnapshot(gameSnapshot.getSnapshot());
+        gameRenderer.submitSnapshot(world.getSnapshot());
     }
 
     private void synchronize() {
-        synchronizer.synchronize(fetchWorldState());
+        world.synchronize(fetchWorldState());
     }
 
     private WorldState fetchWorldState() {
@@ -69,19 +58,18 @@ public class GameController implements GameControllerBoundary{
 
     private void handleCommand() {
         handleLocalCommand();
-        handleRemoteCommand();
     }
 
     private void handleLocalCommand() {
         AWTEvent event;
 
-        while ((event = localInputListener.getInput().poll()) != null) {
-            LocalPlayerCommand command = translateLocalCommand(event);
-            commandBoundary.handleLocalPlayerCommand(command);
+        while ((event = inputListener.getInput().poll()) != null) {
+            CommandType command = translateLocalCommand(event);
+            world.handleLocalPlayerCommand(command);
         }
     }
 
-    private LocalPlayerCommand translateLocalCommand(AWTEvent event) {
+    private CommandType translateLocalCommand(AWTEvent event) {
         if (event instanceof KeyEvent) {
             KeyEvent keyEvent = (KeyEvent) event;
 
@@ -89,21 +77,17 @@ public class GameController implements GameControllerBoundary{
                     .toLowerCase();
 
             if (keyEvent.getID() == KeyEvent.KEY_PRESSED) {
-                return new LocalPlayerCommand("+" + key);
+                return PlayerCommand.getCommand("+" + key);
             } else if (keyEvent.getID() == KeyEvent.KEY_RELEASED) {
-                return new LocalPlayerCommand("-" + key);
+                return PlayerCommand.getCommand("-" + key);
             }
         }
 
         return null;
     }
 
-    private void handleRemoteCommand() {
-
-    }
-
     private void tick() {
-        gameTick.tick();
+        world.tick();
     }
 
     /**
