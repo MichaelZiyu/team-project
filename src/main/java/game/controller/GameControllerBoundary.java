@@ -11,13 +11,9 @@ public interface GameControllerBoundary {
     /** Initializes the game world without starting the game loop. */
     void initializeGame(InitializeGameData data);
 
-    /**
-     * start the game
-     */
+    /** Starts the game loop on a dedicated thread. */
     void start();
 
-    /**
-     * initialize the game with InitializeGameData
-     */
-    void initializeGame (InitializeGameData data);
+    /** Runs the game loop on the calling thread. */
+    void run();
 }
