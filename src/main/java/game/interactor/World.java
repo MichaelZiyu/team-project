@@ -190,16 +190,33 @@ public class World implements GameWorldBoundary, Serializable {
      * Captures the current renderable state of the world.
      *
      * Scenes are collected in back-to-front rendering order.
-     * The camera is centered on the local player.
+     * Character renderables are passed to subsequent scenes
+     * for effects that depend on character positions.
      */
     @Override
     public RenderableData getSnapshot() {
         double[] location = player.getLocation();
 
         List<RenderableData.Layer> layers = new ArrayList<>();
+        List<RenderableData.RenderableItem> characters = new ArrayList<>();
 
         for (int i = sceneList.size() - 1; i >= 0; i--) {
-            layers.addAll(sceneList.get(i).getRenderableLayers());
+            Scene scene = sceneList.get(i);
+
+            List<RenderableData.Layer> sceneLayers =
+                    scene.getRenderableLayers(
+                            location[0],
+                            location[1],
+                            characters
+                    );
+
+            layers.addAll(sceneLayers);
+
+            if (scene instanceof Entities) {
+                for (RenderableData.Layer layer : sceneLayers) {
+                    characters.addAll(layer.items());
+                }
+            }
         }
 
         return new RenderableData(

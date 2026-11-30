@@ -6,24 +6,28 @@ import game.interactor.outputData.RenderableData;
 import java.util.List;
 
 /**
- * A world subsystem responsible for updating its own state
- * and producing its own renderable layers.
+ * A world subsystem responsible for simulation
+ * and producing renderable layers.
  */
 public abstract class Scene {
 
     /**
-     * Advances this subsystem using the owning world as context.
+     * Advances this subsystem by one simulation tick.
      */
     public abstract void tick(World world);
 
     /**
      * Returns this scene's renderable layers in back-to-front order.
      *
-     * The returned layers must not share mutable animation
-     * playback state with the scene.
-     *
-     * @return renderable layers, or an empty list if there is
-     *         nothing to render
+     * @param cameraX the camera's world x coordinate
+     * @param cameraY the camera's world y coordinate
+     * @param characters character renderables already captured
+     *                   for the current frame
+     * @return the renderable layers of this scene
      */
-    public abstract List<RenderableData.Layer> getRenderableLayers();
+    public abstract List<RenderableData.Layer> getRenderableLayers(
+            double cameraX,
+            double cameraY,
+            List<RenderableData.RenderableItem> characters
+    );
 }

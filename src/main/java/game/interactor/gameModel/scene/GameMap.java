@@ -20,7 +20,11 @@ public class GameMap extends Scene {
      * Rendering is not implemented yet.
      */
     @Override
-    public List<RenderableData.Layer> getRenderableLayers() {
+    public List<RenderableData.Layer> getRenderableLayers(
+            double cameraX,
+            double cameraY,
+            List<RenderableData.RenderableItem> characters
+    ) {
         return List.of();
     }
 }

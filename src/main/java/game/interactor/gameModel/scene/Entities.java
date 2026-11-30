@@ -37,7 +37,11 @@ public class Entities extends Scene implements NetworkSerializable {
      * so that entities further back are drawn first.
      */
     @Override
-    public List<RenderableData.Layer> getRenderableLayers() {
+    public List<RenderableData.Layer> getRenderableLayers(
+            double cameraX,
+            double cameraY,
+            List<RenderableData.RenderableItem> characters
+    ) {
         List<RenderableData.RenderableItem> items = new ArrayList<>();
 
         for (Entity entity : entities) {
