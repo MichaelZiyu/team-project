@@ -139,7 +139,12 @@ public class World implements GameWorldBoundary, Serializable {
             filter.setGround(map.ground());
             Entities characters = new Entities();
             characters.standAmong(map);
+            // The caves come first, so they are drawn last, over everything, while the
+            // player is in one.
+            Caves caves = new Caves(map.terrain(), textureLoader, () -> player,
+                    GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
             this.sceneList = List.of(
+                    caves,
                     filter,
                     characters,
                     map
@@ -188,9 +193,19 @@ public class World implements GameWorldBoundary, Serializable {
         );
     }
 
+    /** Returns the scene that holds the characters. */
+    private Entities entities() {
+        for (Scene scene : sceneList) {
+            if (scene instanceof Entities entities) {
+                return entities;
+            }
+        }
+        throw new IllegalStateException("The world has no characters.");
+    }
+
     public Player addPlayer(String id) {
         Player player = new Player(id, textureLoader);
-        ((Entities) sceneList.get(1)).addEntity(player);
+        entities().addEntity(player);
         player.loadTexture();
         return player;
     }

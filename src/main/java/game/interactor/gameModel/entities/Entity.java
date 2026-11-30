@@ -75,6 +75,16 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
         return id;
     }
 
+    /**
+     * Returns the entity's movement and animation state, such as which
+     * way it is trying to go.
+     *
+     * @return the entity's state machine
+     */
+    public EntityStateMachine getStateMachine() {
+        return stateManager;
+    }
+
     public Texture getTexture() {
         return stateManager.getTexture();
     }
