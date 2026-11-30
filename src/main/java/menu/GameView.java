@@ -19,8 +19,8 @@ public class GameView implements GameViewBoundary {
     }
 
     @Override
-    public void updateScreen(RenderableData data) {
-        gamePanel.setSnapshot(data);
+    public void show(List<ScreenItem> frame) {
+        gamePanel.setFrame(frame);
         gamePanel.repaint();
     }
 
