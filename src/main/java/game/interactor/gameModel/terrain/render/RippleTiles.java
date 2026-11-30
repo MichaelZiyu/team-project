@@ -73,14 +73,34 @@ public final class RippleTiles {
    * @return the tiles, placed in the world; none while the animation is not ready
    */
   public List<RenderableItem> around(double cameraX, double cameraY, double seconds) {
-    if (!isReady()) {
-      return List.of();
-    }
-    Texture frame = frames()[WaterRipples.frameNumberAt(seconds)];
     int left = (int) Math.floor(cameraX - viewWidthPx / 2.0 - MARGIN_PX);
     int right = (int) Math.ceil(cameraX + viewWidthPx / 2.0 + MARGIN_PX);
     int bottom = (int) Math.floor(cameraY - viewHeightPx / 2.0 - MARGIN_PX);
     int top = (int) Math.ceil(cameraY + viewHeightPx / 2.0 + MARGIN_PX);
+    return covering(left, bottom, right - left, top - bottom, seconds);
+  }
+
+  /**
+   * Returns the tiles covering a fixed area of the world, showing the frame for a moment. Being on
+   * the world's grid, they may reach a little past it.
+   *
+   * @param leftPx the world x of the area's left edge, in pixels
+   * @param bottomPx the world y of its bottom edge, in pixels
+   * @param widthPx its width, in pixels
+   * @param heightPx its height, in pixels
+   * @param seconds the running time, in seconds
+   * @return the tiles, placed in the world; none while the animation is not ready
+   */
+  public List<RenderableItem> covering(
+      int leftPx, int bottomPx, int widthPx, int heightPx, double seconds) {
+    if (!isReady()) {
+      return List.of();
+    }
+    Texture frame = frames()[WaterRipples.frameNumberAt(seconds)];
+    int left = leftPx;
+    int right = leftPx + widthPx;
+    int bottom = bottomPx;
+    int top = bottomPx + heightPx;
     List<RenderableItem> tiles = new ArrayList<>();
     for (int y = Math.floorDiv(top, TILE) * TILE; y + TILE > bottom; y -= TILE) {
       for (int x = Math.floorDiv(left, TILE) * TILE; x < right; x += TILE) {

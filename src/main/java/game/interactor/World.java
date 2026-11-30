@@ -134,7 +134,7 @@ public class World implements GameWorldBoundary, Serializable {
             // The map's terrain is lit by the filter's sun and weather, and the weather's rain
             // and snow land on the map's terrain.
             Filter filter = new Filter();
-            GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight,
+            GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight, filter,
                     GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
             filter.setGround(map.ground());
             this.sceneList = List.of(

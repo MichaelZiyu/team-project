@@ -5,6 +5,7 @@ import game.interactor.World;
 import game.interactor.gameModel.terrain.OverworldTerrain;
 import game.interactor.gameModel.terrain.Terrain;
 import game.interactor.gameModel.terrain.Trees;
+import game.interactor.gameModel.terrain.render.LightningTerrain;
 import game.interactor.gameModel.terrain.render.RippleTiles;
 import game.interactor.gameModel.terrain.render.TerrainChunks;
 import game.interactor.gameModel.terrain.render.TerrainImages;
@@ -32,6 +33,15 @@ public class GameMap extends Scene {
   private final TerrainChunks chunks;
   private final RippleTiles ripples;
 
+  /** The next lightning strike, from the weather; null for a map with no lightning. */
+  private final LightningSource lightning;
+
+  /** The terrain lit by the next strike, painted ahead; null for a map with no lightning. */
+  private final LightningTerrain strikes;
+
+  /** How long before a strike to start painting the terrain lit by it, in seconds. */
+  static final double PREPARE_SECONDS = 2;
+
   /** Ticks since the map was made, for timing the water's ripples. */
   private long ticks;
 
@@ -50,13 +60,39 @@ public class GameMap extends Scene {
       Supplier<TerrainLight> light,
       int viewWidthPx,
       int viewHeightPx) {
+    this(seed, textures, light, null, viewWidthPx, viewHeightPx);
+  }
+
+  /**
+   * Creates the map of a world whose terrain lights up in lightning strikes.
+   *
+   * @param seed the world seed; the same seed always makes the same terrain
+   * @param textures loads the terrain's images
+   * @param light how the terrain is lit now, asked each frame
+   * @param lightning the weather's lightning, or null for none
+   * @param viewWidthPx the screen width, in pixels
+   * @param viewHeightPx the screen height, in pixels
+   */
+  public GameMap(
+      long seed,
+      LoadTextureBoundary textures,
+      Supplier<TerrainLight> light,
+      LightningSource lightning,
+      int viewWidthPx,
+      int viewHeightPx) {
     this.terrain = OverworldTerrain.fromSeed(seed);
     this.light = light;
-    this.chunks =
-        TerrainChunks.create(
-            terrain, new Trees(terrain, seed), new TerrainImages(textures), viewWidthPx,
-            viewHeightPx);
+    Trees trees = new Trees(terrain, seed);
+    TerrainImages images = new TerrainImages(textures);
+    this.chunks = TerrainChunks.create(terrain, trees, images, viewWidthPx, viewHeightPx);
     this.ripples = new RippleTiles(viewWidthPx, viewHeightPx);
+    this.lightning = lightning;
+    if (lightning == null) {
+      this.strikes = null;
+    } else {
+      this.strikes = new LightningTerrain(terrain, trees, images, viewWidthPx, viewHeightPx);
+      lightning.showStrikesOnTerrain();
+    }
   }
 
   /**
@@ -99,15 +135,33 @@ public class GameMap extends Scene {
   public List<RenderableData.Layer> getRenderableLayers(
       double cameraX, double cameraY, List<RenderableData.RenderableItem> characters) {
     chunks.update(cameraX, cameraY, light.get());
+    double seconds = ticks / (double) GameSettings.FPS;
     List<RenderableItem> painted = chunks.items();
     int water = chunks.waterCount();
-    if (water == 0) {
-      return List.of(RenderableData.Layer.inWorld(painted));
-    }
     // The ripples go over the water and under the terrain, which hides them off the water.
     List<RenderableItem> items = new ArrayList<>(painted.subList(0, water));
-    items.addAll(ripples.around(cameraX, cameraY, ticks / (double) GameSettings.FPS));
+    if (water > 0) {
+      items.addAll(ripples.around(cameraX, cameraY, seconds));
+    }
     items.addAll(painted.subList(water, painted.size()));
+    items.addAll(lightningStrike(cameraX, cameraY, seconds));
     return List.of(RenderableData.Layer.inWorld(items));
+  }
+
+  /**
+   * Paints the terrain lit by the next strike ahead of it, holds the strike until that is ready,
+   * and returns it while the strike is at its brightest, to lay over the usual terrain.
+   */
+  private List<RenderableItem> lightningStrike(double cameraX, double cameraY, double seconds) {
+    if (lightning == null) {
+      return List.of();
+    }
+    TerrainLight strike = lightning.upcomingStrike();
+    if (lightning.secondsUntilStrike() < PREPARE_SECONDS) {
+      strikes.prepare(strike, cameraX, cameraY);
+    }
+    lightning.setStrikeReady(strikes.isReadyFor(strike, cameraX, cameraY));
+    strikes.setShowing(lightning.isStrikeBright());
+    return strikes.items(seconds);
   }
 }

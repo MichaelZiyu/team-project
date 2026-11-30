@@ -1,6 +1,7 @@
 package game.interactor.gameModel.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -143,5 +144,24 @@ class FilterTest {
     filter.setWeather(Weather.CLOUDY);
     run(filter, 10);
     assertEquals(Weather.CLOUDY.saturation(), filter.terrainLight().saturation(), 1e-9);
+  }
+
+  @Test
+  void theNextStrikeIsHeldUntilTheTerrainLitByItIsReady() {
+    Filter filter = new Filter(1);
+    filter.setWeather(Weather.THUNDERSTORM);
+    filter.setStrikeReady(false);
+    filter.weatherLayer().strikeLightningSoon();
+    run(filter, 1);
+    assertFalse(filter.isStrikeBright(), "held");
+    assertEquals(0, filter.secondsUntilStrike(), "due");
+    filter.setStrikeReady(true);
+    boolean bright = false;
+    for (int i = 0; i < GameSettings.FPS && !bright; i++) {
+      filter.tick(null);
+      filter.layer(0, 0, List.of());
+      bright = filter.isStrikeBright();
+    }
+    assertTrue(bright, "goes ahead once ready");
   }
 }
