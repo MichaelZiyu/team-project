@@ -15,6 +15,8 @@ import java.awt.AWTEvent;
 import java.awt.event.KeyEvent;
 import java.util.Objects;
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.BooleanSupplier;
+import javax.swing.SwingUtilities;
 
 /**
  * Controls the game lifecycle and coordinates the game loop,
@@ -30,6 +32,11 @@ public class GameController implements GameControllerBoundary {
     private final GameRendererBoundary gameRenderer;
 
     private final InputBuffer inputListener;
+    private Thread gameThread;
+    private final BooleanSupplier gameEnded;
+    private final Runnable onGameExit;
+
+    private final InputBuffer localInputListener = new InputBuffer();
 
     /** Thread responsible for running the game loop. */
     private Thread gameThread;
@@ -187,6 +194,7 @@ public class GameController implements GameControllerBoundary {
 
         final long frameRemainder =
                 1_000_000_000L % GameSettings.FPS;
+        while (!gameEnded.getAsBoolean() && !Thread.currentThread().isInterrupted()) {
 
         try {
             while (!world.isEnd()
@@ -215,16 +223,26 @@ public class GameController implements GameControllerBoundary {
 
                     LockSupport.parkNanos(remaining);
 
-                    if (Thread.currentThread().isInterrupted()) {
-                        return;
-                    }
+                if (Thread.currentThread().isInterrupted()) {
+                    break;
                 }
             }
-        } finally {
-            // Notify the outer application without performing
-            // Swing operations directly on the game thread.
-            SwingUtilities.invokeLater(onGameExit);
+        } // end of game loop
+
+        SwingUtilities.invokeLater(onGameExit);
+    } // end of run()
+
+    /**
+     * start the game loop on a thread
+     */
+    @Override
+    public synchronized void start() {
+        if (gameThread != null && gameThread.isAlive()) {
+            return;
         }
+
+        gameThread = new Thread(this::run, "GameLoop");
+        gameThread.start();
     }
 
     /**
