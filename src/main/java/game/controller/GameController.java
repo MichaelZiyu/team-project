@@ -111,7 +111,7 @@ public class GameController implements GameControllerBoundary {
         AWTEvent event;
 
         while ((event = inputListener.getInput().poll()) != null) {
-            CommandType command = translateLocalCommand(event);
+            CommandType command = translateCommand(event);
 
             if (command != null) {
                 world.handlePlayerCommand(command);
@@ -123,7 +123,7 @@ public class GameController implements GameControllerBoundary {
      * Translates key presses and releases into player commands.
      * Unsupported events or unmapped keys produce null.
      */
-    private CommandType translateLocalCommand(AWTEvent event) {
+    private CommandType translateCommand(AWTEvent event) {
         if (event instanceof KeyEvent keyEvent) {
 
             String key = KeyEvent.getKeyText(keyEvent.getKeyCode())

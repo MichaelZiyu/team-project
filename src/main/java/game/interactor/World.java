@@ -14,6 +14,7 @@ import game.interactor.outputData.RenderableData;
 import menu.inputData.InitializeGameData;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -160,13 +161,12 @@ public class World implements GameWorldBoundary, Serializable {
             this.playerRegistry.putAll(world.playerRegistry);
 
         } else {
-            player = new Player(data.playerId(), textureLoader);
             this.sceneList = List.of(
                     new Filter(),
                     new Entities(),
                     new GameMap()
             );
-            addEntity(player);
+            this.player = addPlayer(data.playerId());
             playerRegistry.put(data.playerId(), player);
         }
         this.seed = data.seed();
@@ -175,37 +175,37 @@ public class World implements GameWorldBoundary, Serializable {
         loadTexture();
     }
 
-    private void addEntity(Entity entity) {
-        ((Entities) sceneList.get(1)).addEntity(entity);
+    public Player addPlayer(String id) {
+        Player player = new Player(id, textureLoader);
+        ((Entities) sceneList.get(1)).addEntity(player);
+        player.loadTexture();
+        return player;
     }
 
     private void loadTexture() {
         player.loadTexture();
     }
 
+    /**
+     * Captures the current renderable state of the world.
+     *
+     * Scenes are collected in back-to-front rendering order.
+     * The camera is centered on the local player.
+     */
     @Override
     public RenderableData getSnapshot() {
         double[] location = player.getLocation();
 
-        Texture animation = player.getTexture();
+        List<RenderableData.Layer> layers = new ArrayList<>();
 
-        // Capture the current frame without sharing mutable playback state.
-        Texture frame = new Texture(
-                animation.getImage(),
-                animation.getWidth(),
-                animation.getHeight()
-        );
+        for (int i = sceneList.size() - 1; i >= 0; i--) {
+            layers.addAll(sceneList.get(i).getRenderableLayers());
+        }
 
         return new RenderableData(
                 location[0],
                 location[1],
-                List.of(RenderableData.Layer.inWorld(
-                        List.of(new RenderableData.RenderableItem(
-                                frame,
-                                (int) Math.round(location[0]),
-                                (int) Math.round(location[1])
-                        ))
-                ))
+                layers
         );
     }
 

@@ -11,7 +11,7 @@ public class GameSettings {
     /** Multiplier reserved for entity running speed. */
     public static double ENTITY_RUN_COEFFICIENT = 3;
     /** default entity walking speed. */
-    public static double ENTITY_WALKING_SPEED = 100;
+    public static double ENTITY_WALKING_SPEED = 3;
 
     /** Configured game viewport width in pixels. */
     public static int FRAME_WIDTH = 800;

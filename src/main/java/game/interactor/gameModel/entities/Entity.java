@@ -8,6 +8,7 @@ import game.serverAccess.NetworkSerializable;
 import game.serverAccess.ServerSenderData;
 import game.settings.GameSettings;
 
+
 import java.io.Serializable;
 
 /** Physics body with inventory, statistics and a movement/status state manager. */
@@ -39,9 +40,6 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
         applyMovementState();
     }
 
-    private double movementSpeed = 2.0;
-    private double runningCoefficient = 2.0;
-
     /**
      * Converts the current movement state into physical velocity.
      * Diagonal movement is normalized to maintain a constant speed.
@@ -58,13 +56,13 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
         }
 
         setVelocity(new double[]{
-                x * movementSpeed,
-                y * movementSpeed
+                x * GameSettings.ENTITY_WALKING_SPEED,
+                y * GameSettings.ENTITY_WALKING_SPEED
         });
 
         setVelocityCoefficient(
                 stateManager.isRunning()
-                        ? runningCoefficient
+                        ? GameSettings.ENTITY_RUN_COEFFICIENT
                         : 1.0
         );
     }

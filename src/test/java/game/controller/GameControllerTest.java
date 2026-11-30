@@ -1,9 +1,19 @@
 package game.controller;
 
+import common.InputBuffer;
+import game.data.GameStorage;
+import game.data.TextureFactory;
+import game.gameOutput.GameRenderer;
 import game.interactor.World;
+import game.settings.GameSettings;
+import menu.GameAudio;
+import menu.GamePanel;
+import menu.GameView;
 import menu.inputData.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
+import javax.swing.*;
+import java.awt.*;
 import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
@@ -27,10 +37,62 @@ public class GameControllerTest {
     }
 
     public static void main(String[] args) {
-        GameControllerBoundary controller = TestControllerFactory.createController();
-        InitializeGameData data =
-                new InitializeGameData(false, "", 100L, "samplePlayer");
-        controller.initializeGame(data);
-        controller.run();
+
+        SwingUtilities.invokeLater(() -> {
+            // Initialize Swing components on the EDT.
+            GamePanel gamePanel = new GamePanel();
+            gamePanel.setPreferredSize(new Dimension(
+                    GameSettings.FRAME_WIDTH,
+                    GameSettings.FRAME_HEIGHT
+            ));
+
+            JFrame frame = new JFrame("Game Integration Test");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setContentPane(gamePanel);
+            frame.pack();
+            frame.setLocationRelativeTo(null);
+
+            // Construct game components.
+            InputBuffer inputBuffer = new InputBuffer();
+
+            // connect game panel to input buffer
+            gamePanel.addKeyListener(inputBuffer);
+            gamePanel.setFocusable(true);
+            gamePanel.setFocusTraversalKeysEnabled(false);
+
+            World world = new World(
+                    new GameStorage(),
+                    new TextureFactory()
+            );
+
+            GameRenderer renderer = new GameRenderer(
+                    new GameView(gamePanel, new GameAudio()),
+                    GameSettings.FRAME_WIDTH,
+                    GameSettings.FRAME_HEIGHT
+            );
+
+            GameControllerBoundary controller =
+                    new GameController(world, renderer, inputBuffer);
+
+            InitializeGameData data =
+                    new InitializeGameData(
+                            false, "", 100L, "samplePlayer"
+                    );
+
+            frame.setVisible(true);
+
+            // Initialize and run the game on a dedicated thread.
+            Thread gameThread = new Thread(() -> {
+                controller.initializeGame(data);
+                world.addPlayer("player2");
+
+                renderer.start();
+
+                controller.run();
+
+            }, "GameController");
+
+            gameThread.start();
+        });
     }
 }

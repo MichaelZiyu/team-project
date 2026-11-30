@@ -14,8 +14,8 @@ import java.util.Set;
  * Manages an entity's movement, status effects, and animation.
  *
  * Horizontal and vertical movement are tracked independently.
- * The active movement texture is selected based on their combined
- * movement direction.
+ * During diagonal movement, the most recently requested movement
+ * axis determines the active animation.
  *
  * Textures and resource-loading dependencies are runtime resources
  * and must be restored after deserialization.
@@ -55,6 +55,12 @@ public class EntityStateMachine implements Serializable {
     private final Set<StatusState> statusStateSet = new HashSet<>();
 
     /**
+     * Whether horizontal movement has animation priority over
+     * vertical movement.
+     */
+    private boolean horizontalPriority = false;
+
+    /**
      * Whether running has been requested.
      */
     private boolean running = false;
@@ -89,7 +95,6 @@ public class EntityStateMachine implements Serializable {
 
     /**
      * Loads movement animations from the entity's texture directory.
-     *
      * All entities must follow the same animation directory convention.
      * Each animation is loaded from its corresponding subdirectory.
      *
@@ -130,32 +135,25 @@ public class EntityStateMachine implements Serializable {
         for (StatusState state : statusStateSet) {
             state.tick();
         }
-
     }
 
     /**
      * Selects the animation corresponding to the current movement.
      *
-     * Vertical movement takes priority during diagonal movement.
+     * During diagonal movement, the most recently requested axis
+     * takes priority. If that axis is resting, the other axis
+     * determines the animation.
      */
     private Animation resolveAnimation() {
         int horizontal = horizontalState.getDirection();
         int vertical = verticalState.getDirection();
 
-        if (vertical < 0) {
-            return Animation.FORWARD;
+        if (horizontal != 0 && (horizontalPriority || vertical == 0)) {
+            return horizontal < 0 ? Animation.LEFT : Animation.RIGHT;
         }
 
-        if (vertical > 0) {
-            return Animation.BACKWARD;
-        }
-
-        if (horizontal < 0) {
-            return Animation.LEFT;
-        }
-
-        if (horizontal > 0) {
-            return Animation.RIGHT;
+        if (vertical != 0) {
+            return vertical < 0 ? Animation.FORWARD : Animation.BACKWARD;
         }
 
         return Animation.REST;
@@ -220,6 +218,7 @@ public class EntityStateMachine implements Serializable {
 
     public void startMovingForward() {
         verticalState.startMovingForward();
+        horizontalPriority = false;
     }
 
     public void stopMovingForward() {
@@ -228,6 +227,7 @@ public class EntityStateMachine implements Serializable {
 
     public void startMovingBackward() {
         verticalState.startMovingBackward();
+        horizontalPriority = false;
     }
 
     public void stopMovingBackward() {
@@ -236,6 +236,7 @@ public class EntityStateMachine implements Serializable {
 
     public void startMovingLeft() {
         horizontalState.startMovingLeft();
+        horizontalPriority = true;
     }
 
     public void stopMovingLeft() {
@@ -244,6 +245,7 @@ public class EntityStateMachine implements Serializable {
 
     public void startMovingRight() {
         horizontalState.startMovingRight();
+        horizontalPriority = true;
     }
 
     public void stopMovingRight() {
@@ -259,11 +261,12 @@ public class EntityStateMachine implements Serializable {
     }
 
     /**
-     * Clears all movement requests.
+     * Clears all movement requests and resets animation priority.
      */
     public void resetMovement() {
         horizontalState.reset();
         verticalState.reset();
+        horizontalPriority = false;
         running = false;
     }
 }
