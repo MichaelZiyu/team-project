@@ -40,3 +40,5 @@ build/
 
 /src/test/java/TestConnectToServer.java
 src/main/java/game/serverAccess/Multiplayer/multiplayer/node_modules
+
+*.bkp

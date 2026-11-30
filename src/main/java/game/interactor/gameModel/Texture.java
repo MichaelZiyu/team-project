@@ -1,31 +1,93 @@
 package game.interactor.gameModel;
 
-import javax.swing.*;
 import java.awt.image.BufferedImage;
+import java.util.List;
+import java.util.Objects;
 
+/**
+ * A looping animation with explicit drawing dimensions in pixels.
+ * Each ordered entry associates an image with its duration in game ticks, equivalent to an
+ * ordered image-to-duration mapping. A list also allows the same image to occur more than once.
+ * Images are shared without copying and must not be repainted after loading.
+ *
+ * <p>Playback is mutable and should be advanced by the game thread. A render snapshot should
+ * capture the current image in a separate single-image Texture rather than share this animation.
+ */
 public class Texture {
 
-    private BufferedImage image;
-    private int width, height;
+    /** One image and the positive number of ticks for which it remains current. */
+    public record Frame(BufferedImage image, int durationTicks) {
+        public Frame {
+            Objects.requireNonNull(image, "image");
+            if (durationTicks <= 0) {
+                throw new IllegalArgumentException("durationTicks must be positive");
+            }
+        }
+    }
 
+    private final List<Frame> frames;
+    private BufferedImage image;
+    private final int width, height;
+    private int frameIndex;
+    // Number of ticks elapsed on the current image; zero at its first frame.
+    private int tickcount;
+
+    /** Creates a static texture; ticking it always leaves the same image current. */
     public Texture(BufferedImage image, int width, int height) {
-        this.image = image;
+        this(List.of(new Frame(image, 1)), width, height);
+    }
+
+    /**
+     * Creates an animation in the supplied playback order, starting at the first image's first tick.
+     * The list is copied; its images are shared. For example, an asset named 000-5.png becomes
+     * the first entry with durationTicks = 5. Width and height are drawing dimensions, independent
+     * of the source images' sizes.
+     *
+     * @throws IllegalArgumentException if frames is empty
+     * @throws NullPointerException if frames or any entry is null
+     */
+    public Texture(List<Frame> frames, int width, int height) {
+        this.frames = List.copyOf(frames);
+        if (this.frames.isEmpty()) {
+            throw new IllegalArgumentException("an animation needs at least one frame");
+        }
         this.width = width;
         this.height = height;
+        reset();
     }
     
+    /** Returns the shared image used by the panel when drawing. */
     public BufferedImage getImage() {
         return image;
     }
 
+    /**
+     * Advances playback by one game tick, switching images when the current duration is reached.
+     * An image with duration 5 remains current through four calls and switches on the fifth.
+     * After the final image, playback loops back to the first image.
+     */
     public void tick() {
+        tickcount++;
+        if (tickcount == frames.get(frameIndex).durationTicks()) {
+            tickcount = 0;
+            frameIndex = (frameIndex + 1) % frames.size();
+            image = frames.get(frameIndex).image();
+        }
+    }
 
+    /** Restarts at the first image with zero elapsed ticks, restoring its entire duration. */
+    public void reset() {
+        frameIndex = 0;
+        tickcount = 0;
+        image = frames.getFirst().image();
     }
     
+    /** Returns the drawing width in pixels. */
     public int getWidth() {
         return width;
     }
     
+    /** Returns the drawing height in pixels. */
     public int getHeight() {
         return height;
     }

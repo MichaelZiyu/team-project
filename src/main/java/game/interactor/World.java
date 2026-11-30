@@ -1,36 +1,109 @@
 package game.interactor;
 
+import game.data.GamePersistenceBoundary;
+import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.scene.*;
 import game.interactor.inputBoundaries.*;
-import game.interactor.inputData.LocalPlayerCommand;
-import game.interactor.inputData.RemotePlayerCommand;
+import game.interactor.inputData.CommandType;
+import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
+import game.settings.GameSettings;
 import menu.inputData.InitializeGameData;
 
+import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class World implements GameCommandBoundary,
-        GameSnapshotBoundary,
-        GameSynchronizationBoundary,
-        GameTickBoundary,
-        InitializeWorldBoundary{
+/**
+ * Represents the local game world and manages its lifecycle.
+ *
+ * Responsible for coordinating scene updates, dispatching player
+ * commands, synchronizing world states, and providing renderable
+ * snapshots.
+ */
+public class World implements GameWorldBoundary, Serializable {
+    private static final long serialVersionUID = 1L;
 
-    private List<Scene> sceneList = List.of(
-            new Filter(),
-            new Entities(),
-            new GameMap(),
-            new Background()
-    );
+    /**
+     * Scenes that constitute the game world, in update order.
+     */
+    private List<Scene> sceneList;
 
+    /**
+     * The player controlled by the local user.
+     */
     private Player player;
 
-    private Map<String, Player> playerRegistry = new HashMap<>();
+    private long seed;
 
+    /**
+     * Maps player IDs to their corresponding player instances.
+     */
+    private final Map<String, Player> playerRegistry = new HashMap<>();
 
+    /**
+     * Indicates whether the current game session should terminate.
+     */
+    private boolean end = false;
+
+    /**
+     * Maps movement commands to actions performed by the local player.
+     *
+     * Each action resolves the current player at execution time,
+     * allowing the player instance to be replaced when a world is loaded.
+     */
+    private final Map<PlayerCommand.MovementCommandType, Runnable>
+            movementCommands = Map.of(
+            PlayerCommand.MovementCommandType.MOVE_FORWARD,
+            () -> player.startMovingForward(),
+
+            PlayerCommand.MovementCommandType.CANCEL_FORWARD,
+            () -> player.stopMovingForward(),
+
+            PlayerCommand.MovementCommandType.MOVE_BACKWARD,
+            () -> player.startMovingBackward(),
+
+            PlayerCommand.MovementCommandType.CANCEL_BACKWARD,
+            () -> player.stopMovingBackward(),
+
+            PlayerCommand.MovementCommandType.MOVE_LEFT,
+            () -> player.startMovingLeft(),
+
+            PlayerCommand.MovementCommandType.CANCEL_LEFT,
+            () -> player.stopMovingLeft(),
+
+            PlayerCommand.MovementCommandType.MOVE_RIGHT,
+            () -> player.startMovingRight(),
+
+            PlayerCommand.MovementCommandType.CANCEL_RIGHT,
+            () -> player.stopMovingRight(),
+
+            PlayerCommand.MovementCommandType.RUN,
+            () -> player.startRunning(),
+
+            PlayerCommand.MovementCommandType.CANCEL_RUN,
+            () -> player.stopRunning()
+    );
+
+    private GamePersistenceBoundary gameLoader;
+    private LoadTextureBoundary textureLoader;
+
+    public World(GamePersistenceBoundary gameLoader,
+                 LoadTextureBoundary textureLoader) {
+        this.gameLoader = gameLoader;
+        this.textureLoader = textureLoader;
+    }
+
+    /**
+     * Advances the game world by one simulation tick.
+     * All scenes are updated sequentially.
+     */
     @Override
     public void tick() {
         for (Scene scene : sceneList) {
@@ -38,33 +111,135 @@ public class World implements GameCommandBoundary,
         }
     }
 
+    /**
+     * Synchronizes the local game world with an external world state.
+     *
+     * @param state the received world state
+     */
     @Override
     public void synchronize(WorldState state) {
-
+        // TODO: Apply the received world state.
     }
 
+    /**
+     * Dispatches a command issued by the local player.
+     *
+     * Movement commands are mapped to player actions, while other
+     * commands are handled directly by the world.
+     *
+     * Movement entries must be registered before dispatch to avoid a null action.
+     *
+     * @param command the command issued by the local player
+     */
     @Override
-    public RenderableData getSnapshot() {
-        return null;
-    }
-
-    @Override
-    public void handleLocalPlayerCommand(LocalPlayerCommand command) {
-        switch (command.getCommand()) {
-
+    public void handlePlayerCommand(CommandType command) {
+        if (command instanceof PlayerCommand.MovementCommandType movement) {
+            movementCommands.get(movement).run();
+        } else if (command instanceof PlayerCommand.OtherCommandType other) {
+            switch (other) {
+                case EXIT -> this.end = true;
+            }
         }
     }
 
-    @Override
-    public void handleRemotePlayerCommand(RemotePlayerCommand command) {
-
-    }
-
+    /**
+     * Initializes the world by loading an existing save or generating
+     * a new world.
+     *
+     * Runtime dependencies and command mappings are preserved.
+     *
+     * @param data the data required to initialize the game session
+     */
     @Override
     public void initialize(InitializeGameData data) {
+        if (data.load()) {
+            World world = gameLoader.loadGame(data.filename());
 
+            this.player = world.player;
+            this.sceneList = world.sceneList;
+
+            this.playerRegistry.clear();
+            this.playerRegistry.putAll(world.playerRegistry);
+
+        } else {
+            // The map's terrain is lit by the filter's sun and weather, and the weather's rain
+            // and snow land on the map's terrain.
+            Filter filter = new Filter();
+            GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight,
+                    GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
+            filter.setGround(map.ground());
+            this.sceneList = List.of(
+                    filter,
+                    new Entities(),
+                    map
+            );
+            this.player = addPlayer(data.playerId());
+            playerRegistry.put(data.playerId(), player);
+        }
+        this.seed = data.seed();
+        this.end = false;
+
+        loadTexture();
     }
 
+    public Player addPlayer(String id) {
+        Player player = new Player(id, textureLoader);
+        ((Entities) sceneList.get(1)).addEntity(player);
+        player.loadTexture();
+        return player;
+    }
 
+    private void loadTexture() {
+        player.loadTexture();
+    }
 
+    /**
+     * Captures the current renderable state of the world.
+     *
+     * Scenes are collected in back-to-front rendering order.
+     * Character renderables are passed to subsequent scenes
+     * for effects that depend on character positions.
+     */
+    @Override
+    public RenderableData getSnapshot() {
+        double[] location = player.getLocation();
+
+        List<RenderableData.Layer> layers = new ArrayList<>();
+        List<RenderableData.RenderableItem> characters = new ArrayList<>();
+
+        for (int i = sceneList.size() - 1; i >= 0; i--) {
+            Scene scene = sceneList.get(i);
+
+            List<RenderableData.Layer> sceneLayers =
+                    scene.getRenderableLayers(
+                            location[0],
+                            location[1],
+                            characters
+                    );
+
+            layers.addAll(sceneLayers);
+
+            if (scene instanceof Entities) {
+                for (RenderableData.Layer layer : sceneLayers) {
+                    characters.addAll(layer.items());
+                }
+            }
+        }
+
+        return new RenderableData(
+                location[0],
+                location[1],
+                layers
+        );
+    }
+
+    /**
+     * Checks whether the current game session should terminate.
+     *
+     * @return true if the game session should terminate
+     */
+    @Override
+    public boolean isEnd() {
+        return end;
+    }
 }

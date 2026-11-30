@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+/** World synchronization payload mapping entity IDs to their location data. */
 public class WorldState {
 
     private Map<String, Object> stateMap;
@@ -16,7 +17,7 @@ public class WorldState {
         Map<String, Object> newMap = new HashMap<>();
         for(EntityObject object: objects)
         {
-            newMap.put(object.getStats().getId(), object.getStats().getLocation());
+            newMap.put(object.getId(), object.getLocation());
         }
         this.stateMap = newMap;
     }

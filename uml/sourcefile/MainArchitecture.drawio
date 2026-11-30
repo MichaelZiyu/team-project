@@ -1,0 +1,97 @@
+<mxfile host="Electron">
+  <diagram name="第 1 页" id="43NuA2033Z1ZfzIabI4p">
+    <mxGraphModel dx="1414" dy="841" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-4" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="Outer CA" vertex="1">
+          <mxGeometry height="160" width="240" x="330" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-5" parent="SE8g_ZLBqgH1q1i-3fKD-4" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="CA engines of the outer layer that controls game menus, initialize game, initialize threads, and end and quit the game.&lt;div&gt;also initialize server. if there&#39;s no player in server right now, then self is the owner and is responsible to provide an initialized snapshot and also tell server to start the game and mark self as the owern.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="134" width="240" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-13" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="Inner CA" vertex="1">
+          <mxGeometry height="150" width="140" x="350" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-14" parent="SE8g_ZLBqgH1q1i-3fKD-13" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="Inner CA engine for game thread, game logic, and game output" vertex="1">
+          <mxGeometry height="124" width="140" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-17" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="Common" vertex="1">
+          <mxGeometry height="150" width="140" x="360" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-18" parent="SE8g_ZLBqgH1q1i-3fKD-17" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="Common utils, interfaces or classes that both inner and outer ca depends on" vertex="1">
+          <mxGeometry height="124" width="140" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-22" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="Main" vertex="1">
+          <mxGeometry height="166" width="140" x="40" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-23" parent="SE8g_ZLBqgH1q1i-3fKD-22" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="Initializes all classes and inject the boundaries. Start the game by starting outer ca thread." vertex="1">
+          <mxGeometry height="140" width="140" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-26" edge="1" parent="1" source="SE8g_ZLBqgH1q1i-3fKD-23" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1.011;exitY=0.129;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="SE8g_ZLBqgH1q1i-3fKD-4" value="">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <mxPoint x="90" y="360" as="sourcePoint" />
+            <mxPoint x="250" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-27" edge="1" parent="1" source="SE8g_ZLBqgH1q1i-3fKD-23" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1.021;exitY=0.161;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.011;entryY=0.278;entryDx=0;entryDy=0;entryPerimeter=0;" target="SE8g_ZLBqgH1q1i-3fKD-14" value="">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <mxPoint x="90" y="360" as="sourcePoint" />
+            <mxPoint x="250" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-28" edge="1" parent="1" source="SE8g_ZLBqgH1q1i-3fKD-13" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.425;entryY=1.004;entryDx=0;entryDy=0;entryPerimeter=0;" target="SE8g_ZLBqgH1q1i-3fKD-18" value="">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <mxPoint x="90" y="520" as="sourcePoint" />
+            <mxPoint x="250" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-29" edge="1" parent="1" source="SE8g_ZLBqgH1q1i-3fKD-5" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.467;exitY=1.053;exitDx=0;exitDy=0;exitPerimeter=0;" target="SE8g_ZLBqgH1q1i-3fKD-17" value="">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <mxPoint x="90" y="520" as="sourcePoint" />
+            <mxPoint x="250" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-30" edge="1" parent="1" source="SE8g_ZLBqgH1q1i-3fKD-4" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.182;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="SE8g_ZLBqgH1q1i-3fKD-17" value="Use">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <mxPoint x="90" y="520" as="sourcePoint" />
+            <mxPoint x="250" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-31" edge="1" parent="1" source="SE8g_ZLBqgH1q1i-3fKD-13" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.182;entryY=1.02;entryDx=0;entryDy=0;entryPerimeter=0;" target="SE8g_ZLBqgH1q1i-3fKD-18" value="Use">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <mxPoint x="305" y="410" as="sourcePoint" />
+            <mxPoint x="300" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-32" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="Server" vertex="1">
+          <mxGeometry height="166" width="140" x="730" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-33" parent="SE8g_ZLBqgH1q1i-3fKD-32" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="Handle game synchronization and multiplayer" vertex="1">
+          <mxGeometry height="140" width="140" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-39" parent="1" style="html=1;whiteSpace=wrap;" value="API utils" vertex="1">
+          <mxGeometry height="50" width="110" x="540" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-41" edge="1" parent="1" source="SE8g_ZLBqgH1q1i-3fKD-13" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="SE8g_ZLBqgH1q1i-3fKD-39" value="Use">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <mxPoint x="460" y="510" as="sourcePoint" />
+            <mxPoint x="620" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-42" edge="1" parent="1" source="SE8g_ZLBqgH1q1i-3fKD-5" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.633;exitY=1.03;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;" target="SE8g_ZLBqgH1q1i-3fKD-39" value="Use">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <mxPoint x="530" y="700" as="sourcePoint" />
+            <mxPoint x="670" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SE8g_ZLBqgH1q1i-3fKD-43" edge="1" parent="1" source="SE8g_ZLBqgH1q1i-3fKD-39" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.014;entryY=0.364;entryDx=0;entryDy=0;entryPerimeter=0;" target="SE8g_ZLBqgH1q1i-3fKD-33" value="">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <mxPoint x="460" y="510" as="sourcePoint" />
+            <mxPoint x="620" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
