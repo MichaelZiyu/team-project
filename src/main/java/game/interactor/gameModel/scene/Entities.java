@@ -5,7 +5,6 @@ import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
-import game.serverAccess.NetworkSerializable;
 import game.serverAccess.ServerSenderData;
 
 import java.util.ArrayList;
@@ -16,7 +15,7 @@ import java.util.Set;
 /**
  * Manages the simulation and rendering of registered entities.
  */
-public class Entities extends Scene implements NetworkSerializable {
+public class Entities extends Scene {
 
     private final Set<Entity> entities = new HashSet<>();
 
@@ -67,12 +66,6 @@ public class Entities extends Scene implements NetworkSerializable {
         items.sort((a, b) -> Integer.compare(b.y(), a.y()));
 
         return List.of(RenderableData.Layer.inWorld(items));
-    }
-
-    @Override
-    public ServerSenderData networkSerialize() {
-        WorldState state = new WorldState(entities);
-        return new ServerSenderData(state);
     }
 
     /**

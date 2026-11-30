@@ -1,7 +1,10 @@
 package game.interactor.gameModel.entities;
 
+import java.io.Serializable;
+
 /** Base extension point for physics updates. The default update is currently empty. */
-public abstract class PhysicsBody {
+public abstract class PhysicsBody implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private double[] location = new double[]{0.0, 0.0};
     private double[] velocity = new double[]{0.0, 0.0};

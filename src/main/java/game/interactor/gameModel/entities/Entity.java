@@ -4,7 +4,6 @@ import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Inventory;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
-import game.serverAccess.NetworkSerializable;
 import game.serverAccess.ServerSenderData;
 import game.settings.GameSettings;
 

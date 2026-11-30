@@ -9,26 +9,9 @@ import java.util.Set;
 
 /** World synchronization payload mapping entity IDs to their location data. */
 public class WorldState {
+    public WorldState(Map<String, Object> map) {}
 
-    private Map<String, Object> stateMap;
-    public WorldState(Set<? extends EntityObject> objects)
-            //for sending
-    {
-        Map<String, Object> newMap = new HashMap<>();
-        for(EntityObject object: objects)
-        {
-            newMap.put(object.getId(), object.getLocation());
-        }
-        this.stateMap = newMap;
-    }
-    public WorldState(Map<String, Object> pendingMap)
-            //for receiving
-    {
-        this.stateMap = new HashMap<>(pendingMap);
-    }
 
-    public Map<String, Object> getState(){
-        return stateMap;
-    }
+    public Map<String, Object> getState(){return Map.of();}
 
 }

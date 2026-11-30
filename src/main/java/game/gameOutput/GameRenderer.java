@@ -245,26 +245,24 @@ public final class GameRenderer implements GameRendererBoundary {
     return Collections.unmodifiableList(now);
   }
 
-    /**
-     * stops rendering
-     *
-     * usually stops when game ui is opened or when user exit the game
-     */
-    public void stop() {
-        running = false;
-    }
-
-    /**
-     * render provided renderable data and update GameViewModel
-     * @param data
-     */
-    private void render(RenderableData data) {
-            // Rendering implementation
-            // swingutilities invoke later, call a boundary from menu/command to let jswing update the panel
-            // provides renderable item to the boundary
-            SwingUtilities.invokeLater(() -> {
-                gameViewBoundary.updateScreen(data);
-            });
+  /**
+   * Works out where a frame's images go on a screen of a given size, from the back to the front,
+   * leaving out images with no texture and images entirely off the screen.
+   *
+   * @param data the frame
+   * @param viewWidthPx the screen's width, in pixels
+   * @param viewHeightPx the screen's height, in pixels
+   * @return the images placed on the screen, in drawing order
+   */
+  static List<ScreenItem> toScreen(RenderableData data, int viewWidthPx, int viewHeightPx) {
+    long cameraX = Math.round(data.cameraX());
+    long cameraY = Math.round(data.cameraY());
+    List<ScreenItem> frame = new ArrayList<>();
+    for (Layer layer : data.layers()) {
+      for (RenderableItem item : layer.items()) {
+        Texture texture = item.texture();
+        if (texture == null) {
+          continue;
         }
         int width = texture.getWidth();
         int height = texture.getHeight();

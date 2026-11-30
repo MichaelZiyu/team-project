@@ -41,54 +41,105 @@ import java.util.concurrent.atomic.AtomicLong;
  * @param soundEvents the sounds played once that happened in the last {@link
  *     #SOUND_EVENT_SECONDS}; each number at most once
  */
-public class RenderableData implements Iterable<RenderableData.RenderableItem> {
+public record RenderableData(
+    double cameraX,
+    double cameraY,
+    List<Layer> layers,
+    List<LoopingSound> loopingSounds,
+    List<SoundEvent> soundEvents) {
 
-    private final Map<Texture, Set<int[]>> map;
+  /**
+   * How long a sound played once stays in the frames after it happens, in seconds: long enough
+   * that a frame or two skipped by the renderer cannot lose it.
+   */
+  public static final double SOUND_EVENT_SECONDS = 0.25;
 
-    public RenderableData(Map<Texture, Set<int[]>> map) {
-        this.map = map;
+  /** The last sound event number handed out. */
+  private static final AtomicLong LAST_SOUND_EVENT = new AtomicLong();
+
+  /**
+   * Returns a number for a new sound event: one no other sound event has had, and higher than all
+   * before it. Every part of the game making sound events takes its numbers from here, so they
+   * never clash. Safe to call from any thread.
+   *
+   * @return the number
+   */
+  public static long nextSoundEventNumber() {
+    return LAST_SOUND_EVENT.incrementAndGet();
+  }
+
+  /**
+   * Creates a frame. The lists are copied, so later changes to them do not affect the frame.
+   *
+   * @throws IllegalArgumentException if a looping sound is listed twice, or two sound events share
+   *     a number
+   */
+  public RenderableData {
+    layers = List.copyOf(layers);
+    loopingSounds = List.copyOf(loopingSounds);
+    soundEvents = List.copyOf(soundEvents);
+    Set<String> looping = new HashSet<>();
+    for (LoopingSound sound : loopingSounds) {
+      if (!looping.add(sound.name())) {
+        throw new IllegalArgumentException("looping sound listed twice: " + sound.name());
+      }
     }
+    Set<Long> numbers = new HashSet<>();
+    for (SoundEvent event : soundEvents) {
+      if (!numbers.add(event.number())) {
+        throw new IllegalArgumentException("two sound events numbered " + event.number());
+      }
+    }
+  }
 
-    public RenderableData(Texture texture, int x, int y) { this.map = new HashMap<>(Map.of(
-            texture, new HashSet<>(Set.of(new int[]{x, y}))
-    ));}
+  /**
+   * Creates a silent frame: pictures only.
+   *
+   * @param cameraX the camera's x position in the world, in pixels
+   * @param cameraY the camera's y position in the world, in pixels
+   * @param layers what to draw, from the back to the front
+   */
+  public RenderableData(double cameraX, double cameraY, List<Layer> layers) {
+    this(cameraX, cameraY, layers, List.of(), List.of());
+  }
 
-    public record RenderableItem(Texture texture, int x, int y) {}
+  /**
+   * A sound that plays on and on, such as rain, for as long as frames list it.
+   *
+   * @param name the sound, named by its file under the sound folder without the ending
+   * @param volume how loud, from 0 (silent) to 1 (full)
+   */
+  public record LoopingSound(String name, double volume) {
 
-    @Override
-    public Iterator<RenderableItem> iterator() {
-        Iterator<Map.Entry<Texture, Set<int[]>>> mapIterator =
-                map.entrySet().iterator();
+    /**
+     * Creates a looping sound.
+     *
+     * @throws IllegalArgumentException if the name is blank or the volume out of range
+     */
+    public LoopingSound {
+      checkName(name);
+      checkVolume(volume);
+    }
+  }
 
-        return new Iterator<>() {
-            private Texture currentTexture;
-            private Iterator<int[]> positionIterator =
-                    Collections.emptyIterator();
+  /**
+   * A sound that plays once, such as a thunderclap.
+   *
+   * @param number a number no other sound event of the game has, from {@link
+   *     #nextSoundEventNumber}
+   * @param name the sound, named by its file under the sound folder without the ending
+   * @param volume how loud, from 0 (silent) to 1 (full)
+   */
+  public record SoundEvent(long number, String name, double volume) {
 
-            @Override
-            public boolean hasNext() {
-                while (!positionIterator.hasNext() && mapIterator.hasNext()) {
-                    Map.Entry<Texture, Set<int[]>> entry = mapIterator.next();
-                    currentTexture = entry.getKey();
-                    positionIterator = entry.getValue().iterator();
-                }
-                return positionIterator.hasNext();
-            }
-
-            @Override
-            public RenderableItem next() {
-                if (!hasNext()) {
-                    throw new NoSuchElementException();
-                }
-
-                int[] position = positionIterator.next();
-                return new RenderableItem(
-                        currentTexture,
-                        position[0],
-                        position[1]
-                );
-            }
-        };
+    /**
+     * Creates a sound event.
+     *
+     * @throws IllegalArgumentException if the name is blank or the volume out of range
+     */
+    public SoundEvent {
+      checkName(name);
+      checkVolume(volume);
     }
   }
 

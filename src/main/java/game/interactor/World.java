@@ -50,7 +50,7 @@ public class World implements GameWorldBoundary, Serializable {
     /**
      * Indicates whether the current game session should terminate.
      */
-    private boolean end = false;
+    private transient boolean end = false;
 
     /**
      * Maps movement commands to actions performed by the local player.
@@ -58,41 +58,10 @@ public class World implements GameWorldBoundary, Serializable {
      * Each action resolves the current player at execution time,
      * allowing the player instance to be replaced when a world is loaded.
      */
-    private final Map<PlayerCommand.MovementCommandType, Runnable>
-            movementCommands = Map.of(
-            PlayerCommand.MovementCommandType.MOVE_FORWARD,
-            () -> player.startMovingForward(),
+    private transient Map<PlayerCommand.MovementCommandType, Runnable> movementCommands;
 
-            PlayerCommand.MovementCommandType.CANCEL_FORWARD,
-            () -> player.stopMovingForward(),
-
-            PlayerCommand.MovementCommandType.MOVE_BACKWARD,
-            () -> player.startMovingBackward(),
-
-            PlayerCommand.MovementCommandType.CANCEL_BACKWARD,
-            () -> player.stopMovingBackward(),
-
-            PlayerCommand.MovementCommandType.MOVE_LEFT,
-            () -> player.startMovingLeft(),
-
-            PlayerCommand.MovementCommandType.CANCEL_LEFT,
-            () -> player.stopMovingLeft(),
-
-            PlayerCommand.MovementCommandType.MOVE_RIGHT,
-            () -> player.startMovingRight(),
-
-            PlayerCommand.MovementCommandType.CANCEL_RIGHT,
-            () -> player.stopMovingRight(),
-
-            PlayerCommand.MovementCommandType.RUN,
-            () -> player.startRunning(),
-
-            PlayerCommand.MovementCommandType.CANCEL_RUN,
-            () -> player.stopRunning()
-    );
-
-    private GamePersistenceBoundary gameLoader;
-    private LoadTextureBoundary textureLoader;
+    private transient GamePersistenceBoundary gameLoader;
+    private transient LoadTextureBoundary textureLoader;
 
     public World(GamePersistenceBoundary gameLoader,
                  LoadTextureBoundary textureLoader) {
@@ -179,7 +148,42 @@ public class World implements GameWorldBoundary, Serializable {
         this.seed = data.seed();
         this.end = false;
 
+        initializeMovementCommands();
         loadTexture();
+    }
+
+    private void initializeMovementCommands() {
+        movementCommands = Map.of(
+                PlayerCommand.MovementCommandType.MOVE_FORWARD,
+                () -> player.startMovingForward(),
+
+                PlayerCommand.MovementCommandType.CANCEL_FORWARD,
+                () -> player.stopMovingForward(),
+
+                PlayerCommand.MovementCommandType.MOVE_BACKWARD,
+                () -> player.startMovingBackward(),
+
+                PlayerCommand.MovementCommandType.CANCEL_BACKWARD,
+                () -> player.stopMovingBackward(),
+
+                PlayerCommand.MovementCommandType.MOVE_LEFT,
+                () -> player.startMovingLeft(),
+
+                PlayerCommand.MovementCommandType.CANCEL_LEFT,
+                () -> player.stopMovingLeft(),
+
+                PlayerCommand.MovementCommandType.MOVE_RIGHT,
+                () -> player.startMovingRight(),
+
+                PlayerCommand.MovementCommandType.CANCEL_RIGHT,
+                () -> player.stopMovingRight(),
+
+                PlayerCommand.MovementCommandType.RUN,
+                () -> player.startRunning(),
+
+                PlayerCommand.MovementCommandType.CANCEL_RUN,
+                () -> player.stopRunning()
+        );
     }
 
     public Player addPlayer(String id) {
@@ -243,3 +247,5 @@ public class World implements GameWorldBoundary, Serializable {
         return end;
     }
 }
+
+//TODO initialize transient
