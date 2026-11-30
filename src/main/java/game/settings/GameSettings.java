@@ -20,4 +20,7 @@ public class GameSettings {
 
     public static int PLAYER_HP = 20;
     public static int PLAYER_ATTACK = 1;
+
+    public static int PLAYER_WIDTH = 45;
+    public static int PLAYER_HEIGHT = 64;
 }

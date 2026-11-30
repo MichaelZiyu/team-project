@@ -25,4 +25,12 @@ public class GameControllerTest {
                 controller::run
         );
     }
+
+    public static void main(String[] args) {
+        GameControllerBoundary controller = TestControllerFactory.createController();
+        InitializeGameData data =
+                new InitializeGameData(false, "", 100L, "samplePlayer");
+        controller.initializeGame(data);
+        controller.run();
+    }
 }

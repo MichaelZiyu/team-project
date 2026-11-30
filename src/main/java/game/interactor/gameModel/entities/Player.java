@@ -69,7 +69,7 @@ public class Player extends Entity implements PlayerActions{
     /** Player texture-loading hook. */
     public void loadTexture() {
         stateManager.loadTexture(
-                "textures/player", 64, 64
+                "textures/player", GameSettings.PLAYER_WIDTH, GameSettings.PLAYER_HEIGHT
         );
     }
 

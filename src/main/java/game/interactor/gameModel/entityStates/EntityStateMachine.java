@@ -130,6 +130,7 @@ public class EntityStateMachine implements Serializable {
         for (StatusState state : statusStateSet) {
             state.tick();
         }
+
     }
 
     /**

@@ -36,6 +36,37 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
     public void tick() {
         super.tick();
         stateManager.tick();
+        applyMovementState();
+    }
+
+    private double movementSpeed = 2.0;
+    private double runningCoefficient = 2.0;
+
+    /**
+     * Converts the current movement state into physical velocity.
+     * Diagonal movement is normalized to maintain a constant speed.
+     */
+    private void applyMovementState() {
+        double x = stateManager.getHorizontalDirection();
+        double y = -stateManager.getVerticalDirection();
+
+        double length = Math.hypot(x, y);
+
+        if (length > 0) {
+            x /= length;
+            y /= length;
+        }
+
+        setVelocity(new double[]{
+                x * movementSpeed,
+                y * movementSpeed
+        });
+
+        setVelocityCoefficient(
+                stateManager.isRunning()
+                        ? runningCoefficient
+                        : 1.0
+        );
     }
 
     /** Initializes the textures needed to display this entity. */
