@@ -87,6 +87,9 @@ public final class TerrainChunks {
   private TerrainLight targetSun;
   private List<RenderableItem> items = List.of();
 
+  /** How many of the items, at the start, are water. */
+  private int waterCount;
+
   /**
    * Creates the chunks with a given way of painting and running work; used by tests, which paint
    * on the calling thread.
@@ -189,6 +192,7 @@ public final class TerrainChunks {
           drawn.add(shown.water());
         }
       }
+      waterCount = drawn.size();
       for (Shown shown : ordered) {
         drawn.add(shown.terrain());
       }
@@ -203,6 +207,16 @@ public final class TerrainChunks {
    */
   public List<RenderableItem> items() {
     return items;
+  }
+
+  /**
+   * Returns how many of {@link #items}, at the start, are water: anything to go between the water
+   * and the terrain, such as ripples, goes after them.
+   *
+   * @return the number of water images
+   */
+  public int waterCount() {
+    return waterCount;
   }
 
   /**

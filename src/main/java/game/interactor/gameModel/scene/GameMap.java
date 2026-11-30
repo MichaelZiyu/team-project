@@ -5,11 +5,15 @@ import game.interactor.World;
 import game.interactor.gameModel.terrain.OverworldTerrain;
 import game.interactor.gameModel.terrain.Terrain;
 import game.interactor.gameModel.terrain.Trees;
+import game.interactor.gameModel.terrain.render.RippleTiles;
 import game.interactor.gameModel.terrain.render.TerrainChunks;
 import game.interactor.gameModel.terrain.render.TerrainImages;
 import game.interactor.gameModel.terrain.render.TerrainLight;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.RenderableData;
+import game.interactor.outputData.RenderableData.RenderableItem;
+import game.settings.GameSettings;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -26,6 +30,10 @@ public class GameMap extends Scene {
   private final Terrain terrain;
   private final Supplier<TerrainLight> light;
   private final TerrainChunks chunks;
+  private final RippleTiles ripples;
+
+  /** Ticks since the map was made, for timing the water's ripples. */
+  private long ticks;
 
   /**
    * Creates the map of a world.
@@ -48,6 +56,7 @@ public class GameMap extends Scene {
         TerrainChunks.create(
             terrain, new Trees(terrain, seed), new TerrainImages(textures), viewWidthPx,
             viewHeightPx);
+    this.ripples = new RippleTiles(viewWidthPx, viewHeightPx);
   }
 
   /**
@@ -68,9 +77,14 @@ public class GameMap extends Scene {
     return terrain::heightAt;
   }
 
-  /** The terrain does not change over time; it is painted as it comes into view. */
+  /**
+   * Moves the water's ripples on. The terrain itself does not change over time; it is painted as
+   * it comes into view.
+   */
   @Override
-  public void tick(World world) {}
+  public void tick(World world) {
+    ticks++;
+  }
 
   /**
    * Brings the terrain's chunks up to date around the camera, and returns them as one layer fixed
@@ -85,6 +99,15 @@ public class GameMap extends Scene {
   public List<RenderableData.Layer> getRenderableLayers(
       double cameraX, double cameraY, List<RenderableData.RenderableItem> characters) {
     chunks.update(cameraX, cameraY, light.get());
-    return List.of(RenderableData.Layer.inWorld(chunks.items()));
+    List<RenderableItem> painted = chunks.items();
+    int water = chunks.waterCount();
+    if (water == 0) {
+      return List.of(RenderableData.Layer.inWorld(painted));
+    }
+    // The ripples go over the water and under the terrain, which hides them off the water.
+    List<RenderableItem> items = new ArrayList<>(painted.subList(0, water));
+    items.addAll(ripples.around(cameraX, cameraY, ticks / (double) GameSettings.FPS));
+    items.addAll(painted.subList(water, painted.size()));
+    return List.of(RenderableData.Layer.inWorld(items));
   }
 }
