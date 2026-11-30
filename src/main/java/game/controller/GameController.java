@@ -1,154 +1,240 @@
+
 package game.controller;
 
 import common.InputBuffer;
-import game.gameOutput.GameRenderer;
-import game.interactor.World;
-import game.interactor.inputBoundaries.*;
-import game.interactor.inputData.LocalPlayerCommand;
+import game.interactor.inputBoundaries.GameWorldBoundary;
+import game.interactor.inputData.CommandType;
+import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
 import game.gameOutput.GameRendererBoundary;
 import game.settings.GameSettings;
 import menu.inputData.InitializeGameData;
 
-import java.awt.*;
+import javax.swing.SwingUtilities;
+import java.awt.AWTEvent;
 import java.awt.event.KeyEvent;
+import java.util.Objects;
 import java.util.concurrent.locks.LockSupport;
 
 /**
- * Controller of the game
- * Responsible for controlling frame rate, calling renderer, synchronize local and remote game data,
- * and let the game handle command from players
+ * Controls the game lifecycle and coordinates the game loop,
+ * rendering, world synchronization, and player input.
+ *
+ * The controller runs the simulation on a dedicated game thread
+ * and publishes renderable snapshots to the renderer.
  */
-public class GameController implements GameControllerBoundary{
+public class GameController implements GameControllerBoundary {
 
-    private GameCommandBoundary commandBoundary;
-    private GameSynchronizationBoundary synchronizer;
-    private GameTickBoundary gameTick;
-    private InitializeWorldBoundary worldInitializer;
+    private final GameWorldBoundary world;
 
-    private GameRendererBoundary gameRenderer;
-    private GameSnapshotBoundary gameSnapshot;
-    // game snapshot knows an input data structure that game renderer relies on
+    private final GameRendererBoundary gameRenderer;
 
-    private final InputBuffer localInputListener = new InputBuffer();
+    private final InputBuffer inputListener;
 
+    /** Thread responsible for running the game loop. */
+    private Thread gameThread;
 
-    public GameController(GameCommandBoundary commandBoundary,
-                          GameSynchronizationBoundary synchronizer,
-                          GameTickBoundary gameTick,
-                          GameRendererBoundary gameRenderer,
-                          GameSnapshotBoundary gameSnapshot,
-                          InitializeWorldBoundary worldInitializer) {
-
-        this.commandBoundary = commandBoundary;
-        this.synchronizer = synchronizer;
-        this.gameTick = gameTick;
-        this.gameRenderer = gameRenderer;
-        this.gameSnapshot = gameSnapshot;
-        this.worldInitializer = worldInitializer;
-
-    }
     /**
-     * submit a game snapshot to renderer
-     * for more details about renderer, see GameRendererBoundary
+     * Callback executed on the Swing event dispatch thread
+     * when the game loop terminates.
+     */
+    private final Runnable onGameExit;
+
+    /**
+     * Constructs a controller without a game exit callback.
+     * Construction does not initialize or start the game.
+     */
+    public GameController(GameWorldBoundary world,
+                          GameRendererBoundary gameRenderer,
+                          InputBuffer inputListener) {
+        this(world, gameRenderer, inputListener, () -> {});
+    }
+
+    /**
+     * Constructs a controller with a callback that notifies
+     * the outer application when the game session ends.
+     *
+     * @param world the local game world
+     * @param gameRenderer the renderer receiving world snapshots
+     * @param inputListener the queue containing local input events
+     * @param onGameExit the callback executed when the game loop ends
+     */
+    public GameController(GameWorldBoundary world,
+                          GameRendererBoundary gameRenderer,
+                          InputBuffer inputListener,
+                          Runnable onGameExit) {
+
+        this.world = Objects.requireNonNull(world);
+        this.gameRenderer = Objects.requireNonNull(gameRenderer);
+        this.inputListener = Objects.requireNonNull(inputListener);
+        this.onGameExit = Objects.requireNonNull(onGameExit);
+    }
+
+    /**
+     * Publishes the latest world snapshot to the renderer.
+     *
+     * The renderer maintains an atomic reference to the latest
+     * snapshot and consumes it independently on its rendering thread.
      */
     private void render() {
-        // renderer maintains an atomic reference inside class.
-        // .submitSnapshot method submit the newest snapshot to the renderer
-        gameRenderer.submitSnapshot(gameSnapshot.getSnapshot());
+        gameRenderer.submitSnapshot(world.getSnapshot());
     }
 
+    /**
+     * Passes the fetched remote world state to the local world.
+     */
     private void synchronize() {
-        synchronizer.synchronize(fetchWorldState());
+        world.synchronize(fetchWorldState());
     }
 
+    /**
+     * Placeholder for remote world state retrieval.
+     * Currently returns null.
+     */
     private WorldState fetchWorldState() {
-        //fetch string from server and build a WorldState object
+        // TODO: Fetch and construct the remote WorldState.
         return null;
     }
 
+    /**
+     * Dispatches commands accumulated since the previous iteration.
+     */
     private void handleCommand() {
         handleLocalCommand();
-        handleRemoteCommand();
     }
 
+    /**
+     * Drains local input events in FIFO order and forwards
+     * valid translated commands to the world.
+     */
     private void handleLocalCommand() {
         AWTEvent event;
 
-        while ((event = localInputListener.getInput().poll()) != null) {
-            LocalPlayerCommand command = translateLocalCommand(event);
-            commandBoundary.handleLocalPlayerCommand(command);
+        while ((event = inputListener.getInput().poll()) != null) {
+            CommandType command = translateCommand(event);
+
+            if (command != null) {
+                world.handlePlayerCommand(command);
+            }
         }
     }
 
-    private LocalPlayerCommand translateLocalCommand(AWTEvent event) {
-        if (event instanceof KeyEvent) {
-            KeyEvent keyEvent = (KeyEvent) event;
+    /**
+     * Translates key presses and releases into player commands.
+     * Unsupported events or unmapped keys produce null.
+     */
+    private CommandType translateCommand(AWTEvent event) {
+        if (event instanceof KeyEvent keyEvent) {
 
             String key = KeyEvent.getKeyText(keyEvent.getKeyCode())
                     .toLowerCase();
 
             if (keyEvent.getID() == KeyEvent.KEY_PRESSED) {
-                return new LocalPlayerCommand("+" + key);
+                return PlayerCommand.getCommand("+" + key);
+
             } else if (keyEvent.getID() == KeyEvent.KEY_RELEASED) {
-                return new LocalPlayerCommand("-" + key);
+                return PlayerCommand.getCommand("-" + key);
             }
         }
 
         return null;
     }
 
-    private void handleRemoteCommand() {
-
-    }
-
+    /**
+     * Advances the local world by one simulation tick.
+     */
     private void tick() {
-        gameTick.tick();
+        world.tick();
     }
 
     /**
-     * run the game by having a loop that updates the game 60 fps
+     * Starts the game loop on a dedicated thread.
+     *
+     * Repeated calls while the game thread is running have no effect.
+     * The world must be initialized before this method is called.
+     */
+    @Override
+    public synchronized void start() {
+        if (gameThread != null && gameThread.isAlive()) {
+            return;
+        }
+
+        gameThread = new Thread(this::run, "GameLoop");
+        gameThread.start();
+    }
+
+    /**
+     * Runs the game loop at GameSettings.FPS ticks per second.
+     *
+     * Each iteration publishes the current world snapshot,
+     * synchronizes remote state, processes player commands,
+     * and advances the simulation.
+     *
+     * The loop terminates when the world ends or the game
+     * thread is interrupted. The exit callback is then scheduled
+     * on the Swing event dispatch thread.
+     *
+     * This method blocks the calling thread.
+     * Use start() to launch the game asynchronously.
      */
     @Override
     public void run() {
         long nextFrame = System.nanoTime();
         long remainder = 0;
 
-        final long frameTime = 1_000_000_000L / GameSettings.FPS;
-        final long frameRemainder = 1_000_000_000L % GameSettings.FPS;
+        final long frameTime =
+                1_000_000_000L / GameSettings.FPS;
 
-        while (true) {
+        final long frameRemainder =
+                1_000_000_000L % GameSettings.FPS;
 
-            // the only execution part
-            render();
-            synchronize();
-            handleCommand();
-            tick();
+        try {
+            while (!world.isEnd()
+                    && !Thread.currentThread().isInterrupted()) {
 
+                // Publish the current state before advancing the world.
+                render();
+                synchronize();
+                handleCommand();
+                tick();
 
-            nextFrame += frameTime;
-            remainder += frameRemainder;
+                nextFrame += frameTime;
+                remainder += frameRemainder;
 
-            if (remainder >= GameSettings.FPS) {
-                nextFrame++;
-                remainder -= GameSettings.FPS;
-            }
+                // Carry fractional nanoseconds forward to avoid
+                // integer-division timing drift.
+                if (remainder >= GameSettings.FPS) {
+                    nextFrame++;
+                    remainder -= GameSettings.FPS;
+                }
 
-            long remaining;
+                long remaining;
 
-            while ((remaining = nextFrame - System.nanoTime()) > 0) {
-                LockSupport.parkNanos(remaining);
+                while ((remaining =
+                        nextFrame - System.nanoTime()) > 0) {
 
-                if (Thread.currentThread().isInterrupted()) {
-                    return;
+                    LockSupport.parkNanos(remaining);
+
+                    if (Thread.currentThread().isInterrupted()) {
+                        return;
+                    }
                 }
             }
+        } finally {
+            // Notify the outer application without performing
+            // Swing operations directly on the game thread.
+            SwingUtilities.invokeLater(onGameExit);
         }
     }
 
+    /**
+     * Initializes the local game world using the supplied data.
+     *
+     * Must be called before starting the game loop.
+     * Does not start either the game or rendering thread.
+     */
     @Override
     public void initializeGame(InitializeGameData data) {
-        // initialize the game
-        // calling boundaries
+        world.initialize(data);
     }
 }

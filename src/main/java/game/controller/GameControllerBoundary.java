@@ -1,19 +1,19 @@
+
 package game.controller;
 
 import menu.inputData.InitializeGameData;
 
 /**
- * provides a run method for EDT thread to start the game
+ * Entry point for controlling the game lifecycle.
  */
 public interface GameControllerBoundary {
 
-    /**
-     * run the game
-     */
-    void run();
+    /** Initializes the game world without starting the game loop. */
+    void initializeGame(InitializeGameData data);
 
-    /**
-     * initialize the game with InitializeGameData
-     */
-    void initializeGame (InitializeGameData data);
+    /** Starts the game loop on a dedicated thread. */
+    void start();
+
+    /** Runs the game loop on the calling thread. */
+    void run();
 }

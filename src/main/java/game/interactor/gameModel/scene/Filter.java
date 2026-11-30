@@ -288,4 +288,16 @@ public class Filter extends Scene {
         || Math.abs(a.getBlue() - b.getBlue()) >= TINT_STEP
         || Math.abs(a.getAlpha() - b.getAlpha()) >= TINT_STEP;
   }
+
+  /**
+   * Captures the current sky tint and weather as a screen-fixed layer.
+   */
+  @Override
+  public List<Layer> getRenderableLayers(
+          double cameraX,
+          double cameraY,
+          List<RenderableItem> characters
+  ) {
+    return List.of(layer(cameraX, cameraY, characters));
+  }
 }
