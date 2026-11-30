@@ -148,6 +148,7 @@ public class World implements GameWorldBoundary, Serializable {
         this.seed = data.seed();
         this.end = false;
 
+        initializeMovementCommands();
         loadTexture();
     }
 
