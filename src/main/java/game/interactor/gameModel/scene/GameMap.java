@@ -10,6 +10,8 @@ import game.interactor.gameModel.terrain.render.RippleTiles;
 import game.interactor.gameModel.terrain.render.TerrainChunks;
 import game.interactor.gameModel.terrain.render.TerrainImages;
 import game.interactor.gameModel.terrain.render.TerrainLight;
+import game.interactor.gameModel.terrain.render.TreePainter;
+import game.interactor.gameModel.terrain.render.TreeSprites;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.RenderableData;
 import game.interactor.outputData.RenderableData.RenderableItem;
@@ -26,12 +28,13 @@ import java.util.function.Supplier;
  * light of the time of day and the weather, which comes from {@link Filter#terrainLight}. Its
  * layer is the terrain's chunks, fixed to the world, under everything else.
  */
-public class GameMap extends Scene {
+public class GameMap extends Scene implements StandingProps {
 
   private final Terrain terrain;
   private final Supplier<TerrainLight> light;
   private final TerrainChunks chunks;
   private final RippleTiles ripples;
+  private final TreeSprites trees;
 
   /** The next lightning strike, from the weather; null for a map with no lightning. */
   private final LightningSource lightning;
@@ -86,6 +89,7 @@ public class GameMap extends Scene {
     TerrainImages images = new TerrainImages(textures);
     this.chunks = TerrainChunks.create(terrain, trees, images, viewWidthPx, viewHeightPx);
     this.ripples = new RippleTiles(viewWidthPx, viewHeightPx);
+    this.trees = new TreeSprites(trees, new TreePainter(images), viewWidthPx, viewHeightPx);
     this.lightning = lightning;
     if (lightning == null) {
       this.strikes = null;
@@ -146,6 +150,26 @@ public class GameMap extends Scene {
     items.addAll(painted.subList(water, painted.size()));
     items.addAll(lightningStrike(cameraX, cameraY, seconds));
     return List.of(RenderableData.Layer.inWorld(items));
+  }
+
+  /**
+   * Returns the trees around the camera, to stand among the characters. A tree fades while it
+   * covers a character behind it, and its colour fades with the terrain's under a cloudy sky.
+   */
+  @Override
+  public List<Prop> propsAround(
+      double cameraX, double cameraY, List<RenderableItem> characters) {
+    List<Prop> props = new ArrayList<>();
+    for (TreeSprites.Sprite tree :
+        trees.around(
+            cameraX,
+            cameraY,
+            characters,
+            light.get().saturation(),
+            1.0 / GameSettings.FPS)) {
+      props.add(new Prop(tree.item(), tree.depthY()));
+    }
+    return props;
   }
 
   /**

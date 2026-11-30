@@ -137,9 +137,11 @@ public class World implements GameWorldBoundary, Serializable {
             GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight, filter,
                     GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
             filter.setGround(map.ground());
+            Entities characters = new Entities();
+            characters.standAmong(map);
             this.sceneList = List.of(
                     filter,
-                    new Entities(),
+                    characters,
                     map
             );
             this.player = addPlayer(data.playerId());
