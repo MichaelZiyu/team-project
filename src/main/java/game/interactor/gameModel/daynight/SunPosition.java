@@ -49,6 +49,36 @@ public record SunPosition(double azimuth, double elevation) {
     return new SunPosition(azimuth, MAX_ELEVATION * Math.sin(angle));
   }
 
+  /** How high the sun is when golden hour's glow is fullest, from and to, in radians. */
+  public static final double GOLDEN_LOWEST = Math.toRadians(4);
+
+  public static final double GOLDEN_HIGHEST = Math.toRadians(10);
+
+  /** How high the sun is when golden hour's glow has faded out, in radians. */
+  public static final double GOLDEN_END = Math.toRadians(26);
+
+  /**
+   * Returns how golden the light is: golden hour, when the sun is low, just after sunrise and
+   * before sunset. Nothing while the sun is high or below the horizon; rising once it clears
+   * the horizon, fullest between {@link #GOLDEN_LOWEST} and {@link #GOLDEN_HIGHEST}, and fading
+   * out by {@link #GOLDEN_END}.
+   *
+   * @return from 0 (no golden hour) to 1 (its fullest)
+   */
+  public double goldenHour() {
+    if (elevation <= 0) {
+      return 0;
+    }
+    double rising = smoothstep(0, GOLDEN_LOWEST, elevation);
+    double fading = 1 - smoothstep(GOLDEN_HIGHEST, GOLDEN_END, elevation);
+    return rising * fading;
+  }
+
+  private static double smoothstep(double from, double to, double value) {
+    double t = Math.max(0, Math.min(1, (value - from) / (to - from)));
+    return t * t * (3 - 2 * t);
+  }
+
   /**
    * Returns how strong sunlight is: 0 at night, rising through dawn to 1 in full daylight.
    *
