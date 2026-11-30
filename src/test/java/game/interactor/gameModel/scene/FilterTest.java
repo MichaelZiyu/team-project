@@ -134,4 +134,14 @@ class FilterTest {
     filter.tick(null);
     assertEquals(Weather.SNOW, filter.getWeather());
   }
+
+  @Test
+  void cloudyWeatherGreysTheTerrain() {
+    Filter filter = filter();
+    filter.clock().setTimeOfDay(NOON);
+    assertEquals(1, filter.terrainLight().saturation());
+    filter.setWeather(Weather.CLOUDY);
+    run(filter, 10);
+    assertEquals(Weather.CLOUDY.saturation(), filter.terrainLight().saturation(), 1e-9);
+  }
 }

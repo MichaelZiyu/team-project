@@ -63,6 +63,8 @@ final class ChunkPainter implements ChunkSource {
     int firstY = chunkY * SIZE;
     AreaImage area = paintTerrain(firstX, firstY, SIZE, SIZE, sun);
     BufferedImage waterImage = water.paint(firstX, firstY, SIZE, SIZE);
+    desaturate(area.image(), sun.saturation());
+    desaturate(waterImage, sun.saturation());
     return new ChunkImage(chunkX, chunkY, area.image(), area.bottomPx(), waterImage);
   }
 
@@ -84,6 +86,8 @@ final class ChunkPainter implements ChunkSource {
       int firstX, int firstY, int widthBlocks, int heightBlocks, TerrainLight sun) {
     AreaImage area = paintTerrain(firstX, firstY, widthBlocks, heightBlocks, sun);
     BufferedImage waterImage = water.paint(firstX, firstY, widthBlocks, heightBlocks);
+    desaturate(area.image(), sun.saturation());
+    desaturate(waterImage, sun.saturation());
     if (waterImage != null && sun.faceDarkening() > 0) {
       Graphics2D g = waterImage.createGraphics();
       try {
@@ -102,6 +106,43 @@ final class ChunkPainter implements ChunkSource {
       }
     }
     return new AreaImage(area.image(), area.leftPx(), area.bottomPx(), waterImage);
+  }
+
+  /**
+   * Fades an image's colours toward grey, keeping their brightness: each pixel moves from its
+   * colour toward the grey of the same lightness, by as much as the saturation is below 1.
+   *
+   * @param image the image, changed in place; nothing happens if it is null
+   * @param saturation how much colour to keep, from 0 (grey) to 1 (all of it, no change)
+   */
+  static void desaturate(BufferedImage image, double saturation) {
+    if (image == null || saturation >= 1) {
+      return;
+    }
+    int width = image.getWidth();
+    int height = image.getHeight();
+    int[] row = new int[width];
+    for (int y = 0; y < height; y++) {
+      image.getRGB(0, y, width, 1, row, 0, width);
+      for (int x = 0; x < width; x++) {
+        int argb = row[x];
+        int red = argb >> 16 & 0xFF;
+        int green = argb >> 8 & 0xFF;
+        int blue = argb & 0xFF;
+        // Brightness as the eye sees it: green counts most, blue least.
+        double grey = 0.299 * red + 0.587 * green + 0.114 * blue;
+        row[x] =
+            argb & 0xFF000000
+                | mix(grey, red, saturation) << 16
+                | mix(grey, green, saturation) << 8
+                | mix(grey, blue, saturation);
+      }
+      image.setRGB(0, y, width, 1, row, 0, width);
+    }
+  }
+
+  private static int mix(double grey, int colour, double saturation) {
+    return (int) Math.round(Math.max(0, Math.min(255, grey + (colour - grey) * saturation)));
   }
 
   /** Paints a rectangle of tiles, leaving the water see-through. */

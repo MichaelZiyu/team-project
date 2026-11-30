@@ -202,6 +202,7 @@ public class Filter extends Scene {
             sun.shadowX(Ground.STEP_PX), sun.shadowY(Ground.STEP_PX), daylight, daylight, true, 0,
             0)
         .withGolden(position.goldenHour())
+        .withSaturation(weather.saturation())
         .overcast(cloudCover());
   }
 
