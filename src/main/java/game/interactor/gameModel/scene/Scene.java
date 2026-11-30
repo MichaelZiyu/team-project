@@ -3,14 +3,15 @@ package game.interactor.gameModel.scene;
 import game.interactor.World;
 import game.interactor.outputData.RenderableData;
 
+import java.io.Serializable;
 import java.util.List;
 
 /**
  * A world subsystem responsible for simulation
  * and producing renderable layers.
  */
-public abstract class Scene {
-
+public abstract class Scene implements Serializable {
+    private static final long serialVersionUID = 1L;
     /**
      * Advances this subsystem by one simulation tick.
      */
