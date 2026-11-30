@@ -11,6 +11,7 @@ import game.interactor.inputData.CommandType;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
+import game.settings.GameSettings;
 import menu.inputData.InitializeGameData;
 
 import java.io.Serializable;
@@ -161,10 +162,16 @@ public class World implements GameWorldBoundary, Serializable {
             this.playerRegistry.putAll(world.playerRegistry);
 
         } else {
+            // The map's terrain is lit by the filter's sun and weather, and the weather's rain
+            // and snow land on the map's terrain.
+            Filter filter = new Filter();
+            GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight,
+                    GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
+            filter.setGround(map.ground());
             this.sceneList = List.of(
-                    new Filter(),
+                    filter,
                     new Entities(),
-                    new GameMap()
+                    map
             );
             this.player = addPlayer(data.playerId());
             playerRegistry.put(data.playerId(), player);

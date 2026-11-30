@@ -5,6 +5,8 @@ import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.daynight.DayClock;
 import game.interactor.gameModel.daynight.SkyTint;
 import game.interactor.gameModel.daynight.Sun;
+import game.interactor.gameModel.daynight.SunPosition;
+import game.interactor.gameModel.terrain.render.TerrainLight;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.gameModel.weather.ThunderSound;
 import game.interactor.gameModel.weather.Weather;
@@ -184,6 +186,23 @@ public class Filter extends Scene {
    */
   public Weather getWeather() {
     return currentWeather;
+  }
+
+  /**
+   * Returns how the terrain is lit now: shadows falling away from the sun, longer when it is low;
+   * sunlight and shadows fading through dusk to nothing at night; the edges facing a low sun gilded
+   * at golden hour; and all of it dimmed by the weather's clouds.
+   *
+   * @return the terrain's light
+   */
+  public TerrainLight terrainLight() {
+    SunPosition position = sun.position();
+    double daylight = sun.daylight();
+    return new TerrainLight(
+            sun.shadowX(Ground.STEP_PX), sun.shadowY(Ground.STEP_PX), daylight, daylight, true, 0,
+            0)
+        .withGolden(position.goldenHour())
+        .overcast(cloudCover());
   }
 
   /**
