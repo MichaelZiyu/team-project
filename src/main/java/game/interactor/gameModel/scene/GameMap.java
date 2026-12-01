@@ -5,11 +5,18 @@ import game.interactor.World;
 import game.interactor.gameModel.terrain.OverworldTerrain;
 import game.interactor.gameModel.terrain.Terrain;
 import game.interactor.gameModel.terrain.Trees;
+import game.interactor.gameModel.terrain.render.LightningTerrain;
+import game.interactor.gameModel.terrain.render.RippleTiles;
 import game.interactor.gameModel.terrain.render.TerrainChunks;
 import game.interactor.gameModel.terrain.render.TerrainImages;
 import game.interactor.gameModel.terrain.render.TerrainLight;
+import game.interactor.gameModel.terrain.render.TreePainter;
+import game.interactor.gameModel.terrain.render.TreeSprites;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.RenderableData;
+import game.interactor.outputData.RenderableData.RenderableItem;
+import game.settings.GameSettings;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -21,13 +28,22 @@ import java.util.function.Supplier;
  * light of the time of day and the weather, which comes from {@link Filter#terrainLight}. Its
  * layer is the terrain's chunks, fixed to the world, under everything else.
  */
-public class GameMap extends Scene {
+public class GameMap extends Scene implements StandingProps {
   private static final long serialVersionUID = 1L;
-
 
   private transient Terrain terrain;
   private transient Supplier<TerrainLight> light;
   private transient TerrainChunks chunks;
+  private transient RippleTiles ripples;
+  private transient TreeSprites trees;
+  private transient LightningSource lightning;
+  private transient LightningTerrain strikes;
+
+  /** How long before a strike to prepare its terrain lighting, in seconds. */
+  static final double PREPARE_SECONDS = 2;
+
+  /** Saved elapsed ticks, used to continue the water's ripple timing. */
+  private long ticks;
 
   /**
    * Creates the map of a world.
@@ -39,32 +55,73 @@ public class GameMap extends Scene {
    * @param viewHeightPx the screen height, in pixels
    */
   public GameMap(
-          long seed,
-          LoadTextureBoundary textures,
-          Supplier<TerrainLight> light,
-          int viewWidthPx,
-          int viewHeightPx) {
+    long seed,
+    LoadTextureBoundary textures,
+    Supplier<TerrainLight> light,
+    int viewWidthPx,
+    int viewHeightPx) {
+  this(seed, textures, light, null, viewWidthPx, viewHeightPx);
+}
 
-    initialize(seed, textures, light, viewWidthPx, viewHeightPx);
+public GameMap(
+    long seed,
+    LoadTextureBoundary textures,
+    Supplier<TerrainLight> light,
+    LightningSource lightning,
+    int viewWidthPx,
+    int viewHeightPx) {
+  initialize(seed, textures, light, lightning, viewWidthPx, viewHeightPx);
+}
+
+/** Restores runtime resources for a map without lightning. */
+public void initialize(
+    long seed,
+    LoadTextureBoundary textures,
+    Supplier<TerrainLight> light,
+    int viewWidthPx,
+    int viewHeightPx) {
+  initialize(seed, textures, light, null, viewWidthPx, viewHeightPx);
+}
+
+/**
+ * Rebuilds terrain and rendering resources after construction or loading.
+ * Preserves the saved tick count.
+ */
+public void initialize(
+    long seed,
+    LoadTextureBoundary textures,
+    Supplier<TerrainLight> light,
+    LightningSource lightning,
+    int viewWidthPx,
+    int viewHeightPx) {
+
+  this.terrain = OverworldTerrain.fromSeed(seed);
+  this.light = light;
+  this.lightning = lightning;
+
+  Trees terrainTrees = new Trees(terrain, seed);
+  TerrainImages images = new TerrainImages(textures);
+
+  this.chunks = TerrainChunks.create(
+      terrain, terrainTrees, images, viewWidthPx, viewHeightPx);
+
+  this.ripples = new RippleTiles(viewWidthPx, viewHeightPx);
+
+  this.trees = new TreeSprites(
+      terrainTrees,
+      new TreePainter(images),
+      viewWidthPx,
+      viewHeightPx
+  );
+
+  if (lightning == null) {
+    this.strikes = null;
+  } else {
+    this.strikes = new LightningTerrain(
+        terrain, terrainTrees, images, viewWidthPx, viewHeightPx);
+    lightning.showStrikesOnTerrain();
   }
-
-  public void initialize(
-          long seed,
-          LoadTextureBoundary textures,
-          Supplier<TerrainLight> light,
-          int viewWidthPx,
-          int viewHeightPx) {
-
-    this.terrain = OverworldTerrain.fromSeed(seed);
-    this.light = light;
-    this.chunks = TerrainChunks.create(
-            terrain,
-            new Trees(terrain, seed),
-            new TerrainImages(textures),
-            viewWidthPx,
-            viewHeightPx
-    );
-  }
+}
 
   /**
    * Returns the terrain.
@@ -84,9 +141,14 @@ public class GameMap extends Scene {
     return terrain::heightAt;
   }
 
-  /** The terrain does not change over time; it is painted as it comes into view. */
+  /**
+   * Moves the water's ripples on. The terrain itself does not change over time; it is painted as
+   * it comes into view.
+   */
   @Override
-  public void tick(World world) {}
+  public void tick(World world) {
+    ticks++;
+  }
 
   /**
    * Brings the terrain's chunks up to date around the camera, and returns them as one layer fixed
@@ -101,7 +163,54 @@ public class GameMap extends Scene {
   public List<RenderableData.Layer> getRenderableLayers(
       double cameraX, double cameraY, List<RenderableData.RenderableItem> characters) {
     chunks.update(cameraX, cameraY, light.get());
-    return List.of(RenderableData.Layer.inWorld(chunks.items()));
+    double seconds = ticks / (double) GameSettings.FPS;
+    List<RenderableItem> painted = chunks.items();
+    int water = chunks.waterCount();
+    // The ripples go over the water and under the terrain, which hides them off the water.
+    List<RenderableItem> items = new ArrayList<>(painted.subList(0, water));
+    if (water > 0) {
+      items.addAll(ripples.around(cameraX, cameraY, seconds));
+    }
+    items.addAll(painted.subList(water, painted.size()));
+    items.addAll(lightningStrike(cameraX, cameraY, seconds));
+    return List.of(RenderableData.Layer.inWorld(items));
+  }
+
+  /**
+   * Returns the trees around the camera, to stand among the characters. A tree fades while it
+   * covers a character behind it, and its colour fades with the terrain's under a cloudy sky.
+   */
+  @Override
+  public List<Prop> propsAround(
+      double cameraX, double cameraY, List<RenderableItem> characters) {
+    List<Prop> props = new ArrayList<>();
+    for (TreeSprites.Sprite tree :
+        trees.around(
+            cameraX,
+            cameraY,
+            characters,
+            light.get().saturation(),
+            1.0 / GameSettings.FPS)) {
+      props.add(new Prop(tree.item(), tree.depthY()));
+    }
+    return props;
+  }
+
+  /**
+   * Paints the terrain lit by the next strike ahead of it, holds the strike until that is ready,
+   * and returns it while the strike is at its brightest, to lay over the usual terrain.
+   */
+  private List<RenderableItem> lightningStrike(double cameraX, double cameraY, double seconds) {
+    if (lightning == null) {
+      return List.of();
+    }
+    TerrainLight strike = lightning.upcomingStrike();
+    if (lightning.secondsUntilStrike() < PREPARE_SECONDS) {
+      strikes.prepare(strike, cameraX, cameraY);
+    }
+    lightning.setStrikeReady(strikes.isReadyFor(strike, cameraX, cameraY));
+    strikes.setShowing(lightning.isStrikeBright());
+    return strikes.items(seconds);
   }
 
   @Override

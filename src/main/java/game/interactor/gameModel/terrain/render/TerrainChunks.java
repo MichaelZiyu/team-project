@@ -51,6 +51,9 @@ public final class TerrainChunks {
   /** How much sunlight or shadow must change before the chunks are repainted. */
   static final double REPAINT_STRENGTH = 0.15;
 
+  /** How much the terrain's colour must change before the chunks are repainted for it. */
+  static final double REPAINT_SATURATION = 0.05;
+
   /** How many background threads paint chunks. */
   static final int PAINT_THREADS =
       Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 2));
@@ -83,6 +86,9 @@ public final class TerrainChunks {
   private volatile int targetGeneration;
   private TerrainLight targetSun;
   private List<RenderableItem> items = List.of();
+
+  /** How many of the items, at the start, are water. */
+  private int waterCount;
 
   /**
    * Creates the chunks with a given way of painting and running work; used by tests, which paint
@@ -186,6 +192,7 @@ public final class TerrainChunks {
           drawn.add(shown.water());
         }
       }
+      waterCount = drawn.size();
       for (Shown shown : ordered) {
         drawn.add(shown.terrain());
       }
@@ -200,6 +207,16 @@ public final class TerrainChunks {
    */
   public List<RenderableItem> items() {
     return items;
+  }
+
+  /**
+   * Returns how many of {@link #items}, at the start, are water: anything to go between the water
+   * and the terrain, such as ripples, goes after them.
+   *
+   * @return the number of water images
+   */
+  public int waterCount() {
+    return waterCount;
   }
 
   /**
@@ -277,12 +294,17 @@ public final class TerrainChunks {
    * Returns whether two lights differ enough to be worth repainting for: shadows moved by more
    * than {@link #REPAINT_SHADOW_PX} per level, or a rim's brightness or golden glow changed by more
    * than {@link #REPAINT_RIM_LIGHT}, or sunlight changed by more than {@link #REPAINT_STRENGTH}, or
-   * reached full strength or nothing.
+   * reached full strength or nothing, or the terrain's colour faded by more than {@link
+   * #REPAINT_SATURATION} or came back in full.
    */
   static boolean noticeablyDifferent(TerrainLight now, TerrainLight painted) {
     if (now.softShadows() != painted.softShadows()
         || now.topGlow() != painted.topGlow()
         || now.faceDarkening() != painted.faceDarkening()) {
+      return true;
+    }
+    if (Math.abs(now.saturation() - painted.saturation()) > REPAINT_SATURATION
+        || (now.saturation() == 1) != (painted.saturation() == 1)) {
       return true;
     }
     double moved =

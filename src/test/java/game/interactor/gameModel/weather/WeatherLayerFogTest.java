@@ -104,4 +104,30 @@ class WeatherLayerFogTest {
     assertEquals(corner, image.getRGB(200, 150));
     assertEquals(corner, image.getRGB(399, 299));
   }
+
+  @Test
+  void cloudTakesColourFromTheWorldAsMuchAsSetAndGivesItBack() {
+    WeatherLayer layer = new WeatherLayer(VIEW_WIDTH, VIEW_HEIGHT, 11);
+    layer.setCloudySaturation(0.3);
+    assertEquals(1, layer.saturation(), "full colour before");
+    layer.setWeather(Weather.CLOUDY);
+    layer.update(0.1, 0, 0);
+    assertTrue(layer.saturation() < 1 && layer.saturation() > 0.3, "fading");
+    for (int i = 0; i < 300; i++) {
+      layer.update(1.0 / 60, 0, 0);
+    }
+    assertEquals(0.3, layer.saturation(), 1e-9);
+    layer.setWeather(Weather.RAIN);
+    for (int i = 0; i < 300; i++) {
+      layer.update(1.0 / 60, 0, 0);
+    }
+    assertEquals(1, layer.saturation(), 1e-9, "other weather keeps its colour");
+  }
+
+  @Test
+  void cloudySaturationMustBeBetweenZeroAndOne() {
+    WeatherLayer layer = new WeatherLayer(VIEW_WIDTH, VIEW_HEIGHT, 11);
+    org.junit.jupiter.api.Assertions.assertThrows(
+        IllegalArgumentException.class, () -> layer.setCloudySaturation(1.5));
+  }
 }

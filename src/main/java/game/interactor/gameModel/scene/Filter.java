@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * is and how much daylight there is, and {@link #cloudCover} for how much the weather's clouds dim
  * it, for example to light the terrain.
  */
-public class Filter extends Scene {
+public class Filter extends Scene implements LightningSource {
   private static final long serialVersionUID = 1L;
 
 
@@ -64,6 +64,9 @@ public class Filter extends Scene {
   private final WeatherSound weatherSound = new WeatherSound();
   private final ThunderSound thunder;
   private transient WeatherLayer weather;
+
+  /** Whether the terrain shows lightning strikes itself; see {@link #showStrikesOnTerrain}. */
+  private boolean strikesOnTerrain;
   private Weather currentWeather = Weather.CLEAR;
 
   /** Weather asked for from another thread, applied at the next tick; null if none is waiting. */
@@ -214,6 +217,7 @@ public class Filter extends Scene {
             sun.shadowX(Ground.STEP_PX), sun.shadowY(Ground.STEP_PX), daylight, daylight, true, 0,
             0)
         .withGolden(position.goldenHour())
+        .withSaturation(weather.saturation())
         .overcast(cloudCover());
   }
 
@@ -283,6 +287,7 @@ public class Filter extends Scene {
   private WeatherLayer newWeatherLayer() {
     WeatherLayer layer = new WeatherLayer(viewWidth, viewHeight, seed);
     layer.setLightningListener(thunder::strike);
+    layer.setTerrainLightning(strikesOnTerrain);
     return layer;
   }
 
@@ -318,6 +323,33 @@ public class Filter extends Scene {
         || Math.abs(a.getGreen() - b.getGreen()) >= TINT_STEP
         || Math.abs(a.getBlue() - b.getBlue()) >= TINT_STEP
         || Math.abs(a.getAlpha() - b.getAlpha()) >= TINT_STEP;
+  }
+
+  @Override
+  public void showStrikesOnTerrain() {
+    strikesOnTerrain = true;
+    weather.setTerrainLightning(true);
+  }
+
+  @Override
+  public TerrainLight upcomingStrike() {
+    return TerrainLight.lightningStrike(
+        weather.upcomingStrikeAngle(), weather.upcomingStrikeIntensity());
+  }
+
+  @Override
+  public double secondsUntilStrike() {
+    return weather.secondsUntilStrike();
+  }
+
+  @Override
+  public void setStrikeReady(boolean ready) {
+    weather.setStrikeReady(ready);
+  }
+
+  @Override
+  public boolean isStrikeBright() {
+    return weather.isStrikeBright();
   }
 
   /**

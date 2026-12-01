@@ -32,4 +32,15 @@ public abstract class PhysicsBody implements Serializable {
     public double[] getLocation() {
         return location;
     }
+
+    /**
+     * Moves the body straight to a place, such as where it spawns.
+     *
+     * @param x the middle of its feet, in world pixels
+     * @param y the bottom of its feet, in world pixels
+     */
+    public void setLocation(double x, double y) {
+        location[0] = x;
+        location[1] = y;
+    }
 }

@@ -149,12 +149,23 @@ public class World implements GameWorldBoundary, Serializable {
             // The map's terrain is lit by the filter's sun and weather, and the weather's rain
             // and snow land on the map's terrain.
             Filter filter = new Filter();
-            GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight,
+            GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight, filter,
                     GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
+<<<<<<< feature/port-preview
+            filter.setGround(map.ground());
+            Entities characters = new Entities();
+            characters.standAmong(map);
+            // The caves come first, so they are drawn last, over everything, while the
+            // player is in one.
+            Caves caves = new Caves(map.terrain(), textureLoader, () -> player,
+                    GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
+=======
             filter.initialize(map.ground());
+>>>>>>> MichaelRefactoring
             this.sceneList = List.of(
+                    caves,
                     filter,
-                    new Entities(),
+                    characters,
                     map
             );
             this.player = addPlayer(data.playerId());
@@ -200,9 +211,19 @@ public class World implements GameWorldBoundary, Serializable {
         );
     }
 
+    /** Returns the scene that holds the characters. */
+    private Entities entities() {
+        for (Scene scene : sceneList) {
+            if (scene instanceof Entities entities) {
+                return entities;
+            }
+        }
+        throw new IllegalStateException("The world has no characters.");
+    }
+
     public Player addPlayer(String id) {
         Player player = new Player(id, textureLoader);
-        ((Entities) sceneList.get(1)).addEntity(player);
+        entities().addEntity(player);
         player.loadTexture();
         return player;
     }

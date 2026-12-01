@@ -22,6 +22,8 @@ package game.interactor.gameModel.terrain.render;
  * @param faceDarkening how much terrace faces are darkened, from 0 (not at all) to 1 (black)
  * @param golden how strongly a low sun gilds the edges facing it, at golden hour: from 0 (not at
  *     all) to 1 (a bright orange-yellow); see {@link #edgeGlow}
+ * @param saturation how much colour the terrain keeps, from 0 (grey) to 1 (full colour), as under
+ *     a cloudy sky
  */
 public record TerrainLight(
     double dxPerLevel,
@@ -31,7 +33,8 @@ public record TerrainLight(
     boolean softShadows,
     double topGlow,
     double faceDarkening,
-    double golden) {
+    double golden,
+    double saturation) {
 
   /** The darkest shadows can be, compared with an ordinary sunny day's. */
   public static final double MAX_SHADOW_STRENGTH = 2;
@@ -79,6 +82,7 @@ public record TerrainLight(
    */
   public TerrainLight {
     checkRange("golden", golden, 1);
+    checkRange("saturation", saturation, 1);
     checkRange("sunlight", sunlight, 1);
     checkRange("shadowStrength", shadowStrength, MAX_SHADOW_STRENGTH);
     checkRange("topGlow", topGlow, 1);
@@ -117,7 +121,46 @@ public record TerrainLight(
   public TerrainLight withGolden(double amount) {
     return new TerrainLight(
         dxPerLevel, dyPerLevel, sunlight, shadowStrength, softShadows, topGlow, faceDarkening,
-        amount);
+        amount, saturation);
+  }
+
+  /**
+   * Creates a light in full colour.
+   *
+   * @param dxPerLevel how far east one level throws its shadow, in pixels
+   * @param dyPerLevel how far north one level throws its shadow, in pixels
+   * @param sunlight how strong sunlight is, from 0 to 1
+   * @param shadowStrength how dark shadows are, compared with an ordinary sunny day's
+   * @param softShadows whether shadow edges are soft
+   * @param topGlow how much tile tops are brightened, from 0 to 1
+   * @param faceDarkening how much terrace faces are darkened, from 0 to 1
+   * @param golden how strongly a low sun gilds the edges facing it, from 0 to 1
+   * @throws IllegalArgumentException if a strength or amount is out of range
+   */
+  public TerrainLight(
+      double dxPerLevel,
+      double dyPerLevel,
+      double sunlight,
+      double shadowStrength,
+      boolean softShadows,
+      double topGlow,
+      double faceDarkening,
+      double golden) {
+    this(dxPerLevel, dyPerLevel, sunlight, shadowStrength, softShadows, topGlow, faceDarkening,
+        golden, 1);
+  }
+
+  /**
+   * Returns this light with the terrain's colours faded toward grey, as under a cloudy sky.
+   *
+   * @param amount how much colour the terrain keeps, from 0 (grey) to 1 (full colour)
+   * @return the light, otherwise the same
+   * @throws IllegalArgumentException if {@code amount} is out of range
+   */
+  public TerrainLight withSaturation(double amount) {
+    return new TerrainLight(
+        dxPerLevel, dyPerLevel, sunlight, shadowStrength, softShadows, topGlow, faceDarkening,
+        golden, amount);
   }
 
   /**
@@ -173,7 +216,8 @@ public record TerrainLight(
         softShadows,
         topGlow,
         faceDarkening,
-        golden * through);
+        golden * through,
+        saturation);
   }
 
   /**
