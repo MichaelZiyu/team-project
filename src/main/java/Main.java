@@ -2,6 +2,7 @@ import menu.use_case.settings.Settings;
 import menu.use_case.settings.Settings.FrameSize;
 import file.FileManager;
 import file.LocalSaveStorage;
+import game.data.GameStorage;
 import menu.interface_adapter.browse_saves.BrowseSavesController;
 import menu.interface_adapter.browse_saves.BrowseSavesPresenter;
 import menu.interface_adapter.navigation.NavigationViewModel;
@@ -69,7 +70,7 @@ public class Main {
                 controller::browseSaves,
                 settingMenu::openSettings,
                 window::requestClose);
-        PanelManager panels = new PanelManager(startMenu, settingMenu, saveListModel, saveStorage, navigation);
+        PanelManager panels = new PanelManager(startMenu, settingMenu, saveListModel, new GameStorage(), navigation);
         PanelStateController.setGameExitHandler(() -> navigation.requestScreen(ScreenId.SAVES));
         navigation.addScreenListener(screen -> window.setWindow(panels.panelFor(screen)));
         window.open();

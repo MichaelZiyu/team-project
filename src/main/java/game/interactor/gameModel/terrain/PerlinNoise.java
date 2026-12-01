@@ -1,5 +1,7 @@
 package game.interactor.gameModel.terrain;
 
+import java.io.Serializable;
+
 /**
  * Seeded two-dimensional Perlin noise: a smooth, repeatable pseudo-random field.
  *
@@ -13,7 +15,9 @@ package game.interactor.gameModel.terrain;
  * corner's direction, and the four contributions are blended with a smooth curve. Values are 0
  * exactly at grid corners and vary smoothly in between.
  */
-public final class PerlinNoise {
+public final class PerlinNoise implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   /** Scales raw 2D Perlin output, which lies within about ±0.707, to fill [-1, 1]. */
   private static final double OUTPUT_SCALE = Math.sqrt(2);

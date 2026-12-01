@@ -41,6 +41,7 @@ import java.util.stream.Stream;
  * rather than this factory.
  */
 public class TextureFactory implements LoadTextureBoundary {
+    private static final long serialVersionUID = 1L;
 
     /**
      * Matches a texture filename and captures its frame index

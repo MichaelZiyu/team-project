@@ -29,23 +29,20 @@ import java.util.function.Supplier;
  * layer is the terrain's chunks, fixed to the world, under everything else.
  */
 public class GameMap extends Scene implements StandingProps {
+  private static final long serialVersionUID = 1L;
 
-  private final Terrain terrain;
-  private final Supplier<TerrainLight> light;
-  private final TerrainChunks chunks;
-  private final RippleTiles ripples;
-  private final TreeSprites trees;
+  private transient Terrain terrain;
+  private transient Supplier<TerrainLight> light;
+  private transient TerrainChunks chunks;
+  private transient RippleTiles ripples;
+  private transient TreeSprites trees;
+  private transient LightningSource lightning;
+  private transient LightningTerrain strikes;
 
-  /** The next lightning strike, from the weather; null for a map with no lightning. */
-  private final LightningSource lightning;
-
-  /** The terrain lit by the next strike, painted ahead; null for a map with no lightning. */
-  private final LightningTerrain strikes;
-
-  /** How long before a strike to start painting the terrain lit by it, in seconds. */
+  /** How long before a strike to prepare its terrain lighting, in seconds. */
   static final double PREPARE_SECONDS = 2;
 
-  /** Ticks since the map was made, for timing the water's ripples. */
+  /** Saved elapsed ticks, used to continue the water's ripple timing. */
   private long ticks;
 
   /**
@@ -58,46 +55,73 @@ public class GameMap extends Scene implements StandingProps {
    * @param viewHeightPx the screen height, in pixels
    */
   public GameMap(
-      long seed,
-      LoadTextureBoundary textures,
-      Supplier<TerrainLight> light,
-      int viewWidthPx,
-      int viewHeightPx) {
-    this(seed, textures, light, null, viewWidthPx, viewHeightPx);
-  }
+    long seed,
+    LoadTextureBoundary textures,
+    Supplier<TerrainLight> light,
+    int viewWidthPx,
+    int viewHeightPx) {
+  this(seed, textures, light, null, viewWidthPx, viewHeightPx);
+}
 
-  /**
-   * Creates the map of a world whose terrain lights up in lightning strikes.
-   *
-   * @param seed the world seed; the same seed always makes the same terrain
-   * @param textures loads the terrain's images
-   * @param light how the terrain is lit now, asked each frame
-   * @param lightning the weather's lightning, or null for none
-   * @param viewWidthPx the screen width, in pixels
-   * @param viewHeightPx the screen height, in pixels
-   */
-  public GameMap(
-      long seed,
-      LoadTextureBoundary textures,
-      Supplier<TerrainLight> light,
-      LightningSource lightning,
-      int viewWidthPx,
-      int viewHeightPx) {
-    this.terrain = OverworldTerrain.fromSeed(seed);
-    this.light = light;
-    Trees trees = new Trees(terrain, seed);
-    TerrainImages images = new TerrainImages(textures);
-    this.chunks = TerrainChunks.create(terrain, trees, images, viewWidthPx, viewHeightPx);
-    this.ripples = new RippleTiles(viewWidthPx, viewHeightPx);
-    this.trees = new TreeSprites(trees, new TreePainter(images), viewWidthPx, viewHeightPx);
-    this.lightning = lightning;
-    if (lightning == null) {
-      this.strikes = null;
-    } else {
-      this.strikes = new LightningTerrain(terrain, trees, images, viewWidthPx, viewHeightPx);
-      lightning.showStrikesOnTerrain();
-    }
+public GameMap(
+    long seed,
+    LoadTextureBoundary textures,
+    Supplier<TerrainLight> light,
+    LightningSource lightning,
+    int viewWidthPx,
+    int viewHeightPx) {
+  initialize(seed, textures, light, lightning, viewWidthPx, viewHeightPx);
+}
+
+/** Restores runtime resources for a map without lightning. */
+public void initialize(
+    long seed,
+    LoadTextureBoundary textures,
+    Supplier<TerrainLight> light,
+    int viewWidthPx,
+    int viewHeightPx) {
+  initialize(seed, textures, light, null, viewWidthPx, viewHeightPx);
+}
+
+/**
+ * Rebuilds terrain and rendering resources after construction or loading.
+ * Preserves the saved tick count.
+ */
+public void initialize(
+    long seed,
+    LoadTextureBoundary textures,
+    Supplier<TerrainLight> light,
+    LightningSource lightning,
+    int viewWidthPx,
+    int viewHeightPx) {
+
+  this.terrain = OverworldTerrain.fromSeed(seed);
+  this.light = light;
+  this.lightning = lightning;
+
+  Trees terrainTrees = new Trees(terrain, seed);
+  TerrainImages images = new TerrainImages(textures);
+
+  this.chunks = TerrainChunks.create(
+      terrain, terrainTrees, images, viewWidthPx, viewHeightPx);
+
+  this.ripples = new RippleTiles(viewWidthPx, viewHeightPx);
+
+  this.trees = new TreeSprites(
+      terrainTrees,
+      new TreePainter(images),
+      viewWidthPx,
+      viewHeightPx
+  );
+
+  if (lightning == null) {
+    this.strikes = null;
+  } else {
+    this.strikes = new LightningTerrain(
+        terrain, terrainTrees, images, viewWidthPx, viewHeightPx);
+    lightning.showStrikesOnTerrain();
   }
+}
 
   /**
    * Returns the terrain.
@@ -187,5 +211,10 @@ public class GameMap extends Scene implements StandingProps {
     lightning.setStrikeReady(strikes.isReadyFor(strike, cameraX, cameraY));
     strikes.setShowing(lightning.isStrikeBright());
     return strikes.items(seconds);
+  }
+
+  @Override
+  public void loadTexture() {
+
   }
 }

@@ -11,6 +11,7 @@ import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JPanel;
+import javax.swing.JLabel;
 
 /**
  * Swing view for selecting a saved world.
@@ -21,7 +22,10 @@ import javax.swing.JPanel;
 
 public final class SaveMenuPanel extends JPanel {
     private final JComboBox<Option> saveList = new JComboBox<>();
-    private final JButton loadButton = new JButton("Test Text for load");
+    private final JButton loadButton = new JButton("Load");
+    private final JButton exitButton = new JButton("Back");
+    private final JLabel status = new JLabel(" ");
+    private boolean loading;
 
     public SaveMenuPanel(SaveListViewModel viewModel, Consumer<String> onLoad, Runnable onBack) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -36,12 +40,12 @@ public final class SaveMenuPanel extends JPanel {
             }
         });
 
-        JButton exitButton = new JButton("Exit");
         exitButton.addActionListener(event -> onBack.run());
 
         add(saveList);
         add(loadButton);
         add(exitButton);
+        add(status);
         viewModel.addOptionsListener(this::showSaves);
     }
 
@@ -51,6 +55,22 @@ public final class SaveMenuPanel extends JPanel {
         if (previouslySelected != null && options.contains(previouslySelected)) {
             saveList.setSelectedItem(previouslySelected);
         }
-        loadButton.setEnabled(!options.isEmpty());
+        loadButton.setEnabled(!loading && !options.isEmpty());
+    }
+
+    /** Prevents duplicate loads and leaving the screen during restoration. */
+    public void setLoading(boolean loading) {
+        this.loading = loading;
+        saveList.setEnabled(!loading);
+        loadButton.setEnabled(!loading && saveList.getItemCount() > 0);
+        exitButton.setEnabled(!loading);
+        loadButton.setText(loading ? "Loading..." : "Load");
+        if (loading) {
+            status.setText(" ");
+        }
+    }
+
+    public void showLoadError(String message) {
+        status.setText(message);
     }
 }

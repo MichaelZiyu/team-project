@@ -1,5 +1,7 @@
 package game.interactor.gameModel.weather;
 
+import java.io.Serializable;
+
 /**
  * How heavily and at what angle rain falls.
  *
@@ -9,7 +11,9 @@ package game.interactor.gameModel.weather;
  * @param windEastPx how fast wind carries drops east while they fall, in pixels per second
  * @param windNorthPx how fast wind carries drops north while they fall, in pixels per second
  */
-public record RainStyle(int drops, double fallSpeedPx, double windEastPx, double windNorthPx) {
+public record RainStyle(int drops, double fallSpeedPx, double windEastPx, double windNorthPx) implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   /** No rain: drops still in the air finish falling, and no new ones start. */
   public static final RainStyle NONE = new RainStyle(0, 1400, 0, 0);

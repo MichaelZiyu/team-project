@@ -2,6 +2,8 @@
 package game.controller;
 
 import common.InputBuffer;
+import game.data.GameStorage;
+import game.data.TextureFactory;
 import game.interactor.inputBoundaries.GameWorldBoundary;
 import game.interactor.inputData.CommandType;
 import game.interactor.inputData.PlayerCommand;

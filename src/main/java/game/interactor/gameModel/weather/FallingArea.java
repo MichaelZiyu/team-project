@@ -1,5 +1,7 @@
 package game.interactor.gameModel.weather;
 
+import java.io.Serializable;
+
 import java.util.Random;
 
 /**
@@ -16,7 +18,9 @@ import java.util.Random;
  * the screen as the game draws them; a spot hidden behind a taller tile in front can be found with
  * {@link #hiddenInFront}. Until then the ground is flat.
  */
-final class FallingArea {
+final class FallingArea implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   /**
    * The highest anything can be, in pixels: almost at the camera. Things start lower than this,

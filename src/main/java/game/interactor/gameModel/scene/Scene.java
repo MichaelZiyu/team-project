@@ -31,4 +31,6 @@ public abstract class Scene implements Serializable {
             double cameraY,
             List<RenderableData.RenderableItem> characters
     );
+
+    public abstract void loadTexture();
 }

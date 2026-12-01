@@ -6,7 +6,7 @@ package game.interactor.gameModel.weather;
  * then the ground is {@link #FLAT}.
  */
 @FunctionalInterface
-public interface Ground {
+public interface Ground extends java.io.Serializable {
 
   /** Ground that is level everywhere, at height 0. */
   Ground FLAT = (blockX, blockY) -> 0;
