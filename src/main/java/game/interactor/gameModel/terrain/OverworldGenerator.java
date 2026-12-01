@@ -1,5 +1,7 @@
 package game.interactor.gameModel.terrain;
 
+import java.io.Serializable;
+
 /**
  * Generates the top-down overworld: terraced hills, water and biomes, all from one seed.
  *
@@ -12,7 +14,9 @@ package game.interactor.gameModel.terrain;
  * <p>Every value depends only on the seed and the block's world position, never on which chunk
  * is being generated, so neighbouring chunks always line up seamlessly.
  */
-public final class OverworldGenerator implements ChunkGenerator {
+public final class OverworldGenerator implements ChunkGenerator, Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   private static final int SIZE = TerrainCoordinates.CHUNK_SIZE;
 

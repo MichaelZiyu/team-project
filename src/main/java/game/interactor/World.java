@@ -60,8 +60,8 @@ public class World implements GameWorldBoundary, Serializable {
      */
     private transient Map<PlayerCommand.MovementCommandType, Runnable> movementCommands;
 
-    private transient GamePersistenceBoundary gameLoader;
-    private transient LoadTextureBoundary textureLoader;
+    private GamePersistenceBoundary gameLoader;
+    private LoadTextureBoundary textureLoader;
 
     public World(GamePersistenceBoundary gameLoader,
                  LoadTextureBoundary textureLoader) {
@@ -126,17 +126,32 @@ public class World implements GameWorldBoundary, Serializable {
 
             this.player = world.player;
             this.sceneList = world.sceneList;
+            this.seed = world.seed;
 
             this.playerRegistry.clear();
             this.playerRegistry.putAll(world.playerRegistry);
 
+            Filter filter = (Filter) sceneList.get(0);
+            GameMap map = (GameMap) sceneList.get(2);
+
+            map.initialize(
+                    seed,
+                    textureLoader,
+                    filter::terrainLight,
+                    GameSettings.FRAME_WIDTH,
+                    GameSettings.FRAME_HEIGHT
+            );
+
+            filter.initialize(map.ground());
+
         } else {
+            this.seed = data.seed();
             // The map's terrain is lit by the filter's sun and weather, and the weather's rain
             // and snow land on the map's terrain.
             Filter filter = new Filter();
             GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight,
                     GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
-            filter.setGround(map.ground());
+            filter.initialize(map.ground());
             this.sceneList = List.of(
                     filter,
                     new Entities(),
@@ -145,7 +160,6 @@ public class World implements GameWorldBoundary, Serializable {
             this.player = addPlayer(data.playerId());
             playerRegistry.put(data.playerId(), player);
         }
-        this.seed = data.seed();
         this.end = false;
 
         initializeMovementCommands();
@@ -194,7 +208,11 @@ public class World implements GameWorldBoundary, Serializable {
     }
 
     private void loadTexture() {
-        player.loadTexture();
+        Entities entities = (Entities) sceneList.get(1);
+        entities.setTextureLoader(textureLoader);
+        for (Scene scene : sceneList) {
+            scene.loadTexture();
+        }
     }
 
     /**
@@ -245,6 +263,15 @@ public class World implements GameWorldBoundary, Serializable {
     @Override
     public boolean isEnd() {
         return end;
+    }
+
+    @Override
+    public void setTextureLoader(LoadTextureBoundary loader) {
+        this.textureLoader = loader;
+    }
+    @Override
+    public void setGameLoader(GamePersistenceBoundary loader) {
+        this.gameLoader = loader;
     }
 }
 

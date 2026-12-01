@@ -1,5 +1,7 @@
 package game.interactor.gameModel.weather;
 
+import java.io.Serializable;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -23,7 +25,9 @@ import java.util.Random;
  *
  * <p>This class only simulates; {@link WeatherLayer} draws it.
  */
-public final class RainField {
+public final class RainField implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   /**
    * The highest a drop can be, in pixels: almost at the camera. Drops start lower than this, just
@@ -81,7 +85,9 @@ public final class RainField {
   }
 
   /** One raindrop: the ground spot it is over, in world pixels, and its height. */
-  private static final class Drop {
+  private static final class Drop implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private double groundX;
     private double groundY;
     private double height;
@@ -91,7 +97,9 @@ public final class RainField {
    * Where a drop landed, in world pixels; how far up the screen the tile top it landed on is
    * lifted, in pixels; and how long ago.
    */
-  private static final class Splash {
+  private static final class Splash implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private final double groundX;
     private final double groundY;
     private final int liftPx;

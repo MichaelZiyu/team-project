@@ -1,5 +1,7 @@
 package game.interactor.gameModel.weather;
 
+import java.io.Serializable;
+
 /**
  * How heavily and how fast snow falls, and how the wind drives it.
  *
@@ -12,7 +14,9 @@ package game.interactor.gameModel.weather;
  * @param swayPx how far flakes sway from side to side as they fall, in pixels
  */
 public record SnowStyle(
-    int flakes, double fallSpeedPx, double windEastPx, double windNorthPx, double swayPx) {
+    int flakes, double fallSpeedPx, double windEastPx, double windNorthPx, double swayPx) implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   /** No snow: flakes still in the air finish falling, and no new ones start. */
   public static final SnowStyle NONE = new SnowStyle(0, 110, 0, 0, 0);

@@ -1,5 +1,6 @@
 package game.interactor.gameModel.scene;
 
+import game.data.LoadTextureBoundary;
 import game.interactor.World;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.Entity;
@@ -16,6 +17,8 @@ import java.util.Set;
  * Manages the simulation and rendering of registered entities.
  */
 public class Entities extends Scene {
+    private static final long serialVersionUID = 1L;
+
 
     private final Set<Entity> entities = new HashSet<>();
 
@@ -73,5 +76,18 @@ public class Entities extends Scene {
      */
     public void addEntity(Entity entity) {
         entities.add(entity);
+    }
+
+    @Override
+    public void loadTexture() {
+        for (Entity entity : entities) {
+            entity.loadTexture();
+        }
+    }
+
+    public void setTextureLoader(LoadTextureBoundary loader) {
+        for (Entity entity : entities) {
+            entity.setTextureLoader(loader);
+        }
     }
 }

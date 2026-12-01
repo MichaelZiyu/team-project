@@ -1,5 +1,7 @@
 package game.interactor.gameModel.terrain;
 
+import java.io.Serializable;
+
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +13,9 @@ import java.util.Map;
  * memory; older ones are dropped and simply regenerated if needed again, which gives an equal
  * chunk because generation is deterministic.
  */
-public final class OverworldTerrain implements Terrain {
+public final class OverworldTerrain implements Terrain, Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   /** How many chunks to keep in memory; far more than fit on screen at once. */
   static final int DEFAULT_CACHE_CHUNKS = 256;
@@ -57,6 +61,8 @@ public final class OverworldTerrain implements Terrain {
     // Access order (the "true") keeps the least recently used chunk first, so it is evicted.
     this.cache =
         new LinkedHashMap<>(cacheChunks, CACHE_LOAD_FACTOR, true) {
+          private static final long serialVersionUID = 1L;
+
           @Override
           protected boolean removeEldestEntry(Map.Entry<Long, Chunk> eldest) {
             return size() > cacheChunks;

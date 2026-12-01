@@ -22,10 +22,12 @@ import java.util.function.Supplier;
  * layer is the terrain's chunks, fixed to the world, under everything else.
  */
 public class GameMap extends Scene {
+  private static final long serialVersionUID = 1L;
 
-  private final Terrain terrain;
-  private final Supplier<TerrainLight> light;
-  private final TerrainChunks chunks;
+
+  private transient Terrain terrain;
+  private transient Supplier<TerrainLight> light;
+  private transient TerrainChunks chunks;
 
   /**
    * Creates the map of a world.
@@ -37,17 +39,31 @@ public class GameMap extends Scene {
    * @param viewHeightPx the screen height, in pixels
    */
   public GameMap(
-      long seed,
-      LoadTextureBoundary textures,
-      Supplier<TerrainLight> light,
-      int viewWidthPx,
-      int viewHeightPx) {
+          long seed,
+          LoadTextureBoundary textures,
+          Supplier<TerrainLight> light,
+          int viewWidthPx,
+          int viewHeightPx) {
+
+    initialize(seed, textures, light, viewWidthPx, viewHeightPx);
+  }
+
+  public void initialize(
+          long seed,
+          LoadTextureBoundary textures,
+          Supplier<TerrainLight> light,
+          int viewWidthPx,
+          int viewHeightPx) {
+
     this.terrain = OverworldTerrain.fromSeed(seed);
     this.light = light;
-    this.chunks =
-        TerrainChunks.create(
-            terrain, new Trees(terrain, seed), new TerrainImages(textures), viewWidthPx,
-            viewHeightPx);
+    this.chunks = TerrainChunks.create(
+            terrain,
+            new Trees(terrain, seed),
+            new TerrainImages(textures),
+            viewWidthPx,
+            viewHeightPx
+    );
   }
 
   /**
@@ -86,5 +102,10 @@ public class GameMap extends Scene {
       double cameraX, double cameraY, List<RenderableData.RenderableItem> characters) {
     chunks.update(cameraX, cameraY, light.get());
     return List.of(RenderableData.Layer.inWorld(chunks.items()));
+  }
+
+  @Override
+  public void loadTexture() {
+
   }
 }

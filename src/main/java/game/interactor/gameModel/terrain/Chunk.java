@@ -1,5 +1,7 @@
 package game.interactor.gameModel.terrain;
 
+import java.io.Serializable;
+
 import java.util.Arrays;
 import java.util.Objects;
 
@@ -11,7 +13,9 @@ import java.util.Objects;
  * CHUNK_SIZE - 1}; local {@code (0, 0)} is the chunk's lower-left corner. Create chunks with a
  * {@link Builder}.
  */
-public final class Chunk {
+public final class Chunk implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   private static final int SIZE = TerrainCoordinates.CHUNK_SIZE;
 

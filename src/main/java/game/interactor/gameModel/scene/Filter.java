@@ -40,6 +40,8 @@ import java.util.concurrent.atomic.AtomicReference;
  * it, for example to light the terrain.
  */
 public class Filter extends Scene {
+  private static final long serialVersionUID = 1L;
+
 
   /** How long a whole day lasts, in seconds of play. */
   public static final double DAY_SECONDS = 600;
@@ -61,18 +63,18 @@ public class Filter extends Scene {
   private final long seed;
   private final WeatherSound weatherSound = new WeatherSound();
   private final ThunderSound thunder;
-  private WeatherLayer weather;
+  private transient WeatherLayer weather;
   private Weather currentWeather = Weather.CLEAR;
 
   /** Weather asked for from another thread, applied at the next tick; null if none is waiting. */
   private final AtomicReference<Weather> requestedWeather = new AtomicReference<>();
-  private Ground ground = Ground.FLAT;
+  private transient Ground ground = Ground.FLAT;
   private int viewWidth = DEFAULT_VIEW_WIDTH;
   private int viewHeight = DEFAULT_VIEW_HEIGHT;
   private double cameraX;
   private double cameraY;
   private Color tintColour;
-  private Texture tintTexture;
+  private transient Texture tintTexture;
 
   /** Creates the filter at the start of a day's morning, in clear weather. */
   public Filter() {
@@ -109,6 +111,16 @@ public class Filter extends Scene {
     weather.update(seconds, cameraX, cameraY);
     weatherSound.update(seconds);
     thunder.update(seconds);
+  }
+
+  public void initialize(Ground ground) {
+    this.weather = newWeatherLayer();
+    this.weather.setWeather(currentWeather);
+    this.weather.setSunlight(sun.daylight());
+    setGround(ground);
+
+    this.tintColour = null;
+    this.tintTexture = null;
   }
 
   /**
@@ -319,4 +331,7 @@ public class Filter extends Scene {
   ) {
     return List.of(layer(cameraX, cameraY, characters));
   }
+
+  @Override
+  public void loadTexture() {}
 }

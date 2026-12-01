@@ -1,5 +1,7 @@
 package game.interactor.gameModel.weather;
 
+import java.io.Serializable;
+
 import game.interactor.outputData.RenderableData;
 import game.interactor.outputData.RenderableData.SoundEvent;
 import java.util.ArrayList;
@@ -23,7 +25,9 @@ import java.util.Random;
  * for {@link RenderableData#SOUND_EVENT_SECONDS} so the renderer cannot miss it, and the game's
  * audio plays it once.
  */
-public final class ThunderSound {
+public final class ThunderSound implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   /** The thunder sounds, named by their files under the sound folder; each starts at its clap. */
   static final List<String> SOUNDS = List.of("weather/thunder-close", "weather/thunder-rumble");
@@ -32,7 +36,9 @@ public final class ThunderSound {
   static final double MAX_DELAY_SECONDS = 4;
 
   /** A thunderclap on its way, or one heard and kept for a moment as a sound event. */
-  private static final class Clap {
+  private static final class Clap implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private double seconds;
     private final String sound;
     private SoundEvent event;

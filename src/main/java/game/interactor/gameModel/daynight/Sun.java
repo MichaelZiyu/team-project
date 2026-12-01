@@ -1,5 +1,7 @@
 package game.interactor.gameModel.daynight;
 
+import java.io.Serializable;
+
 import java.util.Objects;
 
 /**
@@ -13,7 +15,9 @@ import java.util.Objects;
  * #shadowY}, passing its height, and draw it as dark as {@link #daylight} says: full in daylight,
  * fading at dawn and dusk, gone at night.
  */
-public final class Sun {
+public final class Sun implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   private final DayClock clock;
 

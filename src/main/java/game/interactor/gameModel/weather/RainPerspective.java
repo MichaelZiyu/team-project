@@ -1,5 +1,7 @@
 package game.interactor.gameModel.weather;
 
+import java.io.Serializable;
+
 /**
  * Where something above the ground appears on screen, for a camera looking down at the world.
  *
@@ -17,7 +19,9 @@ package game.interactor.gameModel.weather;
  * lands further from the centre. In effect the perspective is weaker across, and a little weaker
  * up and down; with no oval it is the same in both directions.
  */
-public final class RainPerspective {
+public final class RainPerspective implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   /**
    * How far below the centre of the screen the vanishing point is by default, as a share of the

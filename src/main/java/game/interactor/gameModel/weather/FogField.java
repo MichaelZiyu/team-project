@@ -1,5 +1,7 @@
 package game.interactor.gameModel.weather;
 
+import java.io.Serializable;
+
 import game.interactor.gameModel.terrain.PerlinNoise;
 
 /**
@@ -15,7 +17,9 @@ import game.interactor.gameModel.terrain.PerlinNoise;
  * <p>Thickness belongs to the world, not the screen: a bank stays where it is as the player walks
  * through it, only moving with the wind.
  */
-final class FogField {
+final class FogField implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   /** How wide the large fog banks are, roughly, in pixels. */
   static final double BANK_WIDTH_PX = 560;
