@@ -151,17 +151,19 @@ public class World implements GameWorldBoundary, Serializable {
             Filter filter = new Filter();
             GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight, filter,
                     GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
-<<<<<<< feature/port-preview
-            filter.setGround(map.ground());
+            filter.initialize(map.ground());
+
             Entities characters = new Entities();
             characters.standAmong(map);
-            // The caves come first, so they are drawn last, over everything, while the
-            // player is in one.
-            Caves caves = new Caves(map.terrain(), textureLoader, () -> player,
-                    GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
-=======
-            filter.initialize(map.ground());
->>>>>>> MichaelRefactoring
+
+            // Caves are drawn last, over the other scenes.
+            Caves caves = new Caves(
+                    map.terrain(),
+                    textureLoader,
+                    () -> player,
+                    GameSettings.FRAME_WIDTH,
+                    GameSettings.FRAME_HEIGHT
+            );
             this.sceneList = List.of(
                     caves,
                     filter,

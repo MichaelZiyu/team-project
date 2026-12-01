@@ -121,6 +121,9 @@ public class Caves extends Scene {
     stand(body);
   }
 
+  @Override
+  public void loadTexture(){}
+
   /** Takes the player down into the cave below an entrance, onto its spawn ledge. */
   private void enter(CaveEntrance entrance, Entity body) {
     SideCave cave = SideCave.below(entrance);
