@@ -3,6 +3,8 @@ package game.interactor.gameModel.entityStates;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Texture;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.Serializable;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -65,6 +67,9 @@ public class EntityStateMachine implements Serializable {
      */
     private boolean running = false;
 
+    private MotionState currentMotionState = MotionState.REST;
+    private Animation currentAnimation = Animation.REST;
+
     /**
      * Runtime dependency used to load animation resources.
      */
@@ -117,7 +122,7 @@ public class EntityStateMachine implements Serializable {
         }
 
         this.textures = loadedTextures;
-        this.currentTexture = textures.get(resolveAnimation());
+        this.currentTexture = textures.get(currentAnimation);
         this.currentTexture.reset();
     }
 
@@ -137,14 +142,30 @@ public class EntityStateMachine implements Serializable {
         }
     }
 
+    /** Updates behavior immediately when a movement or running request changes. */
+    private void updateMotionState() {
+        if (horizontalState.isResting() && verticalState.isResting()) {
+            currentMotionState = MotionState.REST;
+        } else if (running) {
+            currentMotionState = MotionState.RUNNING;
+        } else {
+            currentMotionState = MotionState.WALKING;
+        }
+        currentAnimation = resolveAnimation();
+    }
+
     /**
-     * Selects the animation corresponding to the current movement.
+     * Selects the animation when the motion state changes.
      *
      * During diagonal movement, the most recently requested axis
      * takes priority. If that axis is resting, the other axis
      * determines the animation.
      */
     private Animation resolveAnimation() {
+        if (currentMotionState == MotionState.REST) {
+            return Animation.REST;
+        }
+
         int horizontal = horizontalState.getDirection();
         int vertical = verticalState.getDirection();
 
@@ -164,7 +185,7 @@ public class EntityStateMachine implements Serializable {
      * the current animation by one tick.
      */
     private void updateTexture() {
-        Texture nextTexture = textures.get(resolveAnimation());
+        Texture nextTexture = textures.get(currentAnimation);
 
         if (currentTexture != nextTexture) {
             currentTexture = nextTexture;
@@ -187,10 +208,6 @@ public class EntityStateMachine implements Serializable {
         return currentTexture;
     }
 
-    public void setState(String state) {
-
-    }
-
     /**
      * Returns the effective horizontal movement direction.
      */
@@ -209,8 +226,12 @@ public class EntityStateMachine implements Serializable {
      * Checks whether the entity has no requested movement.
      */
     public boolean isResting() {
-        return horizontalState.isResting()
-                && verticalState.isResting();
+        return currentMotionState == MotionState.REST;
+    }
+
+    /** Returns the current behavior, including before textures are loaded or tick is called. */
+    public MotionState getCurrentMotionState() {
+        return currentMotionState;
     }
 
     /**
@@ -223,45 +244,55 @@ public class EntityStateMachine implements Serializable {
     public void startMovingForward() {
         verticalState.startMovingForward();
         horizontalPriority = false;
+        updateMotionState();
     }
 
     public void stopMovingForward() {
         verticalState.stopMovingForward();
+        updateMotionState();
     }
 
     public void startMovingBackward() {
         verticalState.startMovingBackward();
         horizontalPriority = false;
+        updateMotionState();
     }
 
     public void stopMovingBackward() {
         verticalState.stopMovingBackward();
+        updateMotionState();
     }
 
     public void startMovingLeft() {
         horizontalState.startMovingLeft();
         horizontalPriority = true;
+        updateMotionState();
     }
 
     public void stopMovingLeft() {
         horizontalState.stopMovingLeft();
+        updateMotionState();
     }
 
     public void startMovingRight() {
         horizontalState.startMovingRight();
         horizontalPriority = true;
+        updateMotionState();
     }
 
     public void stopMovingRight() {
         horizontalState.stopMovingRight();
+        updateMotionState();
     }
 
     public void startRunning() {
         running = true;
+        updateMotionState();
     }
 
     public void stopRunning() {
         running = false;
+        updateMotionState();
     }
 
     /**
@@ -272,5 +303,24 @@ public class EntityStateMachine implements Serializable {
         verticalState.reset();
         horizontalPriority = false;
         running = false;
+        updateMotionState();
+    }
+
+    public void addStatusState(StatusState state) {
+        statusStateSet.add(Objects.requireNonNull(state));
+    }
+
+    public void removeStatusState(StatusState state) {
+        statusStateSet.remove(state);
+    }
+
+    public boolean hasStatusState(StatusState state) {
+        return statusStateSet.contains(state);
+    }
+
+    /** Rebuilds behavior for saves written before motion states were stored explicitly. */
+    private void readObject(ObjectInputStream input) throws IOException, ClassNotFoundException {
+        input.defaultReadObject();
+        updateMotionState();
     }
 }
