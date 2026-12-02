@@ -328,7 +328,10 @@ public class Filter extends Scene implements LightningSource {
   @Override
   public void showStrikesOnTerrain() {
     strikesOnTerrain = true;
-    weather.setTerrainLightning(true);
+    // A loaded filter has no weather layer until it is initialized, which applies this too.
+    if (weather != null) {
+      weather.setTerrainLightning(true);
+    }
   }
 
   @Override
