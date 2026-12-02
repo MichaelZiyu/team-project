@@ -112,6 +112,13 @@ public final class GameRenderer implements GameRendererBoundary {
     thread.start();
   }
 
+  /** Ends this session's rendering thread, including when it is paused. */
+  public synchronized void stop() {
+    if (thread != null) {
+      thread.interrupt();
+    }
+  }
+
   /** Stops drawing until {@link #resume} is called; the last frame drawn stays on the screen. */
   public void pause() {
     synchronized (pauseLock) {
@@ -142,17 +149,25 @@ public final class GameRenderer implements GameRendererBoundary {
   private void run() {
     long frameNanos = NANOS_PER_SECOND / GameSettings.FPS;
     long nextFrame = System.nanoTime();
-    while (!Thread.currentThread().isInterrupted()) {
-      if (waitWhilePaused()) {
-        // Start timing afresh, rather than rushing to catch up the frames missed while paused.
-        nextFrame = System.nanoTime();
+    try {
+      while (!Thread.currentThread().isInterrupted()) {
+        if (waitWhilePaused()) {
+          // Start timing afresh, rather than rushing to catch up the frames missed while paused.
+          nextFrame = System.nanoTime();
+        }
+        if (Thread.currentThread().isInterrupted()) {
+          break;
+        }
+        renderFrame();
+        nextFrame += frameNanos;
+        long remaining;
+        while (!Thread.currentThread().isInterrupted()
+            && (remaining = nextFrame - System.nanoTime()) > 0) {
+          LockSupport.parkNanos(remaining);
+        }
       }
-      renderFrame();
-      nextFrame += frameNanos;
-      long remaining;
-      while ((remaining = nextFrame - System.nanoTime()) > 0) {
-        LockSupport.parkNanos(remaining);
-      }
+    } finally {
+      playQuietly(List.of(), List.of());
     }
   }
 

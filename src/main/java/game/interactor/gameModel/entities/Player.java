@@ -4,7 +4,9 @@ import game.data.LoadTextureBoundary;
 import game.settings.GameSettings;
 
 /** Player entity whose texture-loading hook is currently unimplemented. */
-public class Player extends Entity implements PlayerActions{
+public class Player extends Entity implements PlayerActions {
+    private static final long serialVersionUID = 1L;
+
 
     public Player(String id, LoadTextureBoundary textureLoader) {
         super(new EntityStats(

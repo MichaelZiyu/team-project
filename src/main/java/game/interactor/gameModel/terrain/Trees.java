@@ -1,5 +1,7 @@
 package game.interactor.gameModel.terrain;
 
+import java.io.Serializable;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +21,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Everything comes from the seed and the position, so the same trees always grow in the same
  * places. Safe to use from several threads at once.
  */
-public final class Trees {
+public final class Trees implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   /** How many blocks across each cell is; each has at most one tree. */
   static final int CELL_BLOCKS = 7;

@@ -1,5 +1,7 @@
 package game.interactor.gameModel.weather;
 
+import java.io.Serializable;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -22,7 +24,9 @@ import java.util.Random;
  * painting the terrain lit by the strike) can start early. A flash that is due can be held back
  * with {@link #setReady} until that is done.
  */
-public final class LightningFlash {
+public final class LightningFlash implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   /** How likely a flash is to have 1, 2, 3, 4 or 5 strokes. */
   static final double[] STROKE_COUNT_CHANCES = {0.15, 0.25, 0.25, 0.20, 0.15};
@@ -97,7 +101,9 @@ public final class LightningFlash {
    *     if there is none
    * @param glowSeconds how long the continuing current lasts before fading, in seconds
    */
-  record Stroke(double start, double amplitude, double decay, double glow, double glowSeconds) {
+  record Stroke(double start, double amplitude, double decay, double glow, double glowSeconds) implements Serializable {
+    private static final long serialVersionUID = 1L;
+
 
     /**
      * Returns this stroke's brightness at a time after the flash begins: 0 before it strikes and
@@ -128,7 +134,9 @@ public final class LightningFlash {
   }
 
   /** A planned flash: where it comes from, how strong it is overall, and its strokes. */
-  private record Flash(double angle, double intensity, List<Stroke> strokes) {
+  private record Flash(double angle, double intensity, List<Stroke> strokes) implements Serializable {
+    private static final long serialVersionUID = 1L;
+
 
     double brightnessAt(double time) {
       double brightest = 0;

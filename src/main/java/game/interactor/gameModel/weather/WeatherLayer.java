@@ -186,6 +186,12 @@ public final class WeatherLayer {
   private Color tintTarget = RAIN_TINT;
   private double tintTargetAmount;
   private double fogAmount;
+
+  /** How much colour cloudy weather takes from the world, as set: 0.75 keeps three quarters. */
+  private double cloudySaturation = Weather.CLOUDY.saturation();
+
+  /** How much colour the weather takes from the world right now, fading in and out. */
+  private double colourLoss;
   private double fogTargetAmount;
   private List<RenderableItem> splashBlockers = List.of();
   private LightningListener lightningListener = intensity -> {};
@@ -482,6 +488,38 @@ public final class WeatherLayer {
   }
 
   /**
+   * Returns how much colour the world keeps right now: less in cloudy weather (as much as {@link
+   * #setCloudySaturation} says), fading in and out with it; full colour in any other weather.
+   *
+   * @return from 0 (grey) to 1 (full colour)
+   */
+  public double saturation() {
+    return 1 - colourLoss;
+  }
+
+  /**
+   * Sets how much colour the world keeps in cloudy weather. The change is gradual.
+   *
+   * @param saturation from 0 (grey) to 1 (full colour)
+   * @throws IllegalArgumentException if {@code saturation} is out of range
+   */
+  public void setCloudySaturation(double saturation) {
+    if (!(saturation >= 0 && saturation <= 1)) {
+      throw new IllegalArgumentException("saturation must be in [0, 1]: " + saturation);
+    }
+    this.cloudySaturation = saturation;
+  }
+
+  /**
+   * Returns how much colour the world keeps in cloudy weather, as set.
+   *
+   * @return from 0 (grey) to 1 (full colour)
+   */
+  public double getCloudySaturation() {
+    return cloudySaturation;
+  }
+
+  /**
    * Moves the weather forward in time, around the camera: rain and snow fall, lightning comes and
    * goes, and the sky's darkening fades in or out. Nothing is painted; see {@link #paintFrame}.
    *
@@ -501,6 +539,8 @@ public final class WeatherLayer {
     }
     double step = TINT_FADE_PER_SECOND * seconds;
     tintAmount += Math.max(-step, Math.min(step, tintTargetAmount - tintAmount));
+    double lossTarget = weather == Weather.CLOUDY ? 1 - cloudySaturation : 0;
+    colourLoss += Math.max(-step, Math.min(step, lossTarget - colourLoss));
     double fogStep = FOG_FADE_PER_SECOND * seconds;
     fogAmount += Math.max(-fogStep, Math.min(fogStep, fogTargetAmount - fogAmount));
   }

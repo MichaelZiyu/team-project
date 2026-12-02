@@ -130,7 +130,8 @@ public record RenderableData(
    * @param name the sound, named by its file under the sound folder without the ending
    * @param volume how loud, from 0 (silent) to 1 (full)
    */
-  public record SoundEvent(long number, String name, double volume) {
+  public record SoundEvent(long number, String name, double volume) implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
 
     /**
      * Creates a sound event.

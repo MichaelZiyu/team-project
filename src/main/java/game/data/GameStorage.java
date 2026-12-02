@@ -13,6 +13,7 @@ import java.nio.file.Path;
  * with the .dat extension.
  */
 public class GameStorage implements GamePersistenceBoundary {
+    private static final long serialVersionUID = 1L;
 
     private static final Path SAVE_DIRECTORY =
             Path.of("src", "main", "resources", "saves");

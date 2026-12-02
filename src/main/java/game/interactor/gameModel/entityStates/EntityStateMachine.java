@@ -187,6 +187,10 @@ public class EntityStateMachine implements Serializable {
         return currentTexture;
     }
 
+    public void setState(String state) {
+
+    }
+
     /**
      * Returns the effective horizontal movement direction.
      */

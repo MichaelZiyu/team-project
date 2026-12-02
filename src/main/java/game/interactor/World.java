@@ -60,8 +60,8 @@ public class World implements GameWorldBoundary, Serializable {
      */
     private transient Map<PlayerCommand.MovementCommandType, Runnable> movementCommands;
 
-    private transient GamePersistenceBoundary gameLoader;
-    private transient LoadTextureBoundary textureLoader;
+    private GamePersistenceBoundary gameLoader;
+    private LoadTextureBoundary textureLoader;
 
     public World(GamePersistenceBoundary gameLoader,
                  LoadTextureBoundary textureLoader) {
@@ -126,26 +126,63 @@ public class World implements GameWorldBoundary, Serializable {
 
             this.player = world.player;
             this.sceneList = world.sceneList;
+            this.seed = world.seed;
 
             this.playerRegistry.clear();
             this.playerRegistry.putAll(world.playerRegistry);
 
+            Filter filter = sceneList.stream().filter(Filter.class::isInstance)
+                    .map(Filter.class::cast).findFirst().orElseThrow();
+            GameMap map = sceneList.stream().filter(GameMap.class::isInstance)
+                    .map(GameMap.class::cast).findFirst().orElseThrow();
+
+            map.initialize(
+                    seed,
+                    textureLoader,
+                    filter::terrainLight,
+                    GameSettings.FRAME_WIDTH,
+                    GameSettings.FRAME_HEIGHT
+            );
+
+            filter.initialize(map.ground());
+            // Cave runtime references are transient; reconnect them to this loaded world.
+            this.sceneList = new ArrayList<>(sceneList);
+            for (int i = 0; i < sceneList.size(); i++) {
+                if (sceneList.get(i) instanceof Caves) {
+                    sceneList.set(i, new Caves(map.terrain(), textureLoader, () -> player,
+                            GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT));
+                }
+            }
+
         } else {
+            this.seed = data.seed();
             // The map's terrain is lit by the filter's sun and weather, and the weather's rain
             // and snow land on the map's terrain.
             Filter filter = new Filter();
-            GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight,
+            GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight, filter,
                     GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
-            filter.setGround(map.ground());
+            filter.initialize(map.ground());
+
+            Entities characters = new Entities();
+            characters.standAmong(map);
+
+            // Caves are drawn last, over the other scenes.
+            Caves caves = new Caves(
+                    map.terrain(),
+                    textureLoader,
+                    () -> player,
+                    GameSettings.FRAME_WIDTH,
+                    GameSettings.FRAME_HEIGHT
+            );
             this.sceneList = List.of(
+                    caves,
                     filter,
-                    new Entities(),
+                    characters,
                     map
             );
             this.player = addPlayer(data.playerId());
             playerRegistry.put(data.playerId(), player);
         }
-        this.seed = data.seed();
         this.end = false;
 
         initializeMovementCommands();
@@ -186,15 +223,29 @@ public class World implements GameWorldBoundary, Serializable {
         );
     }
 
+    /** Returns the scene that holds the characters. */
+    private Entities entities() {
+        for (Scene scene : sceneList) {
+            if (scene instanceof Entities entities) {
+                return entities;
+            }
+        }
+        throw new IllegalStateException("The world has no characters.");
+    }
+
     public Player addPlayer(String id) {
         Player player = new Player(id, textureLoader);
-        ((Entities) sceneList.get(1)).addEntity(player);
+        entities().addEntity(player);
         player.loadTexture();
         return player;
     }
 
     private void loadTexture() {
-        player.loadTexture();
+        Entities entities = entities();
+        entities.setTextureLoader(textureLoader);
+        for (Scene scene : sceneList) {
+            scene.loadTexture();
+        }
     }
 
     /**
@@ -245,6 +296,15 @@ public class World implements GameWorldBoundary, Serializable {
     @Override
     public boolean isEnd() {
         return end;
+    }
+
+    @Override
+    public void setTextureLoader(LoadTextureBoundary loader) {
+        this.textureLoader = loader;
+    }
+    @Override
+    public void setGameLoader(GamePersistenceBoundary loader) {
+        this.gameLoader = loader;
     }
 }
 

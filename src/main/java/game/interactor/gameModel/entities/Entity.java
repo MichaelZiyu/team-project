@@ -70,9 +70,24 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
     public abstract void loadTexture();
 
 
+    public void setTextureLoader(LoadTextureBoundary loader) {
+        this.textureLoader = loader;
+        this.stateManager.setTextureLoader(loader);
+    }
+
     @Override
     public String getId() {
         return id;
+    }
+
+    /**
+     * Returns the entity's movement and animation state, such as which
+     * way it is trying to go.
+     *
+     * @return the entity's state machine
+     */
+    public EntityStateMachine getStateMachine() {
+        return stateManager;
     }
 
     public Texture getTexture() {

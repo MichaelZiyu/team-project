@@ -1,12 +1,18 @@
 package menu;
 
-import file.LocalSaveStorage;
+import common.InputBuffer;
+import game.controller.GameController;
+import game.data.GamePersistenceBoundary;
+import game.data.TextureFactory;
+import game.gameOutput.GameRenderer;
 import game.interactor.World;
+import game.settings.GameSettings;
+import menu.inputData.InitializeGameData;
+
 import game.serverAccess.ServerInputBoundary;
 import menu.interface_adapter.navigation.NavigationViewModel;
 import menu.interface_adapter.navigation.ScreenId;
 import menu.interface_adapter.save_list.SaveListViewModel;
-import java.io.IOException;
 import java.net.http.WebSocket;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
@@ -15,7 +21,6 @@ import javax.swing.*;
 import menu.view.SaveMenuPanel;
 import menu.view.SettingsMenuPanel;
 import menu.view.StartMenuPanel;
-import menu.use_case.save.SaveId;
 
 /**
  * Assembles the Swing panels and maps screen IDs to them.
@@ -30,7 +35,9 @@ public class PanelManager {
     private final JPanel settingMenuPanel;
     private final SaveMenuPanel loadMenuPanel;
     private final JPanel newWorldPanel;
-    private final JPanel gamePanel = createGamePanel();
+    private GamePanel gamePanel = new GamePanel();
+    private final GameAudio audio = new GameAudio();
+    private boolean sessionActive;
     private final NavigationViewModel navigation;
     private final Supplier<ServerInputBoundary> connectToServer;
     private SwingWorker<ServerInputBoundary, Void> connectionAttempt;
@@ -38,7 +45,7 @@ public class PanelManager {
 
     public PanelManager(
             StartMenuPanel startMenuPanel, SettingsMenuPanel settingsMenuPanel,
-            SaveListViewModel saveList, LocalSaveStorage saveStorage, NavigationViewModel navigation,
+            SaveListViewModel saveList, GamePersistenceBoundary saveStorage, NavigationViewModel navigation,
             Supplier<ServerInputBoundary> connectToServer) {
         this.startMenuPanel = startMenuPanel;
         this.settingMenuPanel = settingsMenuPanel;
@@ -62,7 +69,7 @@ public class PanelManager {
         if (connectionAttempt != null || multiplayerConnection != null) {
             return;
         }
-        loadMenuPanel.showMultiplayerStatus("Connecting to server…", false);
+        loadMenuPanel.showMultiplayerStatus("Connecting to server\u2026", false);
         connectionAttempt = new SwingWorker<>() {
             @Override
             protected ServerInputBoundary doInBackground() {
@@ -126,19 +133,67 @@ public class PanelManager {
         };
     }
 
-    private void loadGame(LocalSaveStorage saveStorage, String selectionKey) {
-        try {
-            World world = saveStorage.loadSave(new SaveId(selectionKey));
-            // TODO: Fix loadGame wiring
-            // GameController.initializeGame(world, gamePanel);
-            navigation.requestScreen(ScreenId.GAME);
-            // GameController.start();
-        } catch (IOException | RuntimeException exception) {
-            navigation.requestScreen(ScreenId.SAVES);
-            LOGGER.log(System.Logger.Level.WARNING, "Could not load the selected world", exception);
-            JOptionPane.showMessageDialog(loadMenuPanel, "Could not load the selected world.",
-                    "Load failed", JOptionPane.ERROR_MESSAGE);
+    /** Restores runtime resources off the EDT, then starts both game threads. */
+    private void loadGame(GamePersistenceBoundary saveStorage, String selectionKey) {
+        if (sessionActive) {
+            return;
         }
+        sessionActive = true;
+        loadMenuPanel.setLoading(true);
+
+        GameSettings.FRAME_WIDTH = WindowManager.FRAME_WIDTH;
+        GameSettings.FRAME_HEIGHT = WindowManager.FRAME_HEIGHT;
+        GamePanel panel = new GamePanel();
+        InputBuffer input = new InputBuffer();
+        panel.addKeyListener(input);
+        panel.setFocusable(true);
+        panel.setFocusTraversalKeysEnabled(false);
+        World world = new World(saveStorage, new TextureFactory());
+        GameRenderer renderer = new GameRenderer(new GameView(panel, audio),
+                GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
+        GameController controller = new GameController(world, renderer, input, () -> {
+            renderer.stop();
+            sessionActive = false;
+            navigation.requestScreen(ScreenId.SAVES);
+        });
+
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                controller.initializeGame(new InitializeGameData(true, selectionKey, 0L, null));
+                // Build the first frame here so restoration/rendering failures remain load failures.
+                renderer.submitSnapshot(world.getSnapshot());
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                    gamePanel = panel;
+                    navigation.requestScreen(ScreenId.GAME);
+                    renderer.start();
+                    controller.start();
+                    SwingUtilities.invokeLater(panel::requestFocusInWindow);
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    loadFailed(exception);
+                } catch (ExecutionException | RuntimeException exception) {
+                    renderer.stop();
+                    loadFailed(exception instanceof ExecutionException ? exception.getCause() : exception);
+                } finally {
+                    loadMenuPanel.setLoading(false);
+                }
+            }
+        }.execute();
+    }
+
+    private void loadFailed(Throwable exception) {
+        sessionActive = false;
+        navigation.requestScreen(ScreenId.SAVES);
+        System.getLogger(PanelManager.class.getName())
+                .log(System.Logger.Level.WARNING, "Could not load the selected world", exception);
+        loadMenuPanel.showLoadError("Could not load the selected world. Check that the save is compatible.");
     }
 
     private static JPanel createNewWorldPanel(Runnable onBack) {
@@ -150,9 +205,4 @@ public class PanelManager {
         return panel;
     }
 
-    private static JPanel createGamePanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(null);
-        return panel;
-    }
 }

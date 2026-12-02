@@ -1,5 +1,6 @@
 package game.interactor.gameModel.scene;
 
+import game.data.LoadTextureBoundary;
 import game.interactor.World;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.Entity;
@@ -16,8 +17,13 @@ import java.util.Set;
  * Manages the simulation and rendering of registered entities.
  */
 public class Entities extends Scene {
+    private static final long serialVersionUID = 1L;
+
 
     private final Set<Entity> entities = new HashSet<>();
+
+    /** Things standing among the characters, such as trees; none until set. */
+    private transient StandingProps props;
 
     /**
      * Advances all registered entities.
@@ -62,10 +68,32 @@ public class Entities extends Scene {
             ));
         }
 
-        // Draw entities further back before those in front.
-        items.sort((a, b) -> Integer.compare(b.y(), a.y()));
+        // Draw everything further back (higher y) before what is in front,
+        // characters and the things standing among them alike.
+        List<StandingProps.Prop> standing = new ArrayList<>();
+        for (RenderableData.RenderableItem item : items) {
+            standing.add(new StandingProps.Prop(item, item.y()));
+        }
+        if (props != null) {
+            standing.addAll(props.propsAround(cameraX, cameraY, items));
+        }
+        standing.sort((a, b) -> Integer.compare(b.depthY(), a.depthY()));
+        List<RenderableData.RenderableItem> sorted = new ArrayList<>();
+        for (StandingProps.Prop prop : standing) {
+            sorted.add(prop.item());
+        }
 
-        return List.of(RenderableData.Layer.inWorld(items));
+        return List.of(RenderableData.Layer.inWorld(sorted));
+    }
+
+    /**
+     * Sets the things that stand among the characters, such as trees,
+     * to be drawn together with them, sorted by depth.
+     *
+     * @param props the things, or null for none
+     */
+    public void standAmong(StandingProps props) {
+        this.props = props;
     }
 
     /**
@@ -73,5 +101,18 @@ public class Entities extends Scene {
      */
     public void addEntity(Entity entity) {
         entities.add(entity);
+    }
+
+    @Override
+    public void loadTexture() {
+        for (Entity entity : entities) {
+            entity.loadTexture();
+        }
+    }
+
+    public void setTextureLoader(LoadTextureBoundary loader) {
+        for (Entity entity : entities) {
+            entity.setTextureLoader(loader);
+        }
     }
 }

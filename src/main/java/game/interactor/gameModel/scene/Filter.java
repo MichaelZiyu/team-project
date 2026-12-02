@@ -39,7 +39,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * is and how much daylight there is, and {@link #cloudCover} for how much the weather's clouds dim
  * it, for example to light the terrain.
  */
-public class Filter extends Scene {
+public class Filter extends Scene implements LightningSource {
+  private static final long serialVersionUID = 1L;
+
 
   /** How long a whole day lasts, in seconds of play. */
   public static final double DAY_SECONDS = 600;
@@ -61,18 +63,21 @@ public class Filter extends Scene {
   private final long seed;
   private final WeatherSound weatherSound = new WeatherSound();
   private final ThunderSound thunder;
-  private WeatherLayer weather;
+  private transient WeatherLayer weather;
+
+  /** Whether the terrain shows lightning strikes itself; see {@link #showStrikesOnTerrain}. */
+  private boolean strikesOnTerrain;
   private Weather currentWeather = Weather.CLEAR;
 
   /** Weather asked for from another thread, applied at the next tick; null if none is waiting. */
   private final AtomicReference<Weather> requestedWeather = new AtomicReference<>();
-  private Ground ground = Ground.FLAT;
+  private transient Ground ground = Ground.FLAT;
   private int viewWidth = DEFAULT_VIEW_WIDTH;
   private int viewHeight = DEFAULT_VIEW_HEIGHT;
   private double cameraX;
   private double cameraY;
   private Color tintColour;
-  private Texture tintTexture;
+  private transient Texture tintTexture;
 
   /** Creates the filter at the start of a day's morning, in clear weather. */
   public Filter() {
@@ -109,6 +114,16 @@ public class Filter extends Scene {
     weather.update(seconds, cameraX, cameraY);
     weatherSound.update(seconds);
     thunder.update(seconds);
+  }
+
+  public void initialize(Ground ground) {
+    this.weather = newWeatherLayer();
+    this.weather.setWeather(currentWeather);
+    this.weather.setSunlight(sun.daylight());
+    setGround(ground);
+
+    this.tintColour = null;
+    this.tintTexture = null;
   }
 
   /**
@@ -202,6 +217,7 @@ public class Filter extends Scene {
             sun.shadowX(Ground.STEP_PX), sun.shadowY(Ground.STEP_PX), daylight, daylight, true, 0,
             0)
         .withGolden(position.goldenHour())
+        .withSaturation(weather.saturation())
         .overcast(cloudCover());
   }
 
@@ -271,6 +287,7 @@ public class Filter extends Scene {
   private WeatherLayer newWeatherLayer() {
     WeatherLayer layer = new WeatherLayer(viewWidth, viewHeight, seed);
     layer.setLightningListener(thunder::strike);
+    layer.setTerrainLightning(strikesOnTerrain);
     return layer;
   }
 
@@ -308,6 +325,33 @@ public class Filter extends Scene {
         || Math.abs(a.getAlpha() - b.getAlpha()) >= TINT_STEP;
   }
 
+  @Override
+  public void showStrikesOnTerrain() {
+    strikesOnTerrain = true;
+    weather.setTerrainLightning(true);
+  }
+
+  @Override
+  public TerrainLight upcomingStrike() {
+    return TerrainLight.lightningStrike(
+        weather.upcomingStrikeAngle(), weather.upcomingStrikeIntensity());
+  }
+
+  @Override
+  public double secondsUntilStrike() {
+    return weather.secondsUntilStrike();
+  }
+
+  @Override
+  public void setStrikeReady(boolean ready) {
+    weather.setStrikeReady(ready);
+  }
+
+  @Override
+  public boolean isStrikeBright() {
+    return weather.isStrikeBright();
+  }
+
   /**
    * Captures the current sky tint and weather as a screen-fixed layer.
    */
@@ -319,4 +363,7 @@ public class Filter extends Scene {
   ) {
     return List.of(layer(cameraX, cameraY, characters));
   }
+
+  @Override
+  public void loadTexture() {}
 }

@@ -1,5 +1,7 @@
 package game.interactor.gameModel.weather;
 
+import java.io.Serializable;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -22,7 +24,9 @@ import java.util.Random;
  *
  * <p>This class only simulates; {@link WeatherLayer} draws it.
  */
-public final class SnowField {
+public final class SnowField implements Serializable {
+  private static final long serialVersionUID = 1L;
+
 
   /** How long a landed flake stays visible, fading away, in seconds. */
   static final double REST_SECONDS = 1.2;
@@ -74,7 +78,9 @@ public final class SnowField {
   }
 
   /** One flake in the air. */
-  private static final class Flake {
+  private static final class Flake implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private double groundX;
     private double groundY;
     private double height;
@@ -90,7 +96,9 @@ public final class SnowField {
   }
 
   /** A landed flake: where, how far up the screen its tile top is drawn, and how long ago. */
-  private static final class Resting {
+  private static final class Resting implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private final double groundX;
     private final double groundY;
     private final int liftPx;

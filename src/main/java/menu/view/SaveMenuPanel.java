@@ -33,6 +33,10 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
     private final JComboBox<Option> saveList = new JComboBox<>();
     private final JButton loadButton;
     private final JButton multiplayerButton;
+    private final JButton backButton;
+    private boolean loading;
+    private boolean canConnect = true;
+    private final JLabel loadStatus = new JLabel();
 
     private final JLabel emptyMessage = new JLabel("No saved worlds found.");
     private final JLabel multiplayerStatus = new JLabel("", SwingConstants.TRAILING);
@@ -79,12 +83,15 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
         buttons.setOpaque(false);
-        buttons.add(createButton("Back", onBack));
+        backButton = createButton("Back", onBack);
+        buttons.add(backButton);
         buttons.add(multiplayerButton);
         buttons.add(loadButton);
 
         JPanel footer = new JPanel(new BorderLayout(0, 8));
         footer.setOpaque(false);
+        loadStatus.setForeground(TEXT_COLOR);
+        footer.add(loadStatus, BorderLayout.CENTER);
         footer.add(multiplayerStatus, BorderLayout.NORTH);
         footer.add(buttons, BorderLayout.SOUTH);
         card.add(footer, BorderLayout.SOUTH);
@@ -96,9 +103,25 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
     public void showMultiplayerStatus(String message, boolean canConnect) {
         multiplayerStatus.setText(message);
         multiplayerStatus.setVisible(!message.isEmpty());
-        multiplayerButton.setEnabled(canConnect);
+        this.canConnect = canConnect;
+        multiplayerButton.setEnabled(!loading && canConnect);
     }
 
+    public void setLoading(boolean loading) {
+        this.loading = loading;
+        saveList.setEnabled(!loading && saveList.getItemCount() > 0);
+        loadButton.setEnabled(!loading && saveList.getItemCount() > 0);
+        backButton.setEnabled(!loading);
+        multiplayerButton.setEnabled(!loading && canConnect);
+        loadButton.setText(loading ? "Loading..." : "Load");
+        if (loading) {
+            loadStatus.setText("");
+        }
+    }
+
+    public void showLoadError(String message) {
+        loadStatus.setText(message);
+    }
     private static JButton createButton(String text, Runnable onClick) {
         JButton button = new JButton(text);
         button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
@@ -126,8 +149,8 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
             saveList.setSelectedItem(previouslySelected);
         }
         boolean hasSaves = !options.isEmpty();
-        saveList.setEnabled(hasSaves);
-        loadButton.setEnabled(hasSaves);
+        saveList.setEnabled(!loading && hasSaves);
+        loadButton.setEnabled(!loading && hasSaves);
         emptyMessage.setVisible(!hasSaves);
     }
 }
