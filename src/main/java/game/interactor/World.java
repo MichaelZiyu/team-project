@@ -131,8 +131,10 @@ public class World implements GameWorldBoundary, Serializable {
             this.playerRegistry.clear();
             this.playerRegistry.putAll(world.playerRegistry);
 
-            Filter filter = (Filter) sceneList.get(0);
-            GameMap map = (GameMap) sceneList.get(2);
+            Filter filter = sceneList.stream().filter(Filter.class::isInstance)
+                    .map(Filter.class::cast).findFirst().orElseThrow();
+            GameMap map = sceneList.stream().filter(GameMap.class::isInstance)
+                    .map(GameMap.class::cast).findFirst().orElseThrow();
 
             map.initialize(
                     seed,
@@ -143,6 +145,14 @@ public class World implements GameWorldBoundary, Serializable {
             );
 
             filter.initialize(map.ground());
+            // Cave runtime references are transient; reconnect them to this loaded world.
+            this.sceneList = new ArrayList<>(sceneList);
+            for (int i = 0; i < sceneList.size(); i++) {
+                if (sceneList.get(i) instanceof Caves) {
+                    sceneList.set(i, new Caves(map.terrain(), textureLoader, () -> player,
+                            GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT));
+                }
+            }
 
         } else {
             this.seed = data.seed();
@@ -231,7 +241,7 @@ public class World implements GameWorldBoundary, Serializable {
     }
 
     private void loadTexture() {
-        Entities entities = (Entities) sceneList.get(1);
+        Entities entities = entities();
         entities.setTextureLoader(textureLoader);
         for (Scene scene : sceneList) {
             scene.loadTexture();

@@ -56,7 +56,7 @@ class LoadMenuIntegrationTest {
         assertEquals(ScreenId.SAVES, screens.poll(10, TimeUnit.SECONDS));
         SwingUtilities.invokeAndWait(() -> {
             assertTrue(load.isEnabled());
-            assertTrue(Arrays.stream(panels.panelFor(ScreenId.SAVES).getComponents())
+            assertTrue(descendants(panels.panelFor(ScreenId.SAVES))
                     .filter(JLabel.class::isInstance).map(JLabel.class::cast)
                     .anyMatch(label -> label.getText().contains("Could not load")));
             saves.setOptions(List.of(new SaveListViewModel.Option("fakeworld", "fakeworld")));
@@ -67,20 +67,51 @@ class LoadMenuIntegrationTest {
         assertEquals(ScreenId.SAVES, screens.poll(10, TimeUnit.SECONDS));
     }
 
+    @Test
+    void restoresSavedWorldWithCavesAndCanTick() throws Exception {
+        game.interactor.World original = new game.interactor.World(
+                new GameStorage(), new game.data.TextureFactory());
+        original.initialize(new menu.inputData.InitializeGameData(false, "", 100L, "load-test"));
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        try (var output = new java.io.ObjectOutputStream(bytes)) {
+            output.writeObject(original);
+        }
+        game.interactor.World saved;
+        try (var input = new java.io.ObjectInputStream(
+                new java.io.ByteArrayInputStream(bytes.toByteArray()))) {
+            saved = (game.interactor.World) input.readObject();
+        }
+        GameStorage storage = new GameStorage() {
+            @Override
+            public game.interactor.World loadGame(String filename) {
+                return saved;
+            }
+        };
+        game.interactor.World loaded = new game.interactor.World(storage, new game.data.TextureFactory());
+        loaded.initialize(new menu.inputData.InitializeGameData(true, "test", 0L, null));
+        loaded.tick();
+        assertNotNull(loaded.getSnapshot());
+    }
     private void setup(String filename) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             NavigationViewModel navigation = new NavigationViewModel();
             // These tests only navigate between the save picker and the game.
-            panels = new PanelManager(null, null, saves, new GameStorage(), navigation);
+            panels = new PanelManager(null, null, saves, new GameStorage(), navigation, () -> { throw new AssertionError("Unexpected connection"); });
             navigation.addScreenListener(screens::add);
             saves.setOptions(List.of(new SaveListViewModel.Option(filename, filename)));
-            load = Arrays.stream(panels.panelFor(ScreenId.SAVES).getComponents())
+            load = descendants(panels.panelFor(ScreenId.SAVES))
                     .filter(JButton.class::isInstance).map(JButton.class::cast)
                     .filter(button -> button.getText().equals("Load")).findFirst().orElseThrow();
         });
         screens.clear();
     }
 
+    private static java.util.stream.Stream<java.awt.Component> descendants(java.awt.Container parent) {
+        return Arrays.stream(parent.getComponents()).flatMap(component ->
+                java.util.stream.Stream.concat(java.util.stream.Stream.of(component),
+                        component instanceof java.awt.Container container
+                                ? descendants(container) : java.util.stream.Stream.empty()));
+    }
     private void pressEscape() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             JPanel panel = panels.panelFor(ScreenId.GAME);

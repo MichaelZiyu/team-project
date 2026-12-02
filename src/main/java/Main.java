@@ -3,6 +3,7 @@ import menu.use_case.settings.Settings.FrameSize;
 import file.FileManager;
 import file.LocalSaveStorage;
 import game.data.GameStorage;
+import game.serverAccess.ServerAccessBuilder;
 import menu.interface_adapter.browse_saves.BrowseSavesController;
 import menu.interface_adapter.browse_saves.BrowseSavesPresenter;
 import menu.interface_adapter.navigation.NavigationViewModel;
@@ -22,6 +23,9 @@ import menu.PanelStateController;
 import menu.use_case.browse_saves.BrowseSavesInteractor;
 
 public class Main {
+
+    private static final String MULTIPLAYER_HOST = "129.153.60.179";
+    private static final String MULTIPLAYER_PORT = "8080";
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(Main::start);
@@ -70,7 +74,9 @@ public class Main {
                 controller::browseSaves,
                 settingMenu::openSettings,
                 window::requestClose);
-        PanelManager panels = new PanelManager(startMenu, settingMenu, saveListModel, new GameStorage(), navigation);
+        PanelManager panels = new PanelManager(
+                startMenu, settingMenu, saveListModel, new GameStorage(), navigation,
+                () -> new ServerAccessBuilder().build(MULTIPLAYER_HOST, MULTIPLAYER_PORT));
         PanelStateController.setGameExitHandler(() -> navigation.requestScreen(ScreenId.SAVES));
         navigation.addScreenListener(screen -> window.setWindow(panels.panelFor(screen)));
         window.open();
