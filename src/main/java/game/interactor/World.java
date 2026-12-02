@@ -140,11 +140,14 @@ public class World implements GameWorldBoundary, Serializable {
                     seed,
                     textureLoader,
                     filter::terrainLight,
+                    filter,
                     GameSettings.FRAME_WIDTH,
                     GameSettings.FRAME_HEIGHT
             );
 
             filter.initialize(map.ground());
+            // The trees are not saved with the characters; stand them among them again.
+            entities().standAmong(map);
             // Cave runtime references are transient; reconnect them to this loaded world.
             this.sceneList = new ArrayList<>(sceneList);
             for (int i = 0; i < sceneList.size(); i++) {
