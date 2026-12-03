@@ -43,6 +43,12 @@ public class GameController implements GameControllerBoundary {
     private final Runnable onGameExit;
 
     /**
+     * Callback executed on the Swing event dispatch thread
+     * when the player asks for the in-game menu.
+     */
+    private final Runnable onMenu;
+
+    /**
      * Constructs a controller without a game exit callback.
      * Construction does not initialize or start the game.
      */
@@ -65,11 +71,30 @@ public class GameController implements GameControllerBoundary {
                           GameRendererBoundary gameRenderer,
                           InputBuffer inputListener,
                           Runnable onGameExit) {
+        this(world, gameRenderer, inputListener, onGameExit, () -> {});
+    }
+
+    /**
+     * Constructs a controller that also tells the outer application
+     * when the player asks for the in-game menu.
+     *
+     * @param world the local game world
+     * @param gameRenderer the renderer receiving world snapshots
+     * @param inputListener the queue containing local input events
+     * @param onGameExit the callback executed when the game loop ends
+     * @param onMenu the callback executed when the player asks for the menu
+     */
+    public GameController(GameWorldBoundary world,
+                          GameRendererBoundary gameRenderer,
+                          InputBuffer inputListener,
+                          Runnable onGameExit,
+                          Runnable onMenu) {
 
         this.world = Objects.requireNonNull(world);
         this.gameRenderer = Objects.requireNonNull(gameRenderer);
         this.inputListener = Objects.requireNonNull(inputListener);
         this.onGameExit = Objects.requireNonNull(onGameExit);
+        this.onMenu = Objects.requireNonNull(onMenu);
     }
 
     /**
@@ -115,7 +140,10 @@ public class GameController implements GameControllerBoundary {
         while ((event = inputListener.getInput().poll()) != null) {
             CommandType command = translateCommand(event);
 
-            if (command != null) {
+            if (command == PlayerCommand.OtherCommandType.MENU) {
+                // The menu belongs to the outer application, not the world.
+                SwingUtilities.invokeLater(onMenu);
+            } else if (command != null) {
                 world.handlePlayerCommand(command);
             }
         }
