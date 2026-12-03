@@ -3,6 +3,7 @@ package menu.interface_adapter.browse_saves;
 import menu.interface_adapter.navigation.NavigationViewModel;
 import menu.interface_adapter.navigation.ScreenId;
 import menu.interface_adapter.save_list.SaveListViewModel;
+import menu.interface_adapter.save_list.SaveOptions;
 import menu.interface_adapter.start_menu.StartMenuViewModel;
 import java.util.List;
 import menu.use_case.browse_saves.BrowseSavesOutputBoundary;
@@ -39,9 +40,7 @@ public final class BrowseSavesPresenter implements BrowseSavesOutputBoundary {
 
     private void showPlayOptions(List<SaveSummary> saves) {
         startMenu.setMessage("");
-        saveList.setOptions(saves.stream()
-                .map(save -> new SaveListViewModel.Option(save.id().value(), save.displayName()))
-                .toList());
+        saveList.setOptions(SaveOptions.of(saves));
         navigation.requestScreen(saves.isEmpty() ? ScreenId.NEW_WORLD : ScreenId.SAVES);
     }
 }
