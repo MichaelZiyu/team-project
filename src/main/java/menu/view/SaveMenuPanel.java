@@ -9,6 +9,9 @@ import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+import javax.swing.JOptionPane;
+import java.awt.Component;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
@@ -33,13 +36,38 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
     private final JComboBox<Option> saveList = new JComboBox<>();
     private final JButton loadButton;
     private final JButton backButton;
+    private final JButton deleteButton;
+    private final JButton createButton;
     private boolean loading;
     private final JLabel loadStatus = new JLabel();
 
     private final JLabel emptyMessage = new JLabel("No saved worlds found.");
 
+    /**
+     * Creates the screen with only Back and Load working.
+     *
+     * @param viewModel the saves to list
+     * @param onLoad told the selected save's key
+     * @param onBack run by Back
+     */
     public SaveMenuPanel(SaveListViewModel viewModel, Consumer<String> onLoad,
                          Runnable onBack) {
+        this(viewModel, onLoad, onBack, () -> {}, key -> {}, name -> false);
+    }
+
+    /**
+     * Creates the screen.
+     *
+     * @param viewModel the saves to list, and the status line
+     * @param onLoad told the selected save's key
+     * @param onBack run by Back
+     * @param onCreateNew run by Create New World
+     * @param onDelete told the selected save's key, once deleting it is confirmed
+     * @param confirmDelete asked, with the save's name, whether to delete it
+     */
+    public SaveMenuPanel(SaveListViewModel viewModel, Consumer<String> onLoad,
+                         Runnable onBack, Runnable onCreateNew, Consumer<String> onDelete,
+                         Predicate<String> confirmDelete) {
         super(BACKGROUND_PATH, new GridBagLayout());
         setBackground(new Color(24, 29, 40));
         setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
@@ -78,7 +106,16 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
         buttons.setOpaque(false);
         backButton = createButton("Back", onBack);
+        deleteButton = createButton("Delete World", () -> {
+            if (saveList.getSelectedItem() instanceof Option selected
+                    && confirmDelete.test(selected.displayName())) {
+                onDelete.accept(selected.selectionKey());
+            }
+        });
+        createButton = createButton("Create New World", onCreateNew);
         buttons.add(backButton);
+        buttons.add(deleteButton);
+        buttons.add(createButton);
         buttons.add(loadButton);
 
         JPanel footer = new JPanel(new BorderLayout(0, 8));
@@ -90,13 +127,31 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
 
         add(card);
         viewModel.addOptionsListener(this::showSaves);
+        viewModel.addMessageListener(loadStatus::setText);
+    }
+
+    /**
+     * Asks, in a dialog, whether to delete a world; Cancel is the default.
+     *
+     * @param parent the screen the dialog sits over
+     * @param name the world's name
+     * @return true if the player chose Delete
+     */
+    public static boolean confirmDelete(Component parent, String name) {
+        Object[] choices = {"Delete", "Cancel"};
+        int chosen = JOptionPane.showOptionDialog(parent,
+                "Delete '" + name + "'? This can't be undone.", "Delete World",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, choices, choices[1]);
+        return chosen == 0;
     }
 
     public void setLoading(boolean loading) {
         this.loading = loading;
         saveList.setEnabled(!loading && saveList.getItemCount() > 0);
         loadButton.setEnabled(!loading && saveList.getItemCount() > 0);
+        deleteButton.setEnabled(!loading && saveList.getItemCount() > 0);
         backButton.setEnabled(!loading);
+        createButton.setEnabled(!loading);
         loadButton.setText(loading ? "Loading..." : "Load");
         if (loading) {
             loadStatus.setText("");
@@ -106,7 +161,8 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
     public void showLoadError(String message) {
         loadStatus.setText(message);
     }
-    private static JButton createButton(String text, Runnable onClick) {
+    /** Makes a button in the menus' style; the New World screen uses it too. */
+    static JButton createButton(String text, Runnable onClick) {
         JButton button = new JButton(text);
         button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
         button.setForeground(TEXT_COLOR);
@@ -135,6 +191,7 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
         boolean hasSaves = !options.isEmpty();
         saveList.setEnabled(!loading && hasSaves);
         loadButton.setEnabled(!loading && hasSaves);
+        deleteButton.setEnabled(!loading && hasSaves);
         emptyMessage.setVisible(!hasSaves);
     }
 }

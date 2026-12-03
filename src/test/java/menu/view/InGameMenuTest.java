@@ -67,4 +67,21 @@ class InGameMenuTest {
     press(KeyEvent.VK_ESCAPE);
     assertEquals(2, closed);
   }
+
+  @Test
+  void saveAndQuitRunsItsCallback() {
+    int[] quits = {0};
+    InGameMenu withQuit = new InGameMenu(on -> {}, on -> {}, () -> {}, () -> quits[0]++);
+    Components.button(withQuit, "Save and Quit").doClick();
+    assertEquals(1, quits[0]);
+  }
+
+  @Test
+  void aVisitorLeavesInsteadOfSaving() {
+    InGameMenu withQuit = new InGameMenu(on -> {}, on -> {}, () -> {}, () -> {});
+    withQuit.setVisiting(true);
+    Components.button(withQuit, "Leave World");
+    withQuit.setVisiting(false);
+    Components.button(withQuit, "Save and Quit");
+  }
 }
