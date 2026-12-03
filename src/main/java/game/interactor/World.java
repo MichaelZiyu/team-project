@@ -5,6 +5,8 @@ import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.Player;
+import game.interactor.gameModel.entities.RemotePlayer;
+import game.interactor.gameModel.weather.Weather;
 import game.interactor.gameModel.scene.*;
 import game.interactor.inputBoundaries.*;
 import game.interactor.inputData.CommandType;
@@ -87,7 +89,110 @@ public class World implements GameWorldBoundary, Serializable {
      */
     @Override
     public void synchronize(WorldState state) {
-        // TODO: Apply the received world state.
+        if (state == null) {
+            return;
+        }
+        Map<String, WorldState.PlayerState> others = new HashMap<>();
+        state.getState().forEach((id, value) -> {
+            WorldState.PlayerState read =
+                    value instanceof String text ? WorldState.parse(text) : null;
+            if (read != null) {
+                others.put(id, read);
+            }
+        });
+
+        // Players no longer listed have left.
+        playerRegistry.values().removeIf(other -> {
+            boolean left = other instanceof RemotePlayer && !others.containsKey(other.getId());
+            if (left) {
+                entities().removeEntity(other);
+            }
+            return left;
+        });
+
+        others.forEach((id, read) -> {
+            if (player != null && id.equals(player.getId())) {
+                return;
+            }
+            Player other = playerRegistry.get(id);
+            if (!(other instanceof RemotePlayer)) {
+                other = addRemotePlayer(id);
+            }
+            RemotePlayer remote = (RemotePlayer) other;
+            remote.moveTo(read.x(), read.y());
+            remote.show(read.animation());
+        });
+    }
+
+    /**
+     * Returns the local player's state, to tell the others. Other players
+     * are left out: their own computers tell the others about them.
+     */
+    @Override
+    public WorldState getLocalState() {
+        WorldState state = new WorldState();
+        state.addEntity(player);
+        return state;
+    }
+
+    @Override
+    public String getSky() {
+        Filter filter = filter();
+        return filter.clock().timeOfDay() + "," + filter.getWeather().name();
+    }
+
+    /** How far apart two times of day must be before a visitor's clock is moved: about a second. */
+    private static final double SKY_TIME_TOLERANCE = 1.0 / 600;
+
+    @Override
+    public void applySky(String sky) {
+        if (sky == null) {
+            return;
+        }
+        String[] parts = sky.split(",");
+        if (parts.length != 2) {
+            return;
+        }
+        double timeOfDay;
+        Weather weather;
+        try {
+            timeOfDay = Double.parseDouble(parts[0]);
+            weather = Weather.valueOf(parts[1]);
+        } catch (IllegalArgumentException notASky) {
+            return;
+        }
+        Filter filter = filter();
+        double apart = Math.abs(filter.clock().timeOfDay() - timeOfDay);
+        if (Math.min(apart, 1 - apart) > SKY_TIME_TOLERANCE) {
+            filter.clock().setTimeOfDay(timeOfDay);
+        }
+        if (filter.getWeather() != weather) {
+            filter.setWeather(weather);
+        }
+    }
+
+    @Override
+    public long getSeed() {
+        return seed;
+    }
+
+    /** Adds another player, moved by their own computer, to the world. */
+    private RemotePlayer addRemotePlayer(String id) {
+        RemotePlayer other = new RemotePlayer(id, textureLoader);
+        other.loadTexture();
+        entities().addEntity(other);
+        playerRegistry.put(id, other);
+        return other;
+    }
+
+    /** Returns the scene that holds the time of day and the weather. */
+    private Filter filter() {
+        for (Scene scene : sceneList) {
+            if (scene instanceof Filter filter) {
+                return filter;
+            }
+        }
+        throw new IllegalStateException("The world has no filter.");
     }
 
     /**
