@@ -25,4 +25,6 @@ public interface PlayerActions {
     void startRunning();
 
     void stopRunning();
+
+    void attack();
 }

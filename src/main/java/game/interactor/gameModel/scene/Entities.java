@@ -104,12 +104,20 @@ public class Entities extends Scene {
     }
 
     /**
-     * Removes an entity, such as a player who has left.
+     * Removes an entity that died or left, and ends its interactions.
      *
      * @param entity the entity to remove
      */
     public void removeEntity(Entity entity) {
         entities.remove(entity);
+        entity.stopInteracting();
+    }
+
+    /** Lets entities loaded from a save interact again. */
+    public void startInteracting() {
+        for (Entity entity : entities) {
+            entity.startInteracting();
+        }
     }
 
     @Override

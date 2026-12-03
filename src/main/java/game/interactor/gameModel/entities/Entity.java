@@ -4,6 +4,9 @@ import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Inventory;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
+import game.interactor.gameModel.systems.Attack;
+import game.interactor.gameModel.systems.InteractiveEntity;
+import game.interactor.gameModel.systems.InteractiveSystem;
 import game.serverAccess.ServerSenderData;
 import game.settings.GameSettings;
 
@@ -11,7 +14,7 @@ import game.settings.GameSettings;
 import java.io.Serializable;
 
 /** Physics body with inventory, statistics and a movement/status state manager. */
-public abstract class Entity extends PhysicsBody implements Serializable, EntityObject{
+public abstract class Entity extends PhysicsBody implements Serializable, EntityObject, InteractiveEntity {
     private static final long serialVersionUID = 1L;
 
     EntityStats stats;
@@ -29,6 +32,32 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
         this.id = id;
         this.textureLoader = textureLoader;
         this.stateManager = new EntityStateMachine(textureLoader);
+        startInteracting();
+    }
+
+    /**
+     * Lets other entities interact with this one. New entities already
+     * do; one loaded from a save has to start again.
+     */
+    public final void startInteracting() {
+        InteractiveSystem.register(this);
+    }
+
+    /** Ends this entity's interactions, because it died or left the world. */
+    public final void stopInteracting() {
+        InteractiveSystem.unregister(this);
+    }
+
+    /**
+     * Attacks the way the entity faces, standing still until the attack
+     * is over. Does nothing if it is already busy attacking.
+     */
+    public void attack() {
+        if (stateManager.startAttack()) {
+            applyMovementState();
+            InteractiveSystem.broadcast(
+                    new Attack(this, stateManager.getFacing(), GameSettings.ATTACK_RANGE));
+        }
     }
 
     @Override
@@ -78,6 +107,11 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
     @Override
     public String getId() {
         return id;
+    }
+
+    @Override
+    public EntityStats getStats() {
+        return stats;
     }
 
     /**

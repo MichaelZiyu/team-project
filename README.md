@@ -16,6 +16,7 @@ Notes for collaboration methods and class designs:
 ### 3. Basic Gameplay
 - Use **W, A, S, D** to move the character in different directions and explore the map.
 - Hold **Shift** while moving to increase the character's movement speed.
+- Press **J** to attack the way the character faces.
 - Press **Esc** to exit the game.
 
 ### 4. Multiplayer Feature

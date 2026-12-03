@@ -113,11 +113,15 @@ public class Caves extends Scene {
     CaveMover.Input input = input(body.getStateMachine());
     if (input.left() && visit.cave().isAtWayOut(visit.mover().feetX())) {
       body.setLocation(visit.returnX(), visit.returnY());
+      body.setCollidable(true);
       visit = null;
       return;
     }
     visit.mover().update(1.0 / GameSettings.FPS, input);
     visit.sprite().update(visit.mover());
+    if (body.getStateMachine().isBusy()) {
+      visit.sprite().show(body.getTexture(), visit.mover());
+    }
     stand(body);
   }
 
@@ -144,6 +148,8 @@ public class Caves extends Scene {
             new CaveDarkness(viewWidthPx, viewHeightPx),
             entrance.centreX(),
             entrance.minY() * (double) block - RETURN_SOUTH_PX);
+    // The others are in the overworld, where the same coordinates are another place.
+    body.setCollidable(false);
     stand(body);
   }
 
