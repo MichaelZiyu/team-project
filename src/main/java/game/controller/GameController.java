@@ -8,6 +8,7 @@ import game.interactor.inputBoundaries.GameWorldBoundary;
 import game.interactor.inputData.CommandType;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
+import game.serverAccess.MultiplayerSession;
 import game.gameOutput.GameRendererBoundary;
 import game.settings.GameSettings;
 import menu.inputData.InitializeGameData;
@@ -15,6 +16,7 @@ import menu.inputData.InitializeGameData;
 import javax.swing.SwingUtilities;
 import java.awt.AWTEvent;
 import java.awt.event.KeyEvent;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.locks.LockSupport;
 
@@ -47,6 +49,18 @@ public class GameController implements GameControllerBoundary {
      * when the player asks for the in-game menu.
      */
     private final Runnable onMenu;
+
+    /** How many game loops pass between a host sending its sky: once a second. */
+    static final int SKY_EVERY_LOOPS = GameSettings.FPS;
+
+    /** The multiplayer session the game is shared through; null when it is not. */
+    private volatile MultiplayerSession multiplayer;
+
+    /** Whether this game hosts its multiplayer world. */
+    private volatile boolean hosting;
+
+    /** Game loops since the host last sent its sky. */
+    private int loopsSinceSky;
 
     /**
      * Constructs a controller without a game exit callback.
@@ -110,17 +124,47 @@ public class GameController implements GameControllerBoundary {
     /**
      * Passes the fetched remote world state to the local world.
      */
-    private void synchronize() {
-        world.synchronize(fetchWorldState());
+    void synchronize() {
+        MultiplayerSession session = multiplayer;
+        if (session == null) {
+            return;
+        }
+        try {
+            Object state = world.getLocalState().getState().values().iterator().next();
+            session.sendState((String) state);
+            if (hosting && ++loopsSinceSky >= SKY_EVERY_LOOPS) {
+                loopsSinceSky = 0;
+                session.sendSky(world.getSky());
+            }
+        } catch (RuntimeException lost) {
+            // A message that could not be sent is replaced by the next; keep playing.
+        }
+        world.synchronize(fetchWorldState(session));
+        if (!hosting) {
+            world.applySky(session.latestSky());
+        }
     }
 
     /**
-     * Placeholder for remote world state retrieval.
-     * Currently returns null.
+     * Shares this game through a multiplayer session from now on, or stops
+     * sharing it. Called from the menus, at any time during the game.
+     *
+     * @param session the session, or null to stop
+     * @param host true if this game hosts the world: it then sets the
+     *             world's time and weather for its visitors
      */
-    private WorldState fetchWorldState() {
-        // TODO: Fetch and construct the remote WorldState.
-        return null;
+    public void setMultiplayer(MultiplayerSession session, boolean host) {
+        this.hosting = host;
+        this.loopsSinceSky = SKY_EVERY_LOOPS;
+        this.multiplayer = session;
+    }
+
+    /**
+     * Returns everyone else's newest state in the shared world, as the
+     * session last heard it from the server.
+     */
+    private static WorldState fetchWorldState(MultiplayerSession session) {
+        return new WorldState(Map.copyOf(session.latestPlayers()));
     }
 
     /**
