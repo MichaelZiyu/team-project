@@ -1,0 +1,76 @@
+package game.interactor.gameModel.systems;
+
+import game.settings.GameSettings;
+
+import java.util.Collection;
+import java.util.List;
+
+/** Pushes apart bodies whose collision boxes overlap: the more they overlap, the faster. */
+final class PhysicsSystem {
+
+    void tick(Collection<? extends Collidable> entities) {
+        List<Collidable> bodies = List.copyOf(entities);
+        for (int i = 0; i < bodies.size(); i++) {
+            for (int j = i + 1; j < bodies.size(); j++) {
+                collide(bodies.get(i), bodies.get(j));
+            }
+        }
+    }
+
+    private void collide(Collidable a, Collidable b) {
+        if (!a.isCollidable() || !b.isCollidable()) {
+            return;
+        }
+        double speed = repulsionSpeed(a, b);
+        if (speed == 0) {
+            return;
+        }
+
+        double x = centreX(a) - centreX(b);
+        double y = centreY(a) - centreY(b);
+        if (x == 0 && y == 0) {
+            // Exactly on top of each other. Any way apart will do, but two computers
+            // each moving their own player must not both choose the same one.
+            double angle = Math.random() * 2 * Math.PI;
+            x = Math.cos(angle);
+            y = Math.sin(angle);
+        }
+        double distance = Math.hypot(x, y);
+        double pushX = x / distance * speed;
+        double pushY = y / distance * speed;
+
+        if (a.isPushable()) {
+            a.push(pushX, pushY);
+        }
+        if (b.isPushable()) {
+            b.push(-pushX, -pushY);
+        }
+    }
+
+    /** Returns the full speed times the share of the smaller box that is overlapped. */
+    private static double repulsionSpeed(Collidable a, Collidable b) {
+        double width = overlap(centreX(a), a.getWidth(), centreX(b), b.getWidth());
+        double height = overlap(centreY(a), a.getHeight(), centreY(b), b.getHeight());
+        if (width <= 0 || height <= 0) {
+            return 0;
+        }
+        double smallerArea = Math.min(
+                (double) a.getWidth() * a.getHeight(),
+                (double) b.getWidth() * b.getHeight());
+        return GameSettings.COLLISION_SPEED * (width * height) / smallerArea;
+    }
+
+    /** Returns how much two lengths overlap, given their middles; not positive if they do not. */
+    private static double overlap(double middleA, double sizeA, double middleB, double sizeB) {
+        double ifPartly = (sizeA + sizeB) / 2 - Math.abs(middleA - middleB);
+        return Math.min(ifPartly, Math.min(sizeA, sizeB));
+    }
+
+    private static double centreX(Collidable body) {
+        return body.getLocation()[0];
+    }
+
+    private static double centreY(Collidable body) {
+        return body.getLocation()[1] + body.getHeight() / 2.0;
+    }
+}

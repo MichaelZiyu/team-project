@@ -1,0 +1,26 @@
+package game.interactor.gameModel.entityStates;
+
+/**
+ * What an entity is doing. Exactly one state is active at a time.
+ *
+ * To add another action, implement this interface and give
+ * {@link EntityStateMachine} a method that enters it.
+ */
+interface EntityState {
+
+    /** Returns the animation to show in this state. */
+    Animation getAnimation();
+
+    /**
+     * Returns whether the entity is taken up by this state: until it
+     * ends, the entity can neither walk nor start another action.
+     */
+    boolean isBusy();
+
+    /**
+     * Advances this state by one tick.
+     *
+     * @return the state to be in from now on: this one, or the next
+     */
+    EntityState tick();
+}

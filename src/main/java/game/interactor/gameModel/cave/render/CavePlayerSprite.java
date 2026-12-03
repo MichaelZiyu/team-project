@@ -56,8 +56,18 @@ public final class CavePlayerSprite {
       next.tick();
     }
     current = next;
+    show(current, mover);
+  }
+
+  /**
+   * Shows another picture of the player instead, such as attacking, until the next update.
+   *
+   * @param texture the picture
+   * @param mover the player's body in the cave
+   */
+  public void show(Texture texture, CaveMover mover) {
     // This frame only, so the picture does not change while it is being drawn.
-    Texture frame = new Texture(current.getImage(), current.getWidth(), current.getHeight());
+    Texture frame = new Texture(texture.getImage(), texture.getWidth(), texture.getHeight());
     item =
         new RenderableItem(
             frame, (int) Math.round(mover.feetX()), (int) Math.round(mover.feetY()));

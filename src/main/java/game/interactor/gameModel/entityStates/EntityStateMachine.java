@@ -3,85 +3,53 @@ package game.interactor.gameModel.entityStates;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Texture;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.Serializable;
-import java.util.EnumMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
 /**
- * Manages an entity's movement, status effects, and animation.
+ * Decides what an entity does and shows. This is the only class of
+ * this package the rest of the game controls; it joins together:
+ * <ul>
+ *   <li>{@link MovementRequests}: where the entity is asked to go;</li>
+ *   <li>{@link EntityState}: what it is doing, such as attacking;</li>
+ *   <li>{@link AnimationPlayer}: the animation that shows it.</li>
+ * </ul>
  *
- * Horizontal and vertical movement are tracked independently.
- * During diagonal movement, the most recently requested movement
- * axis determines the active animation.
- *
- * Textures and resource-loading dependencies are runtime resources
- * and must be restored after deserialization.
+ * A saved game keeps only the status effects: a loaded entity stands
+ * still, and needs its texture loader and textures again.
  */
 public class EntityStateMachine implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * Movement animations and their corresponding resource directories.
-     */
-    public enum Animation {
-
-        REST("rest"),
-        FORWARD("moveforward"),
-        BACKWARD("movebackward"),
-        LEFT("moveleft"),
-        RIGHT("moveright");
-
-        private final String directory;
-
-        Animation(String directory) {
-            this.directory = directory;
-        }
-
-        public String getDirectory() {
-            return directory;
-        }
-    }
-
-    private final HorizontalMovementState horizontalState =
-            new HorizontalMovementState();
-
-    private final VerticalMovementState verticalState =
-            new VerticalMovementState();
-
     private final Set<StatusState> statusStateSet = new HashSet<>();
 
-    /**
-     * Whether horizontal movement has animation priority over
-     * vertical movement.
-     */
-    private boolean horizontalPriority = false;
-
-    /**
-     * Whether running has been requested.
-     */
-    private boolean running = false;
-
-    /**
-     * Runtime dependency used to load animation resources.
-     */
+    private transient MovementRequests movement;
+    private transient EntityState freeState;
+    private transient EntityState state;
+    private transient AnimationPlayer animations;
     private transient LoadTextureBoundary textureLoader;
-
-    /**
-     * All movement animations available to this entity.
-     */
-    private transient Map<Animation, Texture> textures;
-
-    /**
-     * The movement animation currently being played.
-     */
-    private transient Texture currentTexture;
 
     public EntityStateMachine(LoadTextureBoundary textureLoader) {
         this.textureLoader = Objects.requireNonNull(textureLoader);
+        standStill();
+    }
+
+    private void readObject(ObjectInputStream input) throws IOException, ClassNotFoundException {
+        input.defaultReadObject();
+        standStill();
+    }
+
+    /** Sets up everything that is not saved. */
+    private void standStill() {
+        movement = new MovementRequests();
+        freeState = new FreeState(movement);
+        state = freeState;
+        animations = new AnimationPlayer();
     }
 
     /**
@@ -94,7 +62,7 @@ public class EntityStateMachine implements Serializable {
     }
 
     /**
-     * Loads movement animations from the entity's texture directory.
+     * Loads all animations from the entity's texture directory.
      * All entities must follow the same animation directory convention.
      * Each animation is loaded from its corresponding subdirectory.
      *
@@ -103,88 +71,31 @@ public class EntityStateMachine implements Serializable {
      * @param height the drawing height in pixels
      */
     public void loadTexture(String texturePath, int width, int height) {
-
-        Map<Animation, Texture> loadedTextures =
-                new EnumMap<>(Animation.class);
-
-        for (Animation animation : Animation.values()) {
-            String path = texturePath + "/" + animation.getDirectory();
-
-            loadedTextures.put(
-                    animation,
-                    textureLoader.loadTexture(path, width, height)
-            );
-        }
-
-        this.textures = loadedTextures;
-        this.currentTexture = textures.get(resolveAnimation());
-        this.currentTexture.reset();
+        animations.load(textureLoader, texturePath, width, height, state.getAnimation());
     }
 
     /**
-     * Advances the active movement animation and all status effects.
+     * Advances the active state, its animation and all status effects.
      *
-     * Movement states remain usable before textures are loaded,
+     * States remain usable before textures are loaded,
      * allowing simulation without rendering resources.
      */
     public void tick() {
-        if (textures != null) {
-            updateTexture();
-        }
+        state = state.tick();
+        animations.play(state.getAnimation());
 
-        for (StatusState state : statusStateSet) {
-            state.tick();
-        }
-    }
-
-    /**
-     * Selects the animation corresponding to the current movement.
-     *
-     * During diagonal movement, the most recently requested axis
-     * takes priority. If that axis is resting, the other axis
-     * determines the animation.
-     */
-    private Animation resolveAnimation() {
-        int horizontal = horizontalState.getDirection();
-        int vertical = verticalState.getDirection();
-
-        if (horizontal != 0 && (horizontalPriority || vertical == 0)) {
-            return horizontal < 0 ? Animation.LEFT : Animation.RIGHT;
-        }
-
-        if (vertical != 0) {
-            return vertical < 0 ? Animation.FORWARD : Animation.BACKWARD;
-        }
-
-        return Animation.REST;
-    }
-
-    /**
-     * Switches animations when necessary and otherwise advances
-     * the current animation by one tick.
-     */
-    private void updateTexture() {
-        Texture nextTexture = textures.get(resolveAnimation());
-
-        if (currentTexture != nextTexture) {
-            currentTexture = nextTexture;
-            currentTexture.reset();
-        } else {
-            currentTexture.tick();
+        for (StatusState status : statusStateSet) {
+            status.tick();
         }
     }
 
     /**
-     * Returns the active movement texture.
+     * Returns the active animation's texture.
      *
      * @throws IllegalStateException if textures have not been loaded
      */
     public Texture getTexture() {
-        if (currentTexture == null) {
-            throw new IllegalStateException("Textures are not loaded");
-        }
-
-        return currentTexture;
+        return animations.getTexture();
     }
 
     /**
@@ -194,113 +105,141 @@ public class EntityStateMachine implements Serializable {
      * @return the animation's name
      */
     public String getAnimationName() {
-        return resolveAnimation().getDirectory();
+        return state.getAnimation().getDirectory();
     }
 
     /**
      * Shows an animation by name, as another player's computer reported
-     * it: moving that way, or standing still. An unknown name means
-     * standing still.
+     * it, until told otherwise. An unknown name means standing still.
      *
-     * @param state the animation's folder name, such as "moveleft"
+     * @param name the animation's folder name, such as "moveleft"
      */
-    public void setState(String state) {
+    public void setState(String name) {
         resetMovement();
+        state = freeState;
         for (Animation animation : Animation.values()) {
-            if (animation.getDirectory().equals(state)) {
+            if (animation.getDirectory().equals(name)) {
                 switch (animation) {
-                    case FORWARD -> startMovingForward();
-                    case BACKWARD -> startMovingBackward();
-                    case LEFT -> startMovingLeft();
-                    case RIGHT -> startMovingRight();
-                    default -> {
-                        // REST: standing still, as reset.
-                    }
+                    case REST -> { }
+                    case MOVE_UP -> startMovingForward();
+                    case MOVE_DOWN -> startMovingBackward();
+                    case MOVE_LEFT -> startMovingLeft();
+                    case MOVE_RIGHT -> startMovingRight();
+                    case ATTACK_UP -> showAttack(Direction.UP);
+                    case ATTACK_DOWN -> showAttack(Direction.DOWN);
+                    case ATTACK_LEFT -> showAttack(Direction.LEFT);
+                    case ATTACK_RIGHT -> showAttack(Direction.RIGHT);
                 }
             }
         }
+    }
+
+    /** Shows an attack that ends when the other computer says so, not after a set time. */
+    private void showAttack(Direction direction) {
+        state = new AttackState(direction, Integer.MAX_VALUE, freeState);
+    }
+
+    /**
+     * Starts attacking the way the entity faces, until the attack's
+     * animation has played once. Does nothing if the entity is busy.
+     *
+     * @return whether the attack started
+     */
+    public boolean startAttack() {
+        if (state.isBusy()) {
+            return false;
+        }
+        Direction direction = getFacing();
+        int duration = animations.getDurationTicks(Animation.attacking(direction));
+        state = new AttackState(direction, duration, freeState);
+        return true;
+    }
+
+    /**
+     * Returns whether the entity is in the middle of an action, such as
+     * an attack, that keeps it from walking and from other actions.
+     */
+    public boolean isBusy() {
+        return state.isBusy();
+    }
+
+    /** Returns the way the entity faces: the way it goes, or went last. */
+    public Direction getFacing() {
+        return movement.getFacing();
     }
 
     /**
      * Returns the effective horizontal movement direction.
      */
     public int getHorizontalDirection() {
-        return horizontalState.getDirection();
+        return isBusy() ? 0 : movement.getHorizontalDirection();
     }
 
     /**
      * Returns the effective vertical movement direction.
      */
     public int getVerticalDirection() {
-        return verticalState.getDirection();
+        return isBusy() ? 0 : movement.getVerticalDirection();
     }
 
     /**
      * Checks whether the entity has no requested movement.
      */
     public boolean isResting() {
-        return horizontalState.isResting()
-                && verticalState.isResting();
+        return movement.isResting();
     }
 
     /**
      * Returns whether running is currently requested.
      */
     public boolean isRunning() {
-        return running;
+        return movement.isRunning();
     }
 
     public void startMovingForward() {
-        verticalState.startMovingForward();
-        horizontalPriority = false;
+        movement.start(Direction.UP);
     }
 
     public void stopMovingForward() {
-        verticalState.stopMovingForward();
+        movement.stop(Direction.UP);
     }
 
     public void startMovingBackward() {
-        verticalState.startMovingBackward();
-        horizontalPriority = false;
+        movement.start(Direction.DOWN);
     }
 
     public void stopMovingBackward() {
-        verticalState.stopMovingBackward();
+        movement.stop(Direction.DOWN);
     }
 
     public void startMovingLeft() {
-        horizontalState.startMovingLeft();
-        horizontalPriority = true;
+        movement.start(Direction.LEFT);
     }
 
     public void stopMovingLeft() {
-        horizontalState.stopMovingLeft();
+        movement.stop(Direction.LEFT);
     }
 
     public void startMovingRight() {
-        horizontalState.startMovingRight();
-        horizontalPriority = true;
+        movement.start(Direction.RIGHT);
     }
 
     public void stopMovingRight() {
-        horizontalState.stopMovingRight();
+        movement.stop(Direction.RIGHT);
     }
 
     public void startRunning() {
-        running = true;
+        movement.setRunning(true);
     }
 
     public void stopRunning() {
-        running = false;
+        movement.setRunning(false);
     }
 
     /**
      * Clears all movement requests and resets animation priority.
      */
     public void resetMovement() {
-        horizontalState.reset();
-        verticalState.reset();
-        horizontalPriority = false;
-        running = false;
+        movement.reset();
     }
 }

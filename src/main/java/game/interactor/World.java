@@ -8,6 +8,7 @@ import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.entities.RemotePlayer;
 import game.interactor.gameModel.weather.Weather;
 import game.interactor.gameModel.scene.*;
+import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.inputBoundaries.*;
 import game.interactor.inputData.CommandType;
 import game.interactor.inputData.PlayerCommand;
@@ -73,13 +74,15 @@ public class World implements GameWorldBoundary, Serializable {
 
     /**
      * Advances the game world by one simulation tick.
-     * All scenes are updated sequentially.
+     * All scenes are updated sequentially, then whatever happens
+     * between entities.
      */
     @Override
     public void tick() {
         for (Scene scene : sceneList) {
             scene.tick(this);
         }
+        InteractiveSystem.tick();
     }
 
     /**
@@ -243,6 +246,7 @@ public class World implements GameWorldBoundary, Serializable {
             movementCommands.get(movement).run();
         } else if (command instanceof PlayerCommand.OtherCommandType other) {
             switch (other) {
+                case ATTACK -> player.attack();
                 case EXIT -> this.end = true;
             }
         }
@@ -258,6 +262,7 @@ public class World implements GameWorldBoundary, Serializable {
      */
     @Override
     public void initialize(InitializeGameData data) {
+        InteractiveSystem.reset();
         if (data.load()) {
             World world = gameLoader.loadGame(data.filename());
 
@@ -287,6 +292,7 @@ public class World implements GameWorldBoundary, Serializable {
             filter.setViewSize(GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
             // The trees are not saved with the characters; stand them among them again.
             entities().standAmong(map);
+            entities().startInteracting();
             // Cave runtime references are transient; reconnect them to this loaded world.
             this.sceneList = new ArrayList<>(sceneList);
             for (int i = 0; i < sceneList.size(); i++) {
@@ -327,6 +333,7 @@ public class World implements GameWorldBoundary, Serializable {
             this.player = addPlayer(data.playerId());
             playerRegistry.put(data.playerId(), player);
         }
+        player.setLocal();
         this.end = false;
 
         initializeMovementCommands();

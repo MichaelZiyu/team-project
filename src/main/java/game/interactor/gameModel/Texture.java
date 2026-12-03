@@ -82,6 +82,11 @@ public class Texture {
         image = frames.getFirst().image();
     }
     
+    /** Returns how long the animation takes to play once, in game ticks. */
+    public int getDurationTicks() {
+        return frames.stream().mapToInt(Frame::durationTicks).sum();
+    }
+
     /** Returns the drawing width in pixels. */
     public int getWidth() {
         return width;

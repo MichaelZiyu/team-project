@@ -81,6 +81,25 @@ class CavesTest {
   }
 
   @Test
+  void attackingInACaveIsShownAndKeepsThePlayerInPlace() {
+    player.loadTexture();
+    standInAnEntrance();
+    caves.tick(null);
+    assertFalse(player.isCollidable(), "the others are up in the overworld");
+    tick(GameSettings.FPS);
+    double before = player.getLocation()[0];
+    player.startMovingRight();
+    player.attack();
+    player.getStateMachine().tick();
+    tick(5);
+    assertEquals(before, player.getLocation()[0], 1e-9);
+    assertTrue(
+        caves.getRenderableLayers(before, 0, List.of()).get(0).items().stream()
+            .anyMatch(item -> item.texture().getImage() == player.getTexture().getImage()),
+        "the attack is drawn");
+  }
+
+  @Test
   void theKeysBecomeTheCavesMoves() {
     Player someone = new Player("you", new TextureFactory());
     someone.startMovingForward();

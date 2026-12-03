@@ -1,9 +1,14 @@
 package game.interactor.gameModel.entities;
 
+import game.interactor.gameModel.systems.Collidable;
+
 import java.io.Serializable;
 
-/** Base extension point for physics updates. The default update is currently empty. */
-public abstract class PhysicsBody implements Serializable {
+/**
+ * A body with a place, a size and a velocity. Subclasses say how big
+ * they are ({@link #getWidth}, {@link #getHeight}).
+ */
+public abstract class PhysicsBody implements Serializable, Collidable {
     private static final long serialVersionUID = 1L;
 
     private double[] location = new double[]{0.0, 0.0};
@@ -11,14 +16,52 @@ public abstract class PhysicsBody implements Serializable {
 
     private double velocityCoefficient = 1;
 
+    /** How fast collisions push the body during its next tick. */
+    private transient double pushX;
+    private transient double pushY;
+
+    /** Not saved: a loaded body can be collided with. */
+    private transient boolean outOfReach;
+
     /**
-     * Updates the body's location by its velocity scaled by velocityCoefficient.
+     * Updates the body's location by its velocity scaled by velocityCoefficient,
+     * and by whatever pushed it since the last tick.
      * The coefficient affects displacement without modifying the velocity itself.
      */
     public void tick() {
         for (int i = 0; i < location.length; i++) {
             location[i] += velocity[i] * velocityCoefficient;
         }
+        location[0] += pushX;
+        location[1] += pushY;
+        pushX = 0;
+        pushY = 0;
+    }
+
+    @Override
+    public void push(double x, double y) {
+        pushX += x;
+        pushY += y;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return true;
+    }
+
+    @Override
+    public boolean isCollidable() {
+        return !outOfReach;
+    }
+
+    /**
+     * Sets whether the body can touch others. It cannot while it is
+     * somewhere they are not, such as in a cave.
+     */
+    public void setCollidable(boolean collidable) {
+        outOfReach = !collidable;
+        pushX = 0;
+        pushY = 0;
     }
 
     public void setVelocity(double[] velocity) {
@@ -29,6 +72,7 @@ public abstract class PhysicsBody implements Serializable {
         this.velocityCoefficient = coefficient;
     }
 
+    @Override
     public double[] getLocation() {
         return location;
     }
