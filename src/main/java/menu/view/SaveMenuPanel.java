@@ -32,14 +32,17 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
 
     private final JComboBox<Option> saveList = new JComboBox<>();
     private final JButton loadButton;
+    private final JButton multiplayerButton;
     private final JButton backButton;
     private boolean loading;
+    private boolean canConnect = true;
     private final JLabel loadStatus = new JLabel();
 
     private final JLabel emptyMessage = new JLabel("No saved worlds found.");
+    private final JLabel multiplayerStatus = new JLabel("", SwingConstants.TRAILING);
 
     public SaveMenuPanel(SaveListViewModel viewModel, Consumer<String> onLoad,
-                         Runnable onBack) {
+                         Runnable onMultiplayer, Runnable onBack) {
         super(BACKGROUND_PATH, new GridBagLayout());
         setBackground(new Color(24, 29, 40));
         setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
@@ -74,17 +77,22 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
                 onLoad.accept(selected.selectionKey());
             }
         });
+        multiplayerButton = createButton("Multiplayer", onMultiplayer);
+        multiplayerStatus.setForeground(TEXT_COLOR);
+        multiplayerStatus.setVisible(false);
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
         buttons.setOpaque(false);
         backButton = createButton("Back", onBack);
         buttons.add(backButton);
+        buttons.add(multiplayerButton);
         buttons.add(loadButton);
 
         JPanel footer = new JPanel(new BorderLayout(0, 8));
         footer.setOpaque(false);
         loadStatus.setForeground(TEXT_COLOR);
         footer.add(loadStatus, BorderLayout.CENTER);
+        footer.add(multiplayerStatus, BorderLayout.NORTH);
         footer.add(buttons, BorderLayout.SOUTH);
         card.add(footer, BorderLayout.SOUTH);
 
@@ -92,11 +100,19 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
         viewModel.addOptionsListener(this::showSaves);
     }
 
+    public void showMultiplayerStatus(String message, boolean canConnect) {
+        multiplayerStatus.setText(message);
+        multiplayerStatus.setVisible(!message.isEmpty());
+        this.canConnect = canConnect;
+        multiplayerButton.setEnabled(!loading && canConnect);
+    }
+
     public void setLoading(boolean loading) {
         this.loading = loading;
         saveList.setEnabled(!loading && saveList.getItemCount() > 0);
         loadButton.setEnabled(!loading && saveList.getItemCount() > 0);
         backButton.setEnabled(!loading);
+        multiplayerButton.setEnabled(!loading && canConnect);
         loadButton.setText(loading ? "Loading..." : "Load");
         if (loading) {
             loadStatus.setText("");

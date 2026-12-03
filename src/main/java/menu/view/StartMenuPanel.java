@@ -10,8 +10,8 @@ import java.awt.event.MouseEvent;
 /**
  * Swing view for the title screen.
  * It extends {@code BackgroundMenuPanel}, observes {@code StartMenuViewModel}
- * for status messages, and invokes callbacks for Multiplayer, Start Game,
- * Settings, and Exit. Application startup binds Start Game to the browse controller.
+ * for status messages, and invokes callbacks for Start Game, Settings, and
+ * Exit. Application startup binds Start Game to the browse controller.
  */
 
 public class StartMenuPanel extends BackgroundMenuPanel  {
@@ -31,21 +31,8 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
     private static final Color TEXT_COLOR =
             new Color(240, 235, 220);
 
-    /** The title's size when there is room for it. */
-    static final int TITLE_FONT_SIZE = 38;
-
-    /** The smallest the title shrinks to on a small window. */
-    static final int SMALLEST_TITLE_FONT_SIZE = 18;
-
-    private JLabel title;
-    private JPanel card;
-
-    /** The window size the title was last fitted to. */
-    private Dimension fittedTo;
-
     public StartMenuPanel(
             StartMenuViewModel viewModel,
-            Runnable onMultiplayer,
             Runnable onStart,
             Runnable onSettings,
             Runnable onExit) {
@@ -55,8 +42,7 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
         setBackground(FALLBACK_BACKGROUND);
         setBorder(new EmptyBorder(30, 30, 30, 30));
 
-        JPanel menu = createMenu(onMultiplayer, onStart, onSettings, onExit);
-        card = menu;
+        JPanel menu = createMenu(onStart, onSettings, onExit);
         JLabel status = new JLabel();
         status.setForeground(TEXT_COLOR);
         status.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -72,7 +58,6 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
     }
 
     private JPanel createMenu(
-            Runnable onMultiplayer,
             Runnable onStart,
             Runnable onSettings,
             Runnable onExit) {
@@ -86,19 +71,16 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
                 new EmptyBorder(30, 35, 30, 35)
         ));
 
-        title = new JLabel("<html><div style='text-align: center;'>HalfGame 14 online<br>" +
+        JLabel title = new JLabel("<html><div style='text-align: center;'>HalfGame 14 online<br>" +
                 "Revival-The Finale Royal Edition<br>" +
                 "Remastered Early Access<br>" +
                 "beta test ver.6.7a</div></html>");
-        title.setFont(new Font(Font.SERIF, Font.BOLD, TITLE_FONT_SIZE));
+        title.setFont(new Font(Font.SERIF, Font.BOLD, 38));
         title.setForeground(TEXT_COLOR);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         menu.add(title);
         menu.add(Box.createVerticalStrut(32));
-
-        menu.add(createButton("Multiplayer", onMultiplayer));
-        menu.add(Box.createVerticalStrut(12));
 
         menu.add(createButton("Start Game", onStart));
         menu.add(Box.createVerticalStrut(12));
@@ -154,40 +136,5 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
         });
 
         return button;
-    }
-
-    /**
-     * Fits the menu into the window before laying it out. If the menu is
-     * bigger than the window, the centring layout shrinks it to its minimum
-     * size, which wraps the title a word to a line and pushes the buttons
-     * off the bottom; so the title is made smaller until the menu fits,
-     * down to {@link #SMALLEST_TITLE_FONT_SIZE}.
-     */
-    @Override
-    public void doLayout() {
-        Dimension size = getSize();
-        // Changing the title's font lays the screen out again: fit once per window size.
-        if (!size.equals(fittedTo) && size.width > 0 && size.height > 0) {
-            fittedTo = size;
-            fitTitle();
-        }
-        super.doLayout();
-    }
-
-    private void fitTitle() {
-        Insets border = getInsets();
-        int width = getWidth() - border.left - border.right;
-        int height = getHeight() - border.top - border.bottom;
-        for (int fontSize = TITLE_FONT_SIZE; fontSize >= SMALLEST_TITLE_FONT_SIZE; fontSize -= 2) {
-            if (title.getFont().getSize() != fontSize) {
-                title.setFont(title.getFont().deriveFont((float) fontSize));
-                // The card's layout remembers its children's sizes until told to forget them.
-                card.invalidate();
-            }
-            Dimension wanted = card.getPreferredSize();
-            if (wanted.width <= width && wanted.height <= height) {
-                return;
-            }
-        }
     }
 }

@@ -51,7 +51,6 @@ public final class RainPerspective implements Serializable {
   private final int viewHeightPx;
   private double vanishingOffset = DEFAULT_VANISHING_OFFSET;
   private double ovalWidth = DEFAULT_OVAL_WIDTH;
-  private double ovalSquash = OVAL_SQUASH;
 
   /**
    * Creates the perspective for a screen of the given size.
@@ -127,19 +126,8 @@ public final class RainPerspective implements Serializable {
    *
    * @return pixels from its centre to its top or bottom edge
    */
-  public void setOvalSquash(double squash) {
-    if (!(squash > 0 && squash <= 1)) {
-      throw new IllegalArgumentException("oval squash must be in (0, 1]: " + squash);
-    }
-    this.ovalSquash = squash;
-  }
-
-  public double getOvalSquash() {
-    return ovalSquash;
-  }
-
   public double ovalRadiusY() {
-    return ovalRadiusX() * ovalSquash;
+    return ovalRadiusX() * OVAL_SQUASH;
   }
 
   /**
