@@ -25,8 +25,12 @@ import menu.use_case.browse_saves.BrowseSavesInteractor;
 
 public class Main {
 
-    private static final String MULTIPLAYER_HOST = "129.153.60.179";
-    private static final String MULTIPLAYER_PORT = "8080";
+    /**
+     * Where the multiplayer server runs: the teach cluster. Start it there,
+     * from the server's folder, with: node server.js 28056
+     */
+    private static final String MULTIPLAYER_HOST = "teach.cs.utoronto.ca";
+    private static final String MULTIPLAYER_PORT = "28056";
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(Main::start);
