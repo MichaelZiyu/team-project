@@ -32,9 +32,11 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
     }
 
     @Override
-    /** Updates physics before advancing movement and status animations. */
+    /** Attacks freeze the entire simulation step, including their final tick. */
     public void tick() {
-        super.tick();
+        if (!stateManager.isAttacking()) {
+            super.tick();
+        }
         stateManager.tick();
         applyMovementState();
     }

@@ -10,6 +10,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.HashMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 
@@ -170,6 +171,118 @@ class EntityStateMachineTest {
         assertFalse(machine.hasStatusState(status));
         machine.tick();
         assertEquals(1, status.ticks);
+    }
+
+    @Test
+    void everyMovementRequestIsHandledByTheActiveBehavior() {
+        EntityStateMachine machine = new EntityStateMachine(loader);
+        machine.startMovingLeft();
+        machine.startMovingForward();
+        machine.startRunning();
+        IgnoringBehavior behavior = new IgnoringBehavior();
+        machine.setMotionState(behavior);
+        machine.startMovingForward();
+        machine.stopMovingForward();
+        machine.startMovingBackward();
+        machine.stopMovingBackward();
+        machine.startMovingLeft();
+        machine.stopMovingLeft();
+        machine.startMovingRight();
+        machine.stopMovingRight();
+        machine.startRunning();
+        machine.stopRunning();
+        machine.resetMovement();
+
+        assertEquals(EnumSet.allOf(MovementCommand.class), behavior.received);
+        assertSame(behavior, machine.getCurrentMotionState());
+        assertEquals(0, machine.getHorizontalDirection());
+        assertEquals(0, machine.getVerticalDirection());
+        assertFalse(machine.isRunning());
+        assertFalse(machine.isResting());
+
+        // Ignored commands must never reach the underlying movement requests.
+        machine.setMotionState(MotionState.RUNNING);
+        assertEquals(-1, machine.getHorizontalDirection());
+        assertEquals(-1, machine.getVerticalDirection());
+        assertTrue(machine.isRunning());
+    }
+
+    @Test
+    void explicitRestReturnsZeroDirectionsEvenWithHeldMovementRequests() {
+        EntityStateMachine machine = new EntityStateMachine(loader);
+        machine.startMovingLeft();
+        machine.startMovingForward();
+        machine.setMotionState(MotionState.REST);
+        assertEquals(0, machine.getHorizontalDirection());
+        assertEquals(0, machine.getVerticalDirection());
+        assertTrue(machine.isResting());
+        machine.loadTexture("entity", 16, 24);
+        assertSame(textures.get("entity/rest"), machine.getTexture());
+    }
+
+    @Test
+    void behaviorOwnsAnimationAndCanTransitionOnTick() {
+        EntityStateMachine machine = new EntityStateMachine(loader);
+        machine.startMovingRight();
+        IgnoringBehavior behavior = new IgnoringBehavior();
+        machine.loadTexture("entity", 16, 24);
+        assertFalse(textures.containsKey("entity/attack"));
+        machine.setMotionState(behavior);
+        machine.tick();
+        assertSame(textures.get("entity/attack"), machine.getTexture());
+        machine.tick();
+        assertSame(behavior, machine.getCurrentMotionState());
+        assertSame(textures.get("entity/attack"), machine.getTexture());
+        behavior.finished = true;
+        machine.tick();
+        assertSame(MotionState.WALKING, machine.getCurrentMotionState());
+        assertEquals(1, machine.getHorizontalDirection());
+        assertSame(textures.get("entity/moveright"), machine.getTexture());
+    }
+
+    @Test
+    void serializationRetainsCustomBehaviorInsteadOfRecomputingLocomotion() throws Exception {
+        EntityStateMachine machine = new EntityStateMachine(loader);
+        machine.startMovingLeft();
+        machine.setMotionState(new IgnoringBehavior());
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ObjectOutputStream output = new ObjectOutputStream(bytes)) {
+            output.writeObject(machine);
+        }
+        try (ObjectInputStream input = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+            EntityStateMachine restored = (EntityStateMachine) input.readObject();
+            assertInstanceOf(IgnoringBehavior.class, restored.getCurrentMotionState());
+            restored.startMovingRight();
+            restored.tick();
+            assertEquals(0, restored.getHorizontalDirection());
+            IgnoringBehavior behavior = (IgnoringBehavior) restored.getCurrentMotionState();
+            behavior.finished = true;
+            restored.tick();
+            assertSame(MotionState.WALKING, restored.getCurrentMotionState());
+            assertEquals(-1, restored.getHorizontalDirection());
+        }
+    }
+
+    /** Test behavior exercises ignored input without introducing gameplay attack rules. */
+    private static class IgnoringBehavior implements MotionBehavior {
+        private final EnumSet<MovementCommand> received = EnumSet.noneOf(MovementCommand.class);
+        private boolean finished;
+
+        @Override
+        public MotionBehavior handle(MovementCommand command, MovementContext movement) {
+            received.add(command);
+            return MotionBehavior.super.handle(command, movement);
+        }
+
+        @Override
+        public MotionBehavior tick(MovementContext movement) {
+            return finished ? MotionState.fromMovement(movement) : this;
+        }
+
+        @Override
+        public EntityStateMachine.Animation getAnimation(MovementContext movement) {
+            return EntityStateMachine.Animation.ATTACK;
+        }
     }
 
     private static class CountingStatus extends StatusState {

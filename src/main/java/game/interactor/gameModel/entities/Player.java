@@ -2,8 +2,9 @@ package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
 import game.settings.GameSettings;
+import game.interactor.gameModel.systems.EntitySystem;
 
-/** Player entity whose texture-loading hook is currently unimplemented. */
+/** Player entity with movement, attack, and texture-loading entry points. */
 public class Player extends Entity implements PlayerActions {
     private static final long serialVersionUID = 1L;
 
@@ -65,6 +66,14 @@ public class Player extends Entity implements PlayerActions {
     @Override
     public void stopRunning() {
         stateManager.stopRunning();
+    }
+
+    public boolean attack() {
+        boolean accepted = stateManager.attack();
+        if (accepted) {
+            EntitySystem.broadcast(this, EntitySystem.Action.ATTACK);
+        }
+        return accepted;
     }
 
     @Override

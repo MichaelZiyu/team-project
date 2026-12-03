@@ -7,6 +7,7 @@ import game.interactor.gameModel.entities.Entity;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
 import game.serverAccess.ServerSenderData;
+import game.interactor.gameModel.systems.InteractiveSystem;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -101,6 +102,11 @@ public class Entities extends Scene {
      */
     public void addEntity(Entity entity) {
         entities.add(entity);
+    }
+
+    /** Shares this scene's live collection with both interaction systems. */
+    public void bindInteractionSystems() {
+        InteractiveSystem.bindEntities(entities);
     }
 
     @Override

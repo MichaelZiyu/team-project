@@ -6,6 +6,8 @@ import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.scene.*;
+import game.interactor.gameModel.systems.EntitySystem;
+import game.interactor.gameModel.systems.PhysicsSystem;
 import game.interactor.inputBoundaries.*;
 import game.interactor.inputData.CommandType;
 import game.interactor.inputData.PlayerCommand;
@@ -75,9 +77,12 @@ public class World implements GameWorldBoundary, Serializable {
      */
     @Override
     public void tick() {
+        entities().bindInteractionSystems();
+        PhysicsSystem.tick();
         for (Scene scene : sceneList) {
             scene.tick(this);
         }
+        EntitySystem.tick();
     }
 
     /**
@@ -102,10 +107,12 @@ public class World implements GameWorldBoundary, Serializable {
      */
     @Override
     public void handlePlayerCommand(CommandType command) {
+        entities().bindInteractionSystems();
         if (command instanceof PlayerCommand.MovementCommandType movement) {
             movementCommands.get(movement).run();
         } else if (command instanceof PlayerCommand.OtherCommandType other) {
             switch (other) {
+                case ATTACK -> player.attack();
                 case EXIT -> this.end = true;
             }
         }
@@ -187,6 +194,7 @@ public class World implements GameWorldBoundary, Serializable {
 
         initializeMovementCommands();
         loadTexture();
+        entities().bindInteractionSystems();
     }
 
     private void initializeMovementCommands() {
