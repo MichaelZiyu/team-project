@@ -24,14 +24,7 @@ public class WebSocketListener implements WebSocket.Listener{
     }
 
     @Override
-    public CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason) {
-        serverAccessObject.handleClosed();
-        return WebSocket.Listener.super.onClose(webSocket, statusCode, reason);
-    }
-
-    @Override
     public void onError(WebSocket webSocket, Throwable error) {
-        serverAccessObject.handleClosed();
         WebSocket.Listener.super.onError(webSocket, error);
         error.printStackTrace();
     }

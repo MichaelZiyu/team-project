@@ -1,12 +1,11 @@
 {
   "name": "multiplayer",
   "version": "1.0.0",
-  "description": "The multiplayer server: many worlds, each with its host and visitors.",
-  "main": "server.js",
+  "description": "",
+  "main": "index.js",
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",

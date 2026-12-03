@@ -29,9 +29,6 @@ public class PlayerCommand {
 
         EXIT,
 
-        // the in-game menu, which the outer application shows
-        MENU,
-
         // invalid command
         NULL
     }
@@ -47,8 +44,7 @@ public class PlayerCommand {
             Map.entry("-d", MovementCommandType.CANCEL_RIGHT),
             Map.entry("+shift", MovementCommandType.RUN),
             Map.entry("-shift", MovementCommandType.CANCEL_RUN),
-            Map.entry("+esc", OtherCommandType.EXIT),
-            Map.entry("+m", OtherCommandType.MENU)
+            Map.entry("+esc", OtherCommandType.EXIT)
     );
 
     /** Looks up an exact signed key name such as +w. Unmapped names return OtherCommandType.NULL. */

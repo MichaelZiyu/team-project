@@ -187,38 +187,8 @@ public class EntityStateMachine implements Serializable {
         return currentTexture;
     }
 
-    /**
-     * Returns the name of the animation the entity shows now: its
-     * folder name, such as "moveleft" or "rest".
-     *
-     * @return the animation's name
-     */
-    public String getAnimationName() {
-        return resolveAnimation().getDirectory();
-    }
-
-    /**
-     * Shows an animation by name, as another player's computer reported
-     * it: moving that way, or standing still. An unknown name means
-     * standing still.
-     *
-     * @param state the animation's folder name, such as "moveleft"
-     */
     public void setState(String state) {
-        resetMovement();
-        for (Animation animation : Animation.values()) {
-            if (animation.getDirectory().equals(state)) {
-                switch (animation) {
-                    case FORWARD -> startMovingForward();
-                    case BACKWARD -> startMovingBackward();
-                    case LEFT -> startMovingLeft();
-                    case RIGHT -> startMovingRight();
-                    default -> {
-                        // REST: standing still, as reset.
-                    }
-                }
-            }
-        }
+
     }
 
     /**

@@ -38,17 +38,6 @@ public final class SkyTint {
    * @return a see-through colour; fully transparent in the middle of the day
    */
   public static Color at(double timeOfDay) {
-    return at(timeOfDay, 1.0);
-  }
-
-  /**
-   * Returns the wash for a time of day, with dawn and dusk glow scaled by {@code goldenStrength}.
-   *
-   * @param timeOfDay a fraction of a day: 0 is midnight, 0.5 is noon
-   * @param goldenStrength multiplier for dawn/dusk alpha (1 is usual, 0 is none)
-   * @return a see-through colour; fully transparent in the middle of the day
-   */
-  public static Color at(double timeOfDay, double goldenStrength) {
     double time = timeOfDay - Math.floor(timeOfDay);
     int next = 1;
     while (KEY_TIMES[next] < time) {
@@ -56,17 +45,7 @@ public final class SkyTint {
     }
     double start = KEY_TIMES[next - 1];
     double fraction = (time - start) / (KEY_TIMES[next] - start);
-    Color from = scaleGolden(KEY_COLOURS[next - 1], goldenStrength);
-    Color to = scaleGolden(KEY_COLOURS[next], goldenStrength);
-    return blend(from, to, fraction);
-  }
-
-  private static Color scaleGolden(Color colour, double goldenStrength) {
-    if (goldenStrength == 1.0 || (colour != DAWN && colour != DUSK)) {
-      return colour;
-    }
-    int alpha = (int) Math.max(0, Math.min(255, Math.round(colour.getAlpha() * goldenStrength)));
-    return new Color(colour.getRed(), colour.getGreen(), colour.getBlue(), alpha);
+    return blend(KEY_COLOURS[next - 1], KEY_COLOURS[next], fraction);
   }
 
   /** Returns the colour {@code fraction} of the way from {@code from} to {@code to}. */
