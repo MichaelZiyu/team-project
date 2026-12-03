@@ -36,10 +36,11 @@ class LoadMenuIntegrationTest {
             assertEquals(ScreenId.GAME, screens.poll(20, TimeUnit.SECONDS));
             try {
                 SwingUtilities.invokeAndWait(() -> {
-                    JPanel panel = panels.panelFor(ScreenId.GAME);
+                    JPanel panel = gamePanel();
                     assertInstanceOf(GamePanel.class, panel);
                     assertTrue(panel.isFocusable());
-                    assertEquals(1, panel.getKeyListeners().length);
+                    // The game's input, and the keys held, let go of when the in-game menu opens.
+                    assertEquals(2, panel.getKeyListeners().length);
                 });
             } finally {
                 pressEscape();
@@ -112,9 +113,16 @@ class LoadMenuIntegrationTest {
                         component instanceof java.awt.Container container
                                 ? descendants(container) : java.util.stream.Stream.empty()));
     }
+    /** Returns the game panel: the game screen holds it under the in-game menu. */
+    private GamePanel gamePanel() {
+        return descendants(panels.panelFor(ScreenId.GAME))
+                .filter(GamePanel.class::isInstance).map(GamePanel.class::cast)
+                .findFirst().orElseThrow();
+    }
+
     private void pressEscape() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
-            JPanel panel = panels.panelFor(ScreenId.GAME);
+            JPanel panel = gamePanel();
             KeyEvent escape = new KeyEvent(panel, KeyEvent.KEY_PRESSED,
                     System.currentTimeMillis(), 0, KeyEvent.VK_ESCAPE, KeyEvent.CHAR_UNDEFINED);
             for (var listener : panel.getKeyListeners()) {

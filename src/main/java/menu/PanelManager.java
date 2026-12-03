@@ -18,6 +18,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 import javax.swing.*;
 
+import menu.view.InGameMenu;
 import menu.view.SaveMenuPanel;
 import menu.view.SettingsMenuPanel;
 import menu.view.StartMenuPanel;
@@ -35,13 +36,19 @@ public class PanelManager {
     private final JPanel settingMenuPanel;
     private final SaveMenuPanel loadMenuPanel;
     private final JPanel newWorldPanel;
-    private GamePanel gamePanel = new GamePanel();
+    private JPanel gameScreen = new GamePanel();
     private final GameAudio audio = new GameAudio();
     private boolean sessionActive;
     private final NavigationViewModel navigation;
     private final Supplier<ServerInputBoundary> connectToServer;
     private SwingWorker<ServerInputBoundary, Void> connectionAttempt;
     private ServerInputBoundary multiplayerConnection;
+
+    /** The game being played: its panel, its keys, and the menu laid over it; null between games. */
+    private GamePanel playingPanel;
+    private InputBuffer playingInput;
+    private HeldKeys heldKeys;
+    private InGameMenu inGameMenu;
 
     public PanelManager(
             StartMenuPanel startMenuPanel, SettingsMenuPanel settingsMenuPanel,
@@ -56,20 +63,56 @@ public class PanelManager {
         this.loadMenuPanel = new SaveMenuPanel(
                 saveList,
                 selectionKey -> loadGame(saveStorage, selectionKey),
-                this::connectMultiplayer,
                 onBack);
-        navigation.addScreenListener(screen -> {
-            if (screen != ScreenId.SAVES) {
-                leaveMultiplayer();
-            }
-        });
+    }
+
+    /** Opens the in-game menu if it is closed, or closes it if it is open. */
+    private void toggleInGameMenu() {
+        if (inGameMenu == null) {
+            return;
+        }
+        if (inGameMenu.isVisible()) {
+            closeInGameMenu();
+        } else {
+            openInGameMenu();
+        }
+    }
+
+    /**
+     * Shows the in-game menu over the game and gives it the keyboard, first
+     * letting go of any keys held in the game, so the player stops walking.
+     */
+    private void openInGameMenu() {
+        for (java.awt.event.KeyEvent release : heldKeys.releases(playingPanel)) {
+            playingInput.keyReleased(release);
+        }
+        inGameMenu.setVisible(true);
+        inGameMenu.requestFocusInWindow();
+    }
+
+    /** Hides the in-game menu and gives the keyboard back to the game. */
+    private void closeInGameMenu() {
+        if (inGameMenu == null) {
+            return;
+        }
+        inGameMenu.setVisible(false);
+        playingPanel.requestFocusInWindow();
+    }
+
+    /** The in-game menu's Activate multiplayer toggle. */
+    private void setMultiplayer(boolean on) {
+        if (on) {
+            connectMultiplayer();
+        } else {
+            leaveMultiplayer();
+        }
     }
 
     private void connectMultiplayer() {
         if (connectionAttempt != null || multiplayerConnection != null) {
             return;
         }
-        loadMenuPanel.showMultiplayerStatus("Connecting to server\u2026", false);
+        inGameMenu.showConnection(InGameMenu.Connection.CONNECTING);
         connectionAttempt = new SwingWorker<>() {
             @Override
             protected ServerInputBoundary doInBackground() {
@@ -88,13 +131,14 @@ public class PanelManager {
         try {
             ServerInputBoundary connection = attempt.get();
 
-            if (connectionAttempt != attempt) {
-                connection.closeConnection(WebSocket.NORMAL_CLOSURE, "Left the save menu");
+            if (connectionAttempt != attempt || inGameMenu == null) {
+                // Turned off, or the game ended, while connecting.
+                connection.closeConnection(WebSocket.NORMAL_CLOSURE, "Multiplayer turned off");
                 return;
             }
 
             multiplayerConnection = connection;
-            loadMenuPanel.showMultiplayerStatus("Connected to server.", false);
+            inGameMenu.showConnection(InGameMenu.Connection.CONNECTED);
         } catch (InterruptedException | ExecutionException exception) {
             if (exception instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
@@ -103,7 +147,9 @@ public class PanelManager {
             if (connectionAttempt == attempt) {
                 LOGGER.log(System.Logger.Level.WARNING,
                         "Could not connect to the multiplayer server", exception);
-                loadMenuPanel.showMultiplayerStatus("Could not connect to the server.", true);
+                if (inGameMenu != null) {
+                    inGameMenu.showConnection(InGameMenu.Connection.FAILED);
+                }
             }
         } finally {
             if (connectionAttempt == attempt) {
@@ -118,9 +164,11 @@ public class PanelManager {
         ServerInputBoundary connection = multiplayerConnection;
         multiplayerConnection = null;
         if (connection != null) {
-            connection.closeConnection(WebSocket.NORMAL_CLOSURE, "Left the save menu");
+            connection.closeConnection(WebSocket.NORMAL_CLOSURE, "Multiplayer turned off");
         }
-        loadMenuPanel.showMultiplayerStatus("", true);
+        if (inGameMenu != null) {
+            inGameMenu.showConnection(InGameMenu.Connection.OFF);
+        }
     }
 
     public JPanel panelFor(ScreenId screen) {
@@ -129,7 +177,7 @@ public class PanelManager {
             case SAVES -> loadMenuPanel;
             case NEW_WORLD -> newWorldPanel;
             case SETTINGS -> settingMenuPanel;
-            case GAME -> gamePanel;
+            case GAME -> gameScreen;
         };
     }
 
@@ -145,17 +193,25 @@ public class PanelManager {
         GameSettings.FRAME_HEIGHT = WindowManager.FRAME_HEIGHT;
         GamePanel panel = new GamePanel();
         InputBuffer input = new InputBuffer();
+        HeldKeys held = new HeldKeys();
         panel.addKeyListener(input);
+        panel.addKeyListener(held);
         panel.setFocusable(true);
         panel.setFocusTraversalKeysEnabled(false);
         World world = new World(saveStorage, new TextureFactory());
         GameRenderer renderer = new GameRenderer(new GameView(panel, audio),
                 GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
+        InGameMenu menu = new InGameMenu(this::setMultiplayer, this::closeInGameMenu);
         GameController controller = new GameController(world, renderer, input, () -> {
             renderer.stop();
+            leaveMultiplayer();
+            inGameMenu = null;
+            playingPanel = null;
+            playingInput = null;
+            heldKeys = null;
             sessionActive = false;
             navigation.requestScreen(ScreenId.SAVES);
-        });
+        }, this::toggleInGameMenu);
 
         new SwingWorker<Void, Void>() {
             @Override
@@ -170,7 +226,11 @@ public class PanelManager {
             protected void done() {
                 try {
                     get();
-                    gamePanel = panel;
+                    playingPanel = panel;
+                    playingInput = input;
+                    heldKeys = held;
+                    inGameMenu = menu;
+                    gameScreen = new GameScreen(panel, menu);
                     navigation.requestScreen(ScreenId.GAME);
                     renderer.start();
                     controller.start();
@@ -205,4 +265,35 @@ public class PanelManager {
         return panel;
     }
 
+
+    /** The game panel, with the in-game menu laid over its middle when it is open. */
+    private static final class GameScreen extends JPanel {
+
+        private final GamePanel game;
+        private final InGameMenu menu;
+
+        GameScreen(GamePanel game, InGameMenu menu) {
+            super(null);
+            this.game = game;
+            this.menu = menu;
+            menu.setVisible(false);
+            // Added first, so it is drawn over the game.
+            add(menu);
+            add(game);
+        }
+
+        /** The menu overlaps the game, so a repaint of the game must repaint the menu too. */
+        @Override
+        public boolean isOptimizedDrawingEnabled() {
+            return false;
+        }
+
+        @Override
+        public void doLayout() {
+            game.setBounds(0, 0, getWidth(), getHeight());
+            java.awt.Dimension size = menu.getPreferredSize();
+            menu.setBounds((getWidth() - size.width) / 2, (getHeight() - size.height) / 2,
+                    size.width, size.height);
+        }
+    }
 }
