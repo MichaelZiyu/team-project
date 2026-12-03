@@ -130,4 +130,16 @@ class LoadMenuIntegrationTest {
             }
         });
     }
+
+    @Test
+    void theMultiplayerListLeadsBackToTheTitle() throws Exception {
+        setup("fakeworld");
+        SwingUtilities.invokeAndWait(() -> {
+            JPanel list = panels.panelFor(ScreenId.MULTIPLAYER);
+            assertInstanceOf(menu.view.MultiplayerMenuPanel.class, list);
+            descendants(list).filter(JButton.class::isInstance).map(JButton.class::cast)
+                    .filter(button -> button.getText().equals("Back")).findFirst().orElseThrow().doClick();
+        });
+        assertEquals(ScreenId.TITLE, screens.poll(5, TimeUnit.SECONDS));
+    }
 }

@@ -10,8 +10,8 @@ import java.awt.event.MouseEvent;
 /**
  * Swing view for the title screen.
  * It extends {@code BackgroundMenuPanel}, observes {@code StartMenuViewModel}
- * for status messages, and invokes callbacks for Start Game, Settings, and
- * Exit. Application startup binds Start Game to the browse controller.
+ * for status messages, and invokes callbacks for Multiplayer, Start Game,
+ * Settings, and Exit. Application startup binds Start Game to the browse controller.
  */
 
 public class StartMenuPanel extends BackgroundMenuPanel  {
@@ -33,6 +33,7 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
 
     public StartMenuPanel(
             StartMenuViewModel viewModel,
+            Runnable onMultiplayer,
             Runnable onStart,
             Runnable onSettings,
             Runnable onExit) {
@@ -42,7 +43,7 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
         setBackground(FALLBACK_BACKGROUND);
         setBorder(new EmptyBorder(30, 30, 30, 30));
 
-        JPanel menu = createMenu(onStart, onSettings, onExit);
+        JPanel menu = createMenu(onMultiplayer, onStart, onSettings, onExit);
         JLabel status = new JLabel();
         status.setForeground(TEXT_COLOR);
         status.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -58,6 +59,7 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
     }
 
     private JPanel createMenu(
+            Runnable onMultiplayer,
             Runnable onStart,
             Runnable onSettings,
             Runnable onExit) {
@@ -81,6 +83,9 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
 
         menu.add(title);
         menu.add(Box.createVerticalStrut(32));
+
+        menu.add(createButton("Multiplayer", onMultiplayer));
+        menu.add(Box.createVerticalStrut(12));
 
         menu.add(createButton("Start Game", onStart));
         menu.add(Box.createVerticalStrut(12));

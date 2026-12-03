@@ -75,6 +75,7 @@ public class Main {
 
         StartMenuPanel startMenu = new StartMenuPanel(
                 startMenuModel,
+                () -> navigation.requestScreen(ScreenId.MULTIPLAYER),
                 controller::browseSaves,
                 settingMenu::openSettings,
                 window::requestClose);

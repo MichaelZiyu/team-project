@@ -19,6 +19,7 @@ import java.util.function.Supplier;
 import javax.swing.*;
 
 import menu.view.InGameMenu;
+import menu.view.MultiplayerMenuPanel;
 import menu.view.SaveMenuPanel;
 import menu.view.SettingsMenuPanel;
 import menu.view.StartMenuPanel;
@@ -36,6 +37,7 @@ public class PanelManager {
     private final JPanel settingMenuPanel;
     private final SaveMenuPanel loadMenuPanel;
     private final JPanel newWorldPanel;
+    private final JPanel multiplayerPanel;
     private JPanel gameScreen = new GamePanel();
     private final GameAudio audio = new GameAudio();
     private boolean sessionActive;
@@ -60,6 +62,7 @@ public class PanelManager {
         this.connectToServer = connectToServer;
         Runnable onBack = () -> navigation.requestScreen(ScreenId.TITLE);
         this.newWorldPanel = createNewWorldPanel(onBack);
+        this.multiplayerPanel = new MultiplayerMenuPanel(onBack);
         this.loadMenuPanel = new SaveMenuPanel(
                 saveList,
                 selectionKey -> loadGame(saveStorage, selectionKey),
@@ -175,6 +178,7 @@ public class PanelManager {
         return switch (screen) {
             case TITLE -> startMenuPanel;
             case SAVES -> loadMenuPanel;
+            case MULTIPLAYER -> multiplayerPanel;
             case NEW_WORLD -> newWorldPanel;
             case SETTINGS -> settingMenuPanel;
             case GAME -> gameScreen;

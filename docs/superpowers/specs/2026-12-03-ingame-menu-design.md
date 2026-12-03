@@ -68,3 +68,13 @@ sent back to the menu if they leave.
 - Tests: the key map and the controller's callback without a display; the pop-up's toggle, dot
   and closing keys without a display where Swing allows; the save screen no longer has the button.
 - The class diagram, per the team's policy.
+
+## Added: the title screen's Multiplayer screen (menu only)
+
+Asked for after the first part was built: a **Multiplayer** button above Start Game, opening a
+**Multiplayer** screen with the list of worlds to join, a **Back** button to the title screen, and
+a line for when the server cannot be reached. Only the menu: nothing connects to the server yet,
+so the list always says "No worlds to join yet." and the unreachable line stays hidden until
+something calls `showServerUnreachable(true)`. New: `MultiplayerMenuPanel`, `ScreenId.MULTIPLAYER`;
+`StartMenuPanel` takes the Multiplayer button's action first.
+
