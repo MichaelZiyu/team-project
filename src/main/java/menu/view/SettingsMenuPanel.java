@@ -33,6 +33,7 @@ public class SettingsMenuPanel extends BackgroundMenuPanel implements SettingsOu
     private final Runnable onBack;
     private final List<FrameSize> frameSizes;
     private final JComboBox<FrameSize> frameSizeInput;
+    private final JCheckBox fullscreenInput = new JCheckBox();
     private final JLabel status = new JLabel(" ");
     private Settings appliedSettings;
 
@@ -67,10 +68,9 @@ public class SettingsMenuPanel extends BackgroundMenuPanel implements SettingsOu
         renderDistance.setSelectedItem("Normal");
         addOption(options, "Render distance", renderDistance);
 
-        /** Toggle to fullscreen the window (not implemented) */
-        JCheckBox fullscreen = new JCheckBox();
-        fullscreen.setOpaque(false);
-        addOption(options, "Fullscreen", fullscreen);
+        /** Toggle to make the window fill the screen */
+        fullscreenInput.setOpaque(false);
+        addOption(options, "Fullscreen", fullscreenInput);
         card.add(options, BorderLayout.CENTER);
 
         JButton back = new JButton("Back");
@@ -79,7 +79,8 @@ public class SettingsMenuPanel extends BackgroundMenuPanel implements SettingsOu
         apply.addActionListener(event -> {
             FrameSize frame_size = (FrameSize) frameSizeInput.getSelectedItem();
             if (appliedSettings != null && frame_size != null) {
-                Settings requestedSettings = appliedSettings.withFrameSize(frame_size);
+                Settings requestedSettings = appliedSettings.withFrameSize(frame_size)
+                        .withFullscreen(fullscreenInput.isSelected());
                 commands.execute(new DynamicSettingsCommand(requestedSettings), this);
             }
         });
@@ -107,15 +108,16 @@ public class SettingsMenuPanel extends BackgroundMenuPanel implements SettingsOu
     public void onSettingsResult(SettingsResult result) {
         appliedSettings = result.appliedSettings();
         frameSizeInput.setSelectedIndex(frameSizes.indexOf(appliedSettings.frameSize()));
+        fullscreenInput.setSelected(appliedSettings.fullscreen());
         switch (result.outcome()) {
             case OPENED -> {
                 status.setText(" ");
                 onOpen.run();
             }
-            case APPLIED -> status.setText("Window size applied.");
+            case APPLIED -> status.setText("Settings applied.");
             case BACK -> onBack.run();
             case UNSUPPORTED_FRAME_SIZE -> status.setText("Choose a supported window size.");
-            case APPLY_FAILED -> status.setText("Could not apply the window size.");
+            case APPLY_FAILED -> status.setText("Could not apply the settings.");
         }
     }
 
