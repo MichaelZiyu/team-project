@@ -64,4 +64,26 @@ class ServerAccessObject implements ServerSenderBoundary {
     {
         webSocket.sendClose(statusCode,reason);
     }
+
+    /**
+     * Sends a text message. A WebSocket takes one send at a time, and the game sends every
+     * game loop from its own thread, so each send waits for the one before to finish.
+     */
+    @Override
+    public synchronized void sendText(String text)
+    {
+        try {
+            webSocket.sendText(text, true).join();
+        }
+        catch (Exception e)
+        {
+            throw new RuntimeException("Attempted Send failed", e);
+        }
+    }
+
+    /** The server closed the connection, or it was lost. */
+    public void handleClosed()
+    {
+        receiverBoundary.disconnected();
+    }
 }
