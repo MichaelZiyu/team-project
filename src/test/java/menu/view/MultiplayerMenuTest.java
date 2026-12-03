@@ -12,6 +12,8 @@ import java.util.stream.Stream;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import menu.interface_adapter.start_menu.StartMenuViewModel;
+import game.serverAccess.MultiplayerSession.WorldInfo;
+import javax.swing.JList;
 import org.junit.jupiter.api.Test;
 
 class MultiplayerMenuTest {
@@ -56,7 +58,7 @@ class MultiplayerMenuTest {
   @Test
   void theListSaysThereIsNothingToJoinAndHasBack() {
     List<String> pressed = new ArrayList<>();
-    MultiplayerMenuPanel list = new MultiplayerMenuPanel(() -> pressed.add("back"));
+    MultiplayerMenuPanel list = new MultiplayerMenuPanel(() -> pressed.add("back"), id -> pressed.add("join " + id));
 
     assertTrue(shows(list, "No worlds to join yet."));
     assertFalse(shows(list, "Could not connect to the server."), "nothing has failed yet");
@@ -66,10 +68,42 @@ class MultiplayerMenuTest {
 
   @Test
   void theListCanSayTheServerCannotBeReached() {
-    MultiplayerMenuPanel list = new MultiplayerMenuPanel(() -> {});
+    MultiplayerMenuPanel list = new MultiplayerMenuPanel(() -> {}, id -> {});
     list.showServerUnreachable(true);
     assertTrue(shows(list, "Could not connect to the server."));
     list.showServerUnreachable(false);
     assertFalse(shows(list, "Could not connect to the server."));
+  }
+
+  @Test
+  void theWorldsAreListedByNameAndPlayersAndOneCanBeJoined() {
+    List<String> pressed = new ArrayList<>();
+    MultiplayerMenuPanel list = new MultiplayerMenuPanel(() -> {}, id -> pressed.add("join " + id));
+    JButton join = button(list, "Join");
+    assertFalse(join.isEnabled(), "nothing to join yet");
+
+    list.showWorlds(List.of(new WorldInfo("w1", "fakeworld", 2), new WorldInfo("w2", "lake", 1)));
+
+    assertFalse(shows(list, "No worlds to join yet."));
+    @SuppressWarnings("unchecked")
+    JList<WorldInfo> worlds =
+        all(list).filter(JList.class::isInstance).map(c -> (JList<WorldInfo>) c).findFirst().orElseThrow();
+    assertEquals(2, worlds.getModel().getSize());
+    assertEquals("fakeworld · 2 players", MultiplayerMenuPanel.describe(worlds.getModel().getElementAt(0)));
+    assertEquals("lake · 1 player", MultiplayerMenuPanel.describe(worlds.getModel().getElementAt(1)));
+    assertFalse(join.isEnabled(), "nothing chosen yet");
+    worlds.setSelectedIndex(0);
+    assertTrue(join.isEnabled());
+    join.doClick();
+    assertEquals(List.of("join w1"), pressed);
+  }
+
+  @Test
+  void aNoteCanBeShownSuchAsTheHostLeaving() {
+    MultiplayerMenuPanel list = new MultiplayerMenuPanel(() -> {}, id -> {});
+    list.showNote("The host left the world.");
+    assertTrue(shows(list, "The host left the world."));
+    list.showNote("");
+    assertFalse(shows(list, "The host left the world."));
   }
 }
