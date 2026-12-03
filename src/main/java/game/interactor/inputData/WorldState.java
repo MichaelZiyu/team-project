@@ -1,5 +1,6 @@
 package game.interactor.inputData;
 
+import game.interactor.World;
 import game.interactor.gameModel.entities.Entity;
 
 import java.util.HashMap;
@@ -39,10 +40,13 @@ public class WorldState {
     public WorldState() {
     }
 
-    public WorldState(Map<String, Object> map) {
-        this.dataMap = new HashMap<>();
-        map.forEach((key, value) ->
-                this.dataMap.put(key, (String) value));
+    /**
+     * Creates a state from each player's state, by ID.
+     *
+     * @param data player ID to state, such as "1.0-130.5,moveleft"
+     */
+    public WorldState(Map<String, String> data) {
+        this.dataMap = new HashMap<>(data);
     }
 
     /**

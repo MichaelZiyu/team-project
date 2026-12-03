@@ -450,6 +450,15 @@ public class World implements GameWorldBoundary, Serializable {
     public void setGameLoader(GamePersistenceBoundary loader) {
         this.gameLoader = loader;
     }
+
+    @Override
+    public WorldState getWorldState() {
+        WorldState state = new WorldState();
+        for (Player each : playerRegistry.values()) {
+            state.addEntity(each);
+        }
+        return state;
+    }
 }
 
-//TODO initialize transient
+

@@ -42,4 +42,12 @@ public interface GameSynchronizationBoundary {
      * @return the seed
      */
     long getSeed();
+
+    /**
+     * Returns the state of every player in the world, this computer's and
+     * the others', in the same format as {@link #getLocalState}.
+     *
+     * @return each player's position and animation, by ID
+     */
+    WorldState getWorldState();
 }

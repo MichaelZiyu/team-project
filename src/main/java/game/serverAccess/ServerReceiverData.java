@@ -23,7 +23,7 @@ class ServerReceiverData {
     public WorldState deserialize() {
         ObjectMapper mapper = new ObjectMapper();
         try {
-            Map<String, Object> receivedMap = mapper.readValue(data, new TypeReference<Map<String, Object>>() {
+            Map<String, String> receivedMap = mapper.readValue(data, new TypeReference<Map<String, String>>() {
             });
             return new WorldState(receivedMap);
         } catch (Exception e) {
