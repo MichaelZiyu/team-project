@@ -21,7 +21,25 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.*;
 
+import file.FileManager;
+import file.LocalSaveStorage;
+import game.interactor.inputData.WorldState;
+import java.util.function.Predicate;
+import menu.interface_adapter.delete_world.DeleteWorldController;
+import menu.interface_adapter.delete_world.DeleteWorldPresenter;
+import menu.interface_adapter.new_world.CreateWorldController;
+import menu.interface_adapter.new_world.CreateWorldPresenter;
+import menu.interface_adapter.new_world.NewWorldViewModel;
+import menu.interface_adapter.save_world.SaveWorldController;
+import menu.interface_adapter.save_world.SaveWorldPresenter;
+import menu.use_case.browse_saves.SaveCatalog;
+import menu.use_case.create_world.CreateWorldInteractor;
+import menu.use_case.delete_world.DeleteWorldInteractor;
+import menu.use_case.delete_world.SaveDeleter;
+import menu.use_case.save_world.SaveWorldInteractor;
+import java.util.concurrent.ThreadLocalRandom;
 import menu.view.InGameMenu;
+import menu.view.NewWorldPanel;
 import menu.view.MultiplayerMenuPanel;
 import menu.view.SaveMenuPanel;
 import menu.view.SettingsMenuPanel;
@@ -39,7 +57,17 @@ public class PanelManager {
     private final JPanel startMenuPanel;
     private final JPanel settingMenuPanel;
     private final SaveMenuPanel loadMenuPanel;
-    private final JPanel newWorldPanel;
+    private final NewWorldPanel newWorldPanel;
+    private final NewWorldViewModel newWorldModel = new NewWorldViewModel();
+    private final SaveListViewModel saveList;
+    private final GamePersistenceBoundary saveStorage;
+    private final SaveWorldController saveWorld;
+
+    /** Asks, with a world's name, whether to delete it; a dialog unless a test sets it. */
+    private Predicate<String> confirmDelete;
+
+    /** Whether the game being played is saved when its loop ends: set by Save and Quit. */
+    private boolean saveOnExit;
     private final MultiplayerMenuPanel multiplayerPanel;
     private JPanel gameScreen = new GamePanel();
     private final GameAudio audio = new GameAudio();
@@ -91,18 +119,52 @@ public class PanelManager {
         debugMenu.setVisible(visible);
     }
 
+    /**
+     * Assembles the menus over the game's own save folder.
+     */
     public PanelManager(
             StartMenuPanel startMenuPanel, SettingsMenuPanel settingsMenuPanel,
             SaveListViewModel saveList, GamePersistenceBoundary saveStorage, NavigationViewModel navigation,
             Supplier<ServerInputBoundary> connectToServer) {
+        this(startMenuPanel, settingsMenuPanel, saveList, saveStorage, navigation, connectToServer,
+                new LocalSaveStorage(FileManager.SAVE_DIRECTORY),
+                new LocalSaveStorage(FileManager.SAVE_DIRECTORY));
+    }
+
+    /**
+     * Assembles the menus, and the Create World, Delete World and Save World use cases, which
+     * are wired here because creating a world starts a game, which these menus own.
+     *
+     * @param saveStorage loads and saves worlds
+     * @param catalog lists the saves
+     * @param deleter deletes saves
+     */
+    public PanelManager(
+            StartMenuPanel startMenuPanel, SettingsMenuPanel settingsMenuPanel,
+            SaveListViewModel saveList, GamePersistenceBoundary saveStorage, NavigationViewModel navigation,
+            Supplier<ServerInputBoundary> connectToServer, SaveCatalog catalog, SaveDeleter deleter) {
+        this.saveList = saveList;
+        this.saveStorage = saveStorage;
+        this.saveWorld = new SaveWorldController(
+                new SaveWorldInteractor(saveStorage, catalog, new SaveWorldPresenter(saveList)));
+        CreateWorldController createWorld = new CreateWorldController(new CreateWorldInteractor(
+                catalog, () -> ThreadLocalRandom.current().nextLong(),
+                new CreateWorldPresenter(newWorldModel, this::startNewWorld)));
+        DeleteWorldController deleteWorld = new DeleteWorldController(
+                new DeleteWorldInteractor(deleter, catalog, new DeleteWorldPresenter(saveList)));
         this.startMenuPanel = startMenuPanel;
         this.settingMenuPanel = settingsMenuPanel;
         this.navigation = navigation;
         this.connectToServer = connectToServer;
         Runnable onBack = () -> navigation.requestScreen(ScreenId.TITLE);
-        this.newWorldPanel = createNewWorldPanel(onBack);
+        this.newWorldPanel = new NewWorldPanel(newWorldModel, createWorld::create,
+                () -> navigation.requestScreen(
+                        saveList.options().isEmpty() ? ScreenId.TITLE : ScreenId.SAVES));
         this.multiplayerPanel = new MultiplayerMenuPanel(onBack, this::joinWorld);
         navigation.addScreenListener(screen -> {
+            if (screen == ScreenId.NEW_WORLD && !newWorldModel.isCreating()) {
+                newWorldPanel.reset();
+            }
             if (screen == ScreenId.MULTIPLAYER) {
                 openBrowsing();
             } else if (screen != ScreenId.GAME) {
@@ -112,7 +174,16 @@ public class PanelManager {
         this.loadMenuPanel = new SaveMenuPanel(
                 saveList,
                 selectionKey -> loadGame(saveStorage, selectionKey),
-                onBack);
+                onBack,
+                () -> navigation.requestScreen(ScreenId.NEW_WORLD),
+                deleteWorld::delete,
+                name -> confirmDelete.test(name));
+        this.confirmDelete = name -> SaveMenuPanel.confirmDelete(loadMenuPanel, name);
+    }
+
+    /** Replaces the Delete World dialog's question; for tests, which cannot click a dialog. */
+    void setDeleteConfirmation(Predicate<String> confirmDelete) {
+        this.confirmDelete = confirmDelete;
     }
 
     /** Opens the in-game menu if it is closed, or closes it if it is open. */
@@ -325,15 +396,13 @@ public class PanelManager {
     private void startVisit(MultiplayerSession.JoinedWorld world) {
         MultiplayerSession session = browseSession;
         startGame(new InitializeGameData(false, null, world.seed(), "visitor"), world.name(),
-                new GameStorage(), session, world.sky());
+                new GameStorage(), session, world.sky(), false);
     }
 
-    /** Ends the game being played, as Escape does. */
+    /** Ends the game being played, without saving it. */
     private void endGame() {
-        if (playingInput != null) {
-            playingInput.keyPressed(new java.awt.event.KeyEvent(playingPanel,
-                    java.awt.event.KeyEvent.KEY_PRESSED, System.currentTimeMillis(), 0,
-                    java.awt.event.KeyEvent.VK_ESCAPE, java.awt.event.KeyEvent.CHAR_UNDEFINED));
+        if (playingController != null) {
+            playingController.requestExit();
         }
     }
 
@@ -378,7 +447,31 @@ public class PanelManager {
     /** Loads a save and plays it. */
     private void loadGame(GamePersistenceBoundary saveStorage, String selectionKey) {
         startGame(new InitializeGameData(true, selectionKey, 0L, null), selectionKey,
-                saveStorage, null, null);
+                saveStorage, null, null, false);
+    }
+
+    /**
+     * Starts a new world of one's own, saving it first so it is listed however the game ends.
+     *
+     * @param name its name, which no save uses
+     * @param seed the seed to build it from
+     */
+    private void startNewWorld(String name, long seed) {
+        if (sessionActive) {
+            newWorldModel.setCreating(false);
+            return;
+        }
+        startGame(new InitializeGameData(false, name, seed, "player1"), name,
+                saveStorage, null, null, true);
+    }
+
+    /** The in-game menu's Save and Quit, or Leave World for a visitor. */
+    private void saveAndQuit() {
+        if (playingController == null) {
+            return;
+        }
+        saveOnExit = !visiting;
+        playingController.requestExit();
     }
 
     /**
@@ -390,9 +483,10 @@ public class PanelManager {
      * @param storage where saves are loaded from
      * @param visit the session to visit through, or null for one's own world
      * @param sky the host's time and weather to start with, when visiting
+     * @param isNew whether this is a new world, saved before it is played
      */
     private void startGame(InitializeGameData data, String name, GamePersistenceBoundary storage,
-            MultiplayerSession visit, String sky) {
+            MultiplayerSession visit, String sky, boolean isNew) {
         if (sessionActive) {
             return;
         }
@@ -411,7 +505,8 @@ public class PanelManager {
         World world = new World(storage, new TextureFactory());
         GameRenderer renderer = new GameRenderer(new GameView(panel, audio),
                 GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
-        InGameMenu menu = new InGameMenu(this::setMultiplayer, this::setDebugMenuVisible, this::closeInGameMenu);
+        InGameMenu menu = new InGameMenu(this::setMultiplayer, this::setDebugMenuVisible,
+                this::closeInGameMenu, this::saveAndQuit);
         GameController controller = new GameController(world, renderer, input,
                 () -> gameEnded(renderer), this::toggleInGameMenu);
 
@@ -419,6 +514,10 @@ public class PanelManager {
             @Override
             protected Void doInBackground() {
                 controller.initializeGame(data);
+                if (isNew) {
+                    // Before the loop starts, so nothing changes the world while it is written.
+                    storage.saveGame(name, world);
+                }
                 if (sky != null) {
                     world.applySky(sky);
                 }
@@ -440,6 +539,8 @@ public class PanelManager {
                     playingName = name;
                     visiting = visit != null;
                     hostLeft = false;
+                    saveOnExit = false;
+                    menu.setVisiting(visiting);
                     if (visiting) {
                         controller.setMultiplayer(visit, false);
                         menu.showConnection(InGameMenu.Connection.CONNECTED);
@@ -454,19 +555,33 @@ public class PanelManager {
                     startFailed(exception, visit != null);
                 } catch (ExecutionException | RuntimeException exception) {
                     renderer.stop();
-                    startFailed(exception instanceof ExecutionException ? exception.getCause() : exception,
-                            visit != null);
+                    Throwable cause = exception instanceof ExecutionException
+                            ? exception.getCause() : exception;
+                    if (isNew) {
+                        createFailed(cause);
+                    } else {
+                        startFailed(cause, visit != null);
+                    }
                 } finally {
                     loadMenuPanel.setLoading(false);
+                    if (isNew) {
+                        newWorldModel.setCreating(false);
+                    }
                 }
             }
         }.execute();
     }
 
-    /** The game ended, by Escape or the host leaving: back to where it was started from. */
+    /** The game ended, by Save and Quit, Leave World or the host leaving: back to where it was started from. */
     private void gameEnded(GameRenderer renderer) {
         renderer.stop();
         stopHosting();
+        if (saveOnExit && playingWorld != null) {
+            // Other players are moved by their own computers; they are not part of this save.
+            playingWorld.synchronize(new WorldState());
+            saveWorld.save(playingName, playingWorld);
+        }
+        saveOnExit = false;
         if (debugMenu != null) {
             debugMenu.setVisible(false);
         }
@@ -491,6 +606,13 @@ public class PanelManager {
         navigation.requestScreen(ScreenId.MULTIPLAYER);
     }
 
+    /** A new world could not be made or saved: say so on the New World screen. */
+    private void createFailed(Throwable exception) {
+        sessionActive = false;
+        LOGGER.log(System.Logger.Level.WARNING, "Could not create the world", exception);
+        newWorldModel.setMessage("Could not create the world.");
+    }
+
     private void startFailed(Throwable exception, boolean wasVisit) {
         if (wasVisit) {
             sessionActive = false;
@@ -510,14 +632,6 @@ public class PanelManager {
         loadMenuPanel.showLoadError("Could not load the selected world. Check that the save is compatible.");
     }
 
-    private static JPanel createNewWorldPanel(Runnable onBack) {
-        JPanel panel = new JPanel();
-        JButton back = new JButton("Back");
-        back.addActionListener(event -> onBack.run());
-        panel.add(new JLabel("No saved worlds found."));
-        panel.add(back);
-        return panel;
-    }
 
 
     /** The game panel, with the in-game menu laid over its middle when it is open. */

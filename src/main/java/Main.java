@@ -85,7 +85,8 @@ public class Main {
                 window::requestClose);
         PanelManager panels = new PanelManager(
                 startMenu, settingMenu, saveListModel, new GameStorage(), navigation,
-                () -> new ServerAccessBuilder().build(MULTIPLAYER_HOST, MULTIPLAYER_PORT));
+                () -> new ServerAccessBuilder().build(MULTIPLAYER_HOST, MULTIPLAYER_PORT),
+                saveStorage, saveStorage);
         PanelStateController.setGameExitHandler(() -> navigation.requestScreen(ScreenId.SAVES));
         navigation.addScreenListener(screen -> window.setWindow(panels.panelFor(screen)));
         window.open();

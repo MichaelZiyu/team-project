@@ -1,0 +1,178 @@
+package menu;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import game.data.TextureFactory;
+import game.interactor.World;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.event.KeyEvent;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
+import javax.swing.JButton;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import menu.inputData.InitializeGameData;
+import menu.interface_adapter.navigation.NavigationViewModel;
+import menu.interface_adapter.navigation.ScreenId;
+import menu.interface_adapter.save_list.SaveListViewModel;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Creating a world, playing it, Save and Quit, loading it again, and deleting it. */
+class NewWorldFlowTest {
+
+  @TempDir Path root;
+  private final SaveListViewModel list = new SaveListViewModel();
+  private final BlockingQueue<ScreenId> screens = new LinkedBlockingQueue<>();
+  private NavigationViewModel navigation;
+  private PanelManager panels;
+  private TestSaves saves;
+
+  private void setUp(TestSaves folder) throws Exception {
+    saves = folder;
+    SwingUtilities.invokeAndWait(() -> {
+      navigation = new NavigationViewModel();
+      panels = saves.panels(list, navigation);
+      navigation.addScreenListener(screens::add);
+    });
+    screens.clear();
+  }
+
+  private static Stream<Component> all(Container in) {
+    return Stream.of(in.getComponents()).flatMap(c ->
+        Stream.concat(Stream.of(c), c instanceof Container k ? all(k) : Stream.empty()));
+  }
+
+  private JButton button(ScreenId screen, String text) {
+    return all(panels.panelFor(screen))
+        .filter(c -> c instanceof JButton b && text.equals(b.getText()))
+        .map(JButton.class::cast).findFirst().orElseThrow();
+  }
+
+  private JTextField field(String name) {
+    return all(panels.panelFor(ScreenId.NEW_WORLD))
+        .filter(c -> c instanceof JTextField f && name.equals(f.getName()))
+        .map(JTextField.class::cast).findFirst().orElseThrow();
+  }
+
+  private ScreenId next(ScreenId expected) throws Exception {
+    ScreenId screen;
+    do {
+      screen = screens.poll(20, TimeUnit.SECONDS);
+    } while (screen != null && screen != expected);
+    return screen;
+  }
+
+  private void create(String name, String seed) throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      navigation.requestScreen(ScreenId.NEW_WORLD);
+      field("worldName").setText(name);
+      field("seed").setText(seed);
+      button(ScreenId.NEW_WORLD, "Create World").doClick();
+    });
+    assertEquals(ScreenId.GAME, next(ScreenId.GAME));
+  }
+
+  private void saveAndQuit() throws Exception {
+    SwingUtilities.invokeAndWait(() -> button(ScreenId.GAME, "Save and Quit").doClick());
+    assertEquals(ScreenId.SAVES, next(ScreenId.SAVES));
+  }
+
+  private World load(String name) {
+    World world = new World(saves.storage, new TextureFactory());
+    world.initialize(new InitializeGameData(true, name, 0L, null));
+    return world;
+  }
+
+  @Test
+  void createWorldMakesASaveAndStartsIt() throws Exception {
+    setUp(TestSaves.empty(root));
+    create("Farm", "5");
+    assertTrue(Files.exists(saves.folder.resolve("Farm.dat")));
+    saveAndQuit();
+    assertEquals(List.of(new SaveListViewModel.Option("Farm", "Farm")), list.options());
+    assertEquals(5L, load("Farm").getSeed());
+  }
+
+  @Test
+  void aTakenNameGetsANumber() throws Exception {
+    setUp(TestSaves.empty(root));
+    create("Farm", "5");
+    saveAndQuit();
+    create("farm", "6");
+    saveAndQuit();
+    assertTrue(Files.exists(saves.folder.resolve("farm (2).dat")));
+  }
+
+  @Test
+  void saveAndQuitKeepsWhereThePlayerStood() throws Exception {
+    setUp(TestSaves.empty(root));
+    create("Walk", "5");
+    double[] start = panels.currentWorld().getPlayerLocation().clone();
+    SwingUtilities.invokeAndWait(() -> press(KeyEvent.KEY_PRESSED));
+    Thread.sleep(400);
+    SwingUtilities.invokeAndWait(() -> press(KeyEvent.KEY_RELEASED));
+    Thread.sleep(200);
+    World played = panels.currentWorld();
+    saveAndQuit();
+    double[] stood = played.getPlayerLocation();
+    assertFalse(stood[0] == start[0] && stood[1] == start[1], "the player walked");
+    assertArrayEquals(stood, load("Walk").getPlayerLocation(), 1e-9);
+  }
+
+  private void press(int id) {
+    GamePanel game = all(panels.panelFor(ScreenId.GAME)).filter(GamePanel.class::isInstance)
+        .map(GamePanel.class::cast).findFirst().orElseThrow();
+    KeyEvent key = new KeyEvent(game, id, System.currentTimeMillis(), 0, KeyEvent.VK_D,
+        KeyEvent.CHAR_UNDEFINED);
+    for (var listener : game.getKeyListeners()) {
+      if (id == KeyEvent.KEY_PRESSED) {
+        listener.keyPressed(key);
+      } else {
+        listener.keyReleased(key);
+      }
+    }
+  }
+
+  @Test
+  void deleteRemovesTheSave() throws Exception {
+    setUp(TestSaves.withFakeworld(root));
+    SwingUtilities.invokeAndWait(() -> {
+      panels.setDeleteConfirmation(name -> true);
+      list.setOptions(List.of(new SaveListViewModel.Option("fakeworld", "fakeworld")));
+      button(ScreenId.SAVES, "Delete World").doClick();
+    });
+    assertFalse(Files.exists(saves.folder.resolve("fakeworld.dat")));
+    assertEquals(List.of(), list.options());
+  }
+
+  @Test
+  void backFromNewWorldGoesToTheTitleWhenThereAreNoSaves() throws Exception {
+    setUp(TestSaves.empty(root));
+    SwingUtilities.invokeAndWait(() -> {
+      navigation.requestScreen(ScreenId.NEW_WORLD);
+      button(ScreenId.NEW_WORLD, "Back").doClick();
+    });
+    assertEquals(ScreenId.TITLE, next(ScreenId.TITLE));
+  }
+
+  @Test
+  void createNewWorldOnLoadWorldOpensAFreshNewWorldScreen() throws Exception {
+    setUp(TestSaves.withFakeworld(root));
+    SwingUtilities.invokeAndWait(() -> {
+      field("worldName").setText("Old");
+      button(ScreenId.SAVES, "Create New World").doClick();
+      assertEquals("Untitled World", field("worldName").getText());
+    });
+    assertEquals(ScreenId.NEW_WORLD, next(ScreenId.NEW_WORLD));
+  }
+}

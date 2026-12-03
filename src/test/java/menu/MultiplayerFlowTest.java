@@ -1,6 +1,7 @@
 package menu;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.GameStorage;
@@ -73,14 +74,18 @@ class MultiplayerFlowTest {
   private NavigationViewModel navigation;
   private PanelManager panels;
 
+  @org.junit.jupiter.api.io.TempDir java.nio.file.Path root;
+  private TestSaves testSaves;
+
   private void setUp() throws Exception {
+    testSaves = TestSaves.withFakeworld(root);
     SwingUtilities.invokeAndWait(() -> {
       navigation = new NavigationViewModel();
-      panels = new PanelManager(null, null, saves, new GameStorage(), navigation, () -> {
+      panels = new PanelManager(null, null, saves, testSaves.storage, navigation, () -> {
         FakeWire wire = new FakeWire();
         wires.add(wire);
         return wire;
-      });
+      }, testSaves.catalog, testSaves.catalog);
       navigation.addScreenListener(screens::add);
       saves.setOptions(List.of(new SaveListViewModel.Option("fakeworld", "fakeworld")));
     });
@@ -120,16 +125,12 @@ class MultiplayerFlowTest {
     return screen;
   }
 
-  private void pressEscape() throws Exception {
-    SwingUtilities.invokeAndWait(() -> {
-      GamePanel game = find(ScreenId.GAME, GamePanel.class);
-      java.awt.event.KeyEvent escape = new java.awt.event.KeyEvent(game,
-          java.awt.event.KeyEvent.KEY_PRESSED, System.currentTimeMillis(), 0,
-          java.awt.event.KeyEvent.VK_ESCAPE, java.awt.event.KeyEvent.CHAR_UNDEFINED);
-      for (var listener : game.getKeyListeners()) {
-        listener.keyPressed(escape);
-      }
-    });
+  /** Leaves the game with the in-game menu's quit button: Save and Quit, or Leave World. */
+  private void quit() throws Exception {
+    SwingUtilities.invokeAndWait(() -> all(panels.panelFor(ScreenId.GAME))
+        .filter(c -> c instanceof JButton b
+            && (b.getText().equals("Save and Quit") || b.getText().equals("Leave World")))
+        .map(JButton.class::cast).findFirst().orElseThrow().doClick());
   }
 
   @Test
@@ -159,7 +160,7 @@ class MultiplayerFlowTest {
 
     SwingUtilities.invokeAndWait(() -> find(ScreenId.GAME, JCheckBox.class).doClick());
     await(() -> wire.sentType("leave") && wire.closed, "switching off leaves and disconnects");
-    pressEscape();
+    quit();
     assertEquals(ScreenId.SAVES, nextScreen(ScreenId.SAVES));
   }
 
@@ -224,5 +225,27 @@ class MultiplayerFlowTest {
         return false;
       }
     }, "the unreachable line shows");
+  }
+
+  @Test
+  void saveAndQuitAfterHostingLeavesNoOtherPlayersInTheSave() throws Exception {
+    setUp();
+    SwingUtilities.invokeAndWait(() -> button(ScreenId.SAVES, "Load").doClick());
+    assertEquals(ScreenId.GAME, nextScreen(ScreenId.GAME));
+    SwingUtilities.invokeAndWait(() -> find(ScreenId.GAME, JCheckBox.class).doClick());
+    await(() -> !wires.isEmpty() && wires.getFirst().sentType("host"), "the world is offered");
+    FakeWire wire = wires.getFirst();
+    wire.say("{\"type\":\"welcome\",\"playerId\":\"p1\"}");
+    wire.say("{\"type\":\"hosted\",\"worldId\":\"w1\"}");
+    wire.say("{\"type\":\"world\",\"players\":{\"p2\":\"5.0-5.0,idle\"},\"sky\":null}");
+    await(() -> panels.currentWorld() != null
+        && panels.currentWorld().getWorldState().getState().containsKey("p2"), "the visitor shows");
+
+    quit();
+    assertEquals(ScreenId.SAVES, nextScreen(ScreenId.SAVES));
+    game.interactor.World saved = new game.interactor.World(testSaves.storage,
+        new game.data.TextureFactory());
+    saved.initialize(new menu.inputData.InitializeGameData(true, "fakeworld", 0L, null));
+    assertFalse(saved.getWorldState().getState().containsKey("p2"));
   }
 }

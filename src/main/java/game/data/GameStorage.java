@@ -18,6 +18,23 @@ public class GameStorage implements GamePersistenceBoundary {
     private static final Path SAVE_DIRECTORY =
             Path.of("src", "main", "resources", "saves");
 
+    /** The folder saves are kept in; a string, as a path cannot be serialized. */
+    private final String saveDirectory;
+
+    /** Keeps saves in the game's save folder, src/main/resources/saves. */
+    public GameStorage() {
+        this(SAVE_DIRECTORY);
+    }
+
+    /**
+     * Keeps saves in a folder of the caller's choosing.
+     *
+     * @param saveDirectory the folder
+     */
+    public GameStorage(Path saveDirectory) {
+        this.saveDirectory = saveDirectory.toString();
+    }
+
     /**
      * Loads a serialized world from a local save file.
      *
@@ -26,7 +43,7 @@ public class GameStorage implements GamePersistenceBoundary {
      */
     @Override
     public World loadGame(String filename) {
-        Path path = SAVE_DIRECTORY.resolve(filename + ".dat");
+        Path path = Path.of(saveDirectory).resolve(filename + ".dat");
 
         try (ObjectInputStream input = new ObjectInputStream(
                 Files.newInputStream(path))) {
@@ -49,10 +66,10 @@ public class GameStorage implements GamePersistenceBoundary {
      */
     @Override
     public void saveGame(String filename, World world) {
-        Path path = SAVE_DIRECTORY.resolve(filename + ".dat");
+        Path path = Path.of(saveDirectory).resolve(filename + ".dat");
 
         try {
-            Files.createDirectories(SAVE_DIRECTORY);
+            Files.createDirectories(path.getParent());
 
             try (ObjectOutputStream output = new ObjectOutputStream(
                     Files.newOutputStream(path))) {
