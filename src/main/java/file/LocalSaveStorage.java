@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 import menu.use_case.browse_saves.SaveCatalog;
+import menu.use_case.delete_world.SaveDeleter;
 import menu.use_case.save.SaveId;
 import menu.use_case.save.SaveSummary;
 
@@ -19,7 +20,7 @@ import menu.use_case.save.SaveSummary;
  * uses this adapter, which delegates world deserialization to {@code FileManager}.
  */
 
-public final class LocalSaveStorage implements SaveCatalog {
+public final class LocalSaveStorage implements SaveCatalog, SaveDeleter {
     private final Path saveDirectory;
 
     public LocalSaveStorage(Path saveDirectory) {
@@ -46,10 +47,25 @@ public final class LocalSaveStorage implements SaveCatalog {
 
     /** Reads the selected save for the existing Load action. */
     public World loadSave(SaveId id) throws IOException {
+        return FileManager.readSavedWorld(Files.newInputStream(pathOf(id)));
+    }
+
+    /** Deletes a save for good; only files directly in the save folder can be deleted. */
+    @Override
+    public void delete(SaveId id) throws DeleteFailure {
+        try {
+            Files.delete(pathOf(id));
+        } catch (IOException exception) {
+            throw new DeleteFailure(exception);
+        }
+    }
+
+    /** Returns a save's file, refusing any ID that would lead outside the save folder. */
+    private Path pathOf(SaveId id) throws IOException {
         Path savePath = saveDirectory.resolve(id.value() + FileManager.SAVE_EXTENSION).normalize();
         if (!saveDirectory.equals(savePath.getParent())) {
             throw new IOException("Invalid save ID");
         }
-        return FileManager.readSavedWorld(Files.newInputStream(savePath));
+        return savePath;
     }
 }
