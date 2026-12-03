@@ -251,6 +251,8 @@ public class World implements GameWorldBoundary, Serializable {
             );
 
             filter.initialize(map.ground());
+            // The tint and weather cover the view this game is drawn at, not the saved one.
+            filter.setViewSize(GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
             // The trees are not saved with the characters; stand them among them again.
             entities().standAmong(map);
             // Cave runtime references are transient; reconnect them to this loaded world.
@@ -270,6 +272,8 @@ public class World implements GameWorldBoundary, Serializable {
             GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight, filter,
                     GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
             filter.initialize(map.ground());
+            // The tint and weather cover the whole view, however big the window is.
+            filter.setViewSize(GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
 
             Entities characters = new Entities();
             characters.standAmong(map);
