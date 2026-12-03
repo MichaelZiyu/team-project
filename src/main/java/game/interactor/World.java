@@ -309,6 +309,11 @@ public class World implements GameWorldBoundary, Serializable {
     public void setGameLoader(GamePersistenceBoundary loader) {
         this.gameLoader = loader;
     }
+
+    @Override
+    public WorldState getWorldState() {
+
+    }
 }
 
-//TODO initialize transient
+

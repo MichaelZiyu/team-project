@@ -1,5 +1,6 @@
 package game.interactor.inputData;
 
+import game.interactor.World;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.EntityObject;
 
@@ -19,17 +20,9 @@ public class WorldState {
      */
     private Map<String, String> dataMap = new HashMap<>();
 
-    public WorldState(Map<String, Object> map) {
-        this.dataMap = new HashMap<>();
-        map.forEach((key, value) ->
-                this.dataMap.put(key, (String) value));
+    public WorldState(Map<String, String> data) {
+        this.dataMap = data;
     }
 
-    public void addEntity(Entity entity) {
-
-    }
-
-
-    public Map<String, Object> getState(){return Map.of();}
 
 }

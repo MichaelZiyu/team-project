@@ -12,4 +12,6 @@ public interface GameSynchronizationBoundary {
      * player registry, entity status
      */
     void synchronize(WorldState state);
+
+    WorldState getWorldState();
 }

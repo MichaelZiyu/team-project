@@ -86,16 +86,7 @@ public class GameController implements GameControllerBoundary {
      * Passes the fetched remote world state to the local world.
      */
     private void synchronize() {
-        world.synchronize(fetchWorldState());
-    }
-
-    /**
-     * Placeholder for remote world state retrieval.
-     * Currently returns null.
-     */
-    private WorldState fetchWorldState() {
-        // TODO: Fetch and construct the remote WorldState.
-        return null;
+        world.synchronize(world.getWorldState());
     }
 
     /**
