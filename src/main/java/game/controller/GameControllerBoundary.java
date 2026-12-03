@@ -16,4 +16,10 @@ public interface GameControllerBoundary {
 
     /** Runs the game loop on the calling thread. */
     void run();
+
+    /**
+     * Asks the game loop to end: the world is told to exit at the loop's next
+     * command step. Safe to call from any thread.
+     */
+    void requestExit();
 }

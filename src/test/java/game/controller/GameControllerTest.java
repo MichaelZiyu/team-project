@@ -21,14 +21,15 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 public class GameControllerTest {
 
     @Test
-    public void testControllerRunsAndExitsOnEscape() {
+    public void testControllerRunsAndExitsOnRequest() {
         GameControllerBoundary controller =
-                TestControllerFactory.createController("+esc");
+                TestControllerFactory.createController("+w");
 
         InitializeGameData data =
                 new InitializeGameData(false, "", 100L, "samplePlayer");
 
         controller.initializeGame(data);
+        controller.requestExit();
 
         assertTimeoutPreemptively(
                 Duration.ofSeconds(2),
