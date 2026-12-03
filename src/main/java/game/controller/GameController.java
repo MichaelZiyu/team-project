@@ -128,8 +128,10 @@ public class GameController implements GameControllerBoundary {
     private CommandType translateCommand(AWTEvent event) {
         if (event instanceof KeyEvent keyEvent) {
 
-            String key = KeyEvent.getKeyText(keyEvent.getKeyCode())
-                    .toLowerCase();
+            String key = keyName(keyEvent.getKeyCode());
+            if (key == null) {
+                return null;
+            }
 
             if (keyEvent.getID() == KeyEvent.KEY_PRESSED) {
                 return PlayerCommand.getCommand("+" + key);
@@ -140,6 +142,41 @@ public class GameController implements GameControllerBoundary {
         }
 
         return null;
+    }
+
+    /**
+     * Names a key the way the command map spells it, from its key code.
+     *
+     * The key code is the same on every platform and in every language,
+     * unlike the key's display text: on a Mac, for example, Java shows
+     * Shift and Escape as symbols rather than words, which never matched
+     * the command map, so those keys did nothing there.
+     *
+     * @param keyCode the key's code, such as KeyEvent.VK_ESCAPE
+     * @return the key's name, such as "esc", "shift" or "w";
+     *         null for a key the game has no name for
+     */
+    static String keyName(int keyCode) {
+        if (keyCode >= KeyEvent.VK_A && keyCode <= KeyEvent.VK_Z) {
+            return String.valueOf((char) ('a' + keyCode - KeyEvent.VK_A));
+        }
+        if (keyCode >= KeyEvent.VK_0 && keyCode <= KeyEvent.VK_9) {
+            return String.valueOf((char) ('0' + keyCode - KeyEvent.VK_0));
+        }
+        return switch (keyCode) {
+            case KeyEvent.VK_ESCAPE -> "esc";
+            case KeyEvent.VK_SHIFT -> "shift";
+            case KeyEvent.VK_CONTROL -> "ctrl";
+            case KeyEvent.VK_ALT -> "alt";
+            case KeyEvent.VK_SPACE -> "space";
+            case KeyEvent.VK_ENTER -> "enter";
+            case KeyEvent.VK_TAB -> "tab";
+            case KeyEvent.VK_UP -> "up";
+            case KeyEvent.VK_DOWN -> "down";
+            case KeyEvent.VK_LEFT -> "left";
+            case KeyEvent.VK_RIGHT -> "right";
+            default -> null;
+        };
     }
 
     /**
