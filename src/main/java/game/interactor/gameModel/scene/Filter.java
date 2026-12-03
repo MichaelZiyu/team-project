@@ -71,6 +71,11 @@ public class Filter extends Scene implements LightningSource {
 
   /** Weather asked for from another thread, applied at the next tick; null if none is waiting. */
   private final AtomicReference<Weather> requestedWeather = new AtomicReference<>();
+  /** Time of day asked for from another thread, applied at the next tick; null if none. */
+  private transient volatile Double requestedTime;
+  private transient Double customDaySeconds;
+  private transient double dayTickCarry;
+  private transient Double customGoldenStrength;
   private transient Ground ground = Ground.FLAT;
   private int viewWidth = DEFAULT_VIEW_WIDTH;
   private int viewHeight = DEFAULT_VIEW_HEIGHT;
@@ -108,8 +113,21 @@ public class Filter extends Scene implements LightningSource {
     if (requested != null && requested != currentWeather) {
       setWeather(requested);
     }
+    Double timeRequest = requestedTime;
+    if (timeRequest != null) {
+      requestedTime = null;
+      clock.setTimeOfDay(timeRequest);
+    }
     double seconds = 1.0 / GameSettings.FPS;
-    clock.tick();
+    double dayLen = getDayLengthSeconds();
+    if (dayLen > 0) {
+      dayTickCarry += DAY_SECONDS / dayLen;
+      int ticks = (int) dayTickCarry;
+      dayTickCarry -= ticks;
+      for (int i = 0; i < ticks; i++) {
+        clock.tick();
+      }
+    }
     weather.setSunlight(sun.daylight());
     weather.update(seconds, cameraX, cameraY);
     weatherSound.update(seconds);
@@ -210,13 +228,36 @@ public class Filter extends Scene implements LightningSource {
    *
    * @return the terrain's light
    */
+  public void requestTimeOfDay(double timeOfDay) {
+    this.requestedTime = timeOfDay;
+  }
+
+  public void setDayLengthSeconds(double seconds) {
+    this.customDaySeconds = seconds;
+    this.dayTickCarry = 0;
+  }
+
+  public double getDayLengthSeconds() {
+    return customDaySeconds != null ? customDaySeconds : DAY_SECONDS;
+  }
+
+  public void setGoldenHourStrength(double strength) {
+    this.customGoldenStrength = strength;
+    this.tintColour = null;
+    this.tintTexture = null;
+  }
+
+  public double getGoldenHourStrength() {
+    return customGoldenStrength != null ? customGoldenStrength : 1.0;
+  }
+
   public TerrainLight terrainLight() {
     SunPosition position = sun.position();
     double daylight = sun.daylight();
     return new TerrainLight(
             sun.shadowX(Ground.STEP_PX), sun.shadowY(Ground.STEP_PX), daylight, daylight, true, 0,
             0)
-        .withGolden(position.goldenHour())
+        .withGolden(Math.min(1, position.goldenHour() * getGoldenHourStrength()))
         .withSaturation(weather.saturation())
         .overcast(cloudCover());
   }
@@ -297,7 +338,7 @@ public class Filter extends Scene implements LightningSource {
    * once handed over is never painted again.
    */
   private Texture tint() {
-    Color colour = SkyTint.at(clock.timeOfDay());
+    Color colour = SkyTint.at(clock.timeOfDay(), getGoldenHourStrength());
     if (colour.getAlpha() == 0) {
       tintColour = null;
       tintTexture = null;

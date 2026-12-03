@@ -48,6 +48,7 @@ public final class InGameMenu extends JPanel {
 
   private final Consumer<Boolean> onMultiplayerToggled;
   private final JCheckBox toggle = new JCheckBox("Activate multiplayer");
+  private final JCheckBox debugToggle = new JCheckBox("Debug menu (weather + lighting)");
   private final JLabel status = new JLabel("", SwingConstants.LEFT);
   private final Dot dot = new Dot();
 
@@ -58,7 +59,22 @@ public final class InGameMenu extends JPanel {
    * @param onClose run when the player presses M or Escape to close the menu
    */
   public InGameMenu(Consumer<Boolean> onMultiplayerToggled, Runnable onClose) {
+    this(onMultiplayerToggled, on -> {}, onClose);
+  }
+
+  /**
+   * Creates the menu with both multiplayer and debug menu toggles.
+   *
+   * @param onMultiplayerToggled told true when the player switches multiplayer on, false off
+   * @param onDebugToggled told true when the player switches the debug menu on, false off
+   * @param onClose run when the player presses M or Escape to close the menu
+   */
+  public InGameMenu(
+      Consumer<Boolean> onMultiplayerToggled,
+      Consumer<Boolean> onDebugToggled,
+      Runnable onClose) {
     this.onMultiplayerToggled = Objects.requireNonNull(onMultiplayerToggled);
+    Objects.requireNonNull(onDebugToggled);
     Objects.requireNonNull(onClose);
     setLayout(new BorderLayout(0, 14));
     setBackground(CARD);
@@ -81,11 +97,21 @@ public final class InGameMenu extends JPanel {
     row.add(toggle);
     row.add(dot);
     status.setForeground(TEXT_COLOR);
+
+    debugToggle.setOpaque(false);
+    debugToggle.setForeground(TEXT_COLOR);
+    debugToggle.setFocusable(false);
+    debugToggle.addActionListener(event -> onDebugToggled.accept(debugToggle.isSelected()));
+    JPanel debugRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+    debugRow.setOpaque(false);
+    debugRow.add(debugToggle);
+
     JPanel options = new JPanel();
     options.setLayout(new BoxLayout(options, BoxLayout.Y_AXIS));
     options.setOpaque(false);
     options.add(row);
     options.add(status);
+    options.add(debugRow);
     add(options, BorderLayout.CENTER);
 
     JLabel hint = new JLabel("M or Esc to close", SwingConstants.CENTER);
@@ -114,6 +140,11 @@ public final class InGameMenu extends JPanel {
           default -> "";
         });
     toggle.setSelected(state == Connection.CONNECTING || state == Connection.CONNECTED);
+  }
+
+  /** Updates the debug menu checkbox without firing its listener. */
+  public void setDebugMenuVisible(boolean visible) {
+    debugToggle.setSelected(visible);
   }
 
   /** Switches the toggle, as a click would; for tests. */

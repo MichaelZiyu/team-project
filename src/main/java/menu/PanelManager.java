@@ -69,6 +69,27 @@ public class PanelManager {
     private GameController playingController;
     private World playingWorld;
     private String playingName;
+    private WeatherLightingDebug.Handle debugMenu;
+
+    /** Returns the world currently being played, or null between games. */
+    public World currentWorld() {
+        return playingWorld;
+    }
+
+    private void setDebugMenuVisible(boolean visible) {
+        if (debugMenu == null) {
+            if (!visible) {
+                return;
+            }
+            debugMenu = WeatherLightingDebug.create(this::currentWorld);
+            debugMenu.onClosed(() -> {
+                if (inGameMenu != null) {
+                    inGameMenu.setDebugMenuVisible(false);
+                }
+            });
+        }
+        debugMenu.setVisible(visible);
+    }
 
     public PanelManager(
             StartMenuPanel startMenuPanel, SettingsMenuPanel settingsMenuPanel,
@@ -390,7 +411,7 @@ public class PanelManager {
         World world = new World(storage, new TextureFactory());
         GameRenderer renderer = new GameRenderer(new GameView(panel, audio),
                 GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
-        InGameMenu menu = new InGameMenu(this::setMultiplayer, this::closeInGameMenu);
+        InGameMenu menu = new InGameMenu(this::setMultiplayer, this::setDebugMenuVisible, this::closeInGameMenu);
         GameController controller = new GameController(world, renderer, input,
                 () -> gameEnded(renderer), this::toggleInGameMenu);
 
@@ -446,6 +467,9 @@ public class PanelManager {
     private void gameEnded(GameRenderer renderer) {
         renderer.stop();
         stopHosting();
+        if (debugMenu != null) {
+            debugMenu.setVisible(false);
+        }
         boolean wasVisit = visiting;
         inGameMenu = null;
         playingPanel = null;

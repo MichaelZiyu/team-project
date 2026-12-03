@@ -48,6 +48,8 @@ public class Caves extends Scene {
 
   /** The cave the player is in, and everything to do with it; null in the overworld. */
   private transient Visit visit;
+  private transient volatile boolean toggleRequested;
+  private transient volatile double toggleMaxDistancePx;
 
   /** Being in a cave: the cave, the player's body in it, its pictures, and the way back. */
   private record Visit(
@@ -91,6 +93,15 @@ public class Caves extends Scene {
   }
 
   /**
+   * Requests toggling between the overworld and the nearest cave within {@code maxDistancePx}
+   * on the next game tick.
+   */
+  public void requestToggleNearest(double maxDistancePx) {
+    this.toggleMaxDistancePx = maxDistancePx;
+    this.toggleRequested = true;
+  }
+
+  /**
    * Takes the player into a cave when they step onto its entrance; in a cave, moves them as they
    * press, and takes them back up at the way out.
    */
@@ -101,6 +112,19 @@ public class Caves extends Scene {
       return;
     }
     double[] at = body.getLocation();
+    if (toggleRequested) {
+      toggleRequested = false;
+      if (visit != null) {
+        body.setLocation(visit.returnX(), visit.returnY());
+        visit = null;
+        return;
+      }
+      List<CaveEntrance> near = terrain.caveEntrancesNear(at[0], at[1], toggleMaxDistancePx);
+      if (!near.isEmpty()) {
+        enter(near.get(0), body);
+        return;
+      }
+    }
     if (visit == null) {
       CaveEntrance entrance =
           terrain.caveEntranceAt(

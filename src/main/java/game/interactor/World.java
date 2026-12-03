@@ -195,6 +195,38 @@ public class World implements GameWorldBoundary, Serializable {
         throw new IllegalStateException("The world has no filter.");
     }
 
+    /** Returns the world's filter scene, or null before initialization. */
+    public Filter getFilter() {
+        return sceneOf(Filter.class);
+    }
+
+    /** Returns the world's caves scene, or null before initialization. */
+    public Caves getCaves() {
+        return sceneOf(Caves.class);
+    }
+
+    /** Returns the world's map scene, or null before initialization. */
+    public GameMap getMap() {
+        return sceneOf(GameMap.class);
+    }
+
+    /** Returns the local player's world location, or null before initialization. */
+    public double[] getPlayerLocation() {
+        return player != null ? player.getLocation() : null;
+    }
+
+    private <T extends Scene> T sceneOf(Class<T> type) {
+        if (sceneList == null) {
+            return null;
+        }
+        for (Scene scene : sceneList) {
+            if (type.isInstance(scene)) {
+                return type.cast(scene);
+            }
+        }
+        return null;
+    }
+
     /**
      * Dispatches a command issued by the local player.
      *
