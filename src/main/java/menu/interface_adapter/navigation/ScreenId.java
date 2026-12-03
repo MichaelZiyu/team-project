@@ -9,6 +9,7 @@ package menu.interface_adapter.navigation;
 public enum ScreenId {
     TITLE,
     SAVES,
+    MULTIPLAYER,
     NEW_WORLD,
     SETTINGS,
     GAME

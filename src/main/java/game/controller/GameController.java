@@ -8,6 +8,7 @@ import game.interactor.inputBoundaries.GameWorldBoundary;
 import game.interactor.inputData.CommandType;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
+import game.serverAccess.MultiplayerSession;
 import game.gameOutput.GameRendererBoundary;
 import game.settings.GameSettings;
 import menu.inputData.InitializeGameData;
@@ -15,6 +16,7 @@ import menu.inputData.InitializeGameData;
 import javax.swing.SwingUtilities;
 import java.awt.AWTEvent;
 import java.awt.event.KeyEvent;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.locks.LockSupport;
 
@@ -43,6 +45,24 @@ public class GameController implements GameControllerBoundary {
     private final Runnable onGameExit;
 
     /**
+     * Callback executed on the Swing event dispatch thread
+     * when the player asks for the in-game menu.
+     */
+    private final Runnable onMenu;
+
+    /** How many game loops pass between a host sending its sky: once a second. */
+    static final int SKY_EVERY_LOOPS = GameSettings.FPS;
+
+    /** The multiplayer session the game is shared through; null when it is not. */
+    private volatile MultiplayerSession multiplayer;
+
+    /** Whether this game hosts its multiplayer world. */
+    private volatile boolean hosting;
+
+    /** Game loops since the host last sent its sky. */
+    private int loopsSinceSky;
+
+    /**
      * Constructs a controller without a game exit callback.
      * Construction does not initialize or start the game.
      */
@@ -65,11 +85,30 @@ public class GameController implements GameControllerBoundary {
                           GameRendererBoundary gameRenderer,
                           InputBuffer inputListener,
                           Runnable onGameExit) {
+        this(world, gameRenderer, inputListener, onGameExit, () -> {});
+    }
+
+    /**
+     * Constructs a controller that also tells the outer application
+     * when the player asks for the in-game menu.
+     *
+     * @param world the local game world
+     * @param gameRenderer the renderer receiving world snapshots
+     * @param inputListener the queue containing local input events
+     * @param onGameExit the callback executed when the game loop ends
+     * @param onMenu the callback executed when the player asks for the menu
+     */
+    public GameController(GameWorldBoundary world,
+                          GameRendererBoundary gameRenderer,
+                          InputBuffer inputListener,
+                          Runnable onGameExit,
+                          Runnable onMenu) {
 
         this.world = Objects.requireNonNull(world);
         this.gameRenderer = Objects.requireNonNull(gameRenderer);
         this.inputListener = Objects.requireNonNull(inputListener);
         this.onGameExit = Objects.requireNonNull(onGameExit);
+        this.onMenu = Objects.requireNonNull(onMenu);
     }
 
     /**
@@ -85,8 +124,47 @@ public class GameController implements GameControllerBoundary {
     /**
      * Passes the fetched remote world state to the local world.
      */
-    private void synchronize() {
-        world.synchronize(world.getWorldState());
+    void synchronize() {
+        MultiplayerSession session = multiplayer;
+        if (session == null) {
+            return;
+        }
+        try {
+            Object state = world.getLocalState().getState().values().iterator().next();
+            session.sendState((String) state);
+            if (hosting && ++loopsSinceSky >= SKY_EVERY_LOOPS) {
+                loopsSinceSky = 0;
+                session.sendSky(world.getSky());
+            }
+        } catch (RuntimeException lost) {
+            // A message that could not be sent is replaced by the next; keep playing.
+        }
+        world.synchronize(fetchWorldState(session));
+        if (!hosting) {
+            world.applySky(session.latestSky());
+        }
+    }
+
+    /**
+     * Shares this game through a multiplayer session from now on, or stops
+     * sharing it. Called from the menus, at any time during the game.
+     *
+     * @param session the session, or null to stop
+     * @param host true if this game hosts the world: it then sets the
+     *             world's time and weather for its visitors
+     */
+    public void setMultiplayer(MultiplayerSession session, boolean host) {
+        this.hosting = host;
+        this.loopsSinceSky = SKY_EVERY_LOOPS;
+        this.multiplayer = session;
+    }
+
+    /**
+     * Returns everyone else's newest state in the shared world, as the
+     * session last heard it from the server.
+     */
+    private static WorldState fetchWorldState(MultiplayerSession session) {
+        return new WorldState(Map.copyOf(session.latestPlayers()));
     }
 
     /**
@@ -106,7 +184,10 @@ public class GameController implements GameControllerBoundary {
         while ((event = inputListener.getInput().poll()) != null) {
             CommandType command = translateCommand(event);
 
-            if (command != null) {
+            if (command == PlayerCommand.OtherCommandType.MENU) {
+                // The menu belongs to the outer application, not the world.
+                SwingUtilities.invokeLater(onMenu);
+            } else if (command != null) {
                 world.handlePlayerCommand(command);
             }
         }
