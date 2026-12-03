@@ -103,6 +103,15 @@ public class Entities extends Scene {
         entities.add(entity);
     }
 
+    /**
+     * Removes an entity, such as a player who has left.
+     *
+     * @param entity the entity to remove
+     */
+    public void removeEntity(Entity entity) {
+        entities.remove(entity);
+    }
+
     @Override
     public void loadTexture() {
         for (Entity entity : entities) {

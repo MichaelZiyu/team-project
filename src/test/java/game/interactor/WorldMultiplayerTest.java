@@ -1,0 +1,93 @@
+package game.interactor;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import game.data.GameStorage;
+import game.data.TextureFactory;
+import game.interactor.gameModel.weather.Weather;
+import game.interactor.inputData.WorldState;
+import game.interactor.outputData.RenderableData.RenderableItem;
+import game.settings.GameSettings;
+import java.util.List;
+import java.util.Map;
+import menu.inputData.InitializeGameData;
+import org.junit.jupiter.api.Test;
+
+class WorldMultiplayerTest {
+
+  private static World newWorld() {
+    World world = new World(new GameStorage(), new TextureFactory());
+    world.initialize(new InitializeGameData(false, null, 42L, "me"));
+    return world;
+  }
+
+  /** The players drawn in a frame, told apart by the size of their pictures. */
+  private static List<RenderableItem> players(World world) {
+    return world.getSnapshot().layers().stream()
+        .filter(layer -> !layer.screenFixed())
+        .flatMap(layer -> layer.items().stream())
+        .filter(item -> item.texture().getWidth() == GameSettings.PLAYER_WIDTH
+            && item.texture().getHeight() == GameSettings.PLAYER_HEIGHT)
+        .toList();
+  }
+
+  @Test
+  void anotherPlayerAppearsWhereTheirComputerSaysAndLeavesWhenTheyGo() {
+    World world = newWorld();
+    int alone = players(world).size();
+
+    world.synchronize(new WorldState(Map.of("p2", "100.0-250.0,moveleft")));
+    world.tick();
+    assertEquals(alone + 1, players(world).size());
+    assertTrue(players(world).stream().anyMatch(item -> item.x() == 100 && item.y() == 250));
+
+    world.synchronize(new WorldState(Map.of()));
+    assertEquals(alone, players(world).size());
+  }
+
+  @Test
+  void aStateThatCannotBeReadIsSkipped() {
+    World world = newWorld();
+    int alone = players(world).size();
+    world.synchronize(new WorldState(Map.of("p2", "not a state")));
+    assertEquals(alone, players(world).size());
+  }
+
+  @Test
+  void theLocalStateIsThePlayersPositionAndAnimation() {
+    World world = newWorld();
+    Map<String, Object> state = world.getLocalState().getState();
+    assertEquals(1, state.size());
+    WorldState.PlayerState mine = WorldState.parse((String) state.values().iterator().next());
+    assertEquals("rest", mine.animation());
+  }
+
+  @Test
+  void theSkyIsTheTimeOfDayAndTheWeatherAndCanBeFollowed() {
+    World host = newWorld();
+    World visitor = newWorld();
+    host.applySky("0.75,RAIN");
+    assertEquals("0.75,RAIN", host.getSky());
+
+    visitor.applySky(host.getSky());
+    visitor.tick();
+
+    assertTrue(visitor.getSky().endsWith(",RAIN"));
+    assertEquals(0.75, Double.parseDouble(visitor.getSky().split(",")[0]), 0.01);
+  }
+
+  @Test
+  void aSkyThatCannotBeReadChangesNothing() {
+    World world = newWorld();
+    String before = world.getSky();
+    world.applySky("teatime");
+    world.applySky(null);
+    assertEquals(before, world.getSky());
+  }
+
+  @Test
+  void theSeedIsTheWorlds() {
+    assertEquals(42L, newWorld().getSeed());
+  }
+}

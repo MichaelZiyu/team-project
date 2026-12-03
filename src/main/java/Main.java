@@ -10,6 +10,7 @@ import menu.interface_adapter.navigation.NavigationViewModel;
 import menu.interface_adapter.navigation.ScreenId;
 import menu.interface_adapter.save_list.SaveListViewModel;
 import menu.interface_adapter.start_menu.StartMenuViewModel;
+import java.awt.Dimension;
 import java.util.List;
 import javax.swing.SwingUtilities;
 import menu.PanelManager;
@@ -24,8 +25,12 @@ import menu.use_case.browse_saves.BrowseSavesInteractor;
 
 public class Main {
 
-    private static final String MULTIPLAYER_HOST = "129.153.60.179";
-    private static final String MULTIPLAYER_PORT = "8080";
+    /**
+     * Where the multiplayer server runs: the teach cluster. Start it there,
+     * from the server's folder, with: node server.js 28056
+     */
+    private static final String MULTIPLAYER_HOST = "teach.cs.utoronto.ca";
+    private static final String MULTIPLAYER_PORT = "28056";
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(Main::start);
@@ -54,13 +59,16 @@ public class Main {
         SettingsAccess settingsAccess = new SettingsAccess() {
             @Override
             public Settings read() {
-                return new Settings(new FrameSize(WindowManager.FRAME_WIDTH, WindowManager.FRAME_HEIGHT));
+                // The window size chosen in Settings, which full screen keeps for later.
+                Dimension windowed = window.windowedSize();
+                return new Settings(new FrameSize(windowed.width, windowed.height), window.isFullscreen());
             }
 
             @Override
             public void apply(Settings requestedSettings) {
                 FrameSize frame_size = requestedSettings.frameSize();
                 window.setWindowSize(frame_size.width(), frame_size.height());
+                window.setFullscreen(requestedSettings.fullscreen());
             }
         };
         SettingsInputBoundary settingsCommands = new SettingsInteractor(settingsAccess, frameSizes);
@@ -71,6 +79,7 @@ public class Main {
 
         StartMenuPanel startMenu = new StartMenuPanel(
                 startMenuModel,
+                () -> navigation.requestScreen(ScreenId.MULTIPLAYER),
                 controller::browseSaves,
                 settingMenu::openSettings,
                 window::requestClose);

@@ -32,6 +32,7 @@ public class GameMap extends Scene implements StandingProps {
   private static final long serialVersionUID = 1L;
 
   private transient Terrain terrain;
+  private transient Trees treesModel;
   private transient Supplier<TerrainLight> light;
   private transient TerrainChunks chunks;
   private transient RippleTiles ripples;
@@ -100,6 +101,7 @@ public void initialize(
   this.lightning = lightning;
 
   Trees terrainTrees = new Trees(terrain, seed);
+  this.treesModel = terrainTrees;
   TerrainImages images = new TerrainImages(textures);
 
   this.chunks = TerrainChunks.create(
@@ -130,6 +132,10 @@ public void initialize(
    */
   public Terrain terrain() {
     return terrain;
+  }
+
+  public Trees trees() {
+    return treesModel;
   }
 
   /**
