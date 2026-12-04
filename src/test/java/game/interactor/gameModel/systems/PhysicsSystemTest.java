@@ -73,7 +73,6 @@ class PhysicsSystemTest {
   @Test
   void collisionsMoveThisComputersPlayerAndThingsButNotOtherPlayers() {
     Player me = new Player("me", new TextureFactory());
-    me.setLocal();
     RemotePlayer friend = new RemotePlayer("friend", new TextureFactory());
     friend.moveTo(10, 0);
     afterOneTick(me, friend);

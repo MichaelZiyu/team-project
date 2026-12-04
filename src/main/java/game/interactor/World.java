@@ -160,16 +160,20 @@ public class World implements GameWorldBoundary, Serializable {
                 remote.getStats().setHp(read.hp());
             }
         });
+
+        InteractiveSystem.execute(state.getCommands());
     }
 
     /**
-     * Returns the local player's state, to tell the others. Other players
-     * are left out: their own computers tell the others about them.
+     * Returns the local player's state, and what happened to any player in
+     * the last tick, to tell the others. Other players' states are left out:
+     * their own computers tell the others about them.
      */
     @Override
     public WorldState getLocalState() {
         WorldState state = new WorldState();
         state.addEntity(player);
+        state.addCommands(InteractiveSystem.getCommands());
         return state;
     }
 
@@ -386,7 +390,6 @@ public class World implements GameWorldBoundary, Serializable {
             this.player = addPlayer(data.playerId());
             playerRegistry.put(data.playerId(), player);
         }
-        player.setLocal();
         InteractiveSystem.setPlayer(player);
         this.end = false;
 

@@ -41,6 +41,11 @@ public class RemotePlayer extends Player {
     super(id, textureLoader);
   }
 
+  @Override
+  public boolean isLocal() {
+    return false;
+  }
+
   /**
    * Tells the player where it is now, according to the server. The first time, it appears there
    * at once; after that, it glides there.

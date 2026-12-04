@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
 import game.interactor.gameModel.systems.InteractiveSystem;
+import game.interactor.outputData.SystemCommand;
 import game.settings.GameSettings;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +22,6 @@ class MobTest {
   void startWithOnlyThePlayer() {
     InteractiveSystem.reset();
     player = new Player("me", new TextureFactory());
-    player.setLocal();
     InteractiveSystem.setPlayer(player);
   }
 
@@ -42,6 +42,8 @@ class MobTest {
         entity.tick();
       }
       InteractiveSystem.tick();
+      // As the game does without a server.
+      InteractiveSystem.execute(InteractiveSystem.getCommands());
     }
   }
 
@@ -81,7 +83,7 @@ class MobTest {
   }
 
   @Test
-  void attacksHurtOnlyEnemiesAheadAndInReach() {
+  void attacksHurtEveryoneElseAheadAndInReach() {
     player.getStateMachine().startMovingRight();
     player.getStateMachine().stopMovingRight();
     Zombie ahead = zombieAt(100, 0);
@@ -96,7 +98,13 @@ class MobTest {
     assertEquals(GameSettings.ZOMBIE_HP - 1, alsoAhead.getStats().getHp());
     assertEquals(GameSettings.ZOMBIE_HP, behind.getStats().getHp());
     assertEquals(GameSettings.ZOMBIE_HP, tooFar.getStats().getHp());
-    assertEquals(GameSettings.PLAYER_HP, friend.getStats().getHp());
+    assertEquals(
+        List.of(new SystemCommand("friend", 1, GameSettings.PLAYER_KNOCKBACK, 0)),
+        InteractiveSystem.getCommands(),
+        "what happens to players is told, not done");
+    InteractiveSystem.execute(InteractiveSystem.getCommands());
+    assertEquals(
+        GameSettings.PLAYER_HP, friend.getStats().getHp(), "their own computer decides");
 
     // Zombies in the way are not hurt by other zombies.
     run(5, ahead, tooFar);

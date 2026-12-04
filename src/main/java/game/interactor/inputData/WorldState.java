@@ -2,13 +2,16 @@ package game.interactor.inputData;
 
 import game.interactor.World;
 import game.interactor.gameModel.entities.Entity;
+import game.interactor.outputData.SystemCommand;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** World synchronization payload mapping entity IDs to their location data. */
+/** World synchronization payload: entities' location data by ID, and commands to carry out. */
 public class WorldState {
 
     /**
@@ -37,6 +40,9 @@ public class WorldState {
      */
     private Map<String, String> dataMap = new HashMap<>();
 
+    /** What happened to players since the last synchronization. */
+    private final List<SystemCommand> commands = new ArrayList<>();
+
     /** Creates an empty state, to add entities to. */
     public WorldState() {
     }
@@ -63,6 +69,14 @@ public class WorldState {
                         location[1],
                         entity.getStateMachine().getAnimationName(),
                         entity.getStats().getHp()));
+    }
+
+    public void addCommands(List<SystemCommand> added) {
+        commands.addAll(added);
+    }
+
+    public List<SystemCommand> getCommands() {
+        return List.copyOf(commands);
     }
 
     public Map<String, Object> getState() {

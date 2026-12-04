@@ -8,6 +8,7 @@ import game.interactor.inputBoundaries.GameWorldBoundary;
 import game.interactor.inputData.CommandType;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
+import game.interactor.outputData.SystemCommand;
 import game.serverAccess.MultiplayerSession;
 import game.gameOutput.GameRendererBoundary;
 import game.settings.GameSettings;
@@ -16,7 +17,6 @@ import menu.inputData.InitializeGameData;
 import javax.swing.SwingUtilities;
 import java.awt.AWTEvent;
 import java.awt.event.KeyEvent;
-import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.locks.LockSupport;
 
@@ -121,16 +121,23 @@ public class GameController implements GameControllerBoundary {
     }
 
     /**
-     * Passes the fetched remote world state to the local world.
+     * Sends the local world's state to the server, and passes the
+     * fetched remote world state to the local world. Without a server,
+     * the local world gets its own state back.
      */
     void synchronize() {
+        WorldState local = world.getLocalState();
         MultiplayerSession session = multiplayer;
         if (session == null) {
+            world.synchronize(local);
             return;
         }
+        String localId = local.getState().keySet().iterator().next();
         try {
-            Object state = world.getLocalState().getState().values().iterator().next();
-            session.sendState((String) state);
+            session.sendState((String) local.getState().get(localId));
+            for (SystemCommand command : local.getCommands()) {
+                session.sendCommand(command.rename(localId, session.playerId()).format());
+            }
             if (hosting) {
                 // Every loop, so a lightning strike reaches the visitors at once.
                 session.sendSky(world.getSky());
@@ -138,7 +145,7 @@ public class GameController implements GameControllerBoundary {
         } catch (RuntimeException lost) {
             // A message that could not be sent is replaced by the next; keep playing.
         }
-        world.synchronize(fetchWorldState(session));
+        world.synchronize(fetchWorldState(session, localId));
         if (!hosting) {
             world.applySky(session.latestSky());
         }
@@ -158,11 +165,20 @@ public class GameController implements GameControllerBoundary {
     }
 
     /**
-     * Returns everyone else's newest state in the shared world, as the
-     * session last heard it from the server.
+     * Returns everyone else's newest state in the shared world, and the
+     * commands that came since the last time, as the session heard them
+     * from the server.
+     *
+     * @param localId what the local world calls this computer's player
      */
-    private static WorldState fetchWorldState(MultiplayerSession session) {
-        return new WorldState(Map.copyOf(session.latestPlayers()));
+    private static WorldState fetchWorldState(MultiplayerSession session, String localId) {
+        WorldState state = new WorldState(session.latestPlayers());
+        state.addCommands(session.takeCommands().stream()
+                .map(SystemCommand::parse)
+                .filter(Objects::nonNull)
+                .map(command -> command.rename(session.playerId(), localId))
+                .toList());
+        return state;
     }
 
     /**

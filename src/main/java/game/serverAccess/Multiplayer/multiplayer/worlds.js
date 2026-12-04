@@ -3,20 +3,24 @@
  *
  * Every method takes what happened (a player connected, sent a message, disconnected, or a game
  * loop passed) and returns what to send, as a list of { to: playerId, message }. server.js does
- * the sending. A player's state and a world's sky are passed along untouched, so this does not
- * depend on the game's format for them.
+ * the sending. A player's state, a command and a world's sky are passed along untouched, so this
+ * does not depend on the game's format for them.
  *
  * Messages from players, each with a `type`:
  *   host {name, seed, sky}   offer a world, as its host and first player
  *   list                     the worlds, now and whenever they change
  *   join {worldId}           join a world as a visitor
  *   state {state}            my state, in the world I am in
+ *   command {command}        tell everyone in my world, me included, exactly once
  *   sky {sky}                the world's time and weather; host only
  *   leave                    leave my world; a host leaving closes it
  */
 export class Worlds {
   constructor() {
-    /** worldId -> { id, name, seed, sky, host, players: Map<playerId, state> } */
+    /**
+     * worldId -> { id, name, seed, sky, host, players: Map<playerId, { state, commands }> },
+     * where commands are the ones that player has not been told yet.
+     */
     this.worlds = new Map();
     /** playerId -> worldId, for players in a world. */
     this.playerWorld = new Map();
@@ -59,6 +63,8 @@ export class Worlds {
         return this.join(playerId, message.worldId);
       case 'state':
         return this.setState(playerId, message.state);
+      case 'command':
+        return this.addCommand(playerId, message.command);
       case 'sky':
         return this.setSky(playerId, message.sky);
       case 'leave':
@@ -68,13 +74,15 @@ export class Worlds {
     }
   }
 
-  /** A game loop passed: each world's players hear everyone's state in it. */
+  /** A game loop passed: each world's players hear everyone's state, and their new commands. */
   tick() {
     const out = [];
     for (const world of this.worlds.values()) {
-      const message = { type: 'world', players: Object.fromEntries(world.players), sky: world.sky };
-      for (const playerId of world.players.keys()) {
-        out.push({ to: playerId, message });
+      const players = Object.fromEntries(
+        [...world.players].map(([playerId, { state }]) => [playerId, state]));
+      for (const [playerId, player] of world.players) {
+        const commands = player.commands.splice(0);
+        out.push({ to: playerId, message: { type: 'world', players, sky: world.sky, commands } });
       }
     }
     return out;
@@ -89,7 +97,7 @@ export class Worlds {
       seed,
       sky: sky ?? null,
       host: playerId,
-      players: new Map([[playerId, null]]),
+      players: new Map([[playerId, newPlayer()]]),
     });
     this.playerWorld.set(playerId, id);
     out.push({ to: playerId, message: { type: 'hosted', worldId: id } });
@@ -102,7 +110,7 @@ export class Worlds {
       return error(playerId, 'That world is not there any more.');
     }
     const out = this.leave(playerId);
-    world.players.set(playerId, null);
+    world.players.set(playerId, newPlayer());
     this.playerWorld.set(playerId, worldId);
     out.push({
       to: playerId,
@@ -116,7 +124,19 @@ export class Worlds {
     if (!world) {
       return error(playerId, 'You are not in a world.');
     }
-    world.players.set(playerId, state);
+    world.players.get(playerId).state = state;
+    return [];
+  }
+
+  /** Queues a command for everyone in the player's world. */
+  addCommand(playerId, command) {
+    const world = this.worldOf(playerId);
+    if (!world) {
+      return error(playerId, 'You are not in a world.');
+    }
+    for (const player of world.players.values()) {
+      player.commands.push(command);
+    }
     return [];
   }
 
@@ -169,6 +189,11 @@ export class Worlds {
     const message = this.listMessage();
     return [...this.listeners].map((playerId) => ({ to: playerId, message }));
   }
+}
+
+/** A player who just came into a world, and has not said or been told anything there. */
+function newPlayer() {
+  return { state: null, commands: [] };
 }
 
 /** Drops list updates already in a batch, which a newer one is about to replace. */

@@ -7,6 +7,9 @@ import common.InputBuffer;
 import game.data.GameStorage;
 import game.data.TextureFactory;
 import game.interactor.World;
+import game.interactor.gameModel.entities.Player;
+import game.interactor.inputData.PlayerCommand;
+import game.interactor.inputData.WorldState;
 import game.serverAccess.MultiplayerSession;
 import game.serverAccess.ServerInputBoundary;
 import game.serverAccess.ServerSenderData;
@@ -89,6 +92,59 @@ class GameControllerMultiplayerTest {
             .flatMap(layer -> layer.items().stream())
             .anyMatch(item -> item.x() == 100 && item.y() == 250),
         "the host is drawn where their computer says");
+  }
+
+  private int myHp() {
+    return WorldState.parse((String) world.getLocalState().getState().get("me")).hp();
+  }
+
+  @Test
+  void withoutMultiplayerAHitOnAPlayerIsCarriedOutHere() {
+    Player other = world.addPlayer("other");
+    other.setLocation(60, 0);
+    world.handlePlayerCommand(PlayerCommand.getCommand("+d"));
+    world.handlePlayerCommand(PlayerCommand.getCommand("+j"));
+    for (int i = 0; i < 5; i++) {
+      world.tick();
+      controller.synchronize();
+    }
+    assertEquals(19, other.getStats().getHp());
+    assertEquals(20, myHp());
+  }
+
+  @Test
+  void hittingAnotherPlayerTellsTheServerAndChangesNothingHere() {
+    controller.setMultiplayer(session, false);
+    wire.listener.accept("{\"type\":\"welcome\",\"playerId\":\"p2\"}");
+    wire.listener.accept(
+        "{\"type\":\"world\",\"players\":{\"p1\":\"60.0-0.0,rest,20\"},\"sky\":null}");
+    controller.synchronize();
+    world.handlePlayerCommand(PlayerCommand.getCommand("+d"));
+    world.handlePlayerCommand(PlayerCommand.getCommand("+j"));
+    for (int i = 0; i < 5; i++) {
+      world.tick();
+      controller.synchronize();
+    }
+    assertEquals(1, wire.count("command"), "one hit, told once");
+    assertTrue(wire.sent.contains("{\"type\":\"command\",\"command\":\"1,48.0,0.0,p1\"}"));
+    assertEquals(
+        20, WorldState.parse((String) world.getWorldState().getState().get("p1")).hp());
+  }
+
+  @Test
+  void aHitTheServerTellsAboutHurtsThisPlayerOnce() {
+    controller.setMultiplayer(session, false);
+    wire.listener.accept("{\"type\":\"welcome\",\"playerId\":\"p2\"}");
+    wire.listener.accept(
+        "{\"type\":\"world\",\"players\":{},\"sky\":null,"
+            + "\"commands\":[\"1,48.0,0.0,p2\",\"1,0.0,0.0,p1\",\"nonsense\"]}");
+    controller.synchronize();
+    controller.synchronize();
+    assertEquals(19, myHp());
+    world.tick();
+    assertTrue(
+        WorldState.parse((String) world.getLocalState().getState().get("me")).x() > 0,
+        "knocked back");
   }
 
   @Test

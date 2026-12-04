@@ -9,14 +9,15 @@ public interface GameSynchronizationBoundary {
 
     /**
      * synchronizes game state with server, including aligning entity position,
-     * player registry, entity status
+     * player registry, entity status, and carries out the state's commands
      */
     void synchronize(WorldState state);
 
     /**
-     * Returns what this computer tells the others: its own player's state.
+     * Returns what this computer tells the others: its own player's state,
+     * and commands for what happened to any player in the last tick.
      *
-     * @return the local player's position and animation, by ID
+     * @return the local player's state, by ID, and the commands
      */
     WorldState getLocalState();
 
