@@ -80,7 +80,14 @@ public final class TreeSprites {
     int minY = TerrainCoordinates.pixelToBlock(cameraY - viewHeightPx / 2.0 - MARGIN_PX);
     int maxY = TerrainCoordinates.pixelToBlock(cameraY + viewHeightPx / 2.0 + MARGIN_PX);
     List<Tree> near = trees.within(minX, minY, maxX, maxY);
-    shown.keySet().retainAll(near);
+    shown
+        .keySet()
+        .removeIf(
+            tree ->
+                tree.blockX() < minX
+                    || tree.blockX() > maxX
+                    || tree.blockY() < minY
+                    || tree.blockY() > maxY);
     List<Sprite> sprites = new ArrayList<>();
     for (Tree tree : near) {
       Shown picture = shown.computeIfAbsent(tree, Shown::new);

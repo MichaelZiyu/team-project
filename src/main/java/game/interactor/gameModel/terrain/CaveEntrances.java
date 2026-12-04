@@ -106,8 +106,13 @@ final class CaveEntrances implements Serializable {
   /** Returns a region's entrance, working it out the first time. */
   private CaveEntrance inRegion(int regionX, int regionY) {
     long key = (long) regionX << 32 | (regionY & 0xFFFFFFFFL);
-    return regions.computeIfAbsent(key, k -> Optional.ofNullable(plan(regionX, regionY)))
-        .orElse(null);
+    Optional<CaveEntrance> entrance = regions.get(key);
+    if (entrance == null) {
+      // Worked out outside the map, so that no other thread has to wait for it.
+      entrance = Optional.ofNullable(plan(regionX, regionY));
+      regions.put(key, entrance);
+    }
+    return entrance.orElse(null);
   }
 
   /** Decides a region's entrance, if it has one. */

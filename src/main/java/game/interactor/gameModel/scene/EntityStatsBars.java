@@ -13,7 +13,9 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 /** Shows entities' statistics above their heads: for now, their hp. */
@@ -28,6 +30,11 @@ public class EntityStatsBars extends Scene {
     private static final Font FONT = new Font(Font.SANS_SERIF, Font.BOLD, 10);
 
     private final transient Supplier<? extends Collection<Entity>> entities;
+
+    /** What a bar shows; every bar showing the same shares one picture. */
+    private record Hp(int hp, int maxHp) {}
+
+    private final transient Map<Hp, Texture> pictures = new HashMap<>();
 
     /**
      * Creates the bars.
@@ -59,17 +66,19 @@ public class EntityStatsBars extends Scene {
         return List.of(RenderableData.Layer.inWorld(bars));
     }
 
-    private static RenderableData.RenderableItem barAbove(Entity entity) {
-        BufferedImage image = draw(entity.getStats());
+    private RenderableData.RenderableItem barAbove(Entity entity) {
+        EntityStats stats = entity.getStats();
+        Texture picture = pictures.computeIfAbsent(
+                new Hp(stats.getHp(), stats.getMaxHp()), EntityStatsBars::draw);
         double[] feet = entity.getLocation();
         return new RenderableData.RenderableItem(
-                new Texture(image, image.getWidth(), image.getHeight()),
+                picture,
                 (int) Math.round(feet[0]),
                 (int) Math.round(feet[1] + entity.getElevation()) + entity.getHeight() + GAP);
     }
 
     /** Draws the hp as a red bar on black, with the numbers to its right. */
-    private static BufferedImage draw(EntityStats stats) {
+    private static Texture draw(Hp stats) {
         BufferedImage image = new BufferedImage(
                 BAR_WIDTH + GAP + TEXT_WIDTH, HEIGHT, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = image.createGraphics();
@@ -78,18 +87,18 @@ public class EntityStatsBars extends Scene {
         graphics.fillRect(0, top, BAR_WIDTH, BAR_HEIGHT);
         graphics.setColor(Color.RED);
         graphics.fillRect(1, top + 1,
-                (BAR_WIDTH - 2) * stats.getHp() / stats.getMaxHp(), BAR_HEIGHT - 2);
+                (BAR_WIDTH - 2) * stats.hp() / stats.maxHp(), BAR_HEIGHT - 2);
 
         graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
                 RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         graphics.setFont(FONT);
-        String hp = stats.getHp() + "/" + stats.getMaxHp();
+        String hp = stats.hp() + "/" + stats.maxHp();
         // A shadow keeps the numbers readable on snow.
         graphics.setColor(Color.BLACK);
         graphics.drawString(hp, BAR_WIDTH + GAP + 1, HEIGHT - 1);
         graphics.setColor(Color.WHITE);
         graphics.drawString(hp, BAR_WIDTH + GAP, HEIGHT - 2);
         graphics.dispose();
-        return image;
+        return new Texture(image, image.getWidth(), image.getHeight());
     }
 }

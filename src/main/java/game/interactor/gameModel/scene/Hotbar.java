@@ -14,7 +14,9 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 /**
@@ -49,6 +51,12 @@ public class Hotbar extends Scene {
     private final transient LoadTextureBoundary textures;
     private final int viewWidth;
     private final int viewHeight;
+
+    /** An item's picture with how many there are on it, kept until the picture moves on. */
+    private record Counted(BufferedImage item, int count) {}
+
+    private final transient Map<Counted, Texture> counted = new HashMap<>();
+
     private transient Texture bar;
     private transient Texture frame;
 
@@ -93,7 +101,7 @@ public class Hotbar extends Scene {
         for (int slot = 0; slot < Inventory.HOTBAR_SIZE; slot++) {
             if (!shown.getStack(slot).isEmpty()) {
                 items.add(new RenderableData.RenderableItem(
-                        draw(shown.getStack(slot)),
+                        picture(shown.getStack(slot)),
                         barX + SLOT_PITCH * slot + ITEM_INSET,
                         barY + ITEM_INSET));
             }
@@ -104,18 +112,23 @@ public class Hotbar extends Scene {
         return List.of(RenderableData.Layer.onScreen(items));
     }
 
-    /** Draws an item, with how many there are if there is more than one. */
-    private static Texture draw(ItemStack stack) {
-        Texture item = InventorySystem.getItem(stack.item()).getTexture().still();
+    /** Returns an item's picture, with how many there are if there is more than one. */
+    private Texture picture(ItemStack stack) {
+        Texture item = InventorySystem.getItem(stack.item()).getTexture();
         if (stack.count() == 1) {
-            return item;
+            return item.still();
         }
+        return counted.computeIfAbsent(
+                new Counted(item.getImage(), stack.count()), key -> draw(item, stack.count()));
+    }
+
+    private static Texture draw(Texture item, int amount) {
         BufferedImage image = new BufferedImage(
                 item.getWidth(), item.getHeight(), BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = image.createGraphics();
         graphics.drawImage(item.getImage(), 0, 0, item.getWidth(), item.getHeight(), null);
         graphics.setFont(COUNT_FONT);
-        String count = String.valueOf(stack.count());
+        String count = String.valueOf(amount);
         int x = item.getWidth() - graphics.getFontMetrics().stringWidth(count) - 1;
         // A shadow keeps the number readable on the item.
         graphics.setColor(Color.BLACK);

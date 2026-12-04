@@ -79,7 +79,7 @@
 
 **Files:**
 - Create in `src/main/java/menu/use_case/delete_world/`: `SaveDeleter.java` (`void delete(SaveId id) throws DeleteFailure`, nested `final class DeleteFailure extends Exception`), `DeleteWorldInputBoundary.java` (`void execute(SaveId id)`), `DeleteWorldOutputData.java` (sealed: `Deleted(List<SaveSummary> saves)`, `Failed()`), `DeleteWorldOutputBoundary.java`, `DeleteWorldInteractor.java`
-- Modify: `src/main/java/file/LocalSaveStorage.java` (implements `SaveDeleter`)
+- Modify: `../../../src/main/java/common/file` (implements `SaveDeleter`)
 - Test: `src/test/java/menu/use_case/delete_world/DeleteWorldInteractorTest.java`, `src/test/java/file/LocalSaveStorageDeleteTest.java`
 
 **Interfaces:**

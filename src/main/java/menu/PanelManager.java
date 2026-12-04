@@ -21,8 +21,8 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.*;
 
-import file.FileManager;
-import file.LocalSaveStorage;
+import common.file.FileManager;
+import common.file.LocalSaveStorage;
 import game.interactor.inputData.WorldState;
 import menu.interface_adapter.delete_world.DeleteWorldController;
 import menu.interface_adapter.delete_world.DeleteWorldPresenter;

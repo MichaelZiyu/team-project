@@ -11,6 +11,7 @@ import java.awt.Stroke;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -144,6 +145,21 @@ public final class WeatherLayer {
   /** How fast the sky's darkening fades in or out, as a share of the change per second. */
   static final double TINT_FADE_PER_SECOND = 0.6;
 
+  /** How many steps a splash's ring spreads out in. */
+  private static final int SPLASH_STEPS = 16;
+
+  /** The size of a splash's picture, in pixels: room for its ring at its widest. */
+  private static final int SPLASH_WIDTH = 18;
+
+  private static final int SPLASH_HEIGHT = 12;
+
+  /** How many steps a landed snowflake fades away in. */
+  private static final int REST_STEPS = 16;
+
+  private static final int FLAKE_SIZES = MAX_FLAKE_PIXEL_PX - MIN_FLAKE_PIXEL_PX + 1;
+
+  private static final int FLAKE_SHAPES = SnowflakeShape.values().length;
+
   /** How many steps of see-through-ness streaks are drawn with; keeps painting fast. */
   private static final int SHADES = 8;
 
@@ -172,6 +188,16 @@ public final class WeatherLayer {
   private final Color[] streakShades = new Color[SHADES];
   private final Color[] flakeShades = new Color[SHADES];
   private final Stroke[] streakStrokes = new Stroke[SHADES];
+
+  /** A splash at each step, in the light now: drawing hundreds of rings a frame is slow. */
+  private final BufferedImage[] splashes = new BufferedImage[SPLASH_STEPS];
+
+  /**
+   * Every look of a snowflake, in the light now: for each shade (falling ones' by nearness, then
+   * landed ones' as they fade), each size and each shape.
+   */
+  private final BufferedImage[] flakes =
+      new BufferedImage[(SHADES + REST_STEPS) * FLAKE_SIZES * FLAKE_SHAPES];
 
   private Weather weather = Weather.CLEAR;
   private double fadingCloudCover;
@@ -675,6 +701,8 @@ public final class WeatherLayer {
       return;
     }
     shadedLight = light;
+    Arrays.fill(splashes, null);
+    Arrays.fill(flakes, null);
     int red = mix(RAIN_COLOUR_DARK.getRed(), RAIN_COLOUR.getRed(), light);
     int green = mix(RAIN_COLOUR_DARK.getGreen(), RAIN_COLOUR.getGreen(), light);
     int blue = mix(RAIN_COLOUR_DARK.getBlue(), RAIN_COLOUR.getBlue(), light);
@@ -715,19 +743,34 @@ public final class WeatherLayer {
   }
 
   /** Draws a snowflake centred on a point, with square pixels of the given size. */
-  private static void drawFlake(
-      Graphics2D g, double x, double y, int pixel, SnowflakeShape shape) {
+  private void drawFlake(
+      Graphics2D g, double x, double y, int shade, int pixel, SnowflakeShape shape) {
+    int look =
+        (shade * FLAKE_SIZES + pixel - MIN_FLAKE_PIXEL_PX) * FLAKE_SHAPES + shape.ordinal();
+    if (flakes[look] == null) {
+      flakes[look] = paintFlake(shade, pixel, shape);
+    }
     int size = SnowflakeShape.GRID * pixel;
     // Whole pixels, so the flake stays crisp.
-    int left = (int) Math.round(x - size / 2.0);
-    int top = (int) Math.round(y - size / 2.0);
-    for (int row = 0; row < SnowflakeShape.GRID; row++) {
-      for (int column = 0; column < SnowflakeShape.GRID; column++) {
-        if (shape.isFilled(column, row)) {
-          g.fillRect(left + column * pixel, top + row * pixel, pixel, pixel);
+    g.drawImage(
+        flakes[look], (int) Math.round(x - size / 2.0), (int) Math.round(y - size / 2.0), null);
+  }
+
+  private BufferedImage paintFlake(int shade, int pixel, SnowflakeShape shape) {
+    int size = SnowflakeShape.GRID * pixel;
+    BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+    Color colour =
+        shade < SHADES
+            ? flakeShades[shade]
+            : scaleAlpha(flakeShades[0], 1 - (double) (shade - SHADES) / REST_STEPS);
+    for (int y = 0; y < size; y++) {
+      for (int x = 0; x < size; x++) {
+        if (shape.isFilled(x / pixel, y / pixel)) {
+          image.setRGB(x, y, colour.getRGB());
         }
       }
     }
+    return image;
   }
 
   private static int mix(int from, int to, double amount) {
@@ -763,18 +806,15 @@ public final class WeatherLayer {
             line.setLine(tailX, tailY, headX, headY);
             g.draw(line);
           });
-      g.setStroke(new BasicStroke(1f));
-      Ellipse2D.Double ring = new Ellipse2D.Double();
       rain.forEachSplash(
           (x, y, progress) -> {
-            if (isBlocked(x, y)) {
-              return;
+            if (!isBlocked(x, y)) {
+              g.drawImage(
+                  splash(progress),
+                  (int) Math.round(x) - SPLASH_WIDTH / 2,
+                  (int) Math.round(y) - SPLASH_HEIGHT / 2,
+                  null);
             }
-            double ringWidth = 3 + 11 * progress;
-            double ringHeight = ringWidth * 0.55;
-            g.setColor(scaleAlpha(streakShades[SHADES - 1], 0.95 * (1 - progress)));
-            ring.setFrame(x - ringWidth / 2, y - ringHeight / 2, ringWidth, ringHeight);
-            g.draw(ring);
           });
       // Snow is drawn without smoothing, so its square pixels stay sharp. Resting flakes first,
       // on the ground under the falling ones.
@@ -784,14 +824,18 @@ public final class WeatherLayer {
             if (isBlocked(x, y)) {
               return;
             }
-            g.setColor(scaleAlpha(flakeShades[0], 1 - progress));
-            drawFlake(g, x, y, MIN_FLAKE_PIXEL_PX, shape);
+            int step = Math.min(REST_STEPS - 1, (int) (progress * REST_STEPS));
+            drawFlake(g, x, y, SHADES + step, MIN_FLAKE_PIXEL_PX, shape);
           });
       snow.forEachFlake(
-          (x, y, nearness, shape) -> {
-            g.setColor(flakeShades[(int) Math.round(nearness * (SHADES - 1))]);
-            drawFlake(g, x, y, flakePixel(nearness), shape);
-          });
+          (x, y, nearness, shape) ->
+              drawFlake(
+                  g,
+                  x,
+                  y,
+                  (int) Math.round(nearness * (SHADES - 1)),
+                  flakePixel(nearness),
+                  shape));
       boolean terrainShowsStrike = terrainLightning && lightning.isBright();
       if (flash > 0 && !terrainShowsStrike) {
         g.setColor(scaleAlpha(LIGHTNING_COLOUR, flash));
@@ -800,6 +844,37 @@ public final class WeatherLayer {
     } finally {
       g.dispose();
     }
+  }
+
+  /**
+   * Returns a splash's picture, drawing it the first time in this light.
+   *
+   * @param progress how far the splash has spread, from 0 (just landed) to 1 (gone)
+   */
+  private BufferedImage splash(double progress) {
+    int step = Math.min(SPLASH_STEPS - 1, (int) (progress * SPLASH_STEPS));
+    if (splashes[step] == null) {
+      double spread = (double) step / SPLASH_STEPS;
+      double ringWidth = 3 + 11 * spread;
+      double ringHeight = ringWidth * 0.55;
+      BufferedImage image =
+          new BufferedImage(SPLASH_WIDTH, SPLASH_HEIGHT, BufferedImage.TYPE_INT_ARGB);
+      Graphics2D g = image.createGraphics();
+      try {
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(scaleAlpha(streakShades[SHADES - 1], 0.95 * (1 - spread)));
+        g.draw(
+            new Ellipse2D.Double(
+                (SPLASH_WIDTH - ringWidth) / 2,
+                (SPLASH_HEIGHT - ringHeight) / 2,
+                ringWidth,
+                ringHeight));
+      } finally {
+        g.dispose();
+      }
+      splashes[step] = image;
+    }
+    return splashes[step];
   }
 
   /**

@@ -1,7 +1,8 @@
 import menu.use_case.settings.Settings;
 import menu.use_case.settings.Settings.FrameSize;
-import file.FileManager;
-import file.LocalSaveStorage;
+import common.GameThreads;
+import common.file.FileManager;
+import common.file.LocalSaveStorage;
 import game.data.GameStorage;
 import game.serverAccess.ServerAccessBuilder;
 import menu.interface_adapter.browse_saves.BrowseSavesController;
@@ -44,6 +45,7 @@ public class Main {
      */
 
     private static void start() {
+        GameThreads.start();
         // Every button and toggle clicked with the mouse makes a click.
         ClickSound.install();
         LocalSaveStorage saveStorage = new LocalSaveStorage(FileManager.SAVE_DIRECTORY);

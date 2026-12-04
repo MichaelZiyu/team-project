@@ -1,6 +1,7 @@
 
 package game.controller;
 
+import common.GameThreads;
 import common.InputBuffer;
 import game.interactor.inputBoundaries.GameWorldBoundary;
 import game.interactor.inputData.CommandType;
@@ -16,6 +17,7 @@ import javax.swing.SwingUtilities;
 import java.awt.AWTEvent;
 import java.awt.event.KeyEvent;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.LockSupport;
 
 /**
@@ -33,8 +35,8 @@ public class GameController implements GameControllerBoundary {
 
     private final InputBuffer inputListener;
 
-    /** Thread responsible for running the game loop. */
-    private Thread gameThread;
+    /** Whether the game loop has been started and has not ended. */
+    private final AtomicBoolean running = new AtomicBoolean();
 
     /**
      * Callback executed on the Swing event dispatch thread
@@ -282,19 +284,24 @@ public class GameController implements GameControllerBoundary {
     }
 
     /**
-     * Starts the game loop on a dedicated thread.
+     * Starts the game loop on one of the application's threads (GameThreads).
      *
-     * Repeated calls while the game thread is running have no effect.
+     * Repeated calls while the game loop is running have no effect.
      * The world must be initialized before this method is called.
      */
     @Override
-    public synchronized void start() {
-        if (gameThread != null && gameThread.isAlive()) {
+    public void start() {
+        if (!running.compareAndSet(false, true)) {
             return;
         }
 
-        gameThread = new Thread(this::run, "GameLoop");
-        gameThread.start();
+        GameThreads.loops().execute(() -> {
+            try {
+                run();
+            } finally {
+                running.set(false);
+            }
+        });
     }
 
     /**

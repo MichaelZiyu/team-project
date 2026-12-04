@@ -3,6 +3,7 @@ package game.gameOutput;
 import game.gameOutput.GameViewBoundary.Loop;
 import game.gameOutput.GameViewBoundary.OneShot;
 import game.gameOutput.GameViewBoundary.ScreenItem;
+import common.GameThreads;
 import game.interactor.gameModel.Texture;
 import game.interactor.outputData.RenderableData;
 import game.interactor.outputData.RenderableData.Layer;
@@ -15,13 +16,14 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.Executor;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.LockSupport;
 import javax.swing.SwingUtilities;
 
 /**
- * Draws the game: a steady {@link GameSettings#FPS} times a second, on its own thread, it takes the
+ * Draws the game: a steady {@link GameSettings#FPS} times a second, apart from the game, it takes the
  * latest frame the game has handed over ({@link #submitSnapshot}), works out where everything goes
  * on the screen, and passes that to the view.
  *
@@ -40,7 +42,7 @@ import javax.swing.SwingUtilities;
  * A frame keeps a sound played once for a moment after it happens, so the same one can appear in
  * several frames; each is played the first time its number is seen, and never again.
  *
- * <p>{@link #start} starts the drawing thread; {@link #pause} and {@link #resume} stop and restart
+ * <p>{@link #start} starts the drawing; {@link #pause} and {@link #resume} stop and restart
  * the drawing, for example while a menu is open. While paused, looping sounds are silent.
  */
 public final class GameRenderer implements GameRendererBoundary {
@@ -55,7 +57,7 @@ public final class GameRenderer implements GameRendererBoundary {
   private final AtomicBoolean viewBusy = new AtomicBoolean();
   private final Object pauseLock = new Object();
   private boolean paused;
-  private Thread thread;
+  private Future<?> drawing;
 
   /** The highest sound event number played so far; only touched by the drawing thread. */
   private long lastSoundEvent = Long.MIN_VALUE;
@@ -99,23 +101,21 @@ public final class GameRenderer implements GameRendererBoundary {
   }
 
   /**
-   * Starts drawing, on a thread of its own.
+   * Starts drawing, on one of the application's threads ({@link GameThreads}).
    *
    * @throws IllegalStateException if it has already been started
    */
   public synchronized void start() {
-    if (thread != null) {
+    if (drawing != null) {
       throw new IllegalStateException("the renderer has already been started");
     }
-    thread = new Thread(this::run, "renderer");
-    thread.setDaemon(true);
-    thread.start();
+    drawing = GameThreads.loops().submit(this::run);
   }
 
-  /** Ends this session's rendering thread, including when it is paused. */
+  /** Ends this session's drawing, including when it is paused. */
   public synchronized void stop() {
-    if (thread != null) {
-      thread.interrupt();
+    if (drawing != null) {
+      drawing.cancel(true);
     }
   }
 
@@ -207,6 +207,7 @@ public final class GameRenderer implements GameRendererBoundary {
     }
     try {
       List<ScreenItem> frame = toScreen(data, viewWidthPx, viewHeightPx);
+      view.prepare(frame);
       swing.execute(
           () -> {
             try {

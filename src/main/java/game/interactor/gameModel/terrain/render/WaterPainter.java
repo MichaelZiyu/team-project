@@ -119,7 +119,7 @@ final class WaterPainter {
       }
     }
     BufferedImage image = new BufferedImage(widthPx, heightPx, BufferedImage.TYPE_INT_ARGB);
-    image.setRGB(0, 0, widthPx, heightPx, pixels, 0, widthPx);
+    image.getRaster().setDataElements(0, 0, widthPx, heightPx, pixels);
     return image;
   }
 
@@ -196,17 +196,18 @@ final class WaterPainter {
         double y = firstY + (double) j / SAMPLES_PER_BLOCK;
         int blockX = (int) Math.floor(x);
         int blockY = (int) Math.floor(y);
-        double nearest = DEEP_BLOCKS;
+        // Distances are compared squared, which saves a slow square root for every tile.
+        double nearest = DEEP_BLOCKS * DEEP_BLOCKS;
         for (int east = -SEARCH_BLOCKS; east <= SEARCH_BLOCKS; east++) {
           for (int north = -SEARCH_BLOCKS; north <= SEARCH_BLOCKS; north++) {
             int landX = blockX + east - firstX + SEARCH_BLOCKS;
             int landY = blockY + north - firstY + SEARCH_BLOCKS;
             if (land[landX][landY]) {
-              nearest = Math.min(nearest, distanceToTile(x, y, blockX + east, blockY + north));
+              nearest = Math.min(nearest, squaredDistanceToTile(x, y, blockX + east, blockY + north));
             }
           }
         }
-        distances[i][j] = nearest;
+        distances[i][j] = Math.sqrt(nearest);
       }
     }
     return distances;
@@ -214,9 +215,13 @@ final class WaterPainter {
 
   /** Returns the distance from a point to the nearest part of a tile, in blocks. */
   private static double distanceToTile(double x, double y, int blockX, int blockY) {
+    return Math.sqrt(squaredDistanceToTile(x, y, blockX, blockY));
+  }
+
+  private static double squaredDistanceToTile(double x, double y, int blockX, int blockY) {
     double dx = Math.max(0, Math.max(blockX - x, x - (blockX + 1)));
     double dy = Math.max(0, Math.max(blockY - y, y - (blockY + 1)));
-    return Math.hypot(dx, dy);
+    return dx * dx + dy * dy;
   }
 
   /** Blends the four sample points around a position, measured in samples. */

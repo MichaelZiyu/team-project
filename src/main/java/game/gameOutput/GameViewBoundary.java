@@ -37,6 +37,15 @@ public interface GameViewBoundary {
   record OneShot(String name, double volume) {}
 
   /**
+   * Gets a frame ready to show. Called on the renderer's thread just before the frame is handed to
+   * {@link #show}, and never while the last one is still being handed over, so that slow drawing
+   * can be done here without holding up the Swing thread. By default there is nothing to do.
+   *
+   * @param frame the images to draw, from the back to the front
+   */
+  default void prepare(List<ScreenItem> frame) {}
+
+  /**
    * Shows a frame. Called on the Swing thread.
    *
    * @param frame the images to draw, from the back to the front; never changed afterwards
