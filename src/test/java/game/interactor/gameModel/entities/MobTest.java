@@ -132,8 +132,10 @@ class MobTest {
       run(1, player, zombie);
       assertEquals(0, zombie.getElevation());
     }
-    assertTrue(zombie.getLocation()[0] < 64);
-    assertTrue(zombie.getLocation()[0] > 60, "up against it");
+    // Its side, not its middle, stops at the terrace's edge, x = 64.
+    double edge = 64 - GameSettings.ZOMBIE_WIDTH / 2.0;
+    assertTrue(zombie.getLocation()[0] <= edge + 1e-9);
+    assertTrue(zombie.getLocation()[0] > edge - 4, "up against it");
   }
 
   @Test
@@ -152,7 +154,8 @@ class MobTest {
     player.setLocation(400, 0);
     Zombie zombie = zombieAt(0, 0);
     zombie.setGround(stepUpTo(1));
-    zombie.follow(63, 0);
+    // Up against the terrace, its side at the edge.
+    zombie.follow(64 - GameSettings.ZOMBIE_WIDTH / 2.0 - 1, 0);
     zombie.show("moveright");
     for (int i = 0; i < 60; i++) {
       run(1, player, zombie);
