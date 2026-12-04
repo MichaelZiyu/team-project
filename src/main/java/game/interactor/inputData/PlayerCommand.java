@@ -48,7 +48,7 @@ public class PlayerCommand {
             Map.entry("+shift", MovementCommandType.RUN),
             Map.entry("-shift", MovementCommandType.CANCEL_RUN),
             Map.entry("+j", OtherCommandType.ATTACK),
-            Map.entry("+esc", OtherCommandType.EXIT),
+            Map.entry("+esc", OtherCommandType.MENU),
             Map.entry("+m", OtherCommandType.MENU)
     );
 

@@ -33,13 +33,42 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
     private final JComboBox<Option> saveList = new JComboBox<>();
     private final JButton loadButton;
     private final JButton backButton;
+    private final JButton deleteButton;
+    private final JButton createButton;
+    private final JPanel buttons;
+    private final JPanel confirmRow;
+    private final JLabel confirmQuestion = new JLabel();
+    /** The save waiting for Delete to be confirmed; null when nothing is asked. */
+    private Option toDelete;
     private boolean loading;
     private final JLabel loadStatus = new JLabel();
 
     private final JLabel emptyMessage = new JLabel("No saved worlds found.");
 
+    /**
+     * Creates the screen with only Back and Load working.
+     *
+     * @param viewModel the saves to list
+     * @param onLoad told the selected save's key
+     * @param onBack run by Back
+     */
     public SaveMenuPanel(SaveListViewModel viewModel, Consumer<String> onLoad,
                          Runnable onBack) {
+        this(viewModel, onLoad, onBack, () -> {}, key -> {});
+    }
+
+    /**
+     * Creates the screen.
+     *
+     * @param viewModel the saves to list, and the status line
+     * @param onLoad told the selected save's key
+     * @param onBack run by Back
+     * @param onCreateNew run by Create New World
+     * @param onDelete told the selected save's key, once Delete is confirmed on the screen; the
+     *                 question is asked here, not in a dialog, which full screen would hide
+     */
+    public SaveMenuPanel(SaveListViewModel viewModel, Consumer<String> onLoad,
+                         Runnable onBack, Runnable onCreateNew, Consumer<String> onDelete) {
         super(BACKGROUND_PATH, new GridBagLayout());
         setBackground(new Color(24, 29, 40));
         setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
@@ -75,28 +104,79 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
             }
         });
 
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
+        buttons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
         buttons.setOpaque(false);
         backButton = createButton("Back", onBack);
+        deleteButton = createButton("Delete World", () -> {
+            if (saveList.getSelectedItem() instanceof Option selected) {
+                askToDelete(selected);
+            }
+        });
+        createButton = createButton("Create New World", onCreateNew);
         buttons.add(backButton);
+        buttons.add(deleteButton);
+        buttons.add(createButton);
         buttons.add(loadButton);
 
         JPanel footer = new JPanel(new BorderLayout(0, 8));
         footer.setOpaque(false);
         loadStatus.setForeground(TEXT_COLOR);
         footer.add(loadStatus, BorderLayout.CENTER);
-        footer.add(buttons, BorderLayout.SOUTH);
+        confirmQuestion.setForeground(TEXT_COLOR);
+        confirmRow = new JPanel(new BorderLayout(12, 0));
+        confirmRow.setOpaque(false);
+        JPanel confirmButtons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
+        confirmButtons.setOpaque(false);
+        confirmButtons.add(createButton("Cancel", this::stopAsking));
+        confirmButtons.add(createButton("Delete", () -> {
+            Option chosen = toDelete;
+            stopAsking();
+            if (chosen != null) {
+                onDelete.accept(chosen.selectionKey());
+            }
+        }));
+        confirmRow.add(confirmQuestion, BorderLayout.CENTER);
+        confirmRow.add(confirmButtons, BorderLayout.EAST);
+        confirmRow.setVisible(false);
+        JPanel rows = new JPanel();
+        rows.setLayout(new javax.swing.BoxLayout(rows, javax.swing.BoxLayout.Y_AXIS));
+        rows.setOpaque(false);
+        rows.add(buttons);
+        rows.add(confirmRow);
+        footer.add(rows, BorderLayout.SOUTH);
         card.add(footer, BorderLayout.SOUTH);
 
         add(card);
         viewModel.addOptionsListener(this::showSaves);
+        viewModel.addMessageListener(loadStatus::setText);
+    }
+
+    /** Asks, in place of the buttons, whether to delete a world. */
+    private void askToDelete(Option save) {
+        toDelete = save;
+        confirmQuestion.setText("Delete '" + save.displayName() + "'? This can't be undone.");
+        buttons.setVisible(false);
+        confirmRow.setVisible(true);
+        revalidate();
+        repaint();
+    }
+
+    /** Puts the buttons back, deleting nothing. */
+    private void stopAsking() {
+        toDelete = null;
+        confirmRow.setVisible(false);
+        buttons.setVisible(true);
+        revalidate();
+        repaint();
     }
 
     public void setLoading(boolean loading) {
         this.loading = loading;
         saveList.setEnabled(!loading && saveList.getItemCount() > 0);
         loadButton.setEnabled(!loading && saveList.getItemCount() > 0);
+        deleteButton.setEnabled(!loading && saveList.getItemCount() > 0);
         backButton.setEnabled(!loading);
+        createButton.setEnabled(!loading);
         loadButton.setText(loading ? "Loading..." : "Load");
         if (loading) {
             loadStatus.setText("");
@@ -106,7 +186,8 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
     public void showLoadError(String message) {
         loadStatus.setText(message);
     }
-    private static JButton createButton(String text, Runnable onClick) {
+    /** Makes a button in the menus' style; the New World screen uses it too. */
+    static JButton createButton(String text, Runnable onClick) {
         JButton button = new JButton(text);
         button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
         button.setForeground(TEXT_COLOR);
@@ -135,6 +216,7 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
         boolean hasSaves = !options.isEmpty();
         saveList.setEnabled(!loading && hasSaves);
         loadButton.setEnabled(!loading && hasSaves);
+        deleteButton.setEnabled(!loading && hasSaves);
         emptyMessage.setVisible(!hasSaves);
     }
 }

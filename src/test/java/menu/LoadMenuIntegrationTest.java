@@ -43,7 +43,7 @@ class LoadMenuIntegrationTest {
                     assertEquals(2, panel.getKeyListeners().length);
                 });
             } finally {
-                pressEscape();
+                saveAndQuit();
             }
             assertEquals(ScreenId.SAVES, screens.poll(10, TimeUnit.SECONDS));
             SwingUtilities.invokeAndWait(() -> assertTrue(load.isEnabled()));
@@ -64,7 +64,7 @@ class LoadMenuIntegrationTest {
             load.doClick();
         });
         assertEquals(ScreenId.GAME, screens.poll(20, TimeUnit.SECONDS));
-        pressEscape();
+        saveAndQuit();
         assertEquals(ScreenId.SAVES, screens.poll(10, TimeUnit.SECONDS));
     }
 
@@ -93,11 +93,16 @@ class LoadMenuIntegrationTest {
         loaded.tick();
         assertNotNull(loaded.getSnapshot());
     }
+    @org.junit.jupiter.api.io.TempDir
+    java.nio.file.Path root;
+    private TestSaves testSaves;
+
     private void setup(String filename) throws Exception {
+        testSaves = TestSaves.withFakeworld(root);
         SwingUtilities.invokeAndWait(() -> {
             NavigationViewModel navigation = new NavigationViewModel();
             // These tests only navigate between the save picker and the game.
-            panels = new PanelManager(null, null, saves, new GameStorage(), navigation, () -> { throw new AssertionError("Unexpected connection"); });
+            panels = testSaves.panels(saves, navigation);
             navigation.addScreenListener(screens::add);
             saves.setOptions(List.of(new SaveListViewModel.Option(filename, filename)));
             load = descendants(panels.panelFor(ScreenId.SAVES))
@@ -120,15 +125,12 @@ class LoadMenuIntegrationTest {
                 .findFirst().orElseThrow();
     }
 
-    private void pressEscape() throws Exception {
-        SwingUtilities.invokeAndWait(() -> {
-            JPanel panel = gamePanel();
-            KeyEvent escape = new KeyEvent(panel, KeyEvent.KEY_PRESSED,
-                    System.currentTimeMillis(), 0, KeyEvent.VK_ESCAPE, KeyEvent.CHAR_UNDEFINED);
-            for (var listener : panel.getKeyListeners()) {
-                listener.keyPressed(escape);
-            }
-        });
+    /** Leaves the game with the in-game menu's Save and Quit. */
+    private void saveAndQuit() throws Exception {
+        SwingUtilities.invokeAndWait(() -> descendants(panels.panelFor(ScreenId.GAME))
+                .filter(JButton.class::isInstance).map(JButton.class::cast)
+                .filter(button -> button.getText().equals("Save and Quit"))
+                .findFirst().orElseThrow().doClick());
     }
 
     @Test

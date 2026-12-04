@@ -25,6 +25,7 @@ import java.awt.GraphicsEnvironment;
 import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -32,6 +33,7 @@ import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JLayeredPane;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
@@ -66,6 +68,17 @@ public final class WeatherLightingDebug {
 
     /** Creates the floating debug window (initially hidden) attached to {@code owner}. */
     public static Handle create(JFrame owner, Supplier<World> worldSupplier) {
+        return create(owner, worldSupplier, WeatherLightingDebug::fillsTheScreen);
+    }
+
+    /**
+     * Creates the debug menu, initially hidden, for {@code owner}.
+     *
+     * @param fullScreen tells, each time the menu is shown, whether {@code owner} fills the
+     *                   screen; it is then shown inside it, as no other window can be seen
+     */
+    static Handle create(JFrame owner, Supplier<World> worldSupplier,
+                         Predicate<JFrame> fullScreen) {
         JComboBox<Weather> weather = new JComboBox<>(Weather.values());
         JLabel liveStatus = new JLabel("Live weather: off");
         LiveWeatherController liveWeather = new LiveWeatherController(
@@ -402,26 +415,89 @@ public final class WeatherLightingDebug {
                 }
             }
         });
-        return new Handle(window, timer);
+        return new Handle(owner, window, panel, timer, fullScreen);
+    }
+
+    /** Whether a window is the screen's full-screen window, which hides every other window. */
+    private static boolean fillsTheScreen(JFrame frame) {
+        return frame != null
+                && frame.getGraphicsConfiguration().getDevice().getFullScreenWindow() == frame;
     }
 
     /** Controls a created debug window's visibility and lifecycle. */
     public static final class Handle {
-        private final JDialog window;
-        private final Timer timer;
+        /** The gap between the menu and the edges of the game window, in full screen. */
+        private static final int MARGIN = 20;
 
-        private Handle(JDialog window, Timer timer) {
+        private final JFrame owner;
+        private final JDialog window;
+        private final JPanel panel;
+        private final Timer timer;
+        private final Predicate<JFrame> fullScreen;
+        /** The menu's box inside the game window, while shown there; null otherwise. */
+        private JPanel inside;
+
+        private Handle(JFrame owner, JDialog window, JPanel panel, Timer timer,
+                       Predicate<JFrame> fullScreen) {
+            this.owner = owner;
             this.window = window;
+            this.panel = panel;
             this.timer = timer;
+            this.fullScreen = fullScreen;
         }
 
+        /**
+         * Shows or hides the menu: in a window of its own, or, in full screen, where no other
+         * window can be seen, inside the game window at its top right.
+         */
         public void setVisible(boolean visible) {
-            if (visible) {
-                timer.start();
-                window.setVisible(true);
-            } else {
-                window.setVisible(false);
+            window.setVisible(false);
+            takeOutOfGameWindow();
+            if (!visible) {
                 timer.stop();
+                return;
+            }
+            timer.start();
+            if (owner != null && fullScreen.test(owner)) {
+                showInGameWindow();
+            } else {
+                window.setContentPane(panel);
+                window.setVisible(true);
+            }
+        }
+
+        private void showInGameWindow() {
+            inside = new JPanel(new BorderLayout());
+            inside.setBorder(BorderFactory.createLineBorder(java.awt.Color.GRAY, 2));
+            inside.add(panel, BorderLayout.CENTER);
+            // Clicks on it must not take the keys away from the game.
+            unfocusable(inside);
+            JLayeredPane layers = owner.getLayeredPane();
+            int height = Math.min(window.getHeight(), layers.getHeight() - 2 * MARGIN);
+            inside.setBounds(layers.getWidth() - window.getWidth() - MARGIN, MARGIN,
+                    window.getWidth(), Math.max(height, 0));
+            layers.add(inside, JLayeredPane.PALETTE_LAYER);
+            inside.revalidate();
+            layers.repaint();
+        }
+
+        private void takeOutOfGameWindow() {
+            if (inside == null) {
+                return;
+            }
+            JLayeredPane layers = owner.getLayeredPane();
+            layers.remove(inside);
+            inside.remove(panel);
+            inside = null;
+            layers.repaint();
+        }
+
+        private static void unfocusable(java.awt.Component component) {
+            component.setFocusable(false);
+            if (component instanceof java.awt.Container container) {
+                for (java.awt.Component child : container.getComponents()) {
+                    unfocusable(child);
+                }
             }
         }
 

@@ -36,10 +36,11 @@ class MenuKeyTest {
             menuOpened::incrementAndGet);
     controller.initializeGame(new InitializeGameData(false, "", 100L, "p"));
 
-    // Escape still ends the game, so the loop returns.
+    // Escape opens the menu too; the game ends only when asked.
+    controller.requestExit();
     assertTimeoutPreemptively(Duration.ofSeconds(2), controller::run);
     SwingUtilities.invokeAndWait(() -> {});
 
-    assertEquals(1, menuOpened.get());
+    assertEquals(2, menuOpened.get());
   }
 }

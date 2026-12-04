@@ -15,6 +15,7 @@ import java.util.function.Consumer;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -51,6 +52,7 @@ public final class InGameMenu extends JPanel {
   private final JCheckBox debugToggle = new JCheckBox("Debug menu (weather + lighting)");
   private final JLabel status = new JLabel("", SwingConstants.LEFT);
   private final Dot dot = new Dot();
+  private final JButton quitButton;
 
   /**
    * Creates the menu.
@@ -73,6 +75,22 @@ public final class InGameMenu extends JPanel {
       Consumer<Boolean> onMultiplayerToggled,
       Consumer<Boolean> onDebugToggled,
       Runnable onClose) {
+    this(onMultiplayerToggled, onDebugToggled, onClose, () -> {});
+  }
+
+  /**
+   * Creates the menu with its toggles and its Save and Quit button.
+   *
+   * @param onMultiplayerToggled told true when the player switches multiplayer on, false off
+   * @param onDebugToggled told true when the player switches the debug menu on, false off
+   * @param onClose run when the player presses M or Escape to close the menu
+   * @param onSaveAndQuit run by Save and Quit (Leave World for a visitor)
+   */
+  public InGameMenu(
+      Consumer<Boolean> onMultiplayerToggled,
+      Consumer<Boolean> onDebugToggled,
+      Runnable onClose,
+      Runnable onSaveAndQuit) {
     this.onMultiplayerToggled = Objects.requireNonNull(onMultiplayerToggled);
     Objects.requireNonNull(onDebugToggled);
     Objects.requireNonNull(onClose);
@@ -112,6 +130,12 @@ public final class InGameMenu extends JPanel {
     options.add(row);
     options.add(status);
     options.add(debugRow);
+    quitButton = SaveMenuPanel.createButton("Save and Quit", Objects.requireNonNull(onSaveAndQuit));
+    quitButton.setFocusable(false);
+    JPanel quitRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 8));
+    quitRow.setOpaque(false);
+    quitRow.add(quitButton);
+    options.add(quitRow);
     add(options, BorderLayout.CENTER);
 
     JLabel hint = new JLabel("M or Esc to close", SwingConstants.CENTER);
@@ -140,6 +164,15 @@ public final class InGameMenu extends JPanel {
           default -> "";
         });
     toggle.setSelected(state == Connection.CONNECTING || state == Connection.CONNECTED);
+  }
+
+  /**
+   * Labels the quit button for a visitor, who leaves without saving, or for the world's owner.
+   *
+   * @param visiting true in someone else's world
+   */
+  public void setVisiting(boolean visiting) {
+    quitButton.setText(visiting ? "Leave World" : "Save and Quit");
   }
 
   /** Updates the debug menu checkbox without firing its listener. */

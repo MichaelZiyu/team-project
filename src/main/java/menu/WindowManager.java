@@ -87,6 +87,7 @@ public class WindowManager {
         GraphicsDevice screen = frame.getGraphicsConfiguration().getDevice();
         // The title bar can only be added or removed while the window is hidden.
         frame.dispose();
+        FullScreenPopups.use(on);
         if (on) {
             frame.setUndecorated(true);
             screen.setFullScreenWindow(frame);

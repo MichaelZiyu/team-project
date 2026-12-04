@@ -44,6 +44,9 @@ public class GameController implements GameControllerBoundary {
      */
     private final Runnable onGameExit;
 
+    /** Set from any thread to end the game at the loop's next command step. */
+    private volatile boolean exitRequested;
+
     /**
      * Callback executed on the Swing event dispatch thread
      * when the player asks for the in-game menu.
@@ -172,6 +175,15 @@ public class GameController implements GameControllerBoundary {
      */
     private void handleCommand() {
         handleLocalCommand();
+        if (exitRequested) {
+            exitRequested = false;
+            world.handlePlayerCommand(PlayerCommand.OtherCommandType.EXIT);
+        }
+    }
+
+    @Override
+    public void requestExit() {
+        exitRequested = true;
     }
 
     /**

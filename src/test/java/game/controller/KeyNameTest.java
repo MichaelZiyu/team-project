@@ -23,7 +23,7 @@ class KeyNameTest {
   void escapeAndShiftReachTheirCommands() {
     // These matched nothing on a Mac, where Java's display text for them is a symbol.
     assertEquals(
-        PlayerCommand.OtherCommandType.EXIT,
+        PlayerCommand.OtherCommandType.MENU,
         PlayerCommand.getCommand("+" + GameController.keyName(KeyEvent.VK_ESCAPE)));
     assertEquals(
         PlayerCommand.MovementCommandType.RUN,
