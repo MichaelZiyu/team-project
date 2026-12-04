@@ -22,4 +22,10 @@ public interface GameControllerBoundary {
      * command step. Safe to call from any thread.
      */
     void requestExit();
+
+    /**
+     * Asks for the dead player to come back to life, at the loop's next
+     * command step. Safe to call from any thread.
+     */
+    void requestRespawn();
 }

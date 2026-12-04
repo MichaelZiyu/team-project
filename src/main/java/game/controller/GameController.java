@@ -53,6 +53,18 @@ public class GameController implements GameControllerBoundary {
      */
     private final Runnable onMenu;
 
+    /**
+     * Callback executed on the Swing event dispatch thread
+     * when the player dies, or is dead when the game starts.
+     */
+    private final Runnable onDeath;
+
+    /** Set from any thread to bring the player back to life at the loop's next command step. */
+    private volatile boolean respawnRequested;
+
+    /** Whether the player's present death has been reported; only touched by the game loop. */
+    private boolean deathReported;
+
 
     /** The multiplayer session the game is shared through; null when it is not. */
     private volatile MultiplayerSession multiplayer;
@@ -102,12 +114,33 @@ public class GameController implements GameControllerBoundary {
                           InputBuffer inputListener,
                           Runnable onGameExit,
                           Runnable onMenu) {
+        this(world, gameRenderer, inputListener, onGameExit, onMenu, () -> {});
+    }
+
+    /**
+     * Constructs a controller that also tells the outer application
+     * when the player dies.
+     *
+     * @param world the local game world
+     * @param gameRenderer the renderer receiving world snapshots
+     * @param inputListener the queue containing local input events
+     * @param onGameExit the callback executed when the game loop ends
+     * @param onMenu the callback executed when the player asks for the menu
+     * @param onDeath the callback executed when the player dies, or starts the game dead
+     */
+    public GameController(GameWorldBoundary world,
+                          GameRendererBoundary gameRenderer,
+                          InputBuffer inputListener,
+                          Runnable onGameExit,
+                          Runnable onMenu,
+                          Runnable onDeath) {
 
         this.world = Objects.requireNonNull(world);
         this.gameRenderer = Objects.requireNonNull(gameRenderer);
         this.inputListener = Objects.requireNonNull(inputListener);
         this.onGameExit = Objects.requireNonNull(onGameExit);
         this.onMenu = Objects.requireNonNull(onMenu);
+        this.onDeath = Objects.requireNonNull(onDeath);
     }
 
     /**
@@ -192,11 +225,31 @@ public class GameController implements GameControllerBoundary {
             exitRequested = false;
             world.handlePlayerCommand(PlayerCommand.OtherCommandType.EXIT);
         }
+        if (respawnRequested) {
+            respawnRequested = false;
+            world.handlePlayerCommand(PlayerCommand.OtherCommandType.RESPAWN);
+            // Dying again, even at once, is another death.
+            deathReported = false;
+        }
+    }
+
+    /** Checks whether the player is dead, and reports each death once. */
+    private void checkDeath() {
+        boolean dead = world.isPlayerDead();
+        if (dead && !deathReported) {
+            SwingUtilities.invokeLater(onDeath);
+        }
+        deathReported = dead;
     }
 
     @Override
     public void requestExit() {
         exitRequested = true;
+    }
+
+    @Override
+    public void requestRespawn() {
+        respawnRequested = true;
     }
 
     /**
@@ -338,6 +391,7 @@ public class GameController implements GameControllerBoundary {
                 synchronize();
                 handleCommand();
                 tick();
+                checkDeath();
 
                 nextFrame += frameTime;
                 remainder += frameRemainder;

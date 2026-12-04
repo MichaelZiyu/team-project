@@ -51,6 +51,9 @@ public class PlayerCommand {
 
         EXIT,
 
+        // back to life, after dying
+        RESPAWN,
+
         // the in-game menu, which the outer application shows
         MENU,
 

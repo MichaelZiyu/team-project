@@ -94,6 +94,15 @@ class CreeperTest {
   }
 
   @Test
+  void itDoesNotLoseSightOfAPlayerAtItsEdgeByStrolling() {
+    creeper.setLocation(GameSettings.CREEPER_SIGHT_RANGE - 1, 0);
+    for (int i = 0; i < 1200 && !animation().equals("explode"); i++) {
+      run(1, player, creeper);
+    }
+    assertEquals("explode", animation());
+  }
+
+  @Test
   void aParryCancelsTheDamageAndTheCreeperStillDies() {
     while (!animation().startsWith("ignite")) {
       run(1, player, creeper);

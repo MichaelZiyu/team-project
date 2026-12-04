@@ -245,6 +245,13 @@ public class EntityStateMachine implements Serializable {
         return List.copyOf(statusStateSet);
     }
 
+    /** Ends every status, action and movement: the entity stands still, free to act. */
+    public void reset() {
+        statusStateSet.clear();
+        resetMovement();
+        state = freeState;
+    }
+
     /** Returns whether the entity turns attacks back on whoever makes them. */
     public boolean isParrying() {
         return statusStateSet.stream().anyMatch(StatusState::parries);

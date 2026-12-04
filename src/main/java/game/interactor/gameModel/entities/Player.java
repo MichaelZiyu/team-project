@@ -50,6 +50,17 @@ public class Player extends Entity implements PlayerActions {
         holdSelectedItem();
     }
 
+    /** Comes back to life at the world's origin, with full hp and under no status. */
+    public void respawn() {
+        stateManager.reset();
+        prepare(); // The shield is no longer raised.
+        stats.restore();
+        setLocation(0, 0);
+        setElevation(0); // On the ground there, however high it is.
+        knockBack(0, 0);
+        applyMovementState();
+    }
+
     private void holdSelectedItem() {
         hold(getInventory().getSelectedItem());
     }

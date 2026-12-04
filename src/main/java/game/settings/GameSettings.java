@@ -97,8 +97,8 @@ public class GameSettings {
     public static final double ZOMBIE_RUN_COEFFICIENT = 1;
     public static final int ZOMBIE_WIDTH = 45;
     public static final int ZOMBIE_HEIGHT = 64;
-    /** How far away a zombie notices the player, in pixels: 20 blocks. */
-    public static final int ZOMBIE_SIGHT_RANGE = 20 * 64;
+    /** How far away a zombie notices the player, in pixels: 7 blocks. */
+    public static final int ZOMBIE_SIGHT_RANGE = 7 * 64;
     /** How far a zombie's attack reaches, in pixels: one block. */
     public static final int ZOMBIE_ATTACK_RANGE = 64;
     /** Zombies do not knock anyone back. */
@@ -110,10 +110,10 @@ public class GameSettings {
     public static final double CREEPER_WALKING_SPEED = PLAYER_WALKING_SPEED;
     /** Running makes a creeper faster by half as much as it does a player. */
     public static final double CREEPER_RUN_COEFFICIENT = 1.6;
-    /** How far away a creeper notices the player, in pixels: 20 blocks. */
-    public static final int CREEPER_SIGHT_RANGE = 20 * 64;
-    /** How close to the player a creeper strolls around them, in pixels: 5 blocks. */
-    public static final int CREEPER_STROLL_RANGE = 5 * 64;
+    /** How far away a creeper notices the player, in pixels: 5 blocks. */
+    public static final int CREEPER_SIGHT_RANGE = 5 * 64;
+    /** How close to the player a creeper strolls around them, in pixels: 4 blocks, within its sight. */
+    public static final int CREEPER_STROLL_RANGE = 4 * 64;
     /** How close a creeper that only follows the player comes, in pixels. */
     public static final int CREEPER_FOLLOW_DISTANCE = 96;
     /** How many ticks a creeper strolls for: 2 seconds. */

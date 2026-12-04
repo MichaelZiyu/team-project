@@ -49,6 +49,12 @@ public class EntityStats implements Serializable {
         setHp(hp + amount);
     }
 
+    /** Gives back all hp, and forgets any damage that had not added up to a whole hp. */
+    public void restore() {
+        hp = maxHp;
+        partialDamage = 0;
+    }
+
     /** Sets the hp, kept between 0 and the maximum. */
     public void setHp(int hp) {
         this.hp = Math.clamp(hp, 0, maxHp);

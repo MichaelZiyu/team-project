@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
 import game.interactor.World;
+import game.interactor.gameModel.entities.Player;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.event.KeyEvent;
@@ -24,6 +25,8 @@ import menu.inputData.InitializeGameData;
 import menu.interface_adapter.navigation.NavigationViewModel;
 import menu.interface_adapter.navigation.ScreenId;
 import menu.interface_adapter.save_list.SaveListViewModel;
+import menu.view.DeathMenu;
+import menu.view.InGameMenu;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -129,10 +132,65 @@ class NewWorldFlowTest {
     assertArrayEquals(stood, load("Walk").getPlayerLocation(), 1e-9);
   }
 
+  private <T extends Component> T inGame(Class<T> type) {
+    return all(panels.panelFor(ScreenId.GAME)).filter(type::isInstance)
+        .map(type::cast).findFirst().orElseThrow();
+  }
+
+  private void awaitDeathMenu(boolean visible) throws Exception {
+    for (int i = 0; i < 100 && inGame(DeathMenu.class).isVisible() != visible; i++) {
+      Thread.sleep(50);
+    }
+    assertEquals(visible, inGame(DeathMenu.class).isVisible());
+  }
+
+  private void killPlayer() throws Exception {
+    var player = World.class.getDeclaredField("player");
+    player.setAccessible(true);
+    ((Player) player.get(panels.currentWorld())).getStats().setHp(0);
+  }
+
+  private void pressRespawn() throws Exception {
+    SwingUtilities.invokeAndWait(() -> all(inGame(DeathMenu.class))
+        .filter(c -> c instanceof JButton b && "Respawn".equals(b.getText()))
+        .map(JButton.class::cast).findFirst().orElseThrow().doClick());
+  }
+
+  @Test
+  void dyingOpensTheDeathMenuEvenAfterQuittingUntilThePlayerRespawns() throws Exception {
+    setUp(TestSaves.empty(root));
+    create("Grave", "5");
+    awaitDeathMenu(false);
+    killPlayer();
+    awaitDeathMenu(true);
+    // The in-game menu's key cannot open anything over it.
+    press(KeyEvent.KEY_PRESSED, KeyEvent.VK_M);
+    Thread.sleep(200);
+    assertFalse(inGame(InGameMenu.class).isVisible());
+
+    saveAndQuit();
+    SwingUtilities.invokeAndWait(() -> button(ScreenId.SAVES, "Load").doClick());
+    assertEquals(ScreenId.GAME, next(ScreenId.GAME));
+    awaitDeathMenu(true);
+
+    pressRespawn();
+    awaitDeathMenu(false);
+    Thread.sleep(200);
+    assertFalse(panels.currentWorld().isPlayerDead());
+    assertFalse(inGame(DeathMenu.class).isVisible(), "it stays closed");
+    killPlayer();
+    awaitDeathMenu(true);
+    saveAndQuit();
+  }
+
   private void press(int id) {
+    press(id, KeyEvent.VK_D);
+  }
+
+  private void press(int id, int keyCode) {
     GamePanel game = all(panels.panelFor(ScreenId.GAME)).filter(GamePanel.class::isInstance)
         .map(GamePanel.class::cast).findFirst().orElseThrow();
-    KeyEvent key = new KeyEvent(game, id, System.currentTimeMillis(), 0, KeyEvent.VK_D,
+    KeyEvent key = new KeyEvent(game, id, System.currentTimeMillis(), 0, keyCode,
         KeyEvent.CHAR_UNDEFINED);
     for (var listener : game.getKeyListeners()) {
       if (id == KeyEvent.KEY_PRESSED) {

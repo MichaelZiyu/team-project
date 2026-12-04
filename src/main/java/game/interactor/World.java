@@ -92,7 +92,7 @@ public class World implements GameWorldBoundary, Serializable {
         Entities characters = entities();
         for (Entity entity : characters.getEntities()) {
             entity.updateDead();
-            // Nothing happens to dead players yet.
+            // Dead players stay, until they choose to respawn.
             if (entity.isDead() && !(entity instanceof Player)) {
                 characters.removeEntity(entity);
             }
@@ -340,8 +340,15 @@ public double getPlayerElevation() {
                 case CANCEL_SHIELD -> player.lowerShield();
                 case JUMP -> player.jump();
                 case EXIT -> this.end = true;
+                case RESPAWN -> respawn();
             }
         }
+    }
+
+    /** Brings the local player back to life, out of any cave they were in. */
+    private void respawn() {
+        getCaves().leave();
+        player.respawn();
     }
 
     /**
@@ -544,6 +551,11 @@ public double getPlayerElevation() {
     @Override
     public boolean isEnd() {
         return end;
+    }
+
+    @Override
+    public boolean isPlayerDead() {
+        return player.getStats().getHp() == 0;
     }
 
     @Override

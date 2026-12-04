@@ -171,8 +171,8 @@ class CombatTest {
 
   @Test
   void aNewlyRaisedShieldStunsEveryoneWhoAttacks() {
-    Zombie one = zombieAt(500, 0);
-    Zombie other = zombieAt(500, 100);
+    Zombie one = zombieAt(400, 0);
+    Zombie other = zombieAt(400, 100);
     player.raiseShield();
     hitPlayer(one.getId(), 3);
     hitPlayer(other.getId(), 3);
