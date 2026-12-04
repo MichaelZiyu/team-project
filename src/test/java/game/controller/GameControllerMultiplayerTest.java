@@ -82,7 +82,7 @@ class GameControllerMultiplayerTest {
     world.tick();
 
     assertEquals(0, wire.count("sky"), "visitors do not set the sky");
-    assertTrue(world.getSky().endsWith(",SNOW"));
+    assertEquals("SNOW", world.getSky().split(",")[1]);
     assertTrue(
         world.getSnapshot().layers().stream()
             .flatMap(layer -> layer.items().stream())

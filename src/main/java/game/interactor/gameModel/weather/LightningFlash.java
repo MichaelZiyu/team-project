@@ -185,7 +185,7 @@ public final class LightningFlash implements Serializable {
    * @param active {@code true} during a thunderstorm
    */
   public void setActive(boolean active) {
-    if (active && !this.active) {
+    if (active && !this.active && !following) {
       untilNextStrike = nextGap();
     }
     this.active = active;
@@ -244,7 +244,8 @@ public final class LightningFlash implements Serializable {
     heardStrikes = strikes;
     followedStrikeSeed = strikeSeed;
     followedUpcomingSeed = upcomingSeed;
-    untilNextStrike = secondsUntilStrike;
+    // A strike owed is due now, so whatever it needs (such as the lit terrain) is prepared at once.
+    untilNextStrike = owedStrikes > 0 ? 0 : secondsUntilStrike;
     if (owedStrikes == 0 && upcomingSeed != this.upcomingSeed) {
       planUpcoming(upcomingSeed);
     }

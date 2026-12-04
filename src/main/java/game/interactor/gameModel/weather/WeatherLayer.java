@@ -395,6 +395,38 @@ public final class WeatherLayer {
     return perspective;
   }
 
+  /**
+   * Where the lightning is up to, for another computer's lightning to follow.
+   *
+   * @param strikes how many strikes there have been
+   * @param secondsUntilStrike how long until the next; infinite with no thunderstorm
+   * @param strikeSeed the seed the latest flash was planned from
+   * @param upcomingSeed the seed the next flash is planned from
+   */
+  public record LightningState(
+      int strikes, double secondsUntilStrike, long strikeSeed, long upcomingSeed) {}
+
+  /**
+   * Returns where the lightning is up to.
+   *
+   * @return its strikes, its countdown and its flashes' seeds
+   */
+  public LightningState lightningState() {
+    return new LightningState(lightning.strikeCount(), lightning.secondsUntilStrike(),
+        lightning.strikeSeed(), lightning.upcomingSeed());
+  }
+
+  /**
+   * Follows another computer's lightning from now on: its strikes, when they come and how they
+   * look, instead of this lightning's own.
+   *
+   * @param state where the other lightning is up to
+   */
+  public void followLightning(LightningState state) {
+    lightning.follow(state.strikes(), state.secondsUntilStrike(), state.strikeSeed(),
+        state.upcomingSeed());
+  }
+
   /** Makes lightning strike right now, if the weather is anything (mostly for testing). */
   public void strikeLightning() {
     lightning.strikeNow();

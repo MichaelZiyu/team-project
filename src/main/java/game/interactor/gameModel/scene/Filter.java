@@ -317,6 +317,24 @@ public class Filter extends Scene implements LightningSource {
   }
 
   /**
+   * Returns where the lightning is up to, to share with other players.
+   *
+   * @return the lightning's state
+   */
+  public WeatherLayer.LightningState lightningState() {
+    return weather.lightningState();
+  }
+
+  /**
+   * Follows another player's lightning from now on, instead of this world's own.
+   *
+   * @param state where the other lightning is up to
+   */
+  public void followLightning(WeatherLayer.LightningState state) {
+    weather.followLightning(state);
+  }
+
+  /**
    * Returns the weather, to change how it looks while testing (such as the rain's amount).
    *
    * @return the weather layer

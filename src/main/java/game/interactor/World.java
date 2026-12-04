@@ -10,6 +10,7 @@ import game.interactor.gameModel.entities.MobGenerator;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.entities.RemotePlayer;
 import game.interactor.gameModel.weather.Weather;
+import game.interactor.gameModel.weather.WeatherLayer;
 import game.interactor.gameModel.scene.*;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.inputBoundaries.*;
@@ -175,8 +176,14 @@ public class World implements GameWorldBoundary, Serializable {
     @Override
     public String getSky() {
         Filter filter = filter();
-        return filter.clock().timeOfDay() + "," + filter.getWeather().name();
+        WeatherLayer.LightningState lightning = filter.lightningState();
+        return filter.clock().timeOfDay() + "," + filter.getWeather().name()
+                + "," + lightning.strikes() + "," + lightning.secondsUntilStrike()
+                + "," + lightning.strikeSeed() + "," + lightning.upcomingSeed();
     }
+
+    /** A sky's parts: time of day, weather, and the lightning's strikes, countdown and two seeds. */
+    private static final int SKY_PARTS = 6;
 
     /** How far apart two times of day must be before a visitor's clock is moved: about a second. */
     private static final double SKY_TIME_TOLERANCE = 1.0 / 600;
@@ -187,7 +194,7 @@ public class World implements GameWorldBoundary, Serializable {
             return;
         }
         String[] parts = sky.split(",");
-        if (parts.length != 2) {
+        if (parts.length != 2 && parts.length != SKY_PARTS) {
             return;
         }
         double timeOfDay;
@@ -205,6 +212,15 @@ public class World implements GameWorldBoundary, Serializable {
         }
         if (filter.getWeather() != weather) {
             filter.setWeather(weather);
+        }
+        if (parts.length == SKY_PARTS) {
+            try {
+                filter.followLightning(new WeatherLayer.LightningState(
+                        Integer.parseInt(parts[2]), Double.parseDouble(parts[3]),
+                        Long.parseLong(parts[4]), Long.parseLong(parts[5])));
+            } catch (NumberFormatException notLightning) {
+                // The time and weather still apply; the lightning stays as it was.
+            }
         }
     }
 
