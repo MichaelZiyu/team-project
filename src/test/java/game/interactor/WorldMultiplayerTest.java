@@ -68,12 +68,12 @@ class WorldMultiplayerTest {
     World host = newWorld();
     World visitor = newWorld();
     host.applySky("0.75,RAIN");
-    assertEquals("0.75,RAIN", host.getSky());
+    assertTrue(host.getSky().startsWith("0.75,RAIN,"), host.getSky());
 
     visitor.applySky(host.getSky());
     visitor.tick();
 
-    assertTrue(visitor.getSky().endsWith(",RAIN"));
+    assertEquals("RAIN", visitor.getSky().split(",")[1]);
     assertEquals(0.75, Double.parseDouble(visitor.getSky().split(",")[0]), 0.01);
   }
 

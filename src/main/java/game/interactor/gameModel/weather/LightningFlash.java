@@ -155,6 +155,19 @@ public final class LightningFlash implements Serializable {
   private double sinceStrike = Double.POSITIVE_INFINITY;
   private Flash upcoming;
   private Flash current;
+  /** The seeds {@link #upcoming} and {@link #current} were planned from. */
+  private long upcomingSeed;
+  private long currentSeed;
+
+  /** Whether strikes come from another's lightning (see {@link #follow}), not this one's timer. */
+  private boolean following;
+  /** The other lightning's strike count when last told; -1 before it is first told. */
+  private int heardStrikes = -1;
+  /** Strikes the other lightning has made that this one still owes. */
+  private int owedStrikes;
+  /** The seeds the other lightning's latest and next flashes were planned from. */
+  private long followedStrikeSeed;
+  private long followedUpcomingSeed;
 
   /**
    * Creates lightning that is switched off.
@@ -163,7 +176,7 @@ public final class LightningFlash implements Serializable {
    */
   public LightningFlash(long seed) {
     this.random = new Random(seed);
-    this.upcoming = planFlash();
+    planUpcoming(random.nextLong());
   }
 
   /**
@@ -172,7 +185,7 @@ public final class LightningFlash implements Serializable {
    * @param active {@code true} during a thunderstorm
    */
   public void setActive(boolean active) {
-    if (active && !this.active) {
+    if (active && !this.active && !following) {
       untilNextStrike = nextGap();
     }
     this.active = active;
@@ -189,10 +202,77 @@ public final class LightningFlash implements Serializable {
 
   /** Starts the planned flash right now, whatever the timing and whether or not it is ready. */
   public void strikeNow() {
+    strike(upcoming, upcomingSeed);
+    planUpcoming(random.nextLong());
+  }
+
+  /**
+   * Returns the seed the next flash was planned from: another lightning given it plans the same
+   * flash.
+   *
+   * @return the seed
+   */
+  public long upcomingSeed() {
+    return upcomingSeed;
+  }
+
+  /**
+   * Returns the seed the latest flash was planned from.
+   *
+   * @return the seed; that of the first planned flash before any strike
+   */
+  public long strikeSeed() {
+    return current == null ? upcomingSeed : currentSeed;
+  }
+
+  /**
+   * Follows another lightning, such as a multiplayer host's: from now on this one's own timer no
+   * longer strikes. Its next flash is the other's, it counts down to the other's next strike, and
+   * each strike the other makes after the first time it is told is made here too, at the next
+   * {@link #update} while ready, ending on the other's latest flash.
+   *
+   * @param strikes how many strikes the other has made
+   * @param secondsUntilStrike how long until the other's next strike
+   * @param strikeSeed the seed of the other's latest flash, from {@link #strikeSeed}
+   * @param upcomingSeed the seed of the other's next flash, from {@link #upcomingSeed}
+   */
+  public void follow(int strikes, double secondsUntilStrike, long strikeSeed, long upcomingSeed) {
+    following = true;
+    if (heardStrikes >= 0 && strikes > heardStrikes) {
+      owedStrikes += strikes - heardStrikes;
+    }
+    heardStrikes = strikes;
+    followedStrikeSeed = strikeSeed;
+    followedUpcomingSeed = upcomingSeed;
+    // A strike owed is due now, so whatever it needs (such as the lit terrain) is prepared at once.
+    untilNextStrike = owedStrikes > 0 ? 0 : secondsUntilStrike;
+    if (owedStrikes == 0 && upcomingSeed != this.upcomingSeed) {
+      planUpcoming(upcomingSeed);
+    }
+  }
+
+  private void strike(Flash flash, long seed) {
     strikes++;
     sinceStrike = 0;
-    current = upcoming;
-    upcoming = planFlash();
+    current = flash;
+    currentSeed = seed;
+  }
+
+  private void planUpcoming(long seed) {
+    upcomingSeed = seed;
+    upcoming = planFlash(seed);
+  }
+
+  /** Makes one strike owed to the followed lightning; its last is the other's latest flash. */
+  private void strikeFollowed() {
+    owedStrikes--;
+    if (owedStrikes > 0) {
+      strike(upcoming, upcomingSeed);
+      return;
+    }
+    strike(followedStrikeSeed == upcomingSeed ? upcoming : planFlash(followedStrikeSeed),
+        followedStrikeSeed);
+    planUpcoming(followedUpcomingSeed);
   }
 
   /** Makes the next flash due now; it still waits until {@link #setReady ready}. */
@@ -261,6 +341,13 @@ public final class LightningFlash implements Serializable {
    */
   public void update(double seconds) {
     sinceStrike += seconds;
+    if (following) {
+      untilNextStrike -= seconds;
+      if (owedStrikes > 0 && ready) {
+        strikeFollowed();
+      }
+      return;
+    }
     if (!active) {
       return;
     }
@@ -309,26 +396,30 @@ public final class LightningFlash implements Serializable {
     return upcoming.strokes();
   }
 
-  /** Plans a flash: its direction, overall strength, strokes and any continuing current. */
-  private Flash planFlash() {
+  /**
+   * Plans a flash from a seed of its own: its direction, overall strength, strokes and any
+   * continuing current. The same seed always plans the same flash.
+   */
+  private static Flash planFlash(long seed) {
+    Random random = new Random(seed);
     double angle = random.nextDouble() * 2 * Math.PI;
-    double intensity = between(MIN_INTENSITY, 1);
-    int count = strokeCount();
+    double intensity = between(random, MIN_INTENSITY, 1);
+    int count = strokeCount(random);
     int glowAfter =
         random.nextDouble() < CONTINUING_CURRENT_CHANCE ? random.nextInt(count) : -1;
     List<Stroke> strokes = new ArrayList<>();
     double start = 0;
     for (int i = 0; i < count; i++) {
       if (i > 0) {
-        start += strokeGap();
+        start += strokeGap(random);
       }
-      double amplitude = i == 0 ? 1 : between(MIN_LATER_STROKE, MAX_LATER_STROKE);
-      double decay = between(MIN_DECAY_SECONDS, MAX_DECAY_SECONDS);
+      double amplitude = i == 0 ? 1 : between(random, MIN_LATER_STROKE, MAX_LATER_STROKE);
+      double decay = between(random, MIN_DECAY_SECONDS, MAX_DECAY_SECONDS);
       double glow = 0;
       double glowSeconds = 0;
       if (i == glowAfter) {
-        glow = amplitude * between(MIN_GLOW, MAX_GLOW);
-        glowSeconds = between(MIN_GLOW_SECONDS, MAX_GLOW_SECONDS);
+        glow = amplitude * between(random, MIN_GLOW, MAX_GLOW);
+        glowSeconds = between(random, MIN_GLOW_SECONDS, MAX_GLOW_SECONDS);
       }
       strokes.add(new Stroke(start, amplitude, decay, glow, glowSeconds));
     }
@@ -336,7 +427,7 @@ public final class LightningFlash implements Serializable {
   }
 
   /** Picks how many strokes a flash has, with the chances in {@link #STROKE_COUNT_CHANCES}. */
-  private int strokeCount() {
+  private static int strokeCount(Random random) {
     double pick = random.nextDouble();
     for (int i = 0; i < STROKE_COUNT_CHANCES.length; i++) {
       pick -= STROKE_COUNT_CHANCES[i];
@@ -348,7 +439,7 @@ public final class LightningFlash implements Serializable {
   }
 
   /** Picks a gap between strokes: lognormal around the median, kept within the limits. */
-  private double strokeGap() {
+  private static double strokeGap(Random random) {
     double gap =
         MEDIAN_STROKE_GAP_SECONDS * Math.exp(STROKE_GAP_SPREAD * random.nextGaussian());
     return Math.max(MIN_STROKE_GAP_SECONDS, Math.min(MAX_STROKE_GAP_SECONDS, gap));
@@ -360,7 +451,7 @@ public final class LightningFlash implements Serializable {
     return Math.max(MIN_GAP_SECONDS, wait);
   }
 
-  private double between(double low, double high) {
+  private static double between(Random random, double low, double high) {
     return low + random.nextDouble() * (high - low);
   }
 }

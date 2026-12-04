@@ -62,13 +62,14 @@ class GameControllerMultiplayerTest {
   }
 
   @Test
-  void aHostSendsItsStateEveryLoopAndItsSkyOnceASecond() {
+  void aHostSendsItsStateAndItsSkyEveryLoop() {
     controller.setMultiplayer(session, true);
-    for (int i = 0; i < GameSettings.FPS; i++) {
+    for (int i = 0; i < 3; i++) {
       controller.synchronize();
     }
-    assertEquals(GameSettings.FPS, wire.count("state"));
-    assertEquals(1, wire.count("sky"));
+    assertEquals(3, wire.count("state"));
+    // Every loop, so a lightning strike reaches the visitors at once.
+    assertEquals(3, wire.count("sky"));
   }
 
   @Test
@@ -82,7 +83,7 @@ class GameControllerMultiplayerTest {
     world.tick();
 
     assertEquals(0, wire.count("sky"), "visitors do not set the sky");
-    assertTrue(world.getSky().endsWith(",SNOW"));
+    assertEquals("SNOW", world.getSky().split(",")[1]);
     assertTrue(
         world.getSnapshot().layers().stream()
             .flatMap(layer -> layer.items().stream())

@@ -21,16 +21,19 @@ public interface GameSynchronizationBoundary {
     WorldState getLocalState();
 
     /**
-     * Returns the world's time of day and weather, as "timeOfDay,WEATHER",
-     * for a host to send its visitors.
+     * Returns the world's time of day, weather and lightning, for a host to
+     * send its visitors, as
+     * "timeOfDay,WEATHER,strikes,secondsUntilStrike,strikeSeed,upcomingSeed".
      *
-     * @return the sky, such as "0.5,RAIN"
+     * @return the sky, such as "0.5,THUNDERSTORM,3,4.2,-81,57"
      */
     String getSky();
 
     /**
-     * Follows a host's time of day and weather. Anything that is not a sky
-     * changes nothing.
+     * Follows a host's time of day, weather and lightning: from then on the
+     * world's lightning strikes when the host's does, with the same flash.
+     * A sky of only "timeOfDay,WEATHER" leaves the lightning alone; anything
+     * that is not a sky changes nothing.
      *
      * @param sky as {@link #getSky} writes it
      */
