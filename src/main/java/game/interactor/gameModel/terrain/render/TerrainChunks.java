@@ -1,6 +1,7 @@
 package game.interactor.gameModel.terrain.render;
 
 import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.terrain.OverworldGenerator;
 import game.interactor.gameModel.terrain.Terrain;
 import game.interactor.gameModel.terrain.TerrainCoordinates;
 import game.interactor.gameModel.terrain.Trees;
@@ -40,7 +41,7 @@ public final class TerrainChunks {
   public static final int DEFAULT_RENDER_DISTANCE = 1;
 
   /** How far a chunk's tallest tiles can rise above its bottom edge, in pixels. */
-  static final int MAX_LIFT_PX = 16 * TileRenderable.STEP_HEIGHT_PX;
+  static final int MAX_LIFT_PX = OverworldGenerator.MAX_HEIGHT * TileRenderable.STEP_HEIGHT_PX;
 
   /** How far shadows must move, per level, before the chunks are repainted, in pixels. */
   static final double REPAINT_SHADOW_PX = 4;

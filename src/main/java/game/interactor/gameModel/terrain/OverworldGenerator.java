@@ -30,7 +30,7 @@ public final class OverworldGenerator implements ChunkGenerator, Serializable {
   private static final int CLIMATE_OCTAVES = 2;
 
   /** Width, in blocks, of typical hills. */
-  private static final double ELEVATION_SCALE = 60.0;
+  private static final double ELEVATION_SCALE = 50.0;
 
   private static final int ELEVATION_OCTAVES = 4;
 
@@ -50,16 +50,28 @@ public final class OverworldGenerator implements ChunkGenerator, Serializable {
   private static final double RUGGED_FULL_TEMPERATURE = -0.35;
 
   /** Elevation below which land is water. */
-  private static final double WATER_THRESHOLD = -0.2;
+  private static final double WATER_THRESHOLD = -0.15;
 
   /** Terrace levels gained per unit of elevation in flat biomes. */
-  private static final double LOWLAND_HEIGHT_RANGE = 5.0;
+  private static final double LOWLAND_HEIGHT_RANGE = 12.0;
 
   /** Terrace levels gained per unit of elevation in full mountains. */
-  private static final double MOUNTAIN_HEIGHT_RANGE = 16.0;
+  private static final double MOUNTAIN_HEIGHT_RANGE = 40.0;
+
+  /**
+   * Terrace levels in one plateau band: land in a band is mostly flat, then rises to the next
+   * band in a cliff.
+   */
+  private static final double PLATEAU_LEVELS = 4.0;
+
+  /** How flat plateaus are, and so how sharp the cliffs between them: 1 is an even slope. */
+  private static final double PLATEAU_SHARPNESS = 4.0;
+
+  /** The tallest land, in terrace levels: low enough for the rain to fall onto it. */
+  public static final int MAX_HEIGHT = 24;
 
   /** The lowest height at which mountain tops are covered in snow. */
-  static final int SNOW_LINE = 8;
+  static final int SNOW_LINE = 13;
 
   private final long seed;
   private final PerlinNoise elevationNoise;
@@ -137,7 +149,18 @@ public final class OverworldGenerator implements ChunkGenerator, Serializable {
     double ruggedness = ruggednessAt(temperatureAt(blockX, blockY));
     double heightRange =
         LOWLAND_HEIGHT_RANGE + ruggedness * (MOUNTAIN_HEIGHT_RANGE - LOWLAND_HEIGHT_RANGE);
-    return 1 + (int) Math.floor((elevation - WATER_THRESHOLD) * heightRange);
+    double levels = plateaus((elevation - WATER_THRESHOLD) * heightRange);
+    return Math.min(MAX_HEIGHT, 1 + (int) Math.floor(levels));
+  }
+
+  /**
+   * Bends a smooth height into plateaus and cliffs: within each band of {@link
+   * #PLATEAU_LEVELS}, the height stays near the band's floor and climbs steeply at its end.
+   */
+  private static double plateaus(double levels) {
+    double band = Math.floor(levels / PLATEAU_LEVELS);
+    double within = levels / PLATEAU_LEVELS - band;
+    return (band + Math.pow(within, PLATEAU_SHARPNESS)) * PLATEAU_LEVELS;
   }
 
   /**
