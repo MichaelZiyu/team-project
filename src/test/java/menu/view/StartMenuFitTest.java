@@ -8,6 +8,7 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.util.stream.Stream;
+import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
@@ -34,8 +35,15 @@ class StartMenuFitTest {
   }
 
   private static JLabel titleLabel(StartMenuPanel panel) {
-    return all(panel).filter(c -> c instanceof JLabel l && l.getText().contains("HalfGame"))
+    return all(panel).filter(c -> c instanceof JLabel l && l.getIcon() != null)
         .map(JLabel.class::cast).findFirst().orElseThrow();
+  }
+
+  /** How many screen pixels each of the logo's pixels takes. */
+  private static int scale(StartMenuPanel panel) {
+    Icon logo = titleLabel(panel).getIcon();
+    assertEquals(0, logo.getIconWidth() % StartMenuPanel.LOGO_WIDTH, "whole pixels");
+    return logo.getIconWidth() / StartMenuPanel.LOGO_WIDTH;
   }
 
   @Test
@@ -43,7 +51,7 @@ class StartMenuFitTest {
     StartMenuPanel title = laidOut(640, 480);
     Component card = title.getComponent(0);
 
-    assertTrue(titleLabel(title).getFont().getSize() < StartMenuPanel.TITLE_FONT_SIZE, "smaller title");
+    assertTrue(scale(title) < StartMenuPanel.TITLE_SCALE, "smaller title");
     Dimension preferred = card.getPreferredSize();
     assertEquals(preferred.width, card.getWidth(), "laid out at its preferred width, not collapsed");
     for (Component c : all(title).filter(JButton.class::isInstance).toList()) {
@@ -55,6 +63,15 @@ class StartMenuFitTest {
   @Test
   void onABigWindowTheTitleKeepsItsFullSize() {
     StartMenuPanel title = laidOut(1600, 900);
-    assertEquals(StartMenuPanel.TITLE_FONT_SIZE, titleLabel(title).getFont().getSize());
+    assertEquals(StartMenuPanel.TITLE_SCALE, scale(title));
+  }
+
+  @Test
+  void theTitleIsTheLogoAtWholePixels() {
+    StartMenuPanel title = laidOut(800, 600);
+    JLabel logo = titleLabel(title);
+    assertEquals(StartMenuPanel.TITLE_SCALE, scale(title), "full size in the usual window");
+    assertEquals(StartMenuPanel.LOGO_HEIGHT * StartMenuPanel.TITLE_SCALE, logo.getIcon().getIconHeight());
+    assertEquals("Paper Minecraft", logo.getAccessibleContext().getAccessibleName());
   }
 }

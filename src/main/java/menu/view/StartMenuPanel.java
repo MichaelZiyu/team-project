@@ -6,6 +6,10 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import javax.imageio.ImageIO;
 
 /**
  * Swing view for the title screen.
@@ -31,11 +35,25 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
     private static final Color TEXT_COLOR =
             new Color(240, 235, 220);
 
-    /** The title's size when there is room for it. */
-    static final int TITLE_FONT_SIZE = 38;
+    /** The game's name, as the logo shows it. */
+    static final String GAME_NAME = "Paper Minecraft";
 
-    /** The smallest the title shrinks to on a small window. */
-    static final int SMALLEST_TITLE_FONT_SIZE = 18;
+    /** The logo: pixel art, drawn at whole multiples of its own size. */
+    private static final String LOGO_PATH = "/textures/menu/title.png";
+    static final int LOGO_WIDTH = 188;
+    static final int LOGO_HEIGHT = 57;
+
+    /** How many screen pixels each logo pixel takes when there is room. */
+    static final int TITLE_SCALE = 3;
+
+    /** The smallest the logo shrinks to on a small window. */
+    static final int SMALLEST_TITLE_SCALE = 1;
+
+    /** The logo at its own size; null if it could not be read, and the name is written instead. */
+    private static final BufferedImage LOGO = readLogo();
+
+    /** The text title's size when there is no logo, at the largest scale. */
+    private static final int FALLBACK_FONT_SIZE = 38;
 
     private JLabel title;
     private JPanel card;
@@ -86,13 +104,12 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
                 new EmptyBorder(30, 35, 30, 35)
         ));
 
-        title = new JLabel("<html><div style='text-align: center;'>HalfGame 14 online<br>" +
-                "Revival-The Finale Royal Edition<br>" +
-                "Remastered Early Access<br>" +
-                "beta test ver.6.7a</div></html>");
-        title.setFont(new Font(Font.SERIF, Font.BOLD, TITLE_FONT_SIZE));
+        title = new JLabel();
+        title.setFont(new Font(Font.SERIF, Font.BOLD, FALLBACK_FONT_SIZE));
         title.setForeground(TEXT_COLOR);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        title.getAccessibleContext().setAccessibleName(GAME_NAME);
+        showTitle(TITLE_SCALE);
 
         menu.add(title);
         menu.add(Box.createVerticalStrut(32));
@@ -159,14 +176,13 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
     /**
      * Fits the menu into the window before laying it out. If the menu is
      * bigger than the window, the centring layout shrinks it to its minimum
-     * size, which wraps the title a word to a line and pushes the buttons
-     * off the bottom; so the title is made smaller until the menu fits,
-     * down to {@link #SMALLEST_TITLE_FONT_SIZE}.
+     * size, which pushes the buttons off the bottom; so the title is made
+     * smaller until the menu fits, down to {@link #SMALLEST_TITLE_SCALE}.
      */
     @Override
     public void doLayout() {
         Dimension size = getSize();
-        // Changing the title's font lays the screen out again: fit once per window size.
+        // Changing the title lays the screen out again: fit once per window size.
         if (!size.equals(fittedTo) && size.width > 0 && size.height > 0) {
             fittedTo = size;
             fitTitle();
@@ -178,16 +194,47 @@ public class StartMenuPanel extends BackgroundMenuPanel  {
         Insets border = getInsets();
         int width = getWidth() - border.left - border.right;
         int height = getHeight() - border.top - border.bottom;
-        for (int fontSize = TITLE_FONT_SIZE; fontSize >= SMALLEST_TITLE_FONT_SIZE; fontSize -= 2) {
-            if (title.getFont().getSize() != fontSize) {
-                title.setFont(title.getFont().deriveFont((float) fontSize));
-                // The card's layout remembers its children's sizes until told to forget them.
-                card.invalidate();
-            }
+        for (int scale = TITLE_SCALE; scale >= SMALLEST_TITLE_SCALE; scale--) {
+            showTitle(scale);
+            // The card's layout remembers its children's sizes until told to forget them.
+            card.invalidate();
             Dimension wanted = card.getPreferredSize();
             if (wanted.width <= width && wanted.height <= height) {
                 return;
             }
+        }
+    }
+
+    /** Shows the logo at a scale, or, without the logo, the name in a matching size. */
+    private void showTitle(int scale) {
+        if (LOGO == null) {
+            title.setText(GAME_NAME);
+            title.setFont(title.getFont().deriveFont((float) FALLBACK_FONT_SIZE * scale / TITLE_SCALE));
+            return;
+        }
+        Icon current = title.getIcon();
+        if (current == null || current.getIconWidth() != LOGO_WIDTH * scale) {
+            title.setIcon(new ImageIcon(scaled(LOGO, scale)));
+        }
+    }
+
+    /** Enlarges pixel art without blurring: each pixel becomes a square. */
+    private static BufferedImage scaled(BufferedImage image, int scale) {
+        BufferedImage big = new BufferedImage(
+                image.getWidth() * scale, image.getHeight() * scale, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = big.createGraphics();
+        graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        graphics.drawImage(image, 0, 0, big.getWidth(), big.getHeight(), null);
+        graphics.dispose();
+        return big;
+    }
+
+    private static BufferedImage readLogo() {
+        try (InputStream in = StartMenuPanel.class.getResourceAsStream(LOGO_PATH)) {
+            return in == null ? null : ImageIO.read(in);
+        } catch (IOException unreadable) {
+            return null;
         }
     }
 }
