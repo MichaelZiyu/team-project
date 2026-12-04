@@ -85,9 +85,9 @@ public class GameSettings {
     /** The fewest and most mobs generated at once. */
     public static final int MOB_SPAWN_MIN_GROUP = 3;
     public static final int MOB_SPAWN_MAX_GROUP = 5;
-    /** How many of each kind are generated for every ten mobs, on average. */
-    public static final int ZOMBIE_SPAWN_SHARE = 6;
-    public static final int CREEPER_SPAWN_SHARE = 4;
+    /** How often each kind of mob is generated, compared to the others: any numbers will do. */
+    public static final double ZOMBIE_SPAWN_SHARE = 6;
+    public static final double CREEPER_SPAWN_SHARE = 4;
 
     public static final int ZOMBIE_HP = 5;
     public static final int ZOMBIE_ATTACK = 1;

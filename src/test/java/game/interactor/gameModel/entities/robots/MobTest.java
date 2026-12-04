@@ -257,10 +257,12 @@ class MobTest {
   }
 
   @Test
-  void fourInTenMobsGeneratedAreCreepers() {
+  void eachKindOfMobIsGeneratedAsOftenAsItsShare() {
     List<Mob> mobs = attempts(2000, List.of(), true).stream().flatMap(List::stream).toList();
     long creepers = mobs.stream().filter(Creeper.class::isInstance).count();
-    assertEquals(0.4, (double) creepers / mobs.size(), 0.04);
+    double expected = GameSettings.CREEPER_SPAWN_SHARE
+        / (GameSettings.CREEPER_SPAWN_SHARE + GameSettings.ZOMBIE_SPAWN_SHARE);
+    assertEquals(expected, (double) creepers / mobs.size(), 0.04);
   }
 
   @Test

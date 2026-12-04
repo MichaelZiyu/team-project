@@ -15,13 +15,16 @@ import java.util.function.BiFunction;
 /** Generates mobs around each player at night: the fewer there are, the more likely. */
 public final class MobGenerator {
 
-    /** A kind of mob, and how large its share of all the mobs generated is. */
-    private record Kind(int share, BiFunction<String, LoadTextureBoundary, Mob> constructor) {
+    /** A kind of mob, and how often it is generated, compared to the others. */
+    private record Kind(double share, BiFunction<String, LoadTextureBoundary, Mob> constructor) {
     }
 
     private static final List<Kind> KINDS = List.of(
             new Kind(GameSettings.ZOMBIE_SPAWN_SHARE, Zombie::new),
             new Kind(GameSettings.CREEPER_SPAWN_SHARE, Creeper::new));
+
+    /** What the shares add up to, which each is a part of. */
+    private static final double ALL_SHARES = KINDS.stream().mapToDouble(Kind::share).sum();
 
     private static int ticksUntilAttempt = GameSettings.MOB_SPAWN_INTERVAL;
 
@@ -76,15 +79,14 @@ public final class MobGenerator {
 
     /** Chooses a kind, as likely as its share is large. */
     private static Kind randomKind() {
-        int shares = KINDS.stream().mapToInt(Kind::share).sum();
-        int chosen = ThreadLocalRandom.current().nextInt(shares);
+        double chosen = Math.random() * ALL_SHARES;
         for (Kind kind : KINDS) {
             chosen -= kind.share();
             if (chosen < 0) {
                 return kind;
             }
         }
-        throw new IllegalStateException("The shares do not add up.");
+        return KINDS.getLast(); // Only if rounding left a little over.
     }
 
     private static long countMobsAround(Player player, Collection<Entity> entities) {
