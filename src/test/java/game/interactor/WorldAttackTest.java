@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.GameStorage;
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.RemotePlayer;
+import game.interactor.gameModel.entities.Player;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
 import java.util.Map;
@@ -27,7 +27,7 @@ class WorldAttackTest {
     world.handlePlayerCommand(PlayerCommand.getCommand(key));
   }
 
-  private static WorldState.PlayerState me(World world) {
+  private static WorldState.EntityState me(World world) {
     return WorldState.parse((String) world.getLocalState().getState().get("me"));
   }
 
@@ -50,7 +50,7 @@ class WorldAttackTest {
     press(world, "+d");
     world.tick();
     world.tick();
-    WorldState.PlayerState start = me(world);
+    WorldState.EntityState start = me(world);
     assertTrue(start.x() > 0, "walking");
 
     press(world, "+j");
@@ -58,7 +58,7 @@ class WorldAttackTest {
       world.tick();
       press(world, "+j"); // Attacking again has to wait.
       assertEquals(
-          new WorldState.PlayerState(start.x(), start.y(), "attackright", start.hp()), me(world));
+          new WorldState.EntityState(start.x(), start.y(), "attackright", start.hp(), start.type()), me(world));
     }
     world.tick();
     assertEquals("moveright", me(world).animation());
@@ -82,7 +82,7 @@ class WorldAttackTest {
 
   @Test
   void anotherPlayersAttackIsShownUntilTheirComputerSaysItIsOver() {
-    RemotePlayer friend = new RemotePlayer("friend", new TextureFactory());
+    Player friend = new Player("friend", new TextureFactory());
     friend.loadTexture();
     friend.show("attackup");
     for (int i = 0; i < ATTACK_TICKS * 3; i++) {
@@ -119,7 +119,7 @@ class WorldAttackTest {
       world.tick();
       world.getSnapshot();
     }
-    WorldState.PlayerState player =
+    WorldState.EntityState player =
         WorldState.parse(
             (String) world.getLocalState().getState().values().iterator().next());
     assertEquals("rest", player.animation());

@@ -1,10 +1,10 @@
 package game.interactor.outputData;
 
 /**
- * What an attack does to a player. Every computer in the game is told,
- * and the one that decides what happens to the player carries it out.
+ * What an attack does to an entity. Every computer in the game is told,
+ * and the one that decides about the entity carries it out.
  *
- * @param targetId the ID of the player it happens to
+ * @param targetId the ID of the entity it happens to
  * @param damage how much hp it takes away
  * @param knockbackX how far it knocks them to the right, in pixels
  * @param knockbackY how far it knocks them up, in pixels

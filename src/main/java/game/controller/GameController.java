@@ -141,6 +141,7 @@ public class GameController implements GameControllerBoundary {
             if (hosting) {
                 // Every loop, so a lightning strike reaches the visitors at once.
                 session.sendSky(world.getSky());
+                session.sendMobs(world.getMobs().getState());
             }
         } catch (RuntimeException lost) {
             // A message that could not be sent is replaced by the next; keep playing.
@@ -162,17 +163,18 @@ public class GameController implements GameControllerBoundary {
     public void setMultiplayer(MultiplayerSession session, boolean host) {
         this.hosting = host;
         this.multiplayer = session;
+        world.setVisiting(session != null && !host);
     }
 
     /**
-     * Returns everyone else's newest state in the shared world, and the
+     * Returns the newest state of everyone other computers decide about, and the
      * commands that came since the last time, as the session heard them
      * from the server.
      *
      * @param localId what the local world calls this computer's player
      */
     private static WorldState fetchWorldState(MultiplayerSession session, String localId) {
-        WorldState state = new WorldState(session.latestPlayers());
+        WorldState state = new WorldState(session.latestEntities());
         state.addCommands(session.takeCommands().stream()
                 .map(SystemCommand::parse)
                 .filter(Objects::nonNull)

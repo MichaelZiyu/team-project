@@ -3,8 +3,8 @@
  *
  * Every method takes what happened (a player connected, sent a message, disconnected, or a game
  * loop passed) and returns what to send, as a list of { to: playerId, message }. server.js does
- * the sending. A player's state, a command and a world's sky are passed along untouched, so this
- * does not depend on the game's format for them.
+ * the sending. States, commands and skies are passed along untouched, so this does not depend on
+ * the game's format for them.
  *
  * Messages from players, each with a `type`:
  *   host {name, seed, sky}   offer a world, as its host and first player
@@ -13,12 +13,13 @@
  *   state {state}            my state, in the world I am in
  *   command {command}        tell everyone in my world, me included, exactly once
  *   sky {sky}                the world's time and weather; host only
+ *   mobs {mobs}              the state of the world's mobs, by ID; host only
  *   leave                    leave my world; a host leaving closes it
  */
 export class Worlds {
   constructor() {
     /**
-     * worldId -> { id, name, seed, sky, host, players: Map<playerId, { state, commands }> },
+     * worldId -> { id, name, seed, sky, mobs, host, players: Map<playerId, { state, commands }> },
      * where commands are the ones that player has not been told yet.
      */
     this.worlds = new Map();
@@ -66,7 +67,9 @@ export class Worlds {
       case 'command':
         return this.addCommand(playerId, message.command);
       case 'sky':
-        return this.setSky(playerId, message.sky);
+        return this.setByHost(playerId, 'sky', message.sky);
+      case 'mobs':
+        return this.setByHost(playerId, 'mobs', message.mobs);
       case 'leave':
         return this.leave(playerId);
       default:
@@ -74,7 +77,10 @@ export class Worlds {
     }
   }
 
-  /** A game loop passed: each world's players hear everyone's state, and their new commands. */
+  /**
+   * A game loop passed: each world's players hear everyone's state, and their new commands.
+   * The host's mobs are for its visitors: the host itself knows better.
+   */
   tick() {
     const out = [];
     for (const world of this.worlds.values()) {
@@ -82,7 +88,11 @@ export class Worlds {
         [...world.players].map(([playerId, { state }]) => [playerId, state]));
       for (const [playerId, player] of world.players) {
         const commands = player.commands.splice(0);
-        out.push({ to: playerId, message: { type: 'world', players, sky: world.sky, commands } });
+        const mobs = playerId === world.host ? {} : world.mobs;
+        out.push({
+          to: playerId,
+          message: { type: 'world', players, mobs, sky: world.sky, commands },
+        });
       }
     }
     return out;
@@ -96,6 +106,7 @@ export class Worlds {
       name: String(name ?? 'Unnamed world'),
       seed,
       sky: sky ?? null,
+      mobs: {},
       host: playerId,
       players: new Map([[playerId, newPlayer()]]),
     });
@@ -140,12 +151,13 @@ export class Worlds {
     return [];
   }
 
-  setSky(playerId, sky) {
+  /** Sets what only the host decides about a world: its sky or its mobs. */
+  setByHost(playerId, what, value) {
     const world = this.worldOf(playerId);
     if (!world || world.host !== playerId) {
-      return error(playerId, 'Only the host sets the sky.');
+      return error(playerId, `Only the host sets the ${what}.`);
     }
-    world.sky = sky;
+    world[what] = value;
     return [];
   }
 

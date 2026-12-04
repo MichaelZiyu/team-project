@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * sends back.
  *
  * <p>Messages arrive on the connection's own thread. The newest world, minus the player's own
- * entry, is kept for the game loop to take ({@link #latestPlayers}, {@link #latestSky}), and so is
+ * entry, is kept for the game loop to take ({@link #latestEntities}, {@link #latestSky}), and so is
  * every command until it is taken ({@link #takeCommands}); everything else goes to the {@link
  * Listener}, on that same thread.
  */
@@ -55,7 +55,7 @@ public final class MultiplayerSession {
   private final ServerInputBoundary wire;
   private volatile Listener listener = new Listener() {};
   private volatile String playerId;
-  private volatile Map<String, String> latestPlayers = Map.of();
+  private volatile Map<String, String> latestEntities = Map.of();
   private volatile String latestSky;
 
   /** Commands the game loop has not taken yet. Unlike states, none may be skipped. */
@@ -131,6 +131,13 @@ public final class MultiplayerSession {
     send(message);
   }
 
+  /** Sends the state of the world's mobs, by ID; the server takes it from the host only. */
+  public void sendMobs(Map<String, ?> mobs) {
+    ObjectNode message = message("mobs");
+    message.set("mobs", JSON.valueToTree(mobs));
+    send(message);
+  }
+
   /** Leaves the world the player is in; a host leaving closes it. */
   public void leave() {
     send(message("leave"));
@@ -142,12 +149,12 @@ public final class MultiplayerSession {
   }
 
   /**
-   * Returns everyone else's newest state in the player's world.
+   * Returns the newest state of the other players, and of the host's mobs for a visitor.
    *
-   * @return player ID to state; empty until the server sends a world
+   * @return entity ID to state; empty until the server sends a world
    */
-  public Map<String, String> latestPlayers() {
-    return latestPlayers;
+  public Map<String, String> latestEntities() {
+    return latestEntities;
   }
 
   /**
@@ -206,18 +213,20 @@ public final class MultiplayerSession {
   }
 
   private void readWorld(JsonNode message) {
-    Map<String, String> players = new HashMap<>();
-    message
-        .path("players")
-        .fields()
-        .forEachRemaining(
-            entry -> {
-              String state = text(entry.getValue());
-              if (state != null && !entry.getKey().equals(playerId)) {
-                players.put(entry.getKey(), state);
-              }
-            });
-    latestPlayers = Map.copyOf(players);
+    Map<String, String> entities = new HashMap<>();
+    for (String group : List.of("players", "mobs")) {
+      message
+          .path(group)
+          .fields()
+          .forEachRemaining(
+              entry -> {
+                String state = text(entry.getValue());
+                if (state != null && !entry.getKey().equals(playerId)) {
+                  entities.put(entry.getKey(), state);
+                }
+              });
+    }
+    latestEntities = Map.copyOf(entities);
     latestSky = text(message.path("sky"));
     message.path("commands").forEach(command -> commands.add(command.asText()));
   }

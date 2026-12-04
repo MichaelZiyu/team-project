@@ -8,7 +8,6 @@ import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.Mob;
 import game.interactor.gameModel.entities.MobGenerator;
 import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.entities.RemotePlayer;
 import game.interactor.gameModel.weather.Weather;
 import game.interactor.gameModel.weather.WeatherLayer;
 import game.interactor.gameModel.scene.*;
@@ -49,10 +48,8 @@ public class World implements GameWorldBoundary, Serializable {
 
     private long seed;
 
-    /**
-     * Maps player IDs to their corresponding player instances.
-     */
-    private final Map<String, Player> playerRegistry = new HashMap<>();
+    /** Whether this is someone else's world, whose host decides about its mobs. */
+    private transient volatile boolean visiting;
 
     /**
      * Indicates whether the current game session should terminate.
@@ -90,7 +87,7 @@ public class World implements GameWorldBoundary, Serializable {
         updateEntities();
     }
 
-    /** Removes entities that died, and adds newly generated mobs. */
+    /** Removes entities that died, and adds newly generated mobs, unless the host does. */
     private void updateEntities() {
         Entities characters = entities();
         for (Entity entity : characters.getEntities()) {
@@ -100,8 +97,10 @@ public class World implements GameWorldBoundary, Serializable {
                 characters.removeEntity(entity);
             }
         }
-        for (Mob mob : MobGenerator.tick(
-                player, characters.getEntities(), isNight(), textureLoader)) {
+        if (visiting) {
+            return;
+        }
+        for (Mob mob : MobGenerator.tick(characters.getEntities(), isNight(), textureLoader)) {
             mob.loadTexture();
             characters.addEntity(mob);
         }
@@ -127,37 +126,36 @@ public class World implements GameWorldBoundary, Serializable {
         if (state == null) {
             return;
         }
-        Map<String, WorldState.PlayerState> others = new HashMap<>();
+        Map<String, WorldState.EntityState> others = new HashMap<>();
         state.getState().forEach((id, value) -> {
-            WorldState.PlayerState read =
+            WorldState.EntityState read =
                     value instanceof String text ? WorldState.parse(text) : null;
             if (read != null) {
                 others.put(id, read);
             }
         });
 
-        // Players no longer listed have left.
-        playerRegistry.values().removeIf(other -> {
-            boolean left = other instanceof RemotePlayer && !others.containsKey(other.getId());
-            if (left) {
-                entities().removeEntity(other);
+        // Other computers' entities that are no longer listed have died or left.
+        Entities characters = entities();
+        for (Entity entity : characters.getEntities()) {
+            if (!entity.isLocal() && !others.containsKey(entity.getId())) {
+                characters.removeEntity(entity);
             }
-            return left;
-        });
+        }
 
         others.forEach((id, read) -> {
-            if (player != null && id.equals(player.getId())) {
+            Entity entity = characters.getEntity(id);
+            if (entity == null) {
+                entity = read.type().create(id, textureLoader);
+                entity.loadTexture();
+                characters.addEntity(entity);
+            } else if (entity.isLocal()) {
                 return;
             }
-            Player other = playerRegistry.get(id);
-            if (!(other instanceof RemotePlayer)) {
-                other = addRemotePlayer(id);
-            }
-            RemotePlayer remote = (RemotePlayer) other;
-            remote.moveTo(read.x(), read.y());
-            remote.show(read.animation());
+            entity.follow(read.x(), read.y());
+            entity.show(read.animation());
             if (read.hp() != null) {
-                remote.getStats().setHp(read.hp());
+                entity.getStats().setHp(read.hp());
             }
         });
 
@@ -165,9 +163,9 @@ public class World implements GameWorldBoundary, Serializable {
     }
 
     /**
-     * Returns the local player's state, and what happened to any player in
-     * the last tick, to tell the others. Other players' states are left out:
-     * their own computers tell the others about them.
+     * Returns the local player's state, and what attacks did in the last
+     * tick, to tell the others. Other players' states are left out: their
+     * own computers tell the others about them.
      */
     @Override
     public WorldState getLocalState() {
@@ -175,6 +173,22 @@ public class World implements GameWorldBoundary, Serializable {
         state.addEntity(player);
         state.addCommands(InteractiveSystem.getCommands());
         return state;
+    }
+
+    @Override
+    public WorldState getMobs() {
+        WorldState state = new WorldState();
+        for (Entity entity : entities().getEntities()) {
+            if (entity instanceof Mob) {
+                state.addEntity(entity);
+            }
+        }
+        return state;
+    }
+
+    @Override
+    public void setVisiting(boolean visiting) {
+        this.visiting = visiting;
     }
 
     @Override
@@ -231,15 +245,6 @@ public class World implements GameWorldBoundary, Serializable {
     @Override
     public long getSeed() {
         return seed;
-    }
-
-    /** Adds another player, moved by their own computer, to the world. */
-    private RemotePlayer addRemotePlayer(String id) {
-        RemotePlayer other = new RemotePlayer(id, textureLoader);
-        other.loadTexture();
-        entities().addEntity(other);
-        playerRegistry.put(id, other);
-        return other;
     }
 
     /** Returns the scene that holds the time of day and the weather. */
@@ -324,9 +329,6 @@ public class World implements GameWorldBoundary, Serializable {
             this.sceneList = world.sceneList;
             this.seed = world.seed;
 
-            this.playerRegistry.clear();
-            this.playerRegistry.putAll(world.playerRegistry);
-
             Filter filter = sceneList.stream().filter(Filter.class::isInstance)
                     .map(Filter.class::cast).findFirst().orElseThrow();
             GameMap map = sceneList.stream().filter(GameMap.class::isInstance)
@@ -388,9 +390,7 @@ public class World implements GameWorldBoundary, Serializable {
                     map
             );
             this.player = addPlayer(data.playerId());
-            playerRegistry.put(data.playerId(), player);
         }
-        InteractiveSystem.setPlayer(player);
         this.end = false;
 
         initializeMovementCommands();
@@ -518,8 +518,8 @@ public class World implements GameWorldBoundary, Serializable {
     @Override
     public WorldState getWorldState() {
         WorldState state = new WorldState();
-        for (Player each : playerRegistry.values()) {
-            state.addEntity(each);
+        for (Entity entity : entities().getEntities()) {
+            state.addEntity(entity);
         }
         return state;
     }

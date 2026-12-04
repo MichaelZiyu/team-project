@@ -61,10 +61,10 @@ test('each world hears only its own players, every tick', () => {
 
   const ticked = worlds.tick();
 
-  const inA = { type: 'world', players: { p1: '1.0-2.0,moveleft', p2: '3.0-4.0,rest' }, sky: 's1', commands: [] };
+  const inA = { type: 'world', players: { p1: '1.0-2.0,moveleft', p2: '3.0-4.0,rest' }, sky: 's1', mobs: {}, commands: [] };
   assert.deepEqual(to(ticked, 'p1'), [inA]);
   assert.deepEqual(to(ticked, 'p2'), [inA]);
-  assert.deepEqual(to(ticked, 'p3'), [{ type: 'world', players: { p3: '9.0-9.0,rest' }, sky: 's2', commands: [] }]);
+  assert.deepEqual(to(ticked, 'p3'), [{ type: 'world', players: { p3: '9.0-9.0,rest' }, sky: 's2', mobs: {}, commands: [] }]);
 });
 
 test('a command is told once to everyone in the world, its sender included', () => {
@@ -92,6 +92,19 @@ test('only the host sets the sky', () => {
   worlds.receive('p1', { type: 'sky', sky: 'storm' });
 
   assert.equal(to(worlds.tick(), 'p2')[0].sky, 'storm');
+});
+
+test('the host decides about the mobs, and its visitors hear of them', () => {
+  const worlds = setUp();
+  const worldId = to(worlds.receive('p1', { type: 'host', name: 'a', seed: 1, sky: null }), 'p1')[0].worldId;
+  worlds.receive('p2', { type: 'join', worldId });
+
+  assert.equal(to(worlds.receive('p2', { type: 'mobs', mobs: { mine: 'x' } }), 'p2')[0].type, 'error');
+  worlds.receive('p1', { type: 'mobs', mobs: { zombie: 'here' } });
+
+  const ticked = worlds.tick();
+  assert.deepEqual(to(ticked, 'p2')[0].mobs, { zombie: 'here' });
+  assert.deepEqual(to(ticked, 'p1')[0].mobs, {}, 'the host knows better');
 });
 
 test('a visitor leaving is dropped from the world and the count', () => {

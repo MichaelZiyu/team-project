@@ -101,6 +101,16 @@ public class Entities extends Scene {
         return List.copyOf(entities);
     }
 
+    /** Returns the entity with an ID, or null if there is none. */
+    public Entity getEntity(String id) {
+        for (Entity entity : entities) {
+            if (entity.getId().equals(id)) {
+                return entity;
+            }
+        }
+        return null;
+    }
+
     /**
      * Registers an entity for simulation and rendering.
      */

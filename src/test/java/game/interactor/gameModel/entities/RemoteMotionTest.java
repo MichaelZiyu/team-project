@@ -7,26 +7,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import game.data.TextureFactory;
 import org.junit.jupiter.api.Test;
 
-class RemotePlayerTest {
+class RemoteMotionTest {
 
-  private static RemotePlayer player() {
-    RemotePlayer player = new RemotePlayer("friend", new TextureFactory());
+  private static Player player() {
+    Player player = new Player("friend", new TextureFactory());
     player.loadTexture();
     return player;
   }
 
   @Test
   void itAppearsWhereTheServerFirstSaysItIs() {
-    RemotePlayer player = player();
-    player.moveTo(100, 200);
+    Player player = player();
+    player.follow(100, 200);
     assertArrayEquals(new double[] {100, 200}, player.getLocation());
   }
 
   @Test
   void itGlidesToANewPositionAndStops() {
-    RemotePlayer player = player();
-    player.moveTo(0, 0);
-    player.moveTo(60, 0);
+    Player player = player();
+    player.follow(0, 0);
+    player.follow(60, 0);
     player.tick();
     double first = player.getLocation()[0];
     assertTrue(first > 0 && first < 60, "part of the way: " + first);
@@ -38,17 +38,17 @@ class RemotePlayerTest {
 
   @Test
   void itJumpsWhenItHasFallenFarBehind() {
-    RemotePlayer player = player();
-    player.moveTo(0, 0);
-    player.moveTo(RemotePlayer.SNAP_DISTANCE_PX + 1, 0);
+    Player player = player();
+    player.follow(0, 0);
+    player.follow(RemoteMotion.SNAP_DISTANCE_PX + 1, 0);
     player.tick();
-    assertEquals(RemotePlayer.SNAP_DISTANCE_PX + 1, player.getLocation()[0], 1e-9);
+    assertEquals(RemoteMotion.SNAP_DISTANCE_PX + 1, player.getLocation()[0], 1e-9);
   }
 
   @Test
   void itShowsTheAnimationItIsTold() {
-    RemotePlayer player = player();
-    player.moveTo(0, 0);
+    Player player = player();
+    player.follow(0, 0);
     player.show("moveleft");
     player.tick();
     assertEquals("moveleft", player.stateManager.getAnimationName());
@@ -58,8 +58,8 @@ class RemotePlayerTest {
 
   @Test
   void itsAnimationDoesNotMoveItItGlidesOnlyToWhereItIsTold() {
-    RemotePlayer player = player();
-    player.moveTo(5, 5);
+    Player player = player();
+    player.follow(5, 5);
     player.show("moveright");
     for (int i = 0; i < 30; i++) {
       player.tick();
