@@ -24,7 +24,6 @@ import javax.swing.*;
 import file.FileManager;
 import file.LocalSaveStorage;
 import game.interactor.inputData.WorldState;
-import java.util.function.Predicate;
 import menu.interface_adapter.delete_world.DeleteWorldController;
 import menu.interface_adapter.delete_world.DeleteWorldPresenter;
 import menu.interface_adapter.new_world.CreateWorldController;
@@ -62,9 +61,6 @@ public class PanelManager {
     private final SaveListViewModel saveList;
     private final GamePersistenceBoundary saveStorage;
     private final SaveWorldController saveWorld;
-
-    /** Asks, with a world's name, whether to delete it; a dialog unless a test sets it. */
-    private Predicate<String> confirmDelete;
 
     /** Whether the game being played is saved when its loop ends: set by Save and Quit. */
     private boolean saveOnExit;
@@ -176,14 +172,7 @@ public class PanelManager {
                 selectionKey -> loadGame(saveStorage, selectionKey),
                 onBack,
                 () -> navigation.requestScreen(ScreenId.NEW_WORLD),
-                deleteWorld::delete,
-                name -> confirmDelete.test(name));
-        this.confirmDelete = name -> SaveMenuPanel.confirmDelete(loadMenuPanel, name);
-    }
-
-    /** Replaces the Delete World dialog's question; for tests, which cannot click a dialog. */
-    void setDeleteConfirmation(Predicate<String> confirmDelete) {
-        this.confirmDelete = confirmDelete;
+                deleteWorld::delete);
     }
 
     /** Opens the in-game menu if it is closed, or closes it if it is open. */

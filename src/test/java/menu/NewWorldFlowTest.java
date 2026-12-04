@@ -147,9 +147,9 @@ class NewWorldFlowTest {
   void deleteRemovesTheSave() throws Exception {
     setUp(TestSaves.withFakeworld(root));
     SwingUtilities.invokeAndWait(() -> {
-      panels.setDeleteConfirmation(name -> true);
       list.setOptions(List.of(new SaveListViewModel.Option("fakeworld", "fakeworld")));
       button(ScreenId.SAVES, "Delete World").doClick();
+      button(ScreenId.SAVES, "Delete").doClick();
     });
     assertFalse(Files.exists(saves.folder.resolve("fakeworld.dat")));
     assertEquals(List.of(), list.options());

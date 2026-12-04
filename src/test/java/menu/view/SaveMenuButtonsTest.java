@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.JButton;
 import javax.swing.JLabel;
 import menu.interface_adapter.save_list.SaveListViewModel;
 import org.junit.jupiter.api.Test;
@@ -14,42 +15,61 @@ class SaveMenuButtonsTest {
 
   private final SaveListViewModel model = new SaveListViewModel();
   private final List<String> deleted = new ArrayList<>();
-  private final List<String> asked = new ArrayList<>();
-  private boolean confirm;
   private int creates;
-  private final SaveMenuPanel panel = new SaveMenuPanel(model, key -> {}, () -> {},
-      () -> creates++, deleted::add, name -> {
-        asked.add(name);
-        return confirm;
-      });
+  private final SaveMenuPanel panel =
+      new SaveMenuPanel(model, key -> {}, () -> {}, () -> creates++, deleted::add);
+
+  private void click(String text) {
+    JButton button = Components.find(panel, JButton.class,
+        each -> text.equals(each.getText()) && Components.shown(each, panel));
+    button.doClick();
+  }
+
+  private boolean says(String text) {
+    return Components.all(panel).stream().anyMatch(each -> each instanceof JLabel label
+        && text.equals(label.getText()) && Components.shown(label, panel));
+  }
 
   @Test
   void theFourButtonsAreInOrder() {
     assertEquals(List.of("Back", "Delete World", "Create New World", "Load"),
-        Components.buttonTexts(panel));
+        Components.shownButtonTexts(panel));
   }
 
   @Test
   void createNewWorldOpensTheNewWorldScreen() {
-    Components.button(panel, "Create New World").doClick();
+    click("Create New World");
     assertEquals(1, creates);
   }
 
   @Test
-  void deleteAsksFirstAndDoesNothingIfCancelled() {
+  void deleteAsksOnTheScreenItselfFirst() {
     model.setOptions(List.of(new SaveListViewModel.Option("farm", "Farm")));
-    confirm = false;
-    Components.button(panel, "Delete World").doClick();
-    assertEquals(List.of("Farm"), asked);
+    click("Delete World");
+    assertTrue(says("Delete 'Farm'? This can't be undone."));
+    assertEquals(List.of("Cancel", "Delete"), Components.shownButtonTexts(panel));
     assertEquals(List.of(), deleted);
   }
 
   @Test
-  void deleteConfirmedDeletesTheSelectedSave() {
+  void cancelDeletesNothingAndPutsTheButtonsBack() {
     model.setOptions(List.of(new SaveListViewModel.Option("farm", "Farm")));
-    confirm = true;
-    Components.button(panel, "Delete World").doClick();
+    click("Delete World");
+    click("Cancel");
+    assertEquals(List.of(), deleted);
+    assertFalse(says("Delete 'Farm'? This can't be undone."));
+    assertEquals(List.of("Back", "Delete World", "Create New World", "Load"),
+        Components.shownButtonTexts(panel));
+  }
+
+  @Test
+  void confirmingDeletesTheSelectedSave() {
+    model.setOptions(List.of(new SaveListViewModel.Option("farm", "Farm")));
+    click("Delete World");
+    click("Delete");
     assertEquals(List.of("farm"), deleted);
+    assertEquals(List.of("Back", "Delete World", "Create New World", "Load"),
+        Components.shownButtonTexts(panel));
   }
 
   @Test
@@ -63,7 +83,6 @@ class SaveMenuButtonsTest {
   @Test
   void theStatusLineShowsTheListsMessages() {
     model.setMessage("Could not save the world.");
-    assertTrue(Components.all(panel).stream().anyMatch(each -> each instanceof JLabel label
-        && "Could not save the world.".equals(label.getText())));
+    assertTrue(says("Could not save the world."));
   }
 }

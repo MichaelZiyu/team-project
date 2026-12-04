@@ -33,6 +33,22 @@ final class Components {
     return find(in, JButton.class, button -> text.equals(button.getText()));
   }
 
+  /** Whether a part is shown: it and everything it sits in, up to {@code in}. */
+  static boolean shown(Component part, Container in) {
+    for (Component at = part; at != null && at != in; at = at.getParent()) {
+      if (!at.isVisible()) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static List<String> shownButtonTexts(Container in) {
+    return all(in).stream().filter(JButton.class::isInstance).map(JButton.class::cast)
+        .filter(button -> shown(button, in))
+        .map(AbstractButton::getText).filter(text -> !text.isEmpty()).toList();
+  }
+
   static List<String> buttonTexts(Container in) {
     return all(in).stream().filter(JButton.class::isInstance).map(JButton.class::cast)
         .map(AbstractButton::getText).filter(text -> !text.isEmpty()).toList();

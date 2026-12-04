@@ -9,9 +9,6 @@ import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
-import javax.swing.JOptionPane;
-import java.awt.Component;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
@@ -38,6 +35,11 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
     private final JButton backButton;
     private final JButton deleteButton;
     private final JButton createButton;
+    private final JPanel buttons;
+    private final JPanel confirmRow;
+    private final JLabel confirmQuestion = new JLabel();
+    /** The save waiting for Delete to be confirmed; null when nothing is asked. */
+    private Option toDelete;
     private boolean loading;
     private final JLabel loadStatus = new JLabel();
 
@@ -52,7 +54,7 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
      */
     public SaveMenuPanel(SaveListViewModel viewModel, Consumer<String> onLoad,
                          Runnable onBack) {
-        this(viewModel, onLoad, onBack, () -> {}, key -> {}, name -> false);
+        this(viewModel, onLoad, onBack, () -> {}, key -> {});
     }
 
     /**
@@ -62,12 +64,11 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
      * @param onLoad told the selected save's key
      * @param onBack run by Back
      * @param onCreateNew run by Create New World
-     * @param onDelete told the selected save's key, once deleting it is confirmed
-     * @param confirmDelete asked, with the save's name, whether to delete it
+     * @param onDelete told the selected save's key, once Delete is confirmed on the screen; the
+     *                 question is asked here, not in a dialog, which full screen would hide
      */
     public SaveMenuPanel(SaveListViewModel viewModel, Consumer<String> onLoad,
-                         Runnable onBack, Runnable onCreateNew, Consumer<String> onDelete,
-                         Predicate<String> confirmDelete) {
+                         Runnable onBack, Runnable onCreateNew, Consumer<String> onDelete) {
         super(BACKGROUND_PATH, new GridBagLayout());
         setBackground(new Color(24, 29, 40));
         setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
@@ -103,13 +104,12 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
             }
         });
 
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
+        buttons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
         buttons.setOpaque(false);
         backButton = createButton("Back", onBack);
         deleteButton = createButton("Delete World", () -> {
-            if (saveList.getSelectedItem() instanceof Option selected
-                    && confirmDelete.test(selected.displayName())) {
-                onDelete.accept(selected.selectionKey());
+            if (saveList.getSelectedItem() instanceof Option selected) {
+                askToDelete(selected);
             }
         });
         createButton = createButton("Create New World", onCreateNew);
@@ -122,7 +122,28 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
         footer.setOpaque(false);
         loadStatus.setForeground(TEXT_COLOR);
         footer.add(loadStatus, BorderLayout.CENTER);
-        footer.add(buttons, BorderLayout.SOUTH);
+        confirmQuestion.setForeground(TEXT_COLOR);
+        confirmRow = new JPanel(new BorderLayout(12, 0));
+        confirmRow.setOpaque(false);
+        JPanel confirmButtons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
+        confirmButtons.setOpaque(false);
+        confirmButtons.add(createButton("Cancel", this::stopAsking));
+        confirmButtons.add(createButton("Delete", () -> {
+            Option chosen = toDelete;
+            stopAsking();
+            if (chosen != null) {
+                onDelete.accept(chosen.selectionKey());
+            }
+        }));
+        confirmRow.add(confirmQuestion, BorderLayout.CENTER);
+        confirmRow.add(confirmButtons, BorderLayout.EAST);
+        confirmRow.setVisible(false);
+        JPanel rows = new JPanel();
+        rows.setLayout(new javax.swing.BoxLayout(rows, javax.swing.BoxLayout.Y_AXIS));
+        rows.setOpaque(false);
+        rows.add(buttons);
+        rows.add(confirmRow);
+        footer.add(rows, BorderLayout.SOUTH);
         card.add(footer, BorderLayout.SOUTH);
 
         add(card);
@@ -130,19 +151,23 @@ public final class SaveMenuPanel extends BackgroundMenuPanel {
         viewModel.addMessageListener(loadStatus::setText);
     }
 
-    /**
-     * Asks, in a dialog, whether to delete a world; Cancel is the default.
-     *
-     * @param parent the screen the dialog sits over
-     * @param name the world's name
-     * @return true if the player chose Delete
-     */
-    public static boolean confirmDelete(Component parent, String name) {
-        Object[] choices = {"Delete", "Cancel"};
-        int chosen = JOptionPane.showOptionDialog(parent,
-                "Delete '" + name + "'? This can't be undone.", "Delete World",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, choices, choices[1]);
-        return chosen == 0;
+    /** Asks, in place of the buttons, whether to delete a world. */
+    private void askToDelete(Option save) {
+        toDelete = save;
+        confirmQuestion.setText("Delete '" + save.displayName() + "'? This can't be undone.");
+        buttons.setVisible(false);
+        confirmRow.setVisible(true);
+        revalidate();
+        repaint();
+    }
+
+    /** Puts the buttons back, deleting nothing. */
+    private void stopAsking() {
+        toDelete = null;
+        confirmRow.setVisible(false);
+        buttons.setVisible(true);
+        revalidate();
+        repaint();
     }
 
     public void setLoading(boolean loading) {
