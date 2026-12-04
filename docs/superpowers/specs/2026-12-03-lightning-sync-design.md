@@ -13,9 +13,11 @@ ahead").
 
 **The host's strikes are shared; visitors follow them.**
 
-- The host's sky becomes `<timeOfDay>,<WEATHER>,<strikes>,<secondsUntilStrike>,<flashSeed>`:
-  how many strikes it has had, how long until its next one (`Infinity` with no storm), and the
-  seed that plans the next flash (direction, strength, strokes).
+- The host's sky becomes `<timeOfDay>,<WEATHER>,<strikes>,<secondsUntilStrike>,<strikeSeed>,<upcomingSeed>`:
+  how many strikes it has had, how long until its next one (`Infinity` with no storm), the seed
+  its latest flash was planned from, and the seed that plans the next flash (direction, strength,
+  strokes). The latest strike's seed lets a visitor that missed a strike between two of its frames
+  still end on the host's flash.
 - Each flash is planned from a seed of its own, drawn from the lightning's random numbers, so a
   visitor given the seed plans exactly the same flash.
 - The host sends its sky every game loop instead of once a second, so a strike reaches visitors

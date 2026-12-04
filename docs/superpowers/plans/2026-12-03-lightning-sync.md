@@ -12,15 +12,15 @@
 
 ## Global Constraints
 
-- Sky format: `<timeOfDay>,<WEATHER>,<strikes>,<secondsUntilStrike>,<flashSeed>`; two-part skies still accepted.
+- Sky format: `<timeOfDay>,<WEATHER>,<strikes>,<secondsUntilStrike>,<strikeSeed>,<upcomingSeed>`; two-part skies still accepted.
 - One-player behaviour unchanged; server unchanged.
 
 ## Review Focus
 
 1. A visitor joining mid-storm must not replay the host's earlier strikes. → Task 1 test `followingDoesNotReplayEarlierStrikes`.
 2. A host strike arriving while the visitor's terrain is not ready waits, then strikes once. → Task 1 test `aFollowedStrikeWaitsUntilReady`.
-3. Two host strikes between two of the visitor's loops both happen (count goes up by 2). → Task 1 test `twoStrikesAtOnceBothHappen` (strike once now, once more next ready update).
-4. A malformed lightning part (`"0.5,RAIN,x,y,z"`) still applies time and weather and changes no lightning. → Task 2 test.
+3. Two host strikes between two of the visitor's loops both happen (count goes up by 2). → Task 1 test `twoStrikesAtOnceBothHappen` (strike once now, once more next ready update; the last uses the host's `strikeSeed`).
+4. A malformed lightning part (`"0.5,RAIN,x,y,z,w"`) still applies time and weather and changes no lightning. → Task 2 test.
 5. `Infinity` seconds (no storm) round-trips. → Task 2 test.
 
 ---
@@ -31,7 +31,8 @@
 
 **Interfaces — Produces:**
 - `long upcomingSeed()` — the seed the upcoming flash was planned from.
-- `void follow(int strikes, double secondsUntilStrike, long upcomingSeed)` — from then on the lightning's own timer no longer strikes; the upcoming flash is the one planned from `upcomingSeed`; each rise in `strikes` (after the first call) owes one strike, made at the next `update` while ready.
+- `long strikeSeed()` — the seed the latest flash was planned from.
+- `void follow(int strikes, double secondsUntilStrike, long strikeSeed, long upcomingSeed)` — from then on the lightning's own timer no longer strikes; the upcoming flash is the one planned from `upcomingSeed`; each rise in `strikes` (after the first call) owes one strike, made at the next `update` while ready.
 
 - [ ] Tests: same seed ⇒ same flash (two lightnings, `follow` with host's `upcomingSeed`, then host strikes and visitor follows: `strikeAngle`, `strikeIntensity` and `brightness()` after equal updates match); visitor's own timer never strikes while following (active, long update, `strikeCount` unchanged); `followingDoesNotReplayEarlierStrikes`; `aFollowedStrikeWaitsUntilReady`; `twoStrikesAtOnceBothHappen`; `secondsUntilStrike` reports the host's countdown minus time passed.
 - [ ] Run — FAIL. Implement: `planFlash(long seed)` using `new Random(seed)`; `upcomingSeed = random.nextLong()` each plan. Run — PASS. Commit "Plan each lightning flash from a seed, and let lightning follow another's".
