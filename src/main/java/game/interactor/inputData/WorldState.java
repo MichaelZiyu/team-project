@@ -2,6 +2,7 @@ package game.interactor.inputData;
 
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.EntityType;
+import game.interactor.gameModel.entities.Mob;
 import game.interactor.outputData.SystemCommand;
 
 import java.util.ArrayList;
@@ -17,16 +18,19 @@ import java.util.stream.Collectors;
 public class WorldState {
 
     /**
-     * One entity's state, read back: where it is, the animation it shows, its hp and its kind.
+     * One entity's state, read back: where it is, the animation it shows, its hp, its kind and
+     * how high it is in the air.
      *
      * @param x the middle of its feet, in world pixels
      * @param y the bottom of its feet, in world pixels
      * @param animation the animation's folder name, such as "moveleft"
      * @param hp its hp; null from an older version, which does not send it
      * @param type what kind of entity it is; a player from an older version
+     * @param elevation how high its feet are, in pixels; null unless it is in the air
      */
     public record EntityState(
-            double x, double y, String animation, Integer hp, EntityType type) {}
+            double x, double y, String animation, Integer hp, EntityType type,
+            Double elevation) {}
 
     /** A number as Double.toString writes it, possibly negative or in E notation. */
     private static final String NUMBER = "-?\\d+(?:\\.\\d+)?(?:E-?\\d+)?";
@@ -36,10 +40,13 @@ public class WorldState {
             .map(EntityType::name)
             .collect(Collectors.joining("|"));
 
-    /** x, y, animation, then hp and kind if sent: the y's own minus sign follows the separating one. */
+    /**
+     * x, y, animation, then hp, kind and elevation if sent: the y's own minus sign follows the
+     * separating one.
+     */
     private static final Pattern STATE =
             Pattern.compile("(" + NUMBER + ")-(" + NUMBER + "),([A-Za-z]+)"
-                    + "(?:,(\\d{1,9}))?(?:,(" + TYPES + "))?");
+                    + "(?:,(\\d{1,9}))?(?:,(" + TYPES + ")(?:,(" + NUMBER + "))?)?");
 
     /**
      * data map that store data to be synchornized, formatted as:
@@ -67,19 +74,23 @@ public class WorldState {
     }
 
     /**
-     * Adds an entity's state: its position, the animation it shows, its hp and its kind.
+     * Adds an entity's state: its position, the animation it shows, its hp and its kind, and how
+     * high it is if it is a mob in the air. Players' jumps are not shared.
      *
      * @param entity the entity, named by its ID
      */
     public void addEntity(Entity entity) {
         double[] location = entity.getLocation();
-        dataMap.put(entity.getId(),
-                format(
-                        location[0],
-                        location[1],
-                        entity.getStateMachine().getAnimationName(),
-                        entity.getStats().getHp(),
-                        entity.getType()));
+        String state = format(
+                location[0],
+                location[1],
+                entity.getStateMachine().getAnimationName(),
+                entity.getStats().getHp(),
+                entity.getType());
+        if (entity instanceof Mob && !entity.isOnGround()) {
+            state += "," + entity.getElevation();
+        }
+        dataMap.put(entity.getId(), state);
     }
 
     public void addCommands(List<SystemCommand> added) {
@@ -111,7 +122,7 @@ public class WorldState {
     /**
      * Reads one entity's state back.
      *
-     * @param state a state as {@link #format} writes it
+     * @param state a state as {@link #addEntity} writes it
      * @return the state, or null if it is not one
      */
     public static EntityState parse(String state) {
@@ -124,11 +135,13 @@ public class WorldState {
         }
         String hp = matcher.group(4);
         String type = matcher.group(5);
+        String elevation = matcher.group(6);
         return new EntityState(
                 Double.parseDouble(matcher.group(1)),
                 Double.parseDouble(matcher.group(2)),
                 matcher.group(3),
                 hp == null ? null : Integer.valueOf(hp),
-                type == null ? EntityType.PLAYER : EntityType.valueOf(type));
+                type == null ? EntityType.PLAYER : EntityType.valueOf(type),
+                elevation == null ? null : Double.valueOf(elevation));
     }
 }

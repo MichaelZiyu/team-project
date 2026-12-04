@@ -9,10 +9,12 @@ import game.data.GameStorage;
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.Mob;
+import game.interactor.gameModel.entities.Zombie;
 import game.interactor.gameModel.scene.Entities;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
 import game.settings.GameSettings;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import menu.inputData.InitializeGameData;
@@ -83,6 +85,38 @@ class WorldMobTest {
 
     world.synchronize(new WorldState());
     assertNull(findMob(world), "dead, says the host");
+  }
+
+  @Test
+  void aVisitorSeesTheHostsMobJump() throws ReflectiveOperationException {
+    World host = new World(new GameStorage(), new TextureFactory());
+    host.initialize(new InitializeGameData(false, null, 42L, "host"));
+    Zombie zombie = new Zombie("zombie-1", new TextureFactory());
+    zombie.loadTexture();
+    zombie.setLocation(300, 0);
+    characters(host).addEntity(zombie);
+    host.tick();
+    double standing = zombie.getElevation();
+    zombie.jump();
+    for (int i = 0; i < 8; i++) {
+      zombie.tick();
+    }
+    assertTrue(zombie.getElevation() > standing + 30, "in the air");
+    Map<String, String> jumping = new HashMap<>();
+    host.getMobs().getState().forEach((id, state) -> jumping.put(id, (String) state));
+
+    World visitor = new World(new GameStorage(), new TextureFactory());
+    visitor.initialize(new InitializeGameData(false, null, 42L, "visitor"));
+    visitor.setVisiting(true);
+    visitor.synchronize(new WorldState(jumping));
+    visitor.tick();
+    assertEquals(zombie.getElevation(), findMob(visitor).getElevation(), "as high as the host's");
+
+    visitor.synchronize(new WorldState(Map.of("zombie-1", "300.0-0.0,rest,5,ZOMBIE")));
+    for (int i = 0; i < 30; i++) {
+      visitor.tick();
+    }
+    assertEquals(standing, findMob(visitor).getElevation(), "landed");
   }
 
   @Test

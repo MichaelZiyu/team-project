@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
 import game.interactor.gameModel.systems.InteractiveSystem;
+import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.SystemCommand;
 import game.settings.GameSettings;
 import java.util.ArrayList;
@@ -91,6 +92,78 @@ class MobTest {
     run(GameSettings.ZOMBIE_ATTACK_COOLDOWN, player, zombie);
     assertArrayEquals(new double[] {60, 0}, zombie.getLocation());
     assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
+  }
+
+  /** Level 0 left of x = 64, the given level from there on. */
+  private static Ground stepUpTo(int level) {
+    return (blockX, blockY) -> blockX >= 1 ? level : 0;
+  }
+
+  @Test
+  void aZombieJumpsOntoATerraceInItsWay() {
+    player.setLocation(400, 0);
+    Zombie zombie = zombieAt(0, 0);
+    zombie.setGround(stepUpTo(1));
+    run(120, player, zombie);
+    assertTrue(zombie.getLocation()[0] > 100, "walked on: " + zombie.getLocation()[0]);
+    assertEquals(32, zombie.getElevation());
+  }
+
+  @Test
+  void aZombieJumpsOntoATerraceWhicheverWayItWalks() {
+    for (double[] place : new double[][] {{400, 0}, {-400, 0}, {0, 400}, {0, -400}, {300, 300}}) {
+      startWithOnlyThePlayer();
+      player.setLocation(place[0], place[1]);
+      Zombie zombie = zombieAt(0, 0);
+      // A single low block, around the start.
+      zombie.setGround((blockX, blockY) ->
+          blockX >= -1 && blockX <= 0 && blockY >= -1 && blockY <= 0 ? 0 : 1);
+      run(120, player, zombie);
+      assertEquals(32, zombie.getElevation(), "towards " + place[0] + ", " + place[1]);
+    }
+  }
+
+  @Test
+  void aTerraceTooHighToClimbStopsAZombieWithoutAJump() {
+    player.setLocation(400, 0);
+    Zombie zombie = zombieAt(0, 0);
+    zombie.setGround(stepUpTo(2));
+    for (int i = 0; i < 120; i++) {
+      run(1, player, zombie);
+      assertEquals(0, zombie.getElevation());
+    }
+    assertTrue(zombie.getLocation()[0] < 64);
+    assertTrue(zombie.getLocation()[0] > 60, "up against it");
+  }
+
+  @Test
+  void aZombieDoesNotJumpWhereNothingIsInItsWay() {
+    player.setLocation(400, 0);
+    Zombie zombie = zombieAt(0, 0);
+    zombie.setGround(Ground.FLAT);
+    for (int i = 0; i < 120; i++) {
+      run(1, player, zombie);
+      assertEquals(0, zombie.getElevation());
+    }
+  }
+
+  @Test
+  void aZombieAnotherComputerDecidesAboutJumpsOnlyWhenItSaysSo() {
+    player.setLocation(400, 0);
+    Zombie zombie = zombieAt(0, 0);
+    zombie.setGround(stepUpTo(1));
+    zombie.follow(63, 0);
+    zombie.show("moveright");
+    for (int i = 0; i < 60; i++) {
+      run(1, player, zombie);
+      assertEquals(0, zombie.getElevation(), "it does not decide to jump here");
+    }
+    zombie.followElevation(20.0);
+    run(1, player, zombie);
+    assertEquals(20, zombie.getElevation());
+    zombie.followElevation(null);
+    run(30, player, zombie);
+    assertEquals(0, zombie.getElevation());
   }
 
   @Test

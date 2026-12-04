@@ -6,13 +6,17 @@ import game.interactor.gameModel.systems.InteractiveEntity;
 import game.interactor.gameModel.systems.SweepAttack;
 import game.settings.GameSettings;
 
-/** A mob that follows the player it sees, and attacks them from close by. */
+/**
+ * A mob that follows the player it sees, jumping onto terraces in its way, and attacks them from
+ * close by.
+ */
 public class Zombie extends Mob {
     private static final long serialVersionUID = 1L;
 
     private enum Command {
         RELAX,
         TRACK,
+        JUMP,
         ATTACK
     }
 
@@ -37,6 +41,7 @@ public class Zombie extends Mob {
         switch (command) {
             case RELAX -> relax(player);
             case TRACK -> track(player);
+            case JUMP -> jump(player);
             case ATTACK -> attack(player);
         }
     }
@@ -53,10 +58,22 @@ public class Zombie extends Mob {
             command = Command.RELAX;
         } else if (!isNear(player, GameSettings.ZOMBIE_ATTACK_RANGE)) {
             walkTowards(player);
+            if (isBlockedByTerrace()) {
+                jump();
+                command = Command.JUMP;
+            }
         } else if (canAttack()) {
             command = Command.ATTACK;
         } else {
             stand();
+        }
+    }
+
+    /** Keeps walking until it lands: stopping in the air would drop it back down. */
+    private void jump(InteractiveEntity player) {
+        walkTowards(player);
+        if (isOnGround()) {
+            command = Command.TRACK;
         }
     }
 
