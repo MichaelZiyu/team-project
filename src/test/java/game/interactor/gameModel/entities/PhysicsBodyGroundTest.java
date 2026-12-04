@@ -56,42 +56,60 @@ class PhysicsBodyGroundTest {
   }
 
   @Test
-  void higherGroundBlocksWalking() {
-    Crate crate = on(stepUpTo(1), 60, 10);
+  void stopsAtTheBlocksEdgeNotHalfwayIn() {
+    // 40 wide: its right side reaches x 64, where the higher ground starts, at x 44.
+    Crate crate = on(stepUpTo(1), 20, 10);
     crate.setVelocity(new double[] {2, 0});
-    ticks(crate, 10);
-    assertTrue(crate.getLocation()[0] < 64);
+    ticks(crate, 20);
+    double x = crate.getLocation()[0];
+    assertTrue(x <= 44 && x >= 42, "stopped with its side at the edge: " + x);
     assertEquals(0, crate.getElevation());
   }
+
 
   @Test
   void slidesAlongAWall() {
-    Crate crate = on(stepUpTo(1), 60, 10);
+    Crate crate = on(stepUpTo(1), 20, 10);
     crate.setVelocity(new double[] {2, 2});
     ticks(crate, 10);
-    assertTrue(crate.getLocation()[0] < 64);
+    assertTrue(crate.getLocation()[0] <= 44);
     assertEquals(30, crate.getLocation()[1], 1e-9);
   }
 
+
   @Test
   void aJumpClimbsOneLevel() {
-    Crate crate = on(stepUpTo(1), 60, 10);
+    Crate crate = on(stepUpTo(1), 20, 10);
     crate.setVelocity(new double[] {2, 0});
     crate.jump();
-    ticks(crate, 40);
-    assertTrue(crate.getLocation()[0] > 64);
+    ticks(crate, 60);
+    assertTrue(crate.getLocation()[0] > 84, "all the way onto it");
     assertEquals(32, crate.getElevation());
   }
 
+
   @Test
   void aJumpNeverClimbsTwo() {
-    Crate crate = on(stepUpTo(2), 60, 10);
+    Crate crate = on(stepUpTo(2), 20, 10);
     crate.setVelocity(new double[] {2, 0});
     crate.jump();
     ticks(crate, 40);
-    assertTrue(crate.getLocation()[0] < 64);
+    assertTrue(crate.getLocation()[0] <= 44);
     assertEquals(0, crate.getElevation());
   }
+
+  @Test
+  void aJumpPeaksAtOneAndAQuarterLevels() {
+    Crate crate = on(Ground.FLAT, 10, 10);
+    crate.jump();
+    double peak = 0;
+    for (int tick = 0; tick < 30; tick++) {
+      crate.tick();
+      peak = Math.max(peak, crate.getElevation());
+    }
+    assertEquals(1.25 * Ground.STEP_PX, peak, 0.5);
+  }
+
 
   @Test
   void peakClearsOneLevelOnly() {
@@ -121,22 +139,25 @@ class PhysicsBodyGroundTest {
   }
 
   @Test
-  void walksOffAnEdgeAndFalls() {
-    Crate crate = on(stepUpTo(1), 70, 10);
+  void walksOffAnEdgeOnceClearOfItAndFalls() {
+    Crate crate = on(stepUpTo(1), 100, 10);
     crate.setVelocity(new double[] {-2, 0});
-    ticks(crate, 5);
-    assertTrue(crate.getLocation()[0] < 64);
-    ticks(crate, 20);
+    ticks(crate, 25);
+    assertEquals(50, crate.getLocation()[0], 1e-9);
+    assertEquals(32, crate.getElevation(), "still partly over the terrace");
+    ticks(crate, 30);
     assertEquals(0, crate.getElevation());
   }
 
+
   @Test
   void knockbackCannotClimb() {
-    Crate crate = on(stepUpTo(1), 40, 10);
+    Crate crate = on(stepUpTo(1), 20, 10);
     crate.knockBack(200, 0);
     ticks(crate, 30);
-    assertTrue(crate.getLocation()[0] < 64);
+    assertTrue(crate.getLocation()[0] <= 44);
   }
+
 
   @Test
   void inACaveTheGroundIsIgnored() {
@@ -144,11 +165,19 @@ class PhysicsBodyGroundTest {
     crate.setCollidable(false);
     crate.tick();
     assertEquals(0, crate.getElevation());
-    crate.setLocation(40, 10);
+    crate.setLocation(20, 10);
     crate.setVelocity(new double[] {2, 0});
-    ticks(crate, 20);
+    ticks(crate, 30);
     assertTrue(crate.getLocation()[0] > 64);
   }
+
+  @Test
+  void standsOnTheHighestGroundUnderItsWidth() {
+    // Its middle is over level 0, its right side over level 1.
+    Crate crate = on(stepUpTo(1), 50, 10);
+    assertEquals(32, crate.getElevation());
+  }
+
 
   @Test
   void movesOnItsFirstTickOnHighGround() {

@@ -134,9 +134,12 @@ public class GameSettings {
     /** How much faster a body falls each tick, in pixels per tick. */
     public static final double GRAVITY = 0.6;
 
+    /** How high a jump goes: a terrace level and a quarter, in pixels. */
+    public static final double JUMP_HEIGHT = 1.25 * 32;
+
     /**
-     * How fast a jump starts rising, in pixels per tick: with {@link #GRAVITY}, it peaks about
-     * 43 pixels up, over one terrace (32) but not two, and lands about 0.4 seconds later.
+     * How fast a jump starts rising, in pixels per tick, to peak at {@link #JUMP_HEIGHT}: over one
+     * terrace but not two. The half tick of gravity makes up for moving in whole ticks.
      */
-    public static final double JUMP_SPEED = 7.5;
+    public static final double JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT) + GRAVITY / 2;
 }
