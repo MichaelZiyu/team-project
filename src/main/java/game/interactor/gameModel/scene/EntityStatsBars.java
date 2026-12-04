@@ -65,7 +65,7 @@ public class EntityStatsBars extends Scene {
         return new RenderableData.RenderableItem(
                 new Texture(image, image.getWidth(), image.getHeight()),
                 (int) Math.round(feet[0]),
-                (int) Math.round(feet[1]) + entity.getHeight() + GAP);
+                (int) Math.round(feet[1] + entity.getElevation()) + entity.getHeight() + GAP);
     }
 
     /** Draws the hp as a red bar on black, with the numbers to its right. */

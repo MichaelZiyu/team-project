@@ -1,12 +1,18 @@
 package game.interactor.gameModel.entities;
 
 import game.interactor.gameModel.systems.Collidable;
+import game.interactor.gameModel.weather.Ground;
+import game.settings.GameSettings;
 
 import java.io.Serializable;
 
 /**
  * A body with a place, a size and a velocity. Subclasses say how big
  * they are ({@link #getWidth}, {@link #getHeight}).
+ *
+ * <p>It stands on a {@link Ground}: its feet are as high as the terrace under them. It cannot walk
+ * onto ground higher than its feet, so it climbs a terrace only by jumping, and it falls when it
+ * walks off one.
  */
 public abstract class PhysicsBody implements Serializable, Collidable {
     private static final long serialVersionUID = 1L;
@@ -30,21 +36,121 @@ public abstract class PhysicsBody implements Serializable, Collidable {
     /** Not saved: a loaded body can be collided with. */
     private transient boolean outOfReach;
 
+    /** The ground it stands on; null for level ground. Given again after a load. */
+    private transient Ground ground;
+
+    /** How high its feet are above the lowest ground, in pixels. */
+    private transient double elevation;
+
+    /** How fast it rises (or falls, when negative), in pixels per tick. */
+    private transient double verticalSpeed;
+
     /**
      * Updates the body's location by its velocity scaled by velocityCoefficient,
      * and by whatever pushed it since the last tick or knocked it back.
      * The coefficient affects displacement without modifying the velocity itself.
+     * Each way it moves is refused if it would put its feet on ground higher than they are;
+     * then it rises or falls onto the ground under it.
      */
     public void tick() {
-        for (int i = 0; i < location.length; i++) {
-            location[i] += velocity[i] * velocityCoefficient;
+        liftOntoGround();
+        double dx = velocity[0] * velocityCoefficient + pushX + knockbackX * KNOCKBACK_SHARE;
+        double dy = velocity[1] * velocityCoefficient + pushY + knockbackY * KNOCKBACK_SHARE;
+        if (canStandAt(location[0] + dx, location[1])) {
+            location[0] += dx;
         }
-        location[0] += pushX + knockbackX * KNOCKBACK_SHARE;
-        location[1] += pushY + knockbackY * KNOCKBACK_SHARE;
+        if (canStandAt(location[0], location[1] + dy)) {
+            location[1] += dy;
+        }
         pushX = 0;
         pushY = 0;
         knockbackX *= 1 - KNOCKBACK_SHARE;
         knockbackY *= 1 - KNOCKBACK_SHARE;
+        settle();
+    }
+
+    /**
+     * Rises or falls one tick towards the ground under the body, without moving it across: for
+     * bodies moved straight to their places. A body below the ground, as after spawning or
+     * loading, is lifted onto it at once.
+     */
+    protected void settle() {
+        if (ignoresGround()) {
+            elevation = 0;
+            verticalSpeed = 0;
+            return;
+        }
+        if (liftOntoGround()) {
+            return;
+        }
+        double floor = groundPx(location[0], location[1]);
+        if (elevation == floor && verticalSpeed == 0) {
+            return; // Standing on it.
+        }
+        verticalSpeed -= GameSettings.GRAVITY;
+        elevation += verticalSpeed;
+        if (elevation <= floor) {
+            elevation = floor;
+            verticalSpeed = 0;
+        }
+    }
+
+    /**
+     * Puts a body that is below the ground under it, as after spawning or loading, on top of it.
+     *
+     * @return whether it was below the ground
+     */
+    private boolean liftOntoGround() {
+        if (ignoresGround()) {
+            return false;
+        }
+        double floor = groundPx(location[0], location[1]);
+        if (elevation < floor) {
+            elevation = floor;
+            verticalSpeed = 0;
+            return true;
+        }
+        return false;
+    }
+
+    /** Jumps, if standing on the ground: high enough to climb one terrace, not two. */
+    public void jump() {
+        if (!ignoresGround()
+                && verticalSpeed == 0
+                && elevation == groundPx(location[0], location[1])) {
+            verticalSpeed = GameSettings.JUMP_SPEED;
+        }
+    }
+
+    /**
+     * Sets the ground the body stands on.
+     *
+     * @param ground the ground, or null for level ground
+     */
+    public void setGround(Ground ground) {
+        this.ground = ground;
+    }
+
+    /**
+     * Returns how high the body's feet are above the lowest ground.
+     *
+     * @return the height, in pixels
+     */
+    public double getElevation() {
+        return elevation;
+    }
+
+    /** In a cave, or with no ground, everything is level. */
+    private boolean ignoresGround() {
+        return ground == null || outOfReach;
+    }
+
+    private boolean canStandAt(double x, double y) {
+        return ignoresGround() || groundPx(x, y) <= elevation + 1e-9;
+    }
+
+    private double groundPx(double x, double y) {
+        return ground.heightAt(Ground.tileAt(x), Ground.tileAt(y)) * (double) Ground.STEP_PX;
     }
 
     /**

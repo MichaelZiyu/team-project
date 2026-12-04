@@ -7,6 +7,7 @@ import game.interactor.gameModel.terrain.Terrain;
 import game.interactor.gameModel.terrain.Trees;
 import game.interactor.gameModel.terrain.render.LightningTerrain;
 import game.interactor.gameModel.terrain.render.RippleTiles;
+import game.interactor.gameModel.terrain.render.TerraceCover;
 import game.interactor.gameModel.terrain.render.TerrainChunks;
 import game.interactor.gameModel.terrain.render.TerrainImages;
 import game.interactor.gameModel.terrain.render.TerrainLight;
@@ -198,6 +199,25 @@ public void initialize(
             light.get().saturation(),
             1.0 / GameSettings.FPS)) {
       props.add(new Prop(tree.item(), tree.depthY()));
+    }
+    return props;
+  }
+
+  /**
+   * Returns the raised ground in front of each character that hides them, cut out of the painted
+   * terrain, to draw over them.
+   */
+  @Override
+  public List<Prop> coverings(List<Standing> characters) {
+    List<RenderableItem> painted = chunks.items();
+    List<RenderableItem> terrainImages = painted.subList(chunks.waterCount(), painted.size());
+    Ground heights = ground();
+    List<Prop> props = new ArrayList<>();
+    for (Standing character : characters) {
+      for (RenderableItem piece :
+          TerraceCover.over(character.item(), character.elevation(), heights, terrainImages)) {
+        props.add(new Prop(piece, character.item().y()));
+      }
     }
     return props;
   }
