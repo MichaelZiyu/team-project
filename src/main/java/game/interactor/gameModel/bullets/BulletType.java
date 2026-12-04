@@ -2,7 +2,7 @@ package game.interactor.gameModel.bullets;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.systems.InteractiveEntity;
+import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.settings.GameSettings;
 
 /** The kinds of bullets, for a computer to create the ones others tell it about. */

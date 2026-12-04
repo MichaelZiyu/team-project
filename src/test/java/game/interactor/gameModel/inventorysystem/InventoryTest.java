@@ -8,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Player;
+import game.interactor.gameModel.systems.inventorysystem.Inventory;
+import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
+import game.interactor.gameModel.systems.inventorysystem.ItemStack;
 import org.junit.jupiter.api.Test;
 
 class InventoryTest {

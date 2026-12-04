@@ -2,8 +2,8 @@ package game.interactor.gameModel.bullets;
 
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.PhysicsBody;
-import game.interactor.gameModel.systems.InteractiveEntity;
-import game.interactor.outputData.HitCommand;
+import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.outputData.commands.HitCommand;
 
 import java.awt.geom.Rectangle2D;
 import java.util.HashSet;

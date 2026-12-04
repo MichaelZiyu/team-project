@@ -1,5 +1,10 @@
 package game.interactor.gameModel.systems;
 
+import game.interactor.gameModel.entities.robots.Robot;
+
+import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.gameModel.systems.systemBoundaries.Team;
+
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Optional;

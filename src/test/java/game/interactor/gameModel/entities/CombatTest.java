@@ -7,12 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
 import game.interactor.gameModel.bullets.BulletType;
+import game.interactor.gameModel.entityStates.StatusType;
+import game.interactor.gameModel.entities.robots.Zombie;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.weather.Ground;
-import game.interactor.outputData.HitCommand;
-import game.interactor.outputData.StunCommand;
-import game.interactor.outputData.SummonCommand;
-import game.interactor.outputData.SystemCommand;
+import game.interactor.outputData.commands.HitCommand;
+import game.interactor.outputData.commands.StatusCommand;
+import game.interactor.outputData.commands.SummonCommand;
+import game.interactor.outputData.commands.SystemCommand;
 import game.settings.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -229,7 +231,7 @@ class CombatTest {
   void aStunnedPlayerCanDoNothing() {
     player.getStats().setHp(5);
     player.selectSlot(3);
-    player.stun();
+    player.addStatus(StatusType.STUN.create());
     player.startMovingRight();
     player.attack();
     player.raiseShield();
@@ -244,13 +246,14 @@ class CombatTest {
   void commandsReadBackAndNameThePlayerAsTheServerDoes() {
     for (SystemCommand command : List.of(
         new HitCommand("me", "zombie-1", 4, -72.0, 0.5, true),
-        new StunCommand("me"),
+        new StatusCommand(StatusType.STUN, "me"),
         new SummonCommand(BulletType.ARCANE_PULSE, "me", -0.7, 0.7))) {
       assertEquals(command, SystemCommand.parse(command.format()));
       assertTrue(command.rename("me", "p2").format().contains(",p2"));
     }
     assertNull(SystemCommand.parse("hello"));
     assertNull(SystemCommand.parse("hit,me"));
+    assertNull(SystemCommand.parse("status,SLEEPY,me"));
     assertNull(SystemCommand.parse("summon,DRAGON,me,1,0"));
   }
 }

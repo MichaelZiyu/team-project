@@ -3,26 +3,25 @@ package game.interactor.gameModel.entities;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
-import game.interactor.gameModel.entityStates.StunState;
-import game.interactor.gameModel.inventorysystem.Inventory;
-import game.interactor.gameModel.systems.InteractiveEntity;
+import game.interactor.gameModel.entityStates.StatusState;
+import game.interactor.gameModel.systems.inventorysystem.Inventory;
+import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.gameModel.systems.InteractiveSystem;
-import game.serverAccess.ServerSenderData;
 
 
 import java.io.Serializable;
 
 /** Physics body with inventory, statistics and a movement/status state manager. */
-public abstract class Entity extends PhysicsBody implements Serializable, EntityObject, InteractiveEntity {
+public abstract class Entity extends PhysicsBody implements Serializable, InteractiveEntity {
     private static final long serialVersionUID = 1L;
 
-    EntityStats stats;
+    protected EntityStats stats;
 
     String id;
 
     Inventory inventory;
 
-    EntityStateMachine stateManager;
+    protected EntityStateMachine stateManager;
 
     private boolean dead;
 
@@ -85,8 +84,8 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
     }
 
     @Override
-    public void stun() {
-        stateManager.addStatus(new StunState());
+    public void addStatus(StatusState status) {
+        stateManager.addStatus(status);
         applyMovementState();
     }
 

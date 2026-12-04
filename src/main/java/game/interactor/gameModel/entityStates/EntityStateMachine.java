@@ -6,7 +6,7 @@ import game.interactor.gameModel.Texture;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -28,7 +28,8 @@ public class EntityStateMachine implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    private final Set<StatusState> statusStateSet = new HashSet<>();
+    /** Everything the entity is under, the newest last. */
+    private final Set<StatusState> statusStateSet = new LinkedHashSet<>();
 
     private transient MovementRequests movement;
     private transient EntityState freeState;

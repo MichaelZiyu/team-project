@@ -3,7 +3,7 @@ package game.interactor.gameModel.scene;
 import game.interactor.World;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.bullets.Bullet;
-import game.interactor.gameModel.systems.Effect;
+import game.interactor.gameModel.Effect;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.outputData.RenderableData;
 

@@ -1,8 +1,8 @@
 package game.interactor.gameModel.bullets;
 
 import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.systems.InteractiveEntity;
-import game.interactor.outputData.HitCommand;
+import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.outputData.commands.HitCommand;
 import game.settings.GameSettings;
 
 /** The staff's bullet: rings of magic that go through everyone in their way. */

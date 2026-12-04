@@ -2,10 +2,10 @@ package game.interactor.inputData;
 
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.EntityType;
-import game.interactor.gameModel.entities.Mob;
+import game.interactor.gameModel.entities.robots.Mob;
 import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.inventorysystem.InventorySystem;
-import game.interactor.outputData.SystemCommand;
+import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
+import game.interactor.outputData.commands.SystemCommand;
 
 import java.util.ArrayList;
 import java.util.Arrays;

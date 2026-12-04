@@ -4,10 +4,15 @@ import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.bullets.Bullet;
 import game.interactor.gameModel.bullets.BulletType;
-import game.interactor.outputData.HitCommand;
-import game.interactor.outputData.StunCommand;
-import game.interactor.outputData.SummonCommand;
-import game.interactor.outputData.SystemCommand;
+import game.interactor.gameModel.entityStates.StatusType;
+import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.gameModel.systems.systemBoundaries.PhysicsCommand;
+import game.interactor.interactions.Attack;
+import game.interactor.interactions.Interaction;
+import game.interactor.outputData.commands.HitCommand;
+import game.interactor.outputData.commands.StatusCommand;
+import game.interactor.outputData.commands.SummonCommand;
+import game.interactor.outputData.commands.SystemCommand;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -127,8 +132,8 @@ final class EntityInteractionSystem {
             switch (command) {
                 case HitCommand hit -> find(hit.targetId(), entities)
                         .forEach(target -> takeHit(target, hit));
-                case StunCommand stun -> find(stun.targetId(), entities)
-                        .forEach(InteractiveEntity::stun);
+                case StatusCommand given -> find(given.targetId(), entities)
+                        .forEach(target -> target.addStatus(given.status().create()));
                 case SummonCommand summon -> find(summon.ownerId(), entities)
                         .forEach(owner -> summon(owner, summon));
             }
@@ -149,7 +154,7 @@ final class EntityInteractionSystem {
             return;
         }
         if (target.isParrying()) {
-            announce(new StunCommand(hit.attackerId()));
+            announce(new StatusCommand(StatusType.STUN, hit.attackerId()));
             return;
         }
         target.takeDamage(hit.damage());

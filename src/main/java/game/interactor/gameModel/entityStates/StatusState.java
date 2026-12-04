@@ -43,7 +43,11 @@ public abstract class StatusState implements Serializable {
         return 1;
     }
 
-    /** Returns the texture folder of what is seen over the entity's head; null for nothing. */
+    /**
+     * Returns the texture folder of the effect seen over the entity, which still looks as it does
+     * otherwise; null for none. {@link game.interactor.gameModel.scene.StatusEffects} says how
+     * the effect's transparent images fit the entity.
+     */
     public String getTexturePath() {
         return null;
     }

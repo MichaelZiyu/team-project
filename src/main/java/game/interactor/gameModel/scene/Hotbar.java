@@ -3,9 +3,9 @@ package game.interactor.gameModel.scene;
 import game.data.LoadTextureBoundary;
 import game.interactor.World;
 import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.inventorysystem.Inventory;
-import game.interactor.gameModel.inventorysystem.InventorySystem;
-import game.interactor.gameModel.inventorysystem.ItemStack;
+import game.interactor.gameModel.systems.inventorysystem.Inventory;
+import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
+import game.interactor.gameModel.systems.inventorysystem.ItemStack;
 import game.interactor.outputData.RenderableData;
 import game.settings.GameSettings;
 

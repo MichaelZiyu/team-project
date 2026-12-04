@@ -14,15 +14,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/** Shows what affects entities over their heads, such as the stars of being stunned. */
+/**
+ * Shows the effect of every status an entity is under, such as the stars of being stunned.
+ *
+ * <p>The effects are laid over the entity and each other. Their images are transparent and cover
+ * the whole entity and some room around it, so each has its effect where it belongs: over the
+ * head, around the body or under the feet.
+ */
 public class StatusEffects extends Scene {
     private static final long serialVersionUID = 1L;
 
-    private static final int WIDTH = 48;
-    private static final int HEIGHT = 24;
+    private static final int WIDTH = 96;
+    private static final int HEIGHT = 128;
 
-    /** How far over the head it is, in pixels: over the statistics. */
-    private static final int GAP = 12;
+    /** How much of an effect is under the entity's feet, in pixels. */
+    private static final int UNDER_FEET = 16;
 
     private final transient Supplier<? extends Collection<Entity>> entities;
     private final transient LoadTextureBoundary loader;
@@ -75,7 +81,6 @@ public class StatusEffects extends Scene {
         return new RenderableData.RenderableItem(
                 texture.still(),
                 (int) Math.round(feet[0]),
-                (int) Math.round(feet[1] + entity.getElevation())
-                        + entity.getHeight() + GAP);
+                (int) Math.round(feet[1] + entity.getElevation()) - UNDER_FEET);
     }
 }

@@ -1,9 +1,10 @@
 package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
-import game.interactor.gameModel.inventorysystem.InventorySystem;
-import game.interactor.gameModel.inventorysystem.items.Item;
-import game.interactor.gameModel.systems.Team;
+import game.interactor.gameModel.entityStates.StatusState;
+import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
+import game.interactor.gameModel.systems.inventorysystem.items.Item;
+import game.interactor.gameModel.systems.systemBoundaries.Team;
 import game.settings.GameSettings;
 
 import java.io.IOException;
@@ -114,9 +115,11 @@ public class Player extends Entity implements PlayerActions {
     }
 
     @Override
-    public void stun() {
-        shield.lower();
-        super.stun();
+    public void addStatus(StatusState status) {
+        if (status.preventsActing()) {
+            shield.lower();
+        }
+        super.addStatus(status);
     }
 
     @Override

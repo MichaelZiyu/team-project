@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entities;
 
-import game.interactor.gameModel.systems.Collidable;
+import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.gameModel.weather.Ground;
 import game.settings.GameSettings;
 

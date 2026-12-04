@@ -2,13 +2,11 @@
 package game.controller;
 
 import common.InputBuffer;
-import game.data.GameStorage;
-import game.data.TextureFactory;
 import game.interactor.inputBoundaries.GameWorldBoundary;
 import game.interactor.inputData.CommandType;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
-import game.interactor.outputData.SystemCommand;
+import game.interactor.outputData.commands.SystemCommand;
 import game.serverAccess.MultiplayerSession;
 import game.gameOutput.GameRendererBoundary;
 import game.settings.GameSettings;

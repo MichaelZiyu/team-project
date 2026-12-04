@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Runs the real renderer, view and panel with a generated texture, without a World or asset files.
- * Run this class in IntelliJ to see the window. It closes after eight seconds or when you close it.
+ * Run this class in IntelliJ to see the window. It closes after one second or when you close it.
  * Set the VM option -DgameRenderer.previewSeconds=30 for a longer preview.
  */
 class GameRendererIntegrationTest {
@@ -98,7 +98,7 @@ class GameRendererIntegrationTest {
         }
       });
 
-      closed.await(Math.max(0, Long.getLong("gameRenderer.previewSeconds", 8L)), TimeUnit.SECONDS);
+      closed.await(Math.max(0, Long.getLong("gameRenderer.previewSeconds", 1L)), TimeUnit.SECONDS);
     } finally {
       SwingUtilities.invokeAndWait(() -> {
         if (window[0] != null) {

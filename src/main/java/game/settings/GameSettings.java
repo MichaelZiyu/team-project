@@ -107,7 +107,7 @@ public class GameSettings {
     public static final int CREEPER_HP = PLAYER_HP;
     public static final double CREEPER_WALKING_SPEED = PLAYER_WALKING_SPEED;
     /** Running makes a creeper faster by half as much as it does a player. */
-    public static final double CREEPER_RUN_COEFFICIENT = 1 + (PLAYER_RUN_COEFFICIENT - 1) / 2;
+    public static final double CREEPER_RUN_COEFFICIENT = 1.6;
     /** How far away a creeper notices the player, in pixels: 20 blocks. */
     public static final int CREEPER_SIGHT_RANGE = 20 * 64;
     /** How close to the player a creeper strolls around them, in pixels: 5 blocks. */

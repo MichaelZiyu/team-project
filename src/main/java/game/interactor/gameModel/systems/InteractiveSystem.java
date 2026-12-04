@@ -1,9 +1,12 @@
 package game.interactor.gameModel.systems;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Effect;
 import game.interactor.gameModel.bullets.Bullet;
-import game.interactor.gameModel.inventorysystem.InventorySystem;
-import game.interactor.outputData.SystemCommand;
+import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
+import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.interactions.Interaction;
+import game.interactor.outputData.commands.SystemCommand;
 
 import java.util.ArrayList;
 import java.util.List;
