@@ -64,7 +64,8 @@ public final class Staff extends Weapon {
     public void use(Entity user) {
         if (charged.contains(user)) {
             swing(user, CHARGED);
-        } else if (user.startCharging(getName(), GameSettings.STAFF_CHARGE_TICKS,
+        } else if (user.startCharging(
+                getName(), GameSettings.STAFF_CHARGE_TICKS, GameSettings.STAFF_LOCK_RANGE,
                 () -> user.makeSound(Sound.STAFF_CHARGED))) {
             user.makeSound(Sound.STAFF_CHARGE);
         }

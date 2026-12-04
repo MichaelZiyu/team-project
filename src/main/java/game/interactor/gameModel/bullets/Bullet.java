@@ -5,7 +5,6 @@ import game.interactor.gameModel.entities.PhysicsBody;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.outputData.commands.HitCommand;
 
-import java.awt.geom.Rectangle2D;
 import java.util.List;
 
 /**
@@ -47,6 +46,9 @@ public abstract class Bullet extends PhysicsBody {
     /** Returns how far from its owner it vanishes, in pixels. */
     protected abstract double getRange();
 
+    /** Returns how far from its middle it touches someone, in pixels. */
+    protected abstract double getTouchRadius();
+
     /**
      * Returns what its explosion does.
      *
@@ -60,14 +62,9 @@ public abstract class Bullet extends PhysicsBody {
         texture.tick();
     }
 
-    /** Returns whether its picture touches someone. */
+    /** Returns whether it touches someone. */
     public boolean touches(InteractiveEntity target) {
-        Rectangle2D picture = new Rectangle2D.Double(
-                getLocation()[0] - texture.getWidth() / 2.0,
-                getLocation()[1] - texture.getHeight() / 2.0,
-                texture.getWidth(),
-                texture.getHeight());
-        return picture.intersects(target.getBox());
+        return gapTo(target) < getTouchRadius();
     }
 
     /** Makes it vanish, because it exploded. */

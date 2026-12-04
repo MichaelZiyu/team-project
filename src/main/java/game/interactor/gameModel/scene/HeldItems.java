@@ -5,6 +5,7 @@ import game.interactor.World;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.Player;
+import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.outputData.RenderableData;
 
 import java.awt.Graphics2D;
@@ -16,7 +17,8 @@ import java.util.function.Supplier;
 
 /**
  * Shows the item each player holds, floating beside them until they use it. While they charge it,
- * an arrow in front of them shows the way they aim.
+ * an arrow in front of them shows the way they aim, and a frame the enemy they aim at. Only their
+ * own computer knows about that.
  */
 public class HeldItems extends Scene {
     private static final long serialVersionUID = 1L;
@@ -36,14 +38,19 @@ public class HeldItems extends Scene {
 
     private final transient Supplier<? extends Collection<Entity>> entities;
     private final transient LoadTextureBoundary loader;
+    /** The size of the frame around an enemy, in pixels. */
+    private static final int FRAME_WIDTH = 64;
+    private static final int FRAME_HEIGHT = 80;
+
     private transient Texture arrow;
+    private transient Texture frame;
     private transient int ticks;
 
     /**
      * Creates the scene.
      *
      * @param entities returns the entities in view, asked each frame
-     * @param loader loads the arrow
+     * @param loader loads the arrow and the frame
      */
     public HeldItems(
             Supplier<? extends Collection<Entity>> entities, LoadTextureBoundary loader) {
@@ -54,11 +61,13 @@ public class HeldItems extends Scene {
     @Override
     public void tick(World world) {
         ticks++;
+        frame.tick();
     }
 
     @Override
     public void loadTexture() {
         arrow = loader.loadTexture("textures/hud/aim", ARROW_SIZE, ARROW_SIZE);
+        frame = loader.loadTexture("textures/hud/lock", FRAME_WIDTH, FRAME_HEIGHT);
     }
 
     @Override
@@ -74,6 +83,10 @@ public class HeldItems extends Scene {
                 if (aim != null) {
                     items.add(near(player, pointing(aim),
                             aim[0] * ARROW_DISTANCE, aim[1] * ARROW_DISTANCE));
+                    Collidable target = player.getStateMachine().getTarget();
+                    if (target != null) {
+                        items.add(near(target, frame.still(), 0, 0));
+                    }
                 } else if (!player.getStateMachine().isBusy()) {
                     double bob = BOB_HEIGHT * Math.sin(2 * Math.PI * ticks / BOB_TICKS);
                     items.add(near(player, player.getHeldItem().getTexture(player).still(),
@@ -84,11 +97,11 @@ public class HeldItems extends Scene {
         return List.of(RenderableData.Layer.inWorld(items));
     }
 
-    /** Places the middle of a picture to the right of and above the middle of a player. */
+    /** Places the middle of a picture to the right of and above the middle of a body. */
     private static RenderableData.RenderableItem near(
-            Player player, Texture picture, double right, double up) {
-        double x = player.getBox().getCenterX() + right;
-        double y = player.getBox().getCenterY() + player.getElevation() + up;
+            Collidable body, Texture picture, double right, double up) {
+        double x = body.getBox().getCenterX() + right;
+        double y = body.getBox().getCenterY() + body.getElevation() + up;
         return new RenderableData.RenderableItem(
                 picture,
                 (int) Math.round(x),

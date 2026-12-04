@@ -45,8 +45,10 @@ public class GameSettings {
     public static final int HAMMER_JUMP_DAMAGE = 3;
     public static final int HAMMER_JUMP_SPLASH_RADIUS = HAMMER_SPLASH_RADIUS * 3 / 2;
 
-    /** How many ticks a staff has to be charged before it can fire: 0.7 seconds. */
+    /** How many ticks a staff has to be charged before it can fire: one and a half seconds. */
     public static final int STAFF_CHARGE_TICKS = 90;
+    /** How far away a staff being charged locks onto an enemy, in pixels: 8 blocks. */
+    public static final int STAFF_LOCK_RANGE = 8 * 64;
     /** How far a charged staff reaches, in pixels. */
     public static final int CHARGED_STAFF_RANGE = PLAYER_ATTACK_RANGE + 64;
     public static final int ARCANE_PULSE_DAMAGE = 7;
@@ -58,8 +60,10 @@ public class GameSettings {
     public static final double ARCANE_PULSE_SPEED = 12;
     /** How far from its owner the staff's bullet vanishes, in pixels: 10 blocks. */
     public static final int ARCANE_PULSE_RANGE = 10 * 64;
-    /** The size of the staff's bullet, in pixels. */
+    /** The size of the staff's bullet's picture, in pixels. */
     public static final int ARCANE_PULSE_SIZE = 48;
+    /** How far from its middle the staff's bullet touches someone: as far as its rings are seen. */
+    public static final int ARCANE_PULSE_TOUCH_RADIUS = 22;
 
     /** How much experience makes a player's next level. */
     public static final int MAX_EXP = 20;

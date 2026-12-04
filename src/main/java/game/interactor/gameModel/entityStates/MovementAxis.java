@@ -14,13 +14,18 @@ final class MovementAxis {
     /** The most recently requested direction: -1 or 1. */
     private int lastDirection;
 
-    /** Requests movement towards a sign, -1 or 1. */
-    void start(int sign) {
+    /**
+     * Requests movement towards a sign, -1 or 1.
+     *
+     * @return whether it was not requested already
+     */
+    boolean start(int sign) {
         boolean alreadyActive = sign < 0 ? negativeActive : positiveActive;
         if (!alreadyActive) {
             setActive(sign, true);
             lastDirection = sign;
         }
+        return !alreadyActive;
     }
 
     /** Withdraws the request for movement towards a sign, -1 or 1. */

@@ -19,8 +19,13 @@ final class MovementRequests {
 
     private Direction facing = Direction.DOWN;
 
+    /** The last direction requested anew; null once taken. */
+    private Direction newRequest;
+
     void start(Direction direction) {
-        axisOf(direction).start(direction.sign());
+        if (axisOf(direction).start(direction.sign())) {
+            newRequest = direction;
+        }
         horizontalPriority = direction.isHorizontal();
         turn();
     }
@@ -46,8 +51,20 @@ final class MovementRequests {
         return direction.isHorizontal() ? horizontal : vertical;
     }
 
+    /** Returns the direction requested since this was last asked, or null if there is none. */
+    Direction takeNewRequest() {
+        Direction taken = newRequest;
+        newRequest = null;
+        return taken;
+    }
+
+    /** Faces a direction, whatever is requested, until the next {@link #turn}. */
+    void face(Direction direction) {
+        facing = direction;
+    }
+
     /** Faces the way the entity now goes. Standing still keeps the last facing. */
-    private void turn() {
+    void turn() {
         int across = getHorizontalDirection();
         int upDown = getVerticalDirection();
         if (across != 0 && (horizontalPriority || upDown == 0)) {

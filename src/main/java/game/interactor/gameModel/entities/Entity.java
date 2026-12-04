@@ -5,6 +5,7 @@ import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
 import game.interactor.gameModel.entityStates.StatusState;
+import game.interactor.gameModel.entityStates.TargetLock;
 import game.interactor.gameModel.systems.inventorysystem.Inventory;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.gameModel.systems.InteractiveSystem;
@@ -76,11 +77,15 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
     /**
      * Starts charging an item for a number of ticks, standing still, if the entity can act.
      *
+     * @param lockRange how far away it aims at an enemy by itself, in pixels
      * @param onCharged run once it is charged
      * @return whether the entity started charging
      */
-    public boolean startCharging(String item, int chargeTicks, Runnable onCharged) {
-        boolean started = stateManager.startCharging(item, chargeTicks, onCharged);
+    public boolean startCharging(
+            String item, int chargeTicks, double lockRange, Runnable onCharged) {
+        TargetLock lock = new TargetLock(
+                this, () -> InteractiveSystem.findEnemies(this, lockRange));
+        boolean started = stateManager.startCharging(item, chargeTicks, lock, onCharged);
         applyMovementState();
         return started;
     }

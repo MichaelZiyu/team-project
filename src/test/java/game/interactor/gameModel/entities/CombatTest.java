@@ -1,5 +1,6 @@
 package game.interactor.gameModel.entities;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -146,6 +147,147 @@ class CombatTest {
     assertTrue(InteractiveSystem.getBullets().isEmpty());
     assertEquals(0, inTheWay.getStats().getHp());
     assertEquals(5, elsewhere.getStats().getHp());
+  }
+
+  /** Presses a key for a moment, and returns whom the staff is aimed at then. */
+  private Object targetAfter(Runnable press, Runnable letGo) {
+    press.run();
+    run(2, player);
+    letGo.run();
+    run(2, player);
+    return player.getStateMachine().getTarget();
+  }
+
+  @Test
+  void aStaffLocksOntoTheNearestEnemyAheadAndFiresStraightAtIt() {
+    Zombie behind = zombieAt(-100, 0);
+    Zombie far = zombieAt(450, 0);
+    Zombie ahead = zombieAt(300, 120);
+    player.selectSlot(2);
+    player.attack();
+    assertSame(ahead, player.getStateMachine().getTarget());
+    assertArrayEquals(player.directionTo(ahead), player.getStateMachine().getAim(), 1e-9);
+
+    ahead.setLocation(300, 170);
+    run(GameSettings.STAFF_CHARGE_TICKS, player);
+    assertArrayEquals(player.directionTo(ahead), player.getStateMachine().getAim(), 1e-9);
+    player.stopAttacking();
+    SummonCommand fired = null;
+    InteractiveSystem.tick();
+    for (SystemCommand command : InteractiveSystem.getCommands()) {
+      fired = command instanceof SummonCommand summon ? summon : fired;
+    }
+    assertNotNull(fired);
+    assertArrayEquals(player.directionTo(ahead),
+        new double[] {fired.directionX(), fired.directionY()}, 1e-9);
+    run(60, player);
+    assertEquals(0, ahead.getStats().getHp());
+    assertEquals(5, behind.getStats().getHp());
+    assertEquals(5, far.getStats().getHp());
+  }
+
+  @Test
+  void aStaffLocksOntoPlayersTooWhileTheyLive() {
+    Zombie zombie = zombieAt(300, 0);
+    Player other = friendAt("other", 200, 0);
+    player.selectSlot(2);
+    player.attack();
+    assertSame(other, player.getStateMachine().getTarget());
+    other.getStats().setHp(0);
+    run(1, player);
+    assertSame(zombie, player.getStateMachine().getTarget());
+  }
+
+  @Test
+  void whoeverAStaffWasLockedOntoCanRunOutOfItsBulletsWay() {
+    Player runner = friendAt("runner", 400, 0);
+    Player inTheWay = friendAt("in the way", 250, 300);
+    fireStaffRight();
+    runner.startMovingForward();
+    runner.startRunning();
+    run(80, player, runner);
+    assertEquals(GameSettings.PLAYER_HP, runner.getStats().getHp(), "it flies straight on");
+
+    runner.stopMovingForward();
+    runner.setLocation(400, 0);
+    fireStaffRight();
+    inTheWay.setLocation(200, 0);
+    run(80, player, inTheWay);
+    assertEquals(GameSettings.PLAYER_HP - 7, inTheWay.getStats().getHp(), "it hits whoever is there");
+  }
+
+  @Test
+  void aStaffsBulletTouchesOnlyWhatItsRoundPictureDoes() {
+    double middle = player.getBox().getCenterY();
+    Player passed = friendAt("passed", 300, middle + 23);
+    summonBulletFlyingRight();
+    assertEquals(GameSettings.PLAYER_HP, passed.getStats().getHp());
+    passed.setLocation(300, middle + 21);
+    summonBulletFlyingRight();
+    assertEquals(GameSettings.PLAYER_HP - 7, passed.getStats().getHp());
+  }
+
+  /** Summons a bullet that flies right past everyone, and waits until it is gone. */
+  private void summonBulletFlyingRight() {
+    InteractiveSystem.announce(new SummonCommand(
+        BulletType.ARCANE_PULSE, "me", 0, player.getBox().getCenterY(), 1, 0));
+    run(80, player);
+  }
+
+  @Test
+  void aStaffTurnsItsUserToAnEnemyElsewhereButNotOutOfRange() {
+    Zombie above = zombieAt(20, GameSettings.STAFF_LOCK_RANGE + 5);
+    player.selectSlot(2);
+    player.attack();
+    run(1, player);
+    assertNull(player.getStateMachine().getTarget());
+    assertEquals("attackright-staff", player.getStateMachine().getAnimationName());
+    above.setLocation(20, 400);
+    run(1, player);
+    assertSame(above, player.getStateMachine().getTarget());
+    assertEquals("attackup-staff", player.getStateMachine().getAnimationName());
+
+    InteractiveSystem.unregister(above); // It died.
+    player.startMovingLeft();
+    run(1, player);
+    assertNull(player.getStateMachine().getTarget());
+    assertArrayEquals(new double[] {-1, 0}, player.getStateMachine().getAim());
+  }
+
+  @Test
+  void theMovementKeysChooseAmongEnemiesWhileAStaffIsCharged() {
+    Zombie right = zombieAt(200, 0);
+    Zombie further = zombieAt(300, 50);
+    Zombie up = zombieAt(0, 300);
+    player.selectSlot(2);
+    player.startMovingRight(); // Held down all along.
+    player.attack();
+    run(3, player);
+    assertSame(right, player.getStateMachine().getTarget());
+    assertSame(up, targetAfter(player::startMovingForward, player::stopMovingForward));
+    assertEquals("attackup-staff", player.getStateMachine().getAnimationName());
+    player.startMovingRight(); // The system repeats it.
+    run(2, player);
+    assertSame(up, player.getStateMachine().getTarget());
+    assertSame(up, targetAfter(player::startMovingLeft, player::stopMovingLeft), "nobody there");
+
+    player.stopMovingRight();
+    assertSame(right, targetAfter(player::startMovingRight, player::stopMovingRight));
+    assertSame(further, targetAfter(player::startMovingRight, player::stopMovingRight));
+    assertSame(right, targetAfter(player::startMovingRight, player::stopMovingRight));
+  }
+
+  @Test
+  void whoeverWalksOnAfterChargingFacesTheirWay() {
+    zombieAt(-200, 0);
+    player.selectSlot(2);
+    player.startMovingRight();
+    player.attack();
+    run(3, player);
+    assertEquals("attackleft-staff", player.getStateMachine().getAnimationName());
+    player.stopAttacking();
+    run(1, player);
+    assertEquals("moveright", player.getStateMachine().getAnimationName());
   }
 
   private void fireStaffRight() {

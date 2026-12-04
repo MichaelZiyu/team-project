@@ -68,6 +68,11 @@ public final class InteractiveSystem {
         ENTITIES.remove(entity);
     }
 
+    /** Returns those alive an entity may hurt within a distance, in pixels, the nearest first. */
+    public static List<InteractiveEntity> findEnemies(InteractiveEntity entity, double distance) {
+        return ENTITY_INTERACTIONS.findEnemies(entity, distance, ENTITIES);
+    }
+
     /** Announces an entity's attack on the others, to be settled this tick. */
     public static void broadcast(Interaction interaction) {
         ENTITY_INTERACTIONS.broadcast(interaction);

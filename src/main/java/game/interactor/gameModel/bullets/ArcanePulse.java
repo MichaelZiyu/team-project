@@ -30,6 +30,11 @@ final class ArcanePulse extends Bullet {
     }
 
     @Override
+    protected double getTouchRadius() {
+        return GameSettings.ARCANE_PULSE_TOUCH_RADIUS;
+    }
+
+    @Override
     public List<HitCommand> explode(List<InteractiveEntity> targets) {
         return targets.stream()
                 .filter(target -> gapTo(target) <= GameSettings.ARCANE_PULSE_RADIUS)

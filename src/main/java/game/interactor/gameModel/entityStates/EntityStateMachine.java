@@ -2,6 +2,7 @@ package game.interactor.gameModel.entityStates;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -85,6 +86,9 @@ public class EntityStateMachine implements Serializable {
      */
     public void tick() {
         state = state.tick();
+        if (state == freeState) {
+            movement.turn(); // It may have faced an enemy instead.
+        }
         animations.play(getAnimationName());
 
         statusStateSet.forEach(StatusState::tick);
@@ -169,24 +173,31 @@ public class EntityStateMachine implements Serializable {
      *
      * @param item the item's name
      * @param chargeTicks how many ticks it takes to charge
+     * @param lock finds an enemy to aim at
      * @param onCharged run once it is charged
      * @return whether the entity started charging
      */
-    public boolean startCharging(String item, int chargeTicks, Runnable onCharged) {
+    public boolean startCharging(
+            String item, int chargeTicks, TargetLock lock, Runnable onCharged) {
         if (!canAct()) {
             return false;
         }
-        state = new ChargeState(movement, item, chargeTicks, onCharged);
+        state = new ChargeState(movement, lock, item, chargeTicks, onCharged);
         return true;
     }
 
     /**
-     * Returns the way a charging entity aims: one of eight.
+     * Returns the way a charging entity aims: at its target, or one of eight ways.
      *
      * @return how much is to the right and how much up, for a length of 1; null if not charging
      */
     public double[] getAim() {
         return state instanceof ChargeState charge ? charge.getAim() : null;
+    }
+
+    /** Returns the enemy a charging entity aims at, or null if there is none. */
+    public Collidable getTarget() {
+        return state instanceof ChargeState charge ? charge.getTarget() : null;
     }
 
     /** Returns whether the entity holds an item that is charged by now. */

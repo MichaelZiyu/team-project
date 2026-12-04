@@ -21,6 +21,7 @@ import game.interactor.outputData.commands.SystemCommand;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -127,6 +128,16 @@ final class EntityInteractionSystem {
         if (bullet.getOwner().isLocal()) {
             commands.addAll(bullet.explode(targets));
         }
+    }
+
+    /** Returns those alive it may hurt within a distance, in pixels, the nearest first. */
+    List<InteractiveEntity> findEnemies(
+            InteractiveEntity entity, double distance, Collection<InteractiveEntity> entities) {
+        return entities.stream()
+                .filter(other -> canHurt(entity, other) && other.getStats().getHp() > 0)
+                .filter(other -> entity.distanceTo(other) <= distance)
+                .sorted(Comparator.comparingDouble(entity::distanceTo))
+                .toList();
     }
 
     private static boolean canHurt(InteractiveEntity attacker, InteractiveEntity target) {

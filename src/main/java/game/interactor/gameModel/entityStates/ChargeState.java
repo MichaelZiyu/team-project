@@ -1,8 +1,10 @@
 package game.interactor.gameModel.entityStates;
 
+import game.interactor.gameModel.systems.systemBoundaries.Collidable;
+
 /**
- * Standing still to charge an item, aiming it with the movement requests, until released. The item
- * flashes once it is charged.
+ * Standing still to charge an item, until released. It is aimed straight at an enemy, which the
+ * movement requests choose, or with them alone if there is none. The item flashes once charged.
  */
 final class ChargeState implements EntityState {
 
@@ -10,6 +12,7 @@ final class ChargeState implements EntityState {
     private static final int FLASH_TICKS = 12;
 
     private final MovementRequests movement;
+    private final TargetLock lock;
     private final String item;
     private final Runnable onCharged;
 
@@ -23,30 +26,46 @@ final class ChargeState implements EntityState {
      * Starts charging.
      *
      * @param movement aims the item
+     * @param lock finds an enemy to aim at
      * @param item the item's name
      * @param chargeTicks how many ticks it takes to charge
      * @param onCharged run once it is charged
      */
-    ChargeState(MovementRequests movement, String item, int chargeTicks, Runnable onCharged) {
+    ChargeState(MovementRequests movement, TargetLock lock, String item, int chargeTicks,
+            Runnable onCharged) {
         this.movement = movement;
+        this.lock = lock;
         this.item = item;
         this.remainingTicks = chargeTicks;
         this.onCharged = onCharged;
         aim(movement.getFacing().x(), movement.getFacing().y());
-        followRequests();
+        movement.takeNewRequest(); // Made before charging.
+        aim();
     }
 
-    private void followRequests() {
-        if (!movement.isResting()) {
+    /** Aims at the enemy, turning to face it, or one of eight ways. */
+    private void aim() {
+        lock.update(movement.getFacing(), movement.takeNewRequest());
+        if (lock.getTarget() != null) {
+            double[] way = lock.getWay();
+            aim(way[0], way[1]);
+            movement.face(Direction.nearestTo(aimX, aimY));
+        } else if (!movement.isResting()) {
             aim(movement.getHorizontalDirection(), -movement.getVerticalDirection());
         }
     }
 
-    /** Aims one of eight ways. */
-    private void aim(int x, int y) {
+    private void aim(double x, double y) {
         double length = Math.hypot(x, y);
-        aimX = x / length;
-        aimY = y / length;
+        if (length > 0) { // Not right on top of the enemy.
+            aimX = x / length;
+            aimY = y / length;
+        }
+    }
+
+    /** Returns the enemy it is aimed at, or null if there is none. */
+    Collidable getTarget() {
+        return lock.getTarget();
     }
 
     /** Returns the way it aims, across and up the world: a length of 1 in all. */
@@ -73,7 +92,7 @@ final class ChargeState implements EntityState {
         if (remainingTicks == 0) {
             onCharged.run();
         }
-        followRequests();
+        aim();
         return this;
     }
 
