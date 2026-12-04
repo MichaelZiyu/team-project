@@ -266,6 +266,11 @@ public class EntityStateMachine implements Serializable {
         return statusStateSet.stream().anyMatch(StatusState::parries);
     }
 
+    /** Returns whether attacks do nothing to the entity. */
+    public boolean isInvincible() {
+        return statusStateSet.stream().anyMatch(StatusState::preventsHarm);
+    }
+
     /** Returns how much of the damage done to the entity gets through, from 0 to 1. */
     public double getDamageShare() {
         return statusStateSet.stream()

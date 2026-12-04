@@ -123,7 +123,7 @@ class WorldMobTest {
   void mobsAppearAtNightWithTheirBarsAndAreGoneOnceDead() throws ReflectiveOperationException {
     World world = new World(new GameStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
-    assertEquals(1, bars(world), "the player's");
+    assertEquals(2, bars(world), "the player's hp and experience");
 
     for (int i = 0; i < GameSettings.MOB_SPAWN_INTERVAL; i++) {
       world.tick();
@@ -137,9 +137,9 @@ class WorldMobTest {
     Mob mob = findMob(world);
     assertNotNull(mob);
     int before = characters(world).getEntities().size();
-    assertEquals(before, bars(world));
+    assertEquals(before + 1, bars(world));
     world.synchronize(new WorldState(Map.of("friend", "10.0-0.0,rest")));
-    assertEquals(before + 2, bars(world), "other players have one too, and their ID");
+    assertEquals(before + 4, bars(world), "other players have theirs too, and their ID");
     world.synchronize(new WorldState(Map.of()));
 
     assertEquals(1, world.getLocalState().getState().size(), "only the player");

@@ -6,7 +6,8 @@ import java.util.function.Supplier;
 public enum StatusType {
     STUN(StunState::new),
     PARRY(ParryState::new),
-    SHIELD(ShieldState::new);
+    SHIELD(ShieldState::new),
+    INVINCIBLE(InvincibleState::new);
 
     private final Supplier<StatusState> constructor;
 

@@ -9,7 +9,7 @@ import game.interactor.gameModel.entityStates.StatusType;
  * and each carries out what it decides about.
  */
 public sealed interface SystemCommand
-        permits HitCommand, StatusCommand, SummonCommand, SoundCommand {
+        permits HitCommand, KillCommand, StatusCommand, SummonCommand, SoundCommand {
 
     /** Writes the command as text for the server, such as "status,STUN,p2". */
     String format();
@@ -37,6 +37,7 @@ public sealed interface SystemCommand
                         Double.parseDouble(parts[4]),
                         Double.parseDouble(parts[5]),
                         Boolean.parseBoolean(parts[6]));
+                case "kill" -> new KillCommand(parts[1], Integer.parseInt(parts[2]));
                 case "status" -> new StatusCommand(StatusType.valueOf(parts[1]), parts[2]);
                 case "summon" -> new SummonCommand(
                         BulletType.valueOf(parts[1]),

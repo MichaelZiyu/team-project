@@ -21,6 +21,7 @@ public enum Sound {
     /** The ground breaking under a hammer used in the air, along with its usual sound. */
     HAMMER_SMASH,
     POTION,
+    LEVEL_UP,
 
     STAFF_CHARGE,
     STAFF_CHARGED,

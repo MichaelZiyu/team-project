@@ -62,6 +62,9 @@ public class GameController implements GameControllerBoundary {
     /** Set from any thread to bring the player back to life at the loop's next command step. */
     private volatile boolean respawnRequested;
 
+    /** Whether the world stands still, unless it is shared. */
+    private volatile boolean paused;
+
     /** Whether the player's present death has been reported; only touched by the game loop. */
     private boolean deathReported;
 
@@ -186,6 +189,12 @@ public class GameController implements GameControllerBoundary {
         }
     }
 
+    /** Removes other computers' players, who are gone once the game is no longer shared. */
+    private void removeOthers() {
+        world.setServerId(null);
+        world.synchronize(new WorldState());
+    }
+
     /**
      * Shares this game through a multiplayer session from now on, or stops
      * sharing it. Called from the menus, at any time during the game.
@@ -251,6 +260,11 @@ public class GameController implements GameControllerBoundary {
     @Override
     public void requestRespawn() {
         respawnRequested = true;
+    }
+
+    @Override
+    public void setPaused(boolean paused) {
+        this.paused = paused;
     }
 
     /**
@@ -363,7 +377,7 @@ public class GameController implements GameControllerBoundary {
      *
      * Each iteration publishes the current world snapshot,
      * synchronizes remote state, processes player commands,
-     * and advances the simulation.
+     * and advances the simulation, unless it is paused.
      *
      * The loop terminates when the world ends or the game
      * thread is interrupted. The exit callback is then scheduled
@@ -389,9 +403,17 @@ public class GameController implements GameControllerBoundary {
 
                 // Publish the current state before advancing the world.
                 render();
-                synchronize();
+                // Decided once: what happens in a tick is carried out once, before the next one.
+                boolean standsStill = paused && multiplayer == null;
+                if (standsStill) {
+                    removeOthers();
+                } else {
+                    synchronize();
+                }
                 handleCommand();
-                tick();
+                if (!standsStill) {
+                    tick();
+                }
                 checkDeath();
 
                 nextFrame += frameTime;

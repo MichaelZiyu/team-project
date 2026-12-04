@@ -192,10 +192,12 @@ public class PanelManager {
 
     /**
      * Shows the in-game menu over the game and gives it the keyboard, first
-     * letting go of any keys held in the game, so the player stops walking.
+     * letting go of any keys held in the game, so the player stops walking. The
+     * world stands still meanwhile, unless others are in it.
      */
     private void openInGameMenu() {
         openOverGame(inGameMenu);
+        playingController.setPaused(true);
     }
 
     private void openOverGame(JPanel menu) {
@@ -212,6 +214,7 @@ public class PanelManager {
             return;
         }
         inGameMenu.setVisible(false);
+        playingController.setPaused(false);
         openOverGame(deathMenu);
     }
 
@@ -231,6 +234,7 @@ public class PanelManager {
             return;
         }
         inGameMenu.setVisible(false);
+        playingController.setPaused(false);
         playingPanel.requestFocusInWindow();
     }
 

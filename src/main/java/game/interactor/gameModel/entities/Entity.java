@@ -127,6 +127,16 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
     }
 
     @Override
+    public boolean isInvincible() {
+        return stateManager.isInvincible();
+    }
+
+    /** Does nothing: only players gain experience. */
+    @Override
+    public void gainExp(int amount) {
+    }
+
+    @Override
     public void addStatus(StatusState status) {
         stateManager.addStatus(status);
         applyMovementState();

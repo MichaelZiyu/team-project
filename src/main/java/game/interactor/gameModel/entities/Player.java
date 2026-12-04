@@ -3,9 +3,12 @@ package game.interactor.gameModel.entities;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entityStates.StatusState;
+import game.interactor.gameModel.entityStates.StatusType;
+import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
 import game.interactor.gameModel.systems.inventorysystem.items.Item;
 import game.interactor.gameModel.systems.systemBoundaries.Team;
+import game.interactor.outputData.commands.StatusCommand;
 import game.settings.GameSettings;
 
 import java.io.IOException;
@@ -14,6 +17,9 @@ import java.io.ObjectInputStream;
 /** A player: the one played on this computer, or another. */
 public class Player extends Entity implements PlayerActions {
     private static final long serialVersionUID = 1L;
+
+    /** Names the animation of gaining a level. */
+    private static final String LEVEL_UP = "levelup";
 
     /** The item in hand. */
     private transient Item heldItem;
@@ -132,6 +138,22 @@ public class Player extends Entity implements PlayerActions {
     public void lowerShield() {
         shieldHeld = false;
         shield.lower();
+    }
+
+    /** Gains experience. A new level comes with items, and a moment in which nothing hurts. */
+    @Override
+    public void gainExp(int amount) {
+        int levels = stats.gainExp(amount);
+        if (levels == 0) {
+            return;
+        }
+        InventorySystem.giveLevelItems(getInventory(), levels);
+        shield.lower();
+        stateManager.perform(LEVEL_UP);
+        makeSound(Sound.LEVEL_UP);
+        // At once here, as it takes a while until every computer is told.
+        addStatus(StatusType.INVINCIBLE.create());
+        InteractiveSystem.announce(new StatusCommand(StatusType.INVINCIBLE, getId()));
     }
 
     @Override

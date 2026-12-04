@@ -137,6 +137,35 @@ class NewWorldFlowTest {
         .map(type::cast).findFirst().orElseThrow();
   }
 
+  /** Returns whether time passes in the world being played. */
+  private boolean timePasses() throws Exception {
+    Thread.sleep(200); // Whatever was just pressed takes effect.
+    String before = panels.currentWorld().getSky();
+    Thread.sleep(200);
+    return !before.equals(panels.currentWorld().getSky());
+  }
+
+  @Test
+  void theInGameMenuPausesTheWorldUntilItIsClosed() throws Exception {
+    setUp(TestSaves.empty(root));
+    create("Pause", "5");
+    assertTrue(timePasses());
+    press(KeyEvent.KEY_PRESSED, KeyEvent.VK_ESCAPE);
+    assertFalse(timePasses());
+    assertTrue(inGame(InGameMenu.class).isVisible());
+    SwingUtilities.invokeAndWait(() -> inGame(InGameMenu.class).getActionForKeyStroke(
+        javax.swing.KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0)).actionPerformed(null));
+    assertTrue(timePasses());
+
+    press(KeyEvent.KEY_PRESSED, KeyEvent.VK_ESCAPE);
+    assertFalse(timePasses());
+    killPlayer();
+    awaitDeathMenu(true);
+    assertTrue(timePasses(), "the death menu does not pause it");
+    press(KeyEvent.KEY_PRESSED, KeyEvent.VK_ESCAPE);
+    saveAndQuit();
+  }
+
   private void awaitDeathMenu(boolean visible) throws Exception {
     for (int i = 0; i < 100 && inGame(DeathMenu.class).isVisible() != visible; i++) {
       Thread.sleep(50);

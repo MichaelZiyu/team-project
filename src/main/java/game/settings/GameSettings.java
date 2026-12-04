@@ -61,6 +61,14 @@ public class GameSettings {
     /** The size of the staff's bullet, in pixels. */
     public static final int ARCANE_PULSE_SIZE = 48;
 
+    /** How much experience makes a player's next level. */
+    public static final int MAX_EXP = 20;
+    /**
+     * How many ticks a player who gains a level cannot be hurt: three seconds, well beyond the
+     * animation that holds them still meanwhile.
+     */
+    public static final int INVINCIBLE_TICKS = 180;
+
     public static final int POTION_HEALING = 8;
     public static final int STARTING_POTIONS = 5;
 

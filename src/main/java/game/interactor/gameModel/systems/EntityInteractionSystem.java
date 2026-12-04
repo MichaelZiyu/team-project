@@ -12,6 +12,7 @@ import game.interactor.gameModel.systems.systemBoundaries.PhysicsCommand;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.Interaction;
 import game.interactor.outputData.commands.HitCommand;
+import game.interactor.outputData.commands.KillCommand;
 import game.interactor.outputData.commands.SoundCommand;
 import game.interactor.outputData.commands.StatusCommand;
 import game.interactor.outputData.commands.SummonCommand;
@@ -153,6 +154,9 @@ final class EntityInteractionSystem {
             switch (command) {
                 case HitCommand hit -> find(hit.targetId(), entities)
                         .forEach(target -> takeHit(target, hit));
+                case KillCommand kill -> find(kill.killerId(), entities).stream()
+                        .filter(InteractiveEntity::isLocal)
+                        .forEach(killer -> killer.gainExp(kill.exp()));
                 case StatusCommand given -> find(given.targetId(), entities)
                         .forEach(target -> target.addStatus(given.status().create()));
                 case SummonCommand summon -> find(summon.ownerId(), entities)
@@ -169,7 +173,7 @@ final class EntityInteractionSystem {
 
     /**
      * Hurts and knocks back an entity this computer decides about, if it is in reach. One that
-     * parries is left alone, and its attacker stunned instead.
+     * parries is left alone, and its attacker stunned instead. Its attacker is told if it dies.
      */
     private void takeHit(InteractiveEntity target, HitCommand hit) {
         if (!target.isLocal() || !target.isCollidable()) {
@@ -180,7 +184,14 @@ final class EntityInteractionSystem {
             announce(new StatusCommand(StatusType.STUN, hit.attackerId()));
             return;
         }
+        if (target.isInvincible()) {
+            return;
+        }
+        boolean wasAlive = target.getStats().getHp() > 0;
         target.takeDamage(hit.damage());
+        if (wasAlive && target.getStats().getHp() == 0) {
+            announce(new KillCommand(hit.attackerId(), target.getStats().getMaxHp()));
+        }
         physics.submit(new PhysicsCommand(
                 target, hit.knockbackX(), hit.knockbackY(), hit.launch()));
     }

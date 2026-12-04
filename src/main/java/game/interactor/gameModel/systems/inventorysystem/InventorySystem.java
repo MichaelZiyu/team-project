@@ -60,4 +60,9 @@ public final class InventorySystem {
             inventory.add(POTION.getName(), GameSettings.STARTING_POTIONS);
         }
     }
+
+    /** Adds what a player is given for gaining levels: a potion for each. */
+    public static void giveLevelItems(Inventory inventory, int levels) {
+        inventory.add(POTION.getName(), levels);
+    }
 }

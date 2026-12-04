@@ -25,6 +25,12 @@ public interface InteractiveEntity extends Collidable {
     /** Returns whether the entity turns attacks back on whoever makes them. */
     boolean isParrying();
 
+    /** Returns whether attacks do nothing to the entity. */
+    boolean isInvincible();
+
+    /** Rewards the entity for killing another. */
+    void gainExp(int amount);
+
     /** Puts the entity under a status, along with those it is under already. */
     void addStatus(StatusState status);
 

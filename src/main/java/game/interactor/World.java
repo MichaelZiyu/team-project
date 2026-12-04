@@ -157,6 +157,7 @@ public class World implements GameWorldBoundary, Serializable {
             entity.show(read.animation());
             if (entity instanceof Player other) {
                 other.hold(read.item());
+                other.getStats().setProgress(read.level(), read.exp());
             }
             if (read.hp() != null) {
                 entity.getStats().setHp(read.hp());

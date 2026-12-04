@@ -28,4 +28,10 @@ public interface GameControllerBoundary {
      * command step. Safe to call from any thread.
      */
     void requestRespawn();
+
+    /**
+     * Stops the world where it is, or lets it go on. A world shared with others goes on anyway,
+     * for as long as it is shared. Safe to call from any thread.
+     */
+    void setPaused(boolean paused);
 }

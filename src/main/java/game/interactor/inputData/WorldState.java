@@ -21,7 +21,7 @@ public class WorldState {
 
     /**
      * One entity's state, read back: where it is, the animation it shows, its hp, its kind,
-     * how high it is in the air and the item in its hand.
+     * how high it is in the air, the item in its hand and its progress.
      *
      * @param x the middle of its feet, in world pixels
      * @param y the bottom of its feet, in world pixels
@@ -30,10 +30,12 @@ public class WorldState {
      * @param type what kind of entity it is; a player from an older version
      * @param elevation how high its feet are, in pixels; null unless it is in the air
      * @param item the name of the item in its hand
+     * @param level its level; 0 unless it is a player
+     * @param exp its experience since then
      */
     public record EntityState(
             double x, double y, String animation, Integer hp, EntityType type,
-            Double elevation, String item) {}
+            Double elevation, String item, int level, int exp) {}
 
     /** A number as Double.toString writes it, possibly negative or in E notation. */
     private static final String NUMBER = "-?\\d+(?:\\.\\d+)?(?:E-?\\d+)?";
@@ -44,13 +46,13 @@ public class WorldState {
             .collect(Collectors.joining("|"));
 
     /**
-     * x, y, animation, then hp, kind, elevation and item if sent: the y's own minus sign follows the
+     * x, y, animation, then hp, kind, elevation, item, level and experience if sent: the y's own minus sign follows the
      * separating one.
      */
     private static final Pattern STATE =
             Pattern.compile("(" + NUMBER + ")-(" + NUMBER + "),([A-Za-z]+(?:-[a-z]+)?)"
                     + "(?:,(\\d{1,9}))?(?:,(" + TYPES + ")(?:,(" + NUMBER + "))?"
-                    + "(?:,holding-([a-z]+))?)?");
+                    + "(?:,holding-([a-z]+))?(?:,level-(\\d{1,9})-(\\d{1,9}))?)?");
 
     /**
      * data map that store data to be synchornized, formatted as:
@@ -79,7 +81,7 @@ public class WorldState {
 
     /**
      * Adds an entity's state: its position, the animation it shows, its hp and its kind, and how
-     * high it is if it is a mob in the air, or what it holds if it is a player with an item.
+     * high it is if it is a mob in the air, or what it holds and its progress if it is a player.
      * Players' jumps are not shared.
      *
      * @param entity the entity, named by its ID
@@ -100,6 +102,7 @@ public class WorldState {
             if (!item.equals(InventorySystem.EMPTY_HANDS)) {
                 state += ",holding-" + item;
             }
+            state += ",level-" + entity.getStats().getLevel() + "-" + entity.getStats().getExp();
         }
         dataMap.put(entity.getId(), state);
     }
@@ -148,6 +151,7 @@ public class WorldState {
         String type = matcher.group(5);
         String elevation = matcher.group(6);
         String item = matcher.group(7);
+        String level = matcher.group(8);
         return new EntityState(
                 Double.parseDouble(matcher.group(1)),
                 Double.parseDouble(matcher.group(2)),
@@ -155,6 +159,8 @@ public class WorldState {
                 hp == null ? null : Integer.valueOf(hp),
                 type == null ? EntityType.PLAYER : EntityType.valueOf(type),
                 elevation == null ? null : Double.valueOf(elevation),
-                item == null ? InventorySystem.EMPTY_HANDS : item);
+                item == null ? InventorySystem.EMPTY_HANDS : item,
+                level == null ? 0 : Integer.parseInt(level),
+                level == null ? 0 : Integer.parseInt(matcher.group(9)));
     }
 }

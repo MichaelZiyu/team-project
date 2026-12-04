@@ -20,7 +20,8 @@ Notes for collaboration methods and class designs:
 - Press **J** to use it: to attack the way the character faces, or to drink a potion. Hold **J** to charge the staff, aim with **W, A, S, D**, and let go to fire.
 - Press **Z** once the staff is charged to keep the charge in it: then **J** strikes up close with an explosion, which uses the charge up once it hits.
 - Hold **K** to raise a shield. At first it stuns whoever attacks; then it takes 40% of the damage.
-- Press **Esc** to exit the game.
+- Killing a monster or another player gives as much experience as their full HP. Every 20 make a level, which comes with a potion and three seconds in which nothing hurts.
+- Press **Esc** or **M** to open the game menu, which pauses the game unless it is in multiplayer.
 
 ### 4. Multiplayer Feature
 - In the starting menu, there is an option to connect to a pre-determined server
