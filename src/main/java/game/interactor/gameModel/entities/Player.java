@@ -10,9 +10,6 @@ import game.settings.GameSettings;
 public class Player extends Entity implements PlayerActions {
     private static final long serialVersionUID = 1L;
 
-    /** Whether this is the player played on this computer. */
-    private transient boolean local;
-
     public Player(String id, LoadTextureBoundary textureLoader) {
         super(new EntityStats(
                 GameSettings.PLAYER_HP,
@@ -20,16 +17,6 @@ public class Player extends Entity implements PlayerActions {
                 GameSettings.PLAYER_RUN_COEFFICIENT,
                 GameSettings.PLAYER_WALKING_SPEED
         ), id, textureLoader);
-    }
-
-    /** Marks this as the player played on this computer. */
-    public void setLocal() {
-        local = true;
-    }
-
-    @Override
-    public boolean isLocal() {
-        return local;
     }
 
     @Override

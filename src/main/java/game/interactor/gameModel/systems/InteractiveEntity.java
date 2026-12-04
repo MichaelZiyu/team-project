@@ -8,6 +8,9 @@ import game.interactor.gameModel.entities.EntityStats;
  */
 public interface InteractiveEntity extends Collidable {
 
+    /** Returns the ID that names the entity in the whole game. */
+    String getId();
+
     /** Returns the entity's statistics, for interactions to read and change. */
     EntityStats getStats();
 

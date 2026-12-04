@@ -1,5 +1,8 @@
 package game.interactor.gameModel.systems;
 
+import game.interactor.outputData.SystemCommand;
+
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
@@ -50,6 +53,16 @@ public final class InteractiveSystem {
     /** Announces what an entity does to the others, to be settled this tick. */
     public static void broadcast(Interaction interaction) {
         ENTITY_INTERACTIONS.broadcast(interaction);
+    }
+
+    /** Returns what happened to players in the last tick, for every computer to be told. */
+    public static List<SystemCommand> getCommands() {
+        return ENTITY_INTERACTIONS.getCommands();
+    }
+
+    /** Carries out what this computer was told happened to players. */
+    public static void execute(List<SystemCommand> commands) {
+        ENTITY_INTERACTIONS.execute(commands, ENTITIES);
     }
 
     /** Advances every subsystem by one tick. */

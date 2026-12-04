@@ -10,6 +10,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
  * Speaks the multiplayer server's messages over a connection: offers a world, asks for the list of
@@ -17,8 +19,9 @@ import java.util.Objects;
  * sends back.
  *
  * <p>Messages arrive on the connection's own thread. The newest world, minus the player's own
- * entry, is kept for the game loop to take ({@link #latestPlayers}, {@link #latestSky}); everything
- * else goes to the {@link Listener}, on that same thread.
+ * entry, is kept for the game loop to take ({@link #latestPlayers}, {@link #latestSky}), and so is
+ * every command until it is taken ({@link #takeCommands}); everything else goes to the {@link
+ * Listener}, on that same thread.
  */
 public final class MultiplayerSession {
 
@@ -54,6 +57,9 @@ public final class MultiplayerSession {
   private volatile String playerId;
   private volatile Map<String, String> latestPlayers = Map.of();
   private volatile String latestSky;
+
+  /** Commands the game loop has not taken yet. Unlike states, none may be skipped. */
+  private final Queue<String> commands = new ConcurrentLinkedQueue<>();
 
   /**
    * Starts speaking over a connection to the server.
@@ -111,6 +117,13 @@ public final class MultiplayerSession {
     send(message);
   }
 
+  /** Sends a command to everyone in the player's world, the player included. */
+  public void sendCommand(String command) {
+    ObjectNode message = message("command");
+    message.put("command", command);
+    send(message);
+  }
+
   /** Sends the world's time and weather; the server takes it from the host only. */
   public void sendSky(String sky) {
     ObjectNode message = message("sky");
@@ -146,6 +159,20 @@ public final class MultiplayerSession {
     return latestSky;
   }
 
+  /**
+   * Takes the commands that came since the last time, oldest first.
+   *
+   * @return the commands, which will not be returned again
+   */
+  public List<String> takeCommands() {
+    List<String> taken = new ArrayList<>();
+    String command;
+    while ((command = commands.poll()) != null) {
+      taken.add(command);
+    }
+    return taken;
+  }
+
   private void receive(String text) {
     JsonNode message;
     try {
@@ -160,13 +187,16 @@ public final class MultiplayerSession {
       case "welcome" -> playerId = message.path("playerId").asText(null);
       case "hosted" -> listener.hosted(message.path("worldId").asText());
       case "worlds" -> listener.worlds(worlds(message.path("worlds")));
-      case "joined" ->
-          listener.joined(
-              new JoinedWorld(
-                  message.path("worldId").asText(),
-                  message.path("name").asText(),
-                  message.path("seed").asLong(),
-                  text(message.path("sky"))));
+      case "joined" -> {
+        // Whatever is left is from the world before.
+        commands.clear();
+        listener.joined(
+            new JoinedWorld(
+                message.path("worldId").asText(),
+                message.path("name").asText(),
+                message.path("seed").asLong(),
+                text(message.path("sky"))));
+      }
       case "world" -> readWorld(message);
       case "closed" -> listener.closed();
       default -> {
@@ -189,6 +219,7 @@ public final class MultiplayerSession {
             });
     latestPlayers = Map.copyOf(players);
     latestSky = text(message.path("sky"));
+    message.path("commands").forEach(command -> commands.add(command.asText()));
   }
 
   private static List<WorldInfo> worlds(JsonNode list) {

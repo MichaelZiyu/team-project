@@ -139,6 +139,18 @@ class MultiplayerSessionTest {
   }
 
   @Test
+  void everyCommandIsTakenOnceAndNoneFromTheWorldBefore() {
+    wire.serverSays("{\"type\":\"world\",\"players\":{},\"commands\":[\"a\"]}");
+    wire.serverSays("{\"type\":\"world\",\"players\":{},\"commands\":[\"b\",\"c\"]}");
+    assertEquals(List.of("a", "b", "c"), session.takeCommands());
+    assertEquals(List.of(), session.takeCommands());
+
+    wire.serverSays("{\"type\":\"world\",\"players\":{},\"commands\":[\"d\"]}");
+    wire.serverSays("{\"type\":\"joined\",\"worldId\":\"w2\"}");
+    assertEquals(List.of(), session.takeCommands());
+  }
+
+  @Test
   void aPlayerWithNoStateYetIsLeftOut() {
     wire.serverSays("{\"type\":\"welcome\",\"playerId\":\"p1\"}");
     wire.serverSays("{\"type\":\"world\",\"players\":{\"p2\":null},\"sky\":null}");

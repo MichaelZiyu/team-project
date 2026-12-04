@@ -61,10 +61,26 @@ test('each world hears only its own players, every tick', () => {
 
   const ticked = worlds.tick();
 
-  const inA = { type: 'world', players: { p1: '1.0-2.0,moveleft', p2: '3.0-4.0,rest' }, sky: 's1' };
+  const inA = { type: 'world', players: { p1: '1.0-2.0,moveleft', p2: '3.0-4.0,rest' }, sky: 's1', commands: [] };
   assert.deepEqual(to(ticked, 'p1'), [inA]);
   assert.deepEqual(to(ticked, 'p2'), [inA]);
-  assert.deepEqual(to(ticked, 'p3'), [{ type: 'world', players: { p3: '9.0-9.0,rest' }, sky: 's2' }]);
+  assert.deepEqual(to(ticked, 'p3'), [{ type: 'world', players: { p3: '9.0-9.0,rest' }, sky: 's2', commands: [] }]);
+});
+
+test('a command is told once to everyone in the world, its sender included', () => {
+  const worlds = setUp();
+  const worldId = to(worlds.receive('p1', { type: 'host', name: 'a', seed: 1, sky: null }), 'p1')[0].worldId;
+  worlds.receive('p2', { type: 'join', worldId });
+  worlds.receive('p3', { type: 'host', name: 'b', seed: 2, sky: null });
+
+  worlds.receive('p1', { type: 'command', command: 'first' });
+  worlds.receive('p2', { type: 'command', command: 'second' });
+
+  const ticked = worlds.tick();
+  assert.deepEqual(to(ticked, 'p1')[0].commands, ['first', 'second']);
+  assert.deepEqual(to(ticked, 'p2')[0].commands, ['first', 'second']);
+  assert.deepEqual(to(ticked, 'p3')[0].commands, [], 'another world');
+  assert.deepEqual(to(worlds.tick(), 'p1')[0].commands, [], 'already told');
 });
 
 test('only the host sets the sky', () => {

@@ -123,7 +123,8 @@ class WorldAttackTest {
         WorldState.parse(
             (String) world.getLocalState().getState().values().iterator().next());
     assertEquals("rest", player.animation());
-    // The save has a second player in the same place: they have come apart.
-    assertTrue(Math.hypot(player.x(), player.y()) > 30);
+    // The save has a second player in the same place: they have come apart,
+    // each of them half the way.
+    assertTrue(Math.hypot(player.x(), player.y()) > 15);
   }
 }
