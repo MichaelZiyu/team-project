@@ -6,7 +6,7 @@ public interface Robot {
     /**
      * Acts for one tick, and decides what to do next.
      *
-     * @param player this computer's player, to react to
+     * @param player the nearest player, to react to
      */
     void act(InteractiveEntity player);
 }

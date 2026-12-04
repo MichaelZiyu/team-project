@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Generates mobs around the player at night: the fewer there are, the more likely. */
+/** Generates mobs around each player at night: the fewer there are, the more likely. */
 public final class MobGenerator {
 
     private static int ticksUntilAttempt = GameSettings.MOB_SPAWN_INTERVAL;
@@ -20,14 +20,12 @@ public final class MobGenerator {
     /**
      * Advances by one tick.
      *
-     * @param player this computer's player
      * @param entities everyone in the world
      * @param night whether it is night
      * @param textureLoader loads the new mobs' images
      * @return the mobs generated this tick, to add to the world; usually none
      */
     public static List<Mob> tick(
-            Player player,
             Collection<Entity> entities,
             boolean night,
             LoadTextureBoundary textureLoader) {
@@ -36,10 +34,14 @@ public final class MobGenerator {
             return List.of();
         }
         ticksUntilAttempt = GameSettings.MOB_SPAWN_INTERVAL;
-        // In a cave, the player's place is not one in the world.
-        return night && player.isCollidable()
-                ? generateGroup(player, entities, textureLoader)
-                : List.of();
+        List<Mob> mobs = new ArrayList<>();
+        for (Entity entity : entities) {
+            // In a cave, a player's place is not one in the world.
+            if (night && entity instanceof Player player && player.isCollidable()) {
+                mobs.addAll(generateGroup(player, entities, textureLoader));
+            }
+        }
+        return mobs;
     }
 
     /** Generates no mobs, or a group at one random place. */
