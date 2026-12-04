@@ -65,6 +65,19 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
         }
     }
 
+    /**
+     * Returns this entity's inventory, making an empty one if it has none yet (as in saves made
+     * before inventories held anything).
+     *
+     * @return the inventory
+     */
+    public Inventory getInventory() {
+        if (inventory == null) {
+            inventory = new Inventory();
+        }
+        return inventory;
+    }
+
     /** Returns what kind of entity this is. */
     public abstract EntityType getType();
 

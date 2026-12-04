@@ -4,6 +4,7 @@ import game.data.GamePersistenceBoundary;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.daynight.SunPosition;
+import game.interactor.gameModel.Inventory;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.Mob;
 import game.interactor.gameModel.entities.MobGenerator;
@@ -273,13 +274,27 @@ public class World implements GameWorldBoundary, Serializable {
     }
 
     /**
-     * Returns how high the local player's feet are above the lowest ground.
-     *
-     * @return the height, in pixels
-     */
-    public double getPlayerElevation() {
-        return player.getElevation();
-    }
+ * Returns the local player's inventory.
+ *
+ * @return the inventory
+ */
+public Inventory getPlayerInventory() {
+    return player.getInventory();
+}
+
+/** Returns the hotbar scene, or null before initialization. */
+public Hotbar getHotbar() {
+    return sceneOf(Hotbar.class);
+}
+
+/**
+ * Returns how high the local player's feet are above the lowest ground.
+ *
+ * @return the height, in pixels
+ */
+public double getPlayerElevation() {
+    return player.getElevation();
+}
 
     /** Returns the local player's world location, or null before initialization. */
     public double[] getPlayerLocation() {
@@ -312,6 +327,8 @@ public class World implements GameWorldBoundary, Serializable {
     public void handlePlayerCommand(CommandType command) {
         if (command instanceof PlayerCommand.MovementCommandType movement) {
             movementCommands.get(movement).run();
+        } else if (command instanceof PlayerCommand.SlotCommandType slot) {
+            player.getInventory().selectSlot(slot.slot());
         } else if (command instanceof PlayerCommand.OtherCommandType other) {
             switch (other) {
                 case ATTACK -> player.attack();
@@ -370,6 +387,8 @@ public class World implements GameWorldBoundary, Serializable {
             }
             sceneList.removeIf(EntityStatsBars.class::isInstance);
             sceneList.addFirst(new EntityStatsBars(this::entitiesInView));
+            sceneList.removeIf(Hotbar.class::isInstance);
+            sceneList.addFirst(newHotbar());
 
         } else {
             this.seed = data.seed();
@@ -386,7 +405,8 @@ public class World implements GameWorldBoundary, Serializable {
             characters.standAmong(map);
             characters.standOn(map.ground());
 
-            // Caves are drawn over the world, and the statistics over everything.
+            // Caves are drawn over the world, the statistics over them, and the hotbar over
+            // everything.
             Caves caves = new Caves(
                     map.terrain(),
                     textureLoader,
@@ -395,6 +415,7 @@ public class World implements GameWorldBoundary, Serializable {
                     GameSettings.FRAME_HEIGHT
             );
             this.sceneList = List.of(
+                    newHotbar(),
                     new EntityStatsBars(this::entitiesInView),
                     caves,
                     filter,
@@ -407,6 +428,12 @@ public class World implements GameWorldBoundary, Serializable {
 
         initializeMovementCommands();
         loadTexture();
+    }
+
+    /** Makes the hotbar, showing the local player's inventory over the whole view. */
+    private Hotbar newHotbar() {
+        return new Hotbar(() -> player.getInventory(), textureLoader,
+                GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
     }
 
     private void initializeMovementCommands() {

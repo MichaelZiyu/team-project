@@ -20,6 +20,24 @@ public class PlayerCommand {
         CANCEL_RUN,
     }
 
+    /** Hotbar slot choices, made with the number keys 1 to 9. */
+    public enum SlotCommandType implements CommandType {
+        SELECT_SLOT_1,
+        SELECT_SLOT_2,
+        SELECT_SLOT_3,
+        SELECT_SLOT_4,
+        SELECT_SLOT_5,
+        SELECT_SLOT_6,
+        SELECT_SLOT_7,
+        SELECT_SLOT_8,
+        SELECT_SLOT_9;
+
+        /** Returns the slot this selects, from 0 (leftmost) to 8. */
+        public int slot() {
+            return ordinal();
+        }
+    }
+
     /** Interaction and lifecycle commands, with NULL representing an unmapped input. */
     public enum OtherCommandType implements CommandType{
 
@@ -51,7 +69,16 @@ public class PlayerCommand {
             Map.entry("+j", OtherCommandType.ATTACK),
             Map.entry("+space", OtherCommandType.JUMP),
             Map.entry("+esc", OtherCommandType.MENU),
-            Map.entry("+m", OtherCommandType.MENU)
+            Map.entry("+m", OtherCommandType.MENU),
+            Map.entry("+1", SlotCommandType.SELECT_SLOT_1),
+            Map.entry("+2", SlotCommandType.SELECT_SLOT_2),
+            Map.entry("+3", SlotCommandType.SELECT_SLOT_3),
+            Map.entry("+4", SlotCommandType.SELECT_SLOT_4),
+            Map.entry("+5", SlotCommandType.SELECT_SLOT_5),
+            Map.entry("+6", SlotCommandType.SELECT_SLOT_6),
+            Map.entry("+7", SlotCommandType.SELECT_SLOT_7),
+            Map.entry("+8", SlotCommandType.SELECT_SLOT_8),
+            Map.entry("+9", SlotCommandType.SELECT_SLOT_9)
     );
 
     /** Looks up an exact signed key name such as +w. Unmapped names return OtherCommandType.NULL. */

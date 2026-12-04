@@ -39,10 +39,12 @@ class WorldMobTest {
     return null;
   }
 
-  /** Counts the statistics bars, which are drawn in the last layer. */
+  /** Counts the statistics bars, which are drawn in the last layer in the world. */
   private static int bars(World world) {
-    List<RenderableData.Layer> layers = world.getSnapshot().layers();
-    return layers.get(layers.size() - 1).items().size();
+    List<RenderableData.Layer> inWorld = world.getSnapshot().layers().stream()
+        .filter(layer -> !layer.screenFixed())
+        .toList();
+    return inWorld.get(inWorld.size() - 1).items().size();
   }
 
   @Test
