@@ -62,6 +62,19 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
         }
     }
 
+    /**
+     * Returns this entity's inventory, making an empty one if it has none yet (as in saves made
+     * before inventories held anything).
+     *
+     * @return the inventory
+     */
+    public Inventory getInventory() {
+        if (inventory == null) {
+            inventory = new Inventory();
+        }
+        return inventory;
+    }
+
     /** Checks whether this entity has died. */
     public void updateDead() {
         dead = stats.getHp() == 0;
