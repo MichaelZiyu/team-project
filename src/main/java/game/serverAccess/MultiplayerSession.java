@@ -93,7 +93,9 @@ public final class MultiplayerSession {
   public void host(String name, long seed, String sky) {
     ObjectNode message = message("host");
     message.put("name", name);
-    message.put("seed", seed);
+    // As text: the server is JavaScript, whose numbers would round a seed this long, and the
+    // visitors would build a different map.
+    message.put("seed", Long.toString(seed));
     message.put("sky", sky);
     send(message);
   }
