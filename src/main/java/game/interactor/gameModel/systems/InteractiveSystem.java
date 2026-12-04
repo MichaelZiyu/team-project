@@ -33,12 +33,6 @@ public final class InteractiveSystem {
     public static void reset() {
         ENTITIES.clear();
         ENTITY_INTERACTIONS.clear();
-        ROBOTS.setPlayer(null);
-    }
-
-    /** Tells the robots who this computer's player is. */
-    public static void setPlayer(InteractiveEntity player) {
-        ROBOTS.setPlayer(player);
     }
 
     /** Lets an entity interact with others. Registering it again changes nothing. */
@@ -55,12 +49,12 @@ public final class InteractiveSystem {
         ENTITY_INTERACTIONS.broadcast(interaction);
     }
 
-    /** Returns what happened to players in the last tick, for every computer to be told. */
+    /** Returns what attacks did in the last tick, for every computer to be told. */
     public static List<SystemCommand> getCommands() {
         return ENTITY_INTERACTIONS.getCommands();
     }
 
-    /** Carries out what this computer was told happened to players. */
+    /** Carries out what this computer was told attacks did. */
     public static void execute(List<SystemCommand> commands) {
         ENTITY_INTERACTIONS.execute(commands, ENTITIES);
     }

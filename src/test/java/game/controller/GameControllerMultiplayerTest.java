@@ -86,6 +86,7 @@ class GameControllerMultiplayerTest {
     world.tick();
 
     assertEquals(0, wire.count("sky"), "visitors do not set the sky");
+    assertEquals(0, wire.count("mobs"), "or the mobs");
     assertEquals("SNOW", world.getSky().split(",")[1]);
     assertTrue(
         world.getSnapshot().layers().stream()

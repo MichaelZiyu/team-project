@@ -20,6 +20,11 @@ public class Player extends Entity implements PlayerActions {
     }
 
     @Override
+    public EntityType getType() {
+        return EntityType.PLAYER;
+    }
+
+    @Override
     public Team getTeam() {
         return Team.PLAYERS;
     }

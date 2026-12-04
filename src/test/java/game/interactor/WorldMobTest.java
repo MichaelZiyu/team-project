@@ -62,6 +62,28 @@ class WorldMobTest {
   }
 
   @Test
+  void aVisitorsMobsAreTheHostsOnly() throws ReflectiveOperationException {
+    World world = new World(new GameStorage(), new TextureFactory());
+    world.initialize(new InitializeGameData(false, null, 42L, "visitor"));
+    world.setVisiting(true);
+    world.applySky("0.9,CLEAR");
+    for (int i = 0; i < GameSettings.MOB_SPAWN_INTERVAL; i++) {
+      world.tick();
+    }
+    assertNull(findMob(world), "the host generates them");
+
+    world.synchronize(new WorldState(Map.of("zombie-1", "300.0-0.0,moveleft,3,ZOMBIE")));
+    world.tick();
+    Mob mob = findMob(world);
+    assertNotNull(mob);
+    assertEquals(3, mob.getStats().getHp());
+    assertEquals(300, mob.getLocation()[0], "it goes only where the host says");
+
+    world.synchronize(new WorldState());
+    assertNull(findMob(world), "dead, says the host");
+  }
+
+  @Test
   void mobsAppearAtNightWithTheirBarsAndAreGoneOnceDead() throws ReflectiveOperationException {
     World world = new World(new GameStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
@@ -84,8 +106,8 @@ class WorldMobTest {
     assertEquals(before + 1, bars(world), "other players have one too");
     world.synchronize(new WorldState(Map.of()));
 
-    assertEquals(1, world.getLocalState().getState().size(), "mobs are not shared");
-    assertEquals(1, world.getWorldState().getState().size(), "mobs are not shared");
+    assertEquals(1, world.getLocalState().getState().size(), "only the player");
+    assertEquals(before - 1, world.getMobs().getState().size());
 
     mob.getStats().takeDamage(1000);
     world.tick();

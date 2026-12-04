@@ -20,7 +20,7 @@ public final class EntityInteractionSystem {
     /** What was broadcast since the last tick. */
     private final Queue<Interaction> interactions = new ArrayDeque<>();
 
-    /** What the last tick's interactions do to players, for every computer to be told. */
+    /** What the last tick's interactions do to entities, for every computer to be told. */
     private final List<SystemCommand> commands = new ArrayList<>();
 
     EntityInteractionSystem() {
@@ -45,9 +45,8 @@ public final class EntityInteractionSystem {
     }
 
     /**
-     * Hurts everyone the attack reaches, and knocks them back. Mobs are only in
-     * this computer's world, so it happens to them at once; players are in
-     * everyone's, so it becomes a command.
+     * Commands that everyone the attack reaches is hurt and knocked back. It
+     * happens once the command comes back, on the computer that decides about them.
      */
     private void attack(Interaction interaction, Collection<InteractiveEntity> entities) {
         InteractiveEntity attacker = interaction.actor();
@@ -55,16 +54,11 @@ public final class EntityInteractionSystem {
         Attack attack = attacker.getAttack();
         for (InteractiveEntity target : entities) {
             if (canHurt(attacker, target) && attack.reaches(attacker, direction, target)) {
-                SystemCommand command = new SystemCommand(
+                commands.add(new SystemCommand(
                         target.getId(),
                         attack.damage(),
                         direction.x() * attack.knockback(),
-                        direction.y() * attack.knockback());
-                if (target.getTeam() == Team.PLAYERS) {
-                    commands.add(command);
-                } else {
-                    apply(command, target);
-                }
+                        direction.y() * attack.knockback()));
             }
         }
     }
@@ -76,12 +70,7 @@ public final class EntityInteractionSystem {
                 && target.isCollidable();
     }
 
-    private static void apply(SystemCommand command, InteractiveEntity target) {
-        target.getStats().takeDamage(command.damage());
-        target.knockBack(command.knockbackX(), command.knockbackY());
-    }
-
-    /** Returns what the last tick's interactions do to players. */
+    /** Returns what the last tick's interactions do to entities. */
     List<SystemCommand> getCommands() {
         return List.copyOf(commands);
     }
@@ -93,7 +82,8 @@ public final class EntityInteractionSystem {
                 if (entity.getId().equals(command.targetId())
                         && entity.isLocal()
                         && entity.isCollidable()) {
-                    apply(command, entity);
+                    entity.getStats().takeDamage(command.damage());
+                    entity.knockBack(command.knockbackX(), command.knockbackY());
                 }
             }
         }

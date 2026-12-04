@@ -131,10 +131,10 @@ class MultiplayerSessionTest {
   @Test
   void theNewestWorldIsKeptWithoutThePlayersOwnEntry() {
     wire.serverSays("{\"type\":\"welcome\",\"playerId\":\"p1\"}");
-    assertTrue(session.latestPlayers().isEmpty());
+    assertTrue(session.latestEntities().isEmpty());
     wire.serverSays(
-        "{\"type\":\"world\",\"players\":{\"p1\":\"1.0-2.0,rest\",\"p2\":\"3.0-4.0,moveleft\"},\"sky\":\"0.5,CLEAR\"}");
-    assertEquals(Map.of("p2", "3.0-4.0,moveleft"), session.latestPlayers());
+        "{\"type\":\"world\",\"players\":{\"p1\":\"1.0-2.0,rest\",\"p2\":\"3.0-4.0,moveleft\"},\"mobs\":{\"z\":\"5.0-6.0,rest\"},\"sky\":\"0.5,CLEAR\"}");
+    assertEquals(Map.of("p2", "3.0-4.0,moveleft", "z", "5.0-6.0,rest"), session.latestEntities());
     assertEquals("0.5,CLEAR", session.latestSky());
   }
 
@@ -154,7 +154,7 @@ class MultiplayerSessionTest {
   void aPlayerWithNoStateYetIsLeftOut() {
     wire.serverSays("{\"type\":\"welcome\",\"playerId\":\"p1\"}");
     wire.serverSays("{\"type\":\"world\",\"players\":{\"p2\":null},\"sky\":null}");
-    assertTrue(session.latestPlayers().isEmpty());
+    assertTrue(session.latestEntities().isEmpty());
   }
 
   @Test
@@ -164,6 +164,9 @@ class MultiplayerSessionTest {
     session.sendSky("0.5,SNOW");
     assertEquals("sky", wire.lastSent().get("type").asText());
     assertEquals("0.5,SNOW", wire.lastSent().get("sky").asText());
+    session.sendMobs(Map.of("z", "5.0-6.0,rest"));
+    assertEquals("mobs", wire.lastSent().get("type").asText());
+    assertEquals("5.0-6.0,rest", wire.lastSent().get("mobs").get("z").asText());
     session.leave();
     assertEquals("leave", wire.lastSent().get("type").asText());
   }
