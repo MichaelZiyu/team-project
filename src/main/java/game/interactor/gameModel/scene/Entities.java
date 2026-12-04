@@ -4,6 +4,7 @@ import game.data.LoadTextureBoundary;
 import game.interactor.World;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.Entity;
+import game.interactor.gameModel.weather.Ground;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
 import game.serverAccess.ServerSenderData;
@@ -24,6 +25,9 @@ public class Entities extends Scene {
 
     /** Things standing among the characters, such as trees; none until set. */
     private transient StandingProps props;
+
+    /** The ground everyone stands on; level until set. */
+    private transient Ground ground;
 
     /**
      * Advances all registered entities.
@@ -48,6 +52,7 @@ public class Entities extends Scene {
             List<RenderableData.RenderableItem> characters
     ) {
         List<RenderableData.RenderableItem> items = new ArrayList<>();
+        List<StandingProps.Standing> standings = new ArrayList<>();
 
         for (Entity entity : entities) {
             double[] location = entity.getLocation();
@@ -61,11 +66,14 @@ public class Entities extends Scene {
                     animation.getHeight()
             );
 
-            items.add(new RenderableData.RenderableItem(
+            // Drawn as high as their feet are: on their terrace, or in the air.
+            RenderableData.RenderableItem item = new RenderableData.RenderableItem(
                     frame,
                     (int) Math.round(location[0]),
-                    (int) Math.round(location[1])
-            ));
+                    (int) Math.round(location[1] + entity.getElevation())
+            );
+            items.add(item);
+            standings.add(new StandingProps.Standing(item, entity.getElevation()));
         }
 
         // Draw everything further back (higher y) before what is in front,
@@ -76,6 +84,9 @@ public class Entities extends Scene {
         }
         if (props != null) {
             standing.addAll(props.propsAround(cameraX, cameraY, items));
+            // Raised ground in front of a character goes just over them: after them at the same
+            // depth, which the sort, being stable, keeps.
+            standing.addAll(props.coverings(standings));
         }
         standing.sort((a, b) -> Integer.compare(b.depthY(), a.depthY()));
         List<RenderableData.RenderableItem> sorted = new ArrayList<>();
@@ -94,6 +105,18 @@ public class Entities extends Scene {
      */
     public void standAmong(StandingProps props) {
         this.props = props;
+    }
+
+    /**
+     * Sets the ground everyone here stands on, and anyone added later.
+     *
+     * @param ground the ground, or null for level ground
+     */
+    public void standOn(Ground ground) {
+        this.ground = ground;
+        for (Entity entity : entities) {
+            entity.setGround(ground);
+        }
     }
 
     /** Returns everyone here now. Adding or removing entities does not change the list. */
@@ -115,6 +138,7 @@ public class Entities extends Scene {
      * Registers an entity for simulation and rendering.
      */
     public void addEntity(Entity entity) {
+        entity.setGround(ground);
         entities.add(entity);
     }
 

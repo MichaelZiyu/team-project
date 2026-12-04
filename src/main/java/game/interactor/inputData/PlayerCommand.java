@@ -44,6 +44,7 @@ public class PlayerCommand {
         // character interaction
         INTERACT,
         ATTACK,
+        JUMP,
 
         EXIT,
 
@@ -66,6 +67,7 @@ public class PlayerCommand {
             Map.entry("+shift", MovementCommandType.RUN),
             Map.entry("-shift", MovementCommandType.CANCEL_RUN),
             Map.entry("+j", OtherCommandType.ATTACK),
+            Map.entry("+space", OtherCommandType.JUMP),
             Map.entry("+esc", OtherCommandType.MENU),
             Map.entry("+m", OtherCommandType.MENU),
             Map.entry("+1", SlotCommandType.SELECT_SLOT_1),

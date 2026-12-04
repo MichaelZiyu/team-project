@@ -128,6 +128,8 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
             super.tick();
         } else {
             remoteMotion.move(this, stats.getWalkingSpeed() * stats.getRunCoefficient());
+            // Their own computer moves them across; here they stand on the ground under them.
+            settle();
         }
         stateManager.tick();
         applyMovementState();

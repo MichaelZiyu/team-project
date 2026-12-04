@@ -274,18 +274,27 @@ public class World implements GameWorldBoundary, Serializable {
     }
 
     /**
-     * Returns the local player's inventory.
-     *
-     * @return the inventory
-     */
-    public Inventory getPlayerInventory() {
-        return player.getInventory();
-    }
+ * Returns the local player's inventory.
+ *
+ * @return the inventory
+ */
+public Inventory getPlayerInventory() {
+    return player.getInventory();
+}
 
-    /** Returns the hotbar scene, or null before initialization. */
-    public Hotbar getHotbar() {
-        return sceneOf(Hotbar.class);
-    }
+/** Returns the hotbar scene, or null before initialization. */
+public Hotbar getHotbar() {
+    return sceneOf(Hotbar.class);
+}
+
+/**
+ * Returns how high the local player's feet are above the lowest ground.
+ *
+ * @return the height, in pixels
+ */
+public double getPlayerElevation() {
+    return player.getElevation();
+}
 
     /** Returns the local player's world location, or null before initialization. */
     public double[] getPlayerLocation() {
@@ -323,6 +332,7 @@ public class World implements GameWorldBoundary, Serializable {
         } else if (command instanceof PlayerCommand.OtherCommandType other) {
             switch (other) {
                 case ATTACK -> player.attack();
+                case JUMP -> player.jump();
                 case EXIT -> this.end = true;
             }
         }
@@ -365,6 +375,7 @@ public class World implements GameWorldBoundary, Serializable {
             filter.setViewSize(GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
             // The trees are not saved with the characters; stand them among them again.
             entities().standAmong(map);
+            entities().standOn(map.ground());
             entities().startInteracting();
             // Cave runtime references are transient; reconnect them to this loaded world.
             this.sceneList = new ArrayList<>(sceneList);
@@ -392,6 +403,7 @@ public class World implements GameWorldBoundary, Serializable {
 
             Entities characters = new Entities();
             characters.standAmong(map);
+            characters.standOn(map.ground());
 
             // Caves are drawn over the world, the statistics over them, and the hotbar over
             // everything.
@@ -492,7 +504,9 @@ public class World implements GameWorldBoundary, Serializable {
      */
     @Override
     public RenderableData getSnapshot() {
-        double[] location = player.getLocation();
+        // The camera follows the player as drawn: lifted by the ground and their jumps.
+        double[] feet = player.getLocation();
+        double[] location = {feet[0], feet[1] + player.getElevation()};
 
         List<RenderableData.Layer> layers = new ArrayList<>();
         List<RenderableData.RenderableItem> characters = new ArrayList<>();

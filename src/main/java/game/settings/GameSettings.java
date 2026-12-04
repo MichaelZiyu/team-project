@@ -64,4 +64,13 @@ public class GameSettings {
     public static final double ZOMBIE_KNOCKBACK = 0;
     /** How many ticks a zombie waits between attacks: one second. */
     public static final int ZOMBIE_ATTACK_COOLDOWN = 60;
+
+    /** How much faster a body falls each tick, in pixels per tick. */
+    public static final double GRAVITY = 0.6;
+
+    /**
+     * How fast a jump starts rising, in pixels per tick: with {@link #GRAVITY}, it peaks about
+     * 43 pixels up, over one terrace (32) but not two, and lands about 0.4 seconds later.
+     */
+    public static final double JUMP_SPEED = 7.5;
 }
