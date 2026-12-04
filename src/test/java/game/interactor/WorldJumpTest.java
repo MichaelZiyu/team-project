@@ -1,0 +1,84 @@
+package game.interactor;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import game.data.GameStorage;
+import game.data.TextureFactory;
+import game.interactor.gameModel.weather.Ground;
+import game.interactor.inputData.PlayerCommand;
+import game.interactor.outputData.RenderableData;
+import java.nio.file.Path;
+import menu.inputData.InitializeGameData;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class WorldJumpTest {
+
+  private static World newWorld() {
+    World world = new World(new GameStorage(), new TextureFactory());
+    world.initialize(new InitializeGameData(false, null, 42L, "me"));
+    world.tick();
+    return world;
+  }
+
+  private static void ticks(World world, int count) {
+    for (int i = 0; i < count; i++) {
+      world.tick();
+    }
+  }
+
+  @Test
+  void spaceHopsAndLands() {
+    World world = newWorld();
+    double standing = world.getPlayerElevation();
+    world.handlePlayerCommand(PlayerCommand.getCommand("+space"));
+    ticks(world, 10);
+    assertTrue(world.getPlayerElevation() > standing + 30, "in the air");
+    ticks(world, 30);
+    assertEquals(standing, world.getPlayerElevation());
+  }
+
+  @Test
+  void theCameraFollowsThePlayerAsDrawn() {
+    World world = newWorld();
+    world.handlePlayerCommand(PlayerCommand.getCommand("+space"));
+    ticks(world, 10);
+    RenderableData frame = world.getSnapshot();
+    double[] feet = world.getPlayerLocation();
+    assertEquals(feet[1] + world.getPlayerElevation(), frame.cameraY(), 1e-9);
+  }
+
+  @Test
+  void aLoadedWorldStandsOnItsGround(@TempDir Path saves) {
+    World world = newWorld();
+    Ground ground = world.getMap().ground();
+    int[] high = highTileNearStart(ground);
+    double[] feet = world.getPlayerLocation();
+    feet[0] = high[0] * Ground.BLOCK_PX + Ground.BLOCK_PX / 2.0;
+    feet[1] = high[1] * Ground.BLOCK_PX + Ground.BLOCK_PX / 2.0;
+    world.tick();
+    double standing = world.getPlayerElevation();
+    assertTrue(standing >= Ground.STEP_PX, "on a terrace");
+    new GameStorage(saves).saveGame("jump", world);
+
+    World loaded = new World(new GameStorage(saves), new TextureFactory());
+    loaded.initialize(new InitializeGameData(true, "jump", 0, null));
+    loaded.tick();
+    assertEquals(standing, loaded.getPlayerElevation());
+  }
+
+  /** Finds a tile at least one level up, near where a new player starts. */
+  private static int[] highTileNearStart(Ground ground) {
+    for (int radius = 0; radius < 200; radius++) {
+      for (int x = -radius; x <= radius; x++) {
+        for (int y = -radius; y <= radius; y++) {
+          if (ground.heightAt(x, y) >= 1) {
+            return new int[] {x, y};
+          }
+        }
+      }
+    }
+    throw new IllegalStateException("no terrace near the start");
+  }
+}

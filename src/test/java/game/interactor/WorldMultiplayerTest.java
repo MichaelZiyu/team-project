@@ -1,5 +1,6 @@
 package game.interactor;
 
+import game.interactor.gameModel.weather.Ground;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,7 +41,11 @@ class WorldMultiplayerTest {
     world.synchronize(new WorldState(Map.of("p2", "100.0-250.0,moveleft")));
     world.tick();
     assertEquals(alone + 1, players(world).size());
-    assertTrue(players(world).stream().anyMatch(item -> item.x() == 100 && item.y() == 250));
+    // Drawn on the terrace under where their computer says they are.
+    int lift = world.getMap().ground().heightAt(Ground.tileAt(100), Ground.tileAt(250))
+        * Ground.STEP_PX;
+    assertTrue(
+        players(world).stream().anyMatch(item -> item.x() == 100 && item.y() == 250 + lift));
 
     world.synchronize(new WorldState(Map.of()));
     assertEquals(alone, players(world).size());

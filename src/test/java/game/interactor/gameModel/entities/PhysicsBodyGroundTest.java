@@ -149,4 +149,14 @@ class PhysicsBodyGroundTest {
     ticks(crate, 20);
     assertTrue(crate.getLocation()[0] > 64);
   }
+
+  @Test
+  void movesOnItsFirstTickOnHighGround() {
+    Crate crate = new Crate(100, 10);
+    crate.setGround(stepUpTo(1));
+    crate.setVelocity(new double[] {2, 0});
+    crate.tick();
+    assertEquals(102, crate.getLocation()[0], 1e-9);
+    assertEquals(32, crate.getElevation());
+  }
 }

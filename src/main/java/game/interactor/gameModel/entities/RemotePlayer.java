@@ -80,6 +80,8 @@ public class RemotePlayer extends Player {
         setLocation(at[0] + dx / distance * step, at[1] + dy / distance * step);
       }
     }
+    // Their own computer moves them across; here they stand on the ground under them.
+    settle();
     stateManager.tick();
   }
 

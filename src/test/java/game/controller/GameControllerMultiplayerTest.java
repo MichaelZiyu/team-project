@@ -1,5 +1,6 @@
 package game.controller;
 
+import game.interactor.gameModel.weather.Ground;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -87,10 +88,13 @@ class GameControllerMultiplayerTest {
 
     assertEquals(0, wire.count("sky"), "visitors do not set the sky");
     assertEquals("SNOW", world.getSky().split(",")[1]);
+    // Drawn on the terrace under where their computer says they are.
+    int lift = world.getMap().ground().heightAt(Ground.tileAt(100), Ground.tileAt(250))
+        * Ground.STEP_PX;
     assertTrue(
         world.getSnapshot().layers().stream()
             .flatMap(layer -> layer.items().stream())
-            .anyMatch(item -> item.x() == 100 && item.y() == 250),
+            .anyMatch(item -> item.x() == 100 && item.y() == 250 + lift),
         "the host is drawn where their computer says");
   }
 

@@ -4,6 +4,7 @@ import game.data.LoadTextureBoundary;
 import game.interactor.World;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.Entity;
+import game.interactor.gameModel.weather.Ground;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
 import game.serverAccess.ServerSenderData;
@@ -24,6 +25,9 @@ public class Entities extends Scene {
 
     /** Things standing among the characters, such as trees; none until set. */
     private transient StandingProps props;
+
+    /** The ground everyone stands on; level until set. */
+    private transient Ground ground;
 
     /**
      * Advances all registered entities.
@@ -61,10 +65,11 @@ public class Entities extends Scene {
                     animation.getHeight()
             );
 
+            // Drawn as high as their feet are: on their terrace, or in the air.
             items.add(new RenderableData.RenderableItem(
                     frame,
                     (int) Math.round(location[0]),
-                    (int) Math.round(location[1])
+                    (int) Math.round(location[1] + entity.getElevation())
             ));
         }
 
@@ -96,6 +101,18 @@ public class Entities extends Scene {
         this.props = props;
     }
 
+    /**
+     * Sets the ground everyone here stands on, and anyone added later.
+     *
+     * @param ground the ground, or null for level ground
+     */
+    public void standOn(Ground ground) {
+        this.ground = ground;
+        for (Entity entity : entities) {
+            entity.setGround(ground);
+        }
+    }
+
     /** Returns everyone here now. Adding or removing entities does not change the list. */
     public List<Entity> getEntities() {
         return List.copyOf(entities);
@@ -105,6 +122,7 @@ public class Entities extends Scene {
      * Registers an entity for simulation and rendering.
      */
     public void addEntity(Entity entity) {
+        entity.setGround(ground);
         entities.add(entity);
     }
 

@@ -53,6 +53,7 @@ public abstract class PhysicsBody implements Serializable, Collidable {
      * then it rises or falls onto the ground under it.
      */
     public void tick() {
+        liftOntoGround();
         double dx = velocity[0] * velocityCoefficient + pushX + knockbackX * KNOCKBACK_SHARE;
         double dy = velocity[1] * velocityCoefficient + pushY + knockbackY * KNOCKBACK_SHARE;
         if (canStandAt(location[0] + dx, location[1])) {
@@ -79,11 +80,12 @@ public abstract class PhysicsBody implements Serializable, Collidable {
             verticalSpeed = 0;
             return;
         }
-        double floor = groundPx(location[0], location[1]);
-        if (elevation <= floor && verticalSpeed <= 0) {
-            elevation = floor;
-            verticalSpeed = 0;
+        if (liftOntoGround()) {
             return;
+        }
+        double floor = groundPx(location[0], location[1]);
+        if (elevation == floor && verticalSpeed == 0) {
+            return; // Standing on it.
         }
         verticalSpeed -= GameSettings.GRAVITY;
         elevation += verticalSpeed;
@@ -91,6 +93,24 @@ public abstract class PhysicsBody implements Serializable, Collidable {
             elevation = floor;
             verticalSpeed = 0;
         }
+    }
+
+    /**
+     * Puts a body that is below the ground under it, as after spawning or loading, on top of it.
+     *
+     * @return whether it was below the ground
+     */
+    private boolean liftOntoGround() {
+        if (ignoresGround()) {
+            return false;
+        }
+        double floor = groundPx(location[0], location[1]);
+        if (elevation < floor) {
+            elevation = floor;
+            verticalSpeed = 0;
+            return true;
+        }
+        return false;
     }
 
     /** Jumps, if standing on the ground: high enough to climb one terrace, not two. */
