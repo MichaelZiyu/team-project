@@ -62,13 +62,14 @@ class GameControllerMultiplayerTest {
   }
 
   @Test
-  void aHostSendsItsStateEveryLoopAndItsSkyOnceASecond() {
+  void aHostSendsItsStateAndItsSkyEveryLoop() {
     controller.setMultiplayer(session, true);
-    for (int i = 0; i < GameSettings.FPS; i++) {
+    for (int i = 0; i < 3; i++) {
       controller.synchronize();
     }
-    assertEquals(GameSettings.FPS, wire.count("state"));
-    assertEquals(1, wire.count("sky"));
+    assertEquals(3, wire.count("state"));
+    // Every loop, so a lightning strike reaches the visitors at once.
+    assertEquals(3, wire.count("sky"));
   }
 
   @Test

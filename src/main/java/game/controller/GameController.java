@@ -53,8 +53,6 @@ public class GameController implements GameControllerBoundary {
      */
     private final Runnable onMenu;
 
-    /** How many game loops pass between a host sending its sky: once a second. */
-    static final int SKY_EVERY_LOOPS = GameSettings.FPS;
 
     /** The multiplayer session the game is shared through; null when it is not. */
     private volatile MultiplayerSession multiplayer;
@@ -62,8 +60,6 @@ public class GameController implements GameControllerBoundary {
     /** Whether this game hosts its multiplayer world. */
     private volatile boolean hosting;
 
-    /** Game loops since the host last sent its sky. */
-    private int loopsSinceSky;
 
     /**
      * Constructs a controller without a game exit callback.
@@ -135,8 +131,8 @@ public class GameController implements GameControllerBoundary {
         try {
             Object state = world.getLocalState().getState().values().iterator().next();
             session.sendState((String) state);
-            if (hosting && ++loopsSinceSky >= SKY_EVERY_LOOPS) {
-                loopsSinceSky = 0;
+            if (hosting) {
+                // Every loop, so a lightning strike reaches the visitors at once.
                 session.sendSky(world.getSky());
             }
         } catch (RuntimeException lost) {
@@ -154,11 +150,10 @@ public class GameController implements GameControllerBoundary {
      *
      * @param session the session, or null to stop
      * @param host true if this game hosts the world: it then sets the
-     *             world's time and weather for its visitors
+     *             world's time, weather and lightning for its visitors
      */
     public void setMultiplayer(MultiplayerSession session, boolean host) {
         this.hosting = host;
-        this.loopsSinceSky = SKY_EVERY_LOOPS;
         this.multiplayer = session;
     }
 
