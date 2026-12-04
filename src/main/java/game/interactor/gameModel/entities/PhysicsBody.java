@@ -115,11 +115,32 @@ public abstract class PhysicsBody implements Serializable, Collidable {
 
     /** Jumps, if standing on the ground: high enough to climb one terrace, not two. */
     public void jump() {
-        if (!ignoresGround()
-                && verticalSpeed == 0
-                && elevation == groundPx(location[0], location[1])) {
+        if (!ignoresGround() && isOnGround()) {
             verticalSpeed = GameSettings.JUMP_SPEED;
         }
+    }
+
+    /** Returns whether the body stands on the ground, neither jumping nor falling. */
+    public boolean isOnGround() {
+        return ignoresGround()
+                || verticalSpeed == 0 && elevation == groundPx(location[0], location[1]);
+    }
+
+    /**
+     * Returns whether the body is stopped from walking on by a terrace that a jump would climb:
+     * one level higher, not more.
+     */
+    protected boolean isBlockedByTerrace() {
+        double dx = velocity[0] * velocityCoefficient;
+        double dy = velocity[1] * velocityCoefficient;
+        return isOnGround()
+                && (isTerrace(location[0] + dx, location[1])
+                || isTerrace(location[0], location[1] + dy));
+    }
+
+    /** Returns whether a place is too high to walk onto, but not to jump onto. */
+    private boolean isTerrace(double x, double y) {
+        return !canStandAt(x, y) && groundPx(x, y) <= elevation + Ground.STEP_PX;
     }
 
     /**
@@ -138,6 +159,17 @@ public abstract class PhysicsBody implements Serializable, Collidable {
      */
     public double getElevation() {
         return elevation;
+    }
+
+    /**
+     * Puts the body's feet at a height, though never under the ground: for bodies that another
+     * computer says are in the air.
+     */
+    protected void setElevation(double elevation) {
+        this.elevation = ignoresGround()
+                ? 0
+                : Math.max(elevation, groundPx(location[0], location[1]));
+        verticalSpeed = 0;
     }
 
     /** In a cave, or with no ground, everything is level. */

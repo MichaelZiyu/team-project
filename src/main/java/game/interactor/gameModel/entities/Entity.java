@@ -30,6 +30,9 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
     /** How another computer moves this entity; null while this computer decides about it. */
     private transient RemoteMotion remoteMotion;
 
+    /** How high another computer says this entity is in the air; null while on the ground. */
+    private transient Double remoteElevation;
+
     private LoadTextureBoundary textureLoader;
 
     public Entity(EntityStats stats, String id, LoadTextureBoundary textureLoader) {
@@ -102,6 +105,15 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
     }
 
     /**
+     * Shows this entity as high as another computer reports, such as in the middle of a jump.
+     *
+     * @param elevation how high its feet are, in pixels; null to stand on the ground under it
+     */
+    public void followElevation(Double elevation) {
+        remoteElevation = elevation;
+    }
+
+    /**
      * Shows the animation another computer reports, such as walking left or standing.
      *
      * @param animation the animation's folder name, such as "moveleft"
@@ -128,8 +140,13 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
             super.tick();
         } else {
             remoteMotion.move(this, stats.getWalkingSpeed() * stats.getRunCoefficient());
-            // Their own computer moves them across; here they stand on the ground under them.
-            settle();
+            // Their own computer moves them across; here they stand on the ground under them,
+            // unless it says they are in the air.
+            if (remoteElevation == null) {
+                settle();
+            } else {
+                setElevation(remoteElevation);
+            }
         }
         stateManager.tick();
         applyMovementState();

@@ -154,6 +154,7 @@ public class World implements GameWorldBoundary, Serializable {
                 return;
             }
             entity.follow(read.x(), read.y());
+            entity.followElevation(read.elevation());
             entity.show(read.animation());
             if (read.hp() != null) {
                 entity.getStats().setHp(read.hp());
