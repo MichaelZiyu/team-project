@@ -50,6 +50,13 @@ test('joining gives the world its seed and sky, and the count goes up', () => {
   assert.equal(to(joined, 'p3')[0].worlds[0].players, 2);
 });
 
+test('a 64-bit seed sent as text reaches visitors exactly', () => {
+  const worlds = setUp();
+  const seed = '-4962768465676381896';
+  const worldId = to(worlds.receive('p1', JSON.stringify({ type: 'host', name: 'a', seed, sky: null })), 'p1')[0].worldId;
+  assert.equal(to(worlds.receive('p2', { type: 'join', worldId }), 'p2')[0].seed, seed);
+});
+
 test('each world hears only its own players, every tick', () => {
   const worlds = setUp();
   const a = to(worlds.receive('p1', { type: 'host', name: 'a', seed: 1, sky: 's1' }), 'p1')[0].worldId;

@@ -129,6 +129,21 @@ class MultiplayerSessionTest {
   }
 
   @Test
+  void aLongSeedReachesVisitorsExactly() throws Exception {
+    for (long seed : new long[] {-4962768465676381896L, Long.MAX_VALUE, Long.MIN_VALUE}) {
+      heard.clear();
+      session.host("fakeworld", seed, null);
+      JsonNode sent = wire.lastSent().get("seed");
+      assertTrue(sent.isTextual(), "the JavaScript server would round it as a number");
+      wire.serverSays(
+          "{\"type\":\"joined\",\"worldId\":\"w1\",\"name\":\"fakeworld\",\"seed\":" + sent + "}");
+      assertEquals(
+          List.of("joined " + new MultiplayerSession.JoinedWorld("w1", "fakeworld", seed, null)),
+          heard);
+    }
+  }
+
+  @Test
   void theNewestWorldIsKeptWithoutThePlayersOwnEntry() {
     wire.serverSays("{\"type\":\"welcome\",\"playerId\":\"p1\"}");
     assertTrue(session.latestEntities().isEmpty());

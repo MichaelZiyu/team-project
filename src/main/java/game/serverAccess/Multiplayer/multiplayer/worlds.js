@@ -7,7 +7,8 @@
  * the game's format for them.
  *
  * Messages from players, each with a `type`:
- *   host {name, seed, sky}   offer a world, as its host and first player
+ *   host {name, seed, sky}   offer a world, as its host and first player; the seed is text, since
+ *                            a 64-bit one does not fit in a JavaScript number
  *   list                     the worlds, now and whenever they change
  *   join {worldId}           join a world as a visitor
  *   state {state}            my state, in the world I am in
