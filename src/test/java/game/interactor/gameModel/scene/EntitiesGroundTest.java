@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.weather.Ground;
+import game.interactor.gameModel.Texture;
 import game.interactor.outputData.RenderableData;
+import java.awt.image.BufferedImage;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -41,5 +43,39 @@ class EntitiesGroundTest {
     entities.addEntity(player());
     entities.tick(null);
     assertEquals(20 + 32, drawnY(entities));
+  }
+
+  @Test
+  void coveringsAreDrawnJustOverTheirCharacter() {
+    Texture piece = new Texture(new BufferedImage(7, 7, BufferedImage.TYPE_INT_ARGB), 7, 7);
+    Entities entities = new Entities();
+    entities.standAmong(new StandingProps() {
+      @Override
+      public List<Prop> propsAround(
+          double cameraX, double cameraY, List<RenderableData.RenderableItem> characters) {
+        return List.of();
+      }
+
+      @Override
+      public List<Prop> coverings(List<Standing> characters) {
+        // Hides the character further back.
+        return characters.stream()
+            .filter(character -> character.item().y() == 200 && character.elevation() == 0)
+            .map(character -> new Prop(
+                new RenderableData.RenderableItem(piece, 10, 200), character.item().y()))
+            .toList();
+      }
+    });
+    Player back = player();
+    back.setLocation(10, 200);
+    Player front = player();
+    front.setLocation(10, 50);
+    entities.addEntity(back);
+    entities.addEntity(front);
+
+    List<RenderableData.RenderableItem> drawn =
+        entities.getRenderableLayers(0, 0, List.of()).get(0).items();
+    assertEquals(List.of(200, 200, 50), drawn.stream().map(RenderableData.RenderableItem::y).toList());
+    assertEquals(7, drawn.get(1).texture().getWidth(), "the covering, between the two");
   }
 }

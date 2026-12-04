@@ -52,6 +52,7 @@ public class Entities extends Scene {
             List<RenderableData.RenderableItem> characters
     ) {
         List<RenderableData.RenderableItem> items = new ArrayList<>();
+        List<StandingProps.Standing> standings = new ArrayList<>();
 
         for (Entity entity : entities) {
             double[] location = entity.getLocation();
@@ -66,11 +67,13 @@ public class Entities extends Scene {
             );
 
             // Drawn as high as their feet are: on their terrace, or in the air.
-            items.add(new RenderableData.RenderableItem(
+            RenderableData.RenderableItem item = new RenderableData.RenderableItem(
                     frame,
                     (int) Math.round(location[0]),
                     (int) Math.round(location[1] + entity.getElevation())
-            ));
+            );
+            items.add(item);
+            standings.add(new StandingProps.Standing(item, entity.getElevation()));
         }
 
         // Draw everything further back (higher y) before what is in front,
@@ -81,6 +84,9 @@ public class Entities extends Scene {
         }
         if (props != null) {
             standing.addAll(props.propsAround(cameraX, cameraY, items));
+            // Raised ground in front of a character goes just over them: after them at the same
+            // depth, which the sort, being stable, keeps.
+            standing.addAll(props.coverings(standings));
         }
         standing.sort((a, b) -> Integer.compare(b.depthY(), a.depthY()));
         List<RenderableData.RenderableItem> sorted = new ArrayList<>();
