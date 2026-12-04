@@ -149,6 +149,7 @@ public class Caves extends Scene {
       return;
     }
     visit.mover().update(1.0 / GameSettings.FPS, input);
+    body.soundSteps(visit.mover().isGrounded() && visit.mover().isMoving());
     visit.sprite().update(visit.mover());
     if (body.getStateMachine().isBusy()) {
       visit.sprite().show(body.getTexture(), visit.mover());

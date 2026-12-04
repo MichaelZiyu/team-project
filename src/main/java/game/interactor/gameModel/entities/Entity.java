@@ -1,12 +1,15 @@
 package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
 import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.systems.inventorysystem.Inventory;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.gameModel.systems.InteractiveSystem;
+import game.interactor.outputData.commands.SoundCommand;
+import game.settings.GameSettings;
 
 
 import java.io.Serializable;
@@ -30,6 +33,9 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
 
     /** How high another computer says this entity is in the air; null while on the ground. */
     private transient Double remoteElevation;
+
+    /** How many ticks are left until the next step is heard. */
+    private transient int stepTicks;
 
     private LoadTextureBoundary textureLoader;
 
@@ -67,14 +73,51 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         return started;
     }
 
-    /** Starts charging an item for a number of ticks, standing still, if the entity can act. */
-    public void startCharging(String item, int chargeTicks) {
-        stateManager.startCharging(item, chargeTicks);
+    /**
+     * Starts charging an item for a number of ticks, standing still, if the entity can act.
+     *
+     * @param onCharged run once it is charged
+     * @return whether the entity started charging
+     */
+    public boolean startCharging(String item, int chargeTicks, Runnable onCharged) {
+        boolean started = stateManager.startCharging(item, chargeTicks, onCharged);
         applyMovementState();
+        return started;
+    }
+
+    @Override
+    public void makeSound(Sound sound) {
+        if (isCollidable()) {
+            double[] location = getLocation();
+            InteractiveSystem.announce(new SoundCommand(sound, location[0], location[1]));
+        } else {
+            InteractiveSystem.play(sound, this); // In a cave, where nobody else hears it.
+        }
+    }
+
+    /**
+     * Makes the sound of steps, each tick, while the entity walks.
+     *
+     * @param walking whether it walks on the ground now
+     */
+    public void soundSteps(boolean walking) {
+        if (!walking) {
+            stepTicks = 0;
+        } else if (stepTicks > 0) {
+            stepTicks--;
+        } else {
+            // Every computer sees who walks, so there is no need to tell them.
+            InteractiveSystem.play(Sound.STEP, this);
+            stepTicks = stateManager.isRunning()
+                    ? GameSettings.RUNNING_STEP_TICKS : GameSettings.STEP_TICKS;
+        }
     }
 
     @Override
     public void takeDamage(int damage) {
+        if (damage > 0 && stats.getHp() > 0) {
+            makeSound(stateManager.getDamageShare() < 1 ? Sound.BLOCK : Sound.HURT);
+        }
         stats.takeDamage(damage * stateManager.getDamageShare());
     }
 
@@ -93,7 +136,11 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
     @Override
     public void jump() {
         if (!stateManager.isHeldInPlace()) {
+            boolean onGround = isOnGround();
             super.jump();
+            if (onGround && !isOnGround()) {
+                makeSound(Sound.JUMP);
+            }
         }
     }
 
@@ -179,6 +226,10 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         }
         stateManager.tick();
         applyMovementState();
+        if (isCollidable()) { // In a cave, it moves another way.
+            soundSteps(isOnGround() && (stateManager.getHorizontalDirection() != 0
+                    || stateManager.getVerticalDirection() != 0));
+        }
     }
 
     /**
@@ -220,6 +271,11 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
     @Override
     public String getId() {
         return id;
+    }
+
+    /** Returns what is written above the entity, over its statistics; null for nothing. */
+    public String getNameTag() {
+        return null;
     }
 
     @Override

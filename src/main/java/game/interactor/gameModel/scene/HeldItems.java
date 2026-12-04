@@ -76,7 +76,7 @@ public class HeldItems extends Scene {
                             aim[0] * ARROW_DISTANCE, aim[1] * ARROW_DISTANCE));
                 } else if (!player.getStateMachine().isBusy()) {
                     double bob = BOB_HEIGHT * Math.sin(2 * Math.PI * ticks / BOB_TICKS);
-                    items.add(near(player, player.getHeldItem().getTexture().still(),
+                    items.add(near(player, player.getHeldItem().getTexture(player).still(),
                             ITEM_RIGHT, ITEM_UP + bob));
                 }
             }

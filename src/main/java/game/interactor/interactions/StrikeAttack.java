@@ -17,11 +17,18 @@ public record StrikeAttack(SweepAttack sweep) implements Attack {
     @Override
     public List<HitCommand> hit(
             InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
-        List<InteractiveEntity> nearest = targets.stream()
-                .filter(target -> sweep.reaches(attacker, direction, target))
+        return sweep.hit(attacker, direction,
+                findNearest(attacker, direction, sweep.range(), targets));
+    }
+
+    /** Returns the nearest of those up to this far ahead, in pixels, alone; or nobody. */
+    static List<InteractiveEntity> findNearest(
+            InteractiveEntity attacker, Direction direction, int range,
+            List<InteractiveEntity> targets) {
+        return targets.stream()
+                .filter(target -> SweepAttack.reaches(attacker, direction, range, target))
                 .sorted(Comparator.comparingDouble(attacker::distanceTo))
                 .limit(1)
                 .toList();
-        return sweep.hit(attacker, direction, nearest);
     }
 }

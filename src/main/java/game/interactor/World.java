@@ -196,6 +196,11 @@ public class World implements GameWorldBoundary, Serializable {
     }
 
     @Override
+    public void setServerId(String serverId) {
+        player.setServerId(serverId);
+    }
+
+    @Override
     public String getSky() {
         Filter filter = filter();
         WeatherLayer.LightningState lightning = filter.lightningState();
@@ -336,6 +341,7 @@ public double getPlayerElevation() {
             switch (other) {
                 case ATTACK -> player.attack();
                 case CANCEL_ATTACK -> player.stopAttacking();
+                case TRANSFORM -> player.transformItem();
                 case SHIELD -> player.raiseShield();
                 case CANCEL_SHIELD -> player.lowerShield();
                 case JUMP -> player.jump();
@@ -424,7 +430,7 @@ public double getPlayerElevation() {
      */
     private List<Scene> arrangeScenes(Filter filter, Entities characters, GameMap map) {
         return List.of(
-                new Hotbar(() -> player.getInventory(), textureLoader,
+                new Hotbar(() -> player, textureLoader,
                         GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT),
                 new EntityStatsBars(this::entitiesInView),
                 new StatusEffects(this::entitiesInView, textureLoader),
@@ -533,13 +539,16 @@ public double getPlayerElevation() {
         }
 
         // The frame's sound: the weather's rain loops and its thunder, from the filter.
+        // Then the sounds of what entities do, as the player hears them.
         Filter filter = getFilter();
+        List<RenderableData.SoundEvent> sounds = new ArrayList<>(filter.soundEvents());
+        sounds.addAll(InteractiveSystem.getSoundEvents(player));
         return new RenderableData(
                 location[0],
                 location[1],
                 layers,
                 filter.loopingSounds(),
-                filter.soundEvents()
+                sounds
         );
     }
 

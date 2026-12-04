@@ -161,6 +161,7 @@ public class GameController implements GameControllerBoundary {
     void synchronize() {
         WorldState local = world.getLocalState();
         MultiplayerSession session = multiplayer;
+        world.setServerId(session == null ? null : session.playerId());
         if (session == null) {
             world.synchronize(local);
             return;

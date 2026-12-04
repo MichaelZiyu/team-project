@@ -1,5 +1,6 @@
 package game.interactor.gameModel.systems.inventorysystem.items;
 
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.Interaction;
@@ -13,6 +14,7 @@ import game.interactor.interactions.SweepAttack;
  */
 public abstract class Weapon extends Item {
 
+    private final Sound sound;
     private final int damage;
     private final int range;
     private final double knockback;
@@ -20,11 +22,13 @@ public abstract class Weapon extends Item {
     /**
      * Creates a weapon.
      *
+     * @param sound the sound of attacking with it
      * @param damage how much hp it takes away
      * @param range how far ahead it reaches, in pixels
      * @param knockback how far it knocks its targets back, in pixels
      */
-    protected Weapon(int damage, int range, double knockback) {
+    protected Weapon(Sound sound, int damage, int range, double knockback) {
+        this.sound = sound;
         this.damage = damage;
         this.range = range;
         this.knockback = knockback;
@@ -32,7 +36,13 @@ public abstract class Weapon extends Item {
 
     @Override
     public void use(Entity user) {
-        if (user.startAttack(getName())) {
+        swing(user, getName());
+    }
+
+    /** Attacks, if the user can act, shown by the animations with a name. */
+    protected final void swing(Entity user, String animations) {
+        if (user.startAttack(animations)) {
+            user.makeSound(sound);
             strike(user);
         }
     }

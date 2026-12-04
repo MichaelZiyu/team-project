@@ -1,5 +1,6 @@
 package game.interactor.outputData.commands;
 
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.bullets.BulletType;
 import game.interactor.gameModel.entityStates.StatusType;
 
@@ -7,7 +8,8 @@ import game.interactor.gameModel.entityStates.StatusType;
  * Something that happens to an entity, or because of one. Every computer in the game is told,
  * and each carries out what it decides about.
  */
-public sealed interface SystemCommand permits HitCommand, StatusCommand, SummonCommand {
+public sealed interface SystemCommand
+        permits HitCommand, StatusCommand, SummonCommand, SoundCommand {
 
     /** Writes the command as text for the server, such as "status,STUN,p2". */
     String format();
@@ -40,7 +42,13 @@ public sealed interface SystemCommand permits HitCommand, StatusCommand, SummonC
                         BulletType.valueOf(parts[1]),
                         parts[2],
                         Double.parseDouble(parts[3]),
-                        Double.parseDouble(parts[4]));
+                        Double.parseDouble(parts[4]),
+                        Double.parseDouble(parts[5]),
+                        Double.parseDouble(parts[6]));
+                case "sound" -> new SoundCommand(
+                        Sound.valueOf(parts[1]),
+                        Double.parseDouble(parts[2]),
+                        Double.parseDouble(parts[3]));
                 default -> null;
             };
         } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException notACommand) {

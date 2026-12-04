@@ -11,6 +11,7 @@ final class ChargeState implements EntityState {
 
     private final MovementRequests movement;
     private final String item;
+    private final Runnable onCharged;
 
     /** How many ticks are left until it is charged; negative after that. */
     private int remainingTicks;
@@ -24,11 +25,13 @@ final class ChargeState implements EntityState {
      * @param movement aims the item
      * @param item the item's name
      * @param chargeTicks how many ticks it takes to charge
+     * @param onCharged run once it is charged
      */
-    ChargeState(MovementRequests movement, String item, int chargeTicks) {
+    ChargeState(MovementRequests movement, String item, int chargeTicks, Runnable onCharged) {
         this.movement = movement;
         this.item = item;
         this.remainingTicks = chargeTicks;
+        this.onCharged = onCharged;
         aim(movement.getFacing().x(), movement.getFacing().y());
         followRequests();
     }
@@ -67,6 +70,9 @@ final class ChargeState implements EntityState {
     @Override
     public EntityState tick() {
         remainingTicks--;
+        if (remainingTicks == 0) {
+            onCharged.run();
+        }
         followRequests();
         return this;
     }

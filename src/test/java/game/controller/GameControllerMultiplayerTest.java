@@ -11,6 +11,7 @@ import game.interactor.World;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
+import game.interactor.outputData.RenderableData.Layer;
 import game.serverAccess.MultiplayerSession;
 import game.serverAccess.ServerInputBoundary;
 import game.serverAccess.ServerSenderData;
@@ -99,6 +100,28 @@ class GameControllerMultiplayerTest {
         "the host is drawn where their computer says");
   }
 
+  @Test
+  void everyoneIsCalledByTheirServerIdWhileInMultiplayer() {
+    assertEquals(1, shownAboveHeads(), "only this player's hp");
+
+    controller.setMultiplayer(session, false);
+    wire.listener.accept("{\"type\":\"welcome\",\"playerId\":\"p2\"}");
+    wire.listener.accept(
+        "{\"type\":\"world\",\"players\":{\"p1\":\"60.0-0.0,rest,20\"},\"sky\":null}");
+    controller.synchronize();
+    assertEquals(4, shownAboveHeads(), "both players' hp and IDs");
+
+    controller.setMultiplayer(null, false);
+    controller.synchronize();
+    assertEquals(1, shownAboveHeads());
+  }
+
+  /** Returns how much is shown above heads: the layer right under the hotbar. */
+  private int shownAboveHeads() {
+    List<Layer> layers = world.getSnapshot().layers();
+    return layers.get(layers.size() - 2).items().size();
+  }
+
   private int myHp() {
     return WorldState.parse((String) world.getLocalState().getState().get("me")).hp();
   }
@@ -132,7 +155,8 @@ class GameControllerMultiplayerTest {
       world.tick();
       controller.synchronize();
     }
-    assertEquals(1, wire.count("command"), "one hit, told once");
+    assertEquals(1, wire.sent.stream().filter(sent -> sent.contains("\"hit,")).count(),
+        "one hit, told once");
     assertTrue(wire.sent.contains("{\"type\":\"command\",\"command\":\"hit,p1,p2,1,48.0,0.0,false\"}"));
     assertEquals(
         20, WorldState.parse((String) world.getWorldState().getState().get("p1")).hp());

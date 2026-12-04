@@ -12,7 +12,9 @@ import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.commands.HitCommand;
 import game.settings.GameSettings;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,13 +54,30 @@ class MobTest {
   @Test
   void aZombieFollowsThePlayerOnlyWithinItsSight() {
     Zombie near = zombieAt(GameSettings.ZOMBIE_SIGHT_RANGE - 1, 0);
-    Zombie far = zombieAt(0, GameSettings.ZOMBIE_SIGHT_RANGE + 10);
-    double[] start = far.getLocation().clone();
+    Zombie far = zombieAt(0, GameSettings.ZOMBIE_SIGHT_RANGE + 200);
     run(60, player, near, far);
     double walked = GameSettings.ZOMBIE_SIGHT_RANGE - 1 - near.getLocation()[0];
     assertTrue(walked > 50 * GameSettings.ZOMBIE_WALKING_SPEED, "walked " + walked);
     assertTrue(walked <= 60 * GameSettings.ZOMBIE_WALKING_SPEED, "at its own speed");
-    assertArrayEquals(start, far.getLocation());
+    assertTrue(far.distanceTo(player) > GameSettings.ZOMBIE_SIGHT_RANGE, "it only wanders");
+  }
+
+  @Test
+  void aMobWithNothingToDoWalksAboutAndRests() {
+    player.setLocation(1e6, 0);
+    Creeper creeper = new Creeper("creeper", new TextureFactory());
+    for (Mob mob : List.of(zombieAt(0, 0), creeper)) {
+      Set<String> seen = new HashSet<>();
+      int resting = 0;
+      for (int i = 0; i < 10000; i++) {
+        run(1, mob);
+        String animation = mob.getStateMachine().getAnimationName();
+        seen.add(animation);
+        resting += animation.equals("rest") ? 1 : 0;
+      }
+      assertTrue(seen.size() >= 4, "many ways: " + seen);
+      assertTrue(resting > 3000 && resting < 9000, "rests for " + resting);
+    }
   }
 
   @Test
@@ -177,7 +196,6 @@ class MobTest {
     player.setCollidable(false);
     run(120, player, zombie);
     assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
-    assertEquals("rest", zombie.getStateMachine().getAnimationName());
   }
 
   @Test
@@ -206,7 +224,7 @@ class MobTest {
     InteractiveSystem.tick();
     assertEquals(
         List.of(new HitCommand("friend", "me", 1, GameSettings.PLAYER_KNOCKBACK, 0, false)),
-        InteractiveSystem.getCommands());
+        InteractiveSystem.getCommands().stream().filter(HitCommand.class::isInstance).toList());
     InteractiveSystem.execute(InteractiveSystem.getCommands());
     assertEquals(GameSettings.PLAYER_HP, friend.getStats().getHp());
   }

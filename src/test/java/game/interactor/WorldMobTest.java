@@ -139,7 +139,7 @@ class WorldMobTest {
     int before = characters(world).getEntities().size();
     assertEquals(before, bars(world));
     world.synchronize(new WorldState(Map.of("friend", "10.0-0.0,rest")));
-    assertEquals(before + 1, bars(world), "other players have one too");
+    assertEquals(before + 2, bars(world), "other players have one too, and their ID");
     world.synchronize(new WorldState(Map.of()));
 
     assertEquals(1, world.getLocalState().getState().size(), "only the player");

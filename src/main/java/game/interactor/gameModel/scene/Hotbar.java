@@ -3,6 +3,7 @@ package game.interactor.gameModel.scene;
 import game.data.LoadTextureBoundary;
 import game.interactor.World;
 import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.systems.inventorysystem.Inventory;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
 import game.interactor.gameModel.systems.inventorysystem.ItemStack;
@@ -47,7 +48,7 @@ public class Hotbar extends Scene {
 
     private static final Font COUNT_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 12);
 
-    private final transient Supplier<Inventory> inventory;
+    private final transient Supplier<? extends Entity> owner;
     private final transient LoadTextureBoundary textures;
     private final int viewWidth;
     private final int viewHeight;
@@ -63,14 +64,14 @@ public class Hotbar extends Scene {
     /**
      * Creates the hotbar.
      *
-     * @param inventory returns the inventory to show, asked each frame
+     * @param owner returns whose items to show, asked each frame
      * @param textures loads the bar's pictures
      * @param viewWidth the width of the screen it is drawn on, in pixels
      * @param viewHeight the height of the screen it is drawn on, in pixels
      */
-    public Hotbar(Supplier<Inventory> inventory, LoadTextureBoundary textures,
+    public Hotbar(Supplier<? extends Entity> owner, LoadTextureBoundary textures,
                   int viewWidth, int viewHeight) {
-        this.inventory = inventory;
+        this.owner = owner;
         this.textures = textures;
         this.viewWidth = viewWidth;
         this.viewHeight = viewHeight;
@@ -94,7 +95,7 @@ public class Hotbar extends Scene {
     ) {
         int barX = (viewWidth - BAR_WIDTH) / 2;
         int barY = viewHeight - BAR_HEIGHT - BOTTOM_GAP;
-        Inventory shown = inventory.get();
+        Inventory shown = owner.get().getInventory();
 
         List<RenderableData.RenderableItem> items = new ArrayList<>();
         items.add(new RenderableData.RenderableItem(bar, barX, barY));
@@ -114,7 +115,7 @@ public class Hotbar extends Scene {
 
     /** Returns an item's picture, with how many there are if there is more than one. */
     private Texture picture(ItemStack stack) {
-        Texture item = InventorySystem.getItem(stack.item()).getTexture();
+        Texture item = InventorySystem.getItem(stack.item()).getTexture(owner.get());
         if (stack.count() == 1) {
             return item.still();
         }

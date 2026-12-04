@@ -1,6 +1,7 @@
 package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
 import game.interactor.gameModel.systems.inventorysystem.items.Item;
@@ -22,6 +23,9 @@ public class Player extends Entity implements PlayerActions {
     /** Whether the keys are held down: the system repeats their presses meanwhile. */
     private transient boolean attackHeld;
     private transient boolean shieldHeld;
+
+    /** What the server calls this computer's player; null while not in multiplayer. */
+    private transient String serverId;
 
     public Player(String id, LoadTextureBoundary textureLoader) {
         super(new EntityStats(
@@ -111,9 +115,14 @@ public class Player extends Entity implements PlayerActions {
     }
 
     @Override
+    public void transformItem() {
+        heldItem.transform(this);
+    }
+
+    @Override
     public void raiseShield() {
-        if (!shieldHeld) {
-            shield.raise();
+        if (!shieldHeld && shield.raise()) {
+            makeSound(Sound.SHIELD);
             applyMovementState();
         }
         shieldHeld = true;
@@ -131,6 +140,16 @@ public class Player extends Entity implements PlayerActions {
             shield.lower();
         }
         super.addStatus(status);
+    }
+
+    public void setServerId(String serverId) {
+        this.serverId = serverId;
+    }
+
+    /** Returns the player's ID on the server, which others are called by here too. */
+    @Override
+    public String getNameTag() {
+        return isLocal() ? serverId : getId();
     }
 
     @Override

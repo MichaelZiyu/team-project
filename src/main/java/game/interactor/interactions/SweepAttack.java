@@ -21,7 +21,7 @@ public record SweepAttack(int damage, int range, double knockback) implements At
     public List<HitCommand> hit(
             InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
         return targets.stream()
-                .filter(target -> reaches(attacker, direction, target))
+                .filter(target -> reaches(attacker, direction, range, target))
                 .map(target -> new HitCommand(
                         target.getId(),
                         attacker.getId(),
@@ -32,8 +32,9 @@ public record SweepAttack(int damage, int range, double knockback) implements At
                 .toList();
     }
 
-    /** Returns whether the attack gets to a target. */
-    boolean reaches(Collidable attacker, Direction direction, Collidable target) {
+    /** Returns whether an attack reaching this far ahead, in pixels, gets to a target. */
+    static boolean reaches(
+            Collidable attacker, Direction direction, int range, Collidable target) {
         Rectangle2D start = attacker.getBox();
         Rectangle2D end = new Rectangle2D.Double(
                 start.getX() + direction.x() * range,

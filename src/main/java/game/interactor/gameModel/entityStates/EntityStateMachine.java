@@ -169,11 +169,15 @@ public class EntityStateMachine implements Serializable {
      *
      * @param item the item's name
      * @param chargeTicks how many ticks it takes to charge
+     * @param onCharged run once it is charged
+     * @return whether the entity started charging
      */
-    public void startCharging(String item, int chargeTicks) {
-        if (canAct()) {
-            state = new ChargeState(movement, item, chargeTicks);
+    public boolean startCharging(String item, int chargeTicks, Runnable onCharged) {
+        if (!canAct()) {
+            return false;
         }
+        state = new ChargeState(movement, item, chargeTicks, onCharged);
+        return true;
     }
 
     /**
@@ -183,6 +187,11 @@ public class EntityStateMachine implements Serializable {
      */
     public double[] getAim() {
         return state instanceof ChargeState charge ? charge.getAim() : null;
+    }
+
+    /** Returns whether the entity holds an item that is charged by now. */
+    public boolean isCharged() {
+        return state instanceof ChargeState charge && charge.isCharged();
     }
 
     /**

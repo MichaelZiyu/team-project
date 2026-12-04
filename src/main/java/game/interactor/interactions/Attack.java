@@ -2,7 +2,7 @@ package game.interactor.interactions;
 
 import game.interactor.gameModel.entityStates.Direction;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.interactor.outputData.commands.HitCommand;
+import game.interactor.outputData.commands.SystemCommand;
 
 import java.util.List;
 
@@ -17,7 +17,7 @@ public interface Attack {
      * @param targets everyone the attacker may hurt, wherever they are
      * @return what happens to those it hits
      */
-    List<HitCommand> hit(
+    List<? extends SystemCommand> hit(
             InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets);
 
     /** Returns whether it can hurt even those on the attacker's own side. */

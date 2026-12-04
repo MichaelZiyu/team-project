@@ -1,5 +1,6 @@
 package game.interactor.gameModel.systems.systemBoundaries;
 
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.gameModel.entityStates.StatusState;
 
@@ -26,4 +27,7 @@ public interface InteractiveEntity extends Collidable {
 
     /** Puts the entity under a status, along with those it is under already. */
     void addStatus(StatusState status);
+
+    /** Makes a sound, which everyone near hears, on every computer. */
+    void makeSound(Sound sound);
 }

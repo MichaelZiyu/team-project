@@ -3,13 +3,13 @@ package game.interactor.gameModel.scene;
 import game.interactor.World;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.Entity;
-import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.outputData.RenderableData;
 
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.font.FontRenderContext;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/** Shows entities' statistics above their heads: for now, their hp. */
+/** Shows entities' statistics above their heads: for now, their hp, under their name tag. */
 public class EntityStatsBars extends Scene {
     private static final long serialVersionUID = 1L;
 
@@ -35,6 +35,9 @@ public class EntityStatsBars extends Scene {
     private record Hp(int hp, int maxHp) {}
 
     private final transient Map<Hp, Texture> pictures = new HashMap<>();
+
+    /** Each name tag's picture by its text. */
+    private final transient Map<String, Texture> nameTags = new HashMap<>();
 
     /**
      * Creates the bars.
@@ -61,20 +64,24 @@ public class EntityStatsBars extends Scene {
     ) {
         List<RenderableData.RenderableItem> bars = new ArrayList<>();
         for (Entity entity : entities.get()) {
-            bars.add(barAbove(entity));
+            bars.add(above(entity, GAP, pictures.computeIfAbsent(
+                    new Hp(entity.getStats().getHp(), entity.getStats().getMaxHp()),
+                    EntityStatsBars::draw)));
+            if (entity.getNameTag() != null) {
+                bars.add(above(entity, GAP + HEIGHT, nameTags.computeIfAbsent(
+                        entity.getNameTag(), EntityStatsBars::drawNameTag)));
+            }
         }
         return List.of(RenderableData.Layer.inWorld(bars));
     }
 
-    private RenderableData.RenderableItem barAbove(Entity entity) {
-        EntityStats stats = entity.getStats();
-        Texture picture = pictures.computeIfAbsent(
-                new Hp(stats.getHp(), stats.getMaxHp()), EntityStatsBars::draw);
+    /** Puts a picture a number of pixels above an entity's head. */
+    private static RenderableData.RenderableItem above(Entity entity, int gap, Texture picture) {
         double[] feet = entity.getLocation();
         return new RenderableData.RenderableItem(
                 picture,
                 (int) Math.round(feet[0]),
-                (int) Math.round(feet[1] + entity.getElevation()) + entity.getHeight() + GAP);
+                (int) Math.round(feet[1] + entity.getElevation()) + entity.getHeight() + gap);
     }
 
     /** Draws the hp as a red bar on black, with the numbers to its right. */
@@ -89,16 +96,29 @@ public class EntityStatsBars extends Scene {
         graphics.fillRect(1, top + 1,
                 (BAR_WIDTH - 2) * stats.hp() / stats.maxHp(), BAR_HEIGHT - 2);
 
+        write(graphics, stats.hp() + "/" + stats.maxHp(), BAR_WIDTH + GAP);
+        graphics.dispose();
+        return new Texture(image, image.getWidth(), image.getHeight());
+    }
+
+    private static Texture drawNameTag(String name) {
+        int width = (int) Math.ceil(FONT.getStringBounds(
+                name, new FontRenderContext(null, true, false)).getWidth());
+        BufferedImage image = new BufferedImage(width + 1, HEIGHT, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+        write(graphics, name, 0);
+        graphics.dispose();
+        return new Texture(image, image.getWidth(), image.getHeight());
+    }
+
+    private static void write(Graphics2D graphics, String text, int x) {
         graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
                 RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         graphics.setFont(FONT);
-        String hp = stats.hp() + "/" + stats.maxHp();
-        // A shadow keeps the numbers readable on snow.
+        // A shadow keeps it readable on snow.
         graphics.setColor(Color.BLACK);
-        graphics.drawString(hp, BAR_WIDTH + GAP + 1, HEIGHT - 1);
+        graphics.drawString(text, x + 1, HEIGHT - 1);
         graphics.setColor(Color.WHITE);
-        graphics.drawString(hp, BAR_WIDTH + GAP, HEIGHT - 2);
-        graphics.dispose();
-        return new Texture(image, image.getWidth(), image.getHeight());
+        graphics.drawString(text, x, HEIGHT - 2);
     }
 }

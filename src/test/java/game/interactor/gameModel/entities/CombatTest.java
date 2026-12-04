@@ -2,16 +2,22 @@ package game.interactor.gameModel.entities;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.bullets.BulletType;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.entities.robots.Zombie;
 import game.interactor.gameModel.systems.InteractiveSystem;
+import game.interactor.gameModel.systems.inventorysystem.items.Item;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.commands.HitCommand;
+import game.interactor.outputData.commands.SoundCommand;
 import game.interactor.outputData.commands.StatusCommand;
 import game.interactor.outputData.commands.SummonCommand;
 import game.interactor.outputData.commands.SystemCommand;
@@ -102,6 +108,20 @@ class CombatTest {
   }
 
   @Test
+  void aHammerHitsHarderAndFurtherAroundInTheAir() {
+    player.setGround(Ground.FLAT);
+    Zombie far = zombieAt(180, 0);
+    Zombie tooFar = zombieAt(220, 0);
+    player.selectSlot(1);
+    player.jump();
+    player.attack();
+    assertEquals(288, InteractiveSystem.getEffects().get(0).getTexture().getWidth());
+    run(2, player);
+    assertEquals(2, far.getStats().getHp());
+    assertEquals(5, tooFar.getStats().getHp());
+  }
+
+  @Test
   void aStaffIsAimedWhileChargedAndFiresOnceLetGoOf() {
     player.selectSlot(2);
     player.attack();
@@ -116,7 +136,6 @@ class CombatTest {
     assertTrue(InteractiveSystem.getBullets().isEmpty());
 
     Zombie inTheWay = zombieAt(200, 200);
-    Zombie behindIt = zombieAt(300, 300);
     Zombie elsewhere = zombieAt(300, 0);
     player.stopAttacking();
     player.stopMovingForward();
@@ -124,10 +143,125 @@ class CombatTest {
     run(2, player);
     assertEquals(1, InteractiveSystem.getBullets().size());
     run(60, player);
-    assertTrue(InteractiveSystem.getBullets().isEmpty(), "gone after ten blocks");
+    assertTrue(InteractiveSystem.getBullets().isEmpty());
     assertEquals(0, inTheWay.getStats().getHp());
-    assertEquals(0, behindIt.getStats().getHp());
     assertEquals(5, elsewhere.getStats().getHp());
+  }
+
+  private void fireStaffRight() {
+    player.selectSlot(2);
+    player.attack();
+    run(GameSettings.STAFF_CHARGE_TICKS, player);
+    player.stopAttacking();
+  }
+
+  private static Player friendAt(String id, double x, double y) {
+    Player friend = new Player(id, new TextureFactory());
+    friend.setLocation(x, y);
+    friend.setGround(Ground.FLAT);
+    return friend;
+  }
+
+  @Test
+  void aStaffsBulletExplodesOnTheFirstItTouches() {
+    // Players, who stand still and have the hp to survive it.
+    Player touched = friendAt("touched", 300, 0);
+    Player near = friendAt("near", 300, 120);
+    Player behind = friendAt("behind", 500, -150);
+    fireStaffRight();
+    while (InteractiveSystem.getEffects().isEmpty()) {
+      run(1, player);
+    }
+    assertTrue(InteractiveSystem.getBullets().isEmpty(), "it goes no further");
+    run(60, player, touched, near, behind);
+    assertEquals(GameSettings.PLAYER_HP - 7, touched.getStats().getHp(), "once");
+    assertEquals(GameSettings.PLAYER_HP - 7, near.getStats().getHp());
+    assertEquals(GameSettings.PLAYER_HP, behind.getStats().getHp(), "over two blocks away");
+    assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
+    assertEquals(230, Math.hypot(near.getLocation()[0] - 300, near.getLocation()[1] - 120), 1);
+    assertTrue(near.getLocation()[1] > 300, "away from the explosion");
+    assertEquals(530, touched.getLocation()[0], 1);
+    assertTrue(InteractiveSystem.getEffects().isEmpty());
+  }
+
+  @Test
+  void aStaffsBulletThatTouchesNobodyVanishesAfterTenBlocks() {
+    fireStaffRight();
+    run(2, player);
+    assertEquals(1, InteractiveSystem.getBullets().size());
+    run(60, player);
+    assertTrue(InteractiveSystem.getBullets().isEmpty());
+    assertTrue(InteractiveSystem.getEffects().isEmpty());
+  }
+
+  /** Charges the staff, keeps the charge in it, and lets go of the keys. */
+  private void keepCharge() {
+    player.selectSlot(2);
+    player.attack();
+    run(GameSettings.STAFF_CHARGE_TICKS, player);
+    player.transformItem();
+    player.stopAttacking();
+    run(2, player);
+  }
+
+  @Test
+  void aChargedStaffExplodesOnTheNearestAheadWithinItsReach() {
+    keepCharge();
+    assertTrue(InteractiveSystem.getBullets().isEmpty(), "kept, not fired");
+    Player target = friendAt("target", 130, 0);
+    Player near = friendAt("near", 130, 120);
+    player.attack();
+    assertEquals("attackright-chargedstaff", player.getStateMachine().getAnimationName());
+    run(60, player, target, near);
+    assertEquals(GameSettings.PLAYER_HP - 7, target.getStats().getHp());
+    assertEquals(GameSettings.PLAYER_HP - 7, near.getStats().getHp());
+    assertEquals(360, target.getLocation()[0], 1, "away from the attacker");
+  }
+
+  @Test
+  void aChargedStaffKeepsItsChargeUntilItHits() {
+    keepCharge();
+    player.attack();
+    run(60, player);
+    player.stopAttacking();
+    player.attack();
+    assertEquals("attackright-chargedstaff", player.getStateMachine().getAnimationName(),
+        "the first one hit nobody");
+    player.stopAttacking();
+    run(60, player);
+
+    friendAt("target", 130, 0);
+    player.attack();
+    run(60, player);
+    player.stopAttacking();
+    player.attack();
+    assertNotNull(player.getStateMachine().getAim(), "charges again");
+  }
+
+  @Test
+  void onlyAStaffHeldChargedKeepsItsCharge() {
+    Player friend = friendAt("friend", 900, 0);
+    player.selectSlot(2);
+    Item staff = player.getHeldItem();
+    player.transformItem();
+    player.attack();
+    player.transformItem(); // Not charged yet.
+    assertNotNull(player.getStateMachine().getAim(), "still charging");
+    assertSame(staff.getTexture(friend), staff.getTexture(player));
+    player.stopAttacking();
+
+    keepCharge();
+    assertNotSame(staff.getTexture(friend), staff.getTexture(player), "only its user's");
+    player.transformItem();
+    assertNotSame(staff.getTexture(friend), staff.getTexture(player), "stays charged");
+  }
+
+  @Test
+  void aChargedStaffHasItsAnimationsEveryWay() {
+    for (String way : List.of("up", "down", "left", "right")) {
+      assertEquals(15, new TextureFactory()
+          .loadTexture("textures/player/attack" + way + "-chargedstaff", 1, 1).getDurationTicks());
+    }
   }
 
   @Test
@@ -247,13 +381,16 @@ class CombatTest {
     for (SystemCommand command : List.of(
         new HitCommand("me", "zombie-1", 4, -72.0, 0.5, true),
         new StatusCommand(StatusType.STUN, "me"),
-        new SummonCommand(BulletType.ARCANE_PULSE, "me", -0.7, 0.7))) {
+        new SummonCommand(BulletType.ARCANE_PULSE, "me", 12.5, -3, -0.7, 0.7))) {
       assertEquals(command, SystemCommand.parse(command.format()));
       assertTrue(command.rename("me", "p2").format().contains(",p2"));
     }
+    SoundCommand sound = new SoundCommand(Sound.STAFF_FIRE, -12.5, 640);
+    assertEquals(sound, SystemCommand.parse(sound.format()));
+    assertNull(SystemCommand.parse("sound,MOO,0,0"));
     assertNull(SystemCommand.parse("hello"));
     assertNull(SystemCommand.parse("hit,me"));
     assertNull(SystemCommand.parse("status,SLEEPY,me"));
-    assertNull(SystemCommand.parse("summon,DRAGON,me,1,0"));
+    assertNull(SystemCommand.parse("summon,DRAGON,me,0,0,1,0"));
   }
 }

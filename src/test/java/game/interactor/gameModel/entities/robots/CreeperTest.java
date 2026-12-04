@@ -94,12 +94,11 @@ class CreeperTest {
   }
 
   @Test
-  void itDoesNotLoseSightOfAPlayerAtItsEdgeByStrolling() {
+  void itStrollsAsSoonAsItMeetsAPlayer() {
     creeper.setLocation(GameSettings.CREEPER_SIGHT_RANGE - 1, 0);
-    for (int i = 0; i < 1200 && !animation().equals("explode"); i++) {
-      run(1, player, creeper);
-    }
-    assertEquals("explode", animation());
+    // Coming closer, then the stroll: it has no need to cool down first.
+    run(30 + GameSettings.CREEPER_STROLL_TICKS, player, creeper);
+    assertTrue(animation().startsWith("ignite"), animation());
   }
 
   @Test

@@ -6,6 +6,7 @@ import game.data.GamePersistenceBoundary;
 import game.data.TextureFactory;
 import game.gameOutput.GameRenderer;
 import game.interactor.World;
+import game.interactor.gameModel.Sound;
 import game.settings.GameSettings;
 import menu.inputData.InitializeGameData;
 
@@ -529,6 +530,7 @@ public class PanelManager {
             @Override
             protected Void doInBackground() {
                 controller.initializeGame(data);
+                audio.load(Sound.getFiles());
                 if (isNew) {
                     // Before the loop starts, so nothing changes the world while it is written.
                     storage.saveGame(name, world);
