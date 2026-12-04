@@ -1,7 +1,11 @@
 package game.interactor.gameModel.systems;
 
+import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.bullets.Bullet;
+import game.interactor.gameModel.inventorysystem.InventorySystem;
 import game.interactor.outputData.SystemCommand;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
@@ -19,12 +23,15 @@ public final class InteractiveSystem {
     /** Safe to change during a tick, such as when an entity dies of an attack. */
     private static final Set<InteractiveEntity> ENTITIES = new CopyOnWriteArraySet<>();
 
+    private static final PhysicsSystem PHYSICS = new PhysicsSystem();
+
     private static final EntityInteractionSystem ENTITY_INTERACTIONS =
-            new EntityInteractionSystem();
+            new EntityInteractionSystem(PHYSICS);
 
     private static final RobotInteractionSystem ROBOTS = new RobotInteractionSystem();
 
-    private static final PhysicsSystem PHYSICS = new PhysicsSystem();
+    /** The effects seen now, such as a hammer's splash. */
+    private static final List<Effect> EFFECTS = new ArrayList<>();
 
     private InteractiveSystem() {
     }
@@ -33,6 +40,14 @@ public final class InteractiveSystem {
     public static void reset() {
         ENTITIES.clear();
         ENTITY_INTERACTIONS.clear();
+        PHYSICS.clear();
+        EFFECTS.clear();
+    }
+
+    /** Loads the images of every item and bullet. */
+    public static void loadTexture(LoadTextureBoundary loader) {
+        InventorySystem.loadTexture(loader);
+        ENTITY_INTERACTIONS.loadTexture(loader);
     }
 
     /** Lets an entity interact with others. Registering it again changes nothing. */
@@ -44,17 +59,35 @@ public final class InteractiveSystem {
         ENTITIES.remove(entity);
     }
 
-    /** Announces what an entity does to the others, to be settled this tick. */
+    /** Announces an entity's attack on the others, to be settled this tick. */
     public static void broadcast(Interaction interaction) {
         ENTITY_INTERACTIONS.broadcast(interaction);
     }
 
-    /** Returns what attacks did in the last tick, for every computer to be told. */
+    /** Announces something already settled, such as a summoned bullet, to every computer. */
+    public static void announce(SystemCommand command) {
+        ENTITY_INTERACTIONS.announce(command);
+    }
+
+    /** Shows an effect until its animation is over, on this computer only. */
+    public static void show(Effect effect) {
+        EFFECTS.add(effect);
+    }
+
+    public static List<Effect> getEffects() {
+        return List.copyOf(EFFECTS);
+    }
+
+    public static List<Bullet> getBullets() {
+        return ENTITY_INTERACTIONS.getBullets();
+    }
+
+    /** Returns what happened in the last tick, for every computer to be told. */
     public static List<SystemCommand> getCommands() {
         return ENTITY_INTERACTIONS.getCommands();
     }
 
-    /** Carries out what this computer was told attacks did. */
+    /** Carries out what this computer was told. */
     public static void execute(List<SystemCommand> commands) {
         ENTITY_INTERACTIONS.execute(commands, ENTITIES);
     }
@@ -64,5 +97,8 @@ public final class InteractiveSystem {
         ROBOTS.tick(ENTITIES);
         ENTITY_INTERACTIONS.tick(ENTITIES);
         PHYSICS.tick(ENTITIES);
+        InventorySystem.tick();
+        EFFECTS.forEach(Effect::tick);
+        EFFECTS.removeIf(Effect::isOver);
     }
 }

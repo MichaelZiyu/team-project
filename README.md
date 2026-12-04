@@ -16,7 +16,9 @@ Notes for collaboration methods and class designs:
 ### 3. Basic Gameplay
 - Use **W, A, S, D** to move the character in different directions and explore the map.
 - Hold **Shift** while moving to increase the character's movement speed.
-- Press **J** to attack the way the character faces.
+- Press **1**–**9** to choose an item: a sword, a hammer, a staff and potions, or an empty slot for bare hands.
+- Press **J** to use it: to attack the way the character faces, or to drink a potion. Hold **J** to charge the staff, aim with **W, A, S, D**, and let go to fire.
+- Hold **K** to raise a shield. At first it stuns whoever attacks; then it takes 40% of the damage.
 - Press **Esc** to exit the game.
 
 ### 4. Multiplayer Feature

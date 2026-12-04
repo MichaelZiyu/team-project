@@ -1,8 +1,10 @@
 package game.interactor.gameModel.systems;
 
 import game.interactor.gameModel.entityStates.Direction;
+import game.interactor.outputData.HitCommand;
 
 import java.awt.geom.Rectangle2D;
+import java.util.List;
 
 /**
  * An attack that hits everyone ahead at once.
@@ -14,19 +16,28 @@ import java.awt.geom.Rectangle2D;
 public record SweepAttack(int damage, int range, double knockback) implements Attack {
 
     @Override
-    public boolean reaches(Collidable attacker, Direction direction, Collidable target) {
-        Rectangle2D start = boxOf(attacker, 0, 0);
-        Rectangle2D end = boxOf(attacker, direction.x() * range, direction.y() * range);
-        return start.createUnion(end).intersects(boxOf(target, 0, 0));
+    public List<HitCommand> hit(
+            InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
+        return targets.stream()
+                .filter(target -> reaches(attacker, direction, target))
+                .map(target -> new HitCommand(
+                        target.getId(),
+                        attacker.getId(),
+                        damage,
+                        direction.x() * knockback,
+                        direction.y() * knockback,
+                        false))
+                .toList();
     }
 
-    /** Returns a body's collision box, moved by a distance. */
-    private static Rectangle2D boxOf(Collidable body, double x, double y) {
-        double[] feet = body.getLocation();
-        return new Rectangle2D.Double(
-                feet[0] - body.getWidth() / 2.0 + x,
-                feet[1] + y,
-                body.getWidth(),
-                body.getHeight());
+    /** Returns whether the attack gets to a target. */
+    boolean reaches(Collidable attacker, Direction direction, Collidable target) {
+        Rectangle2D start = attacker.getBox();
+        Rectangle2D end = new Rectangle2D.Double(
+                start.getX() + direction.x() * range,
+                start.getY() + direction.y() * range,
+                start.getWidth(),
+                start.getHeight());
+        return start.createUnion(end).intersects(target.getBox());
     }
 }

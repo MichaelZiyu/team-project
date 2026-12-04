@@ -115,6 +115,11 @@ public abstract class PhysicsBody implements Serializable, Collidable {
 
     /** Jumps, if standing on the ground: high enough to climb one terrace, not two. */
     public void jump() {
+        launch();
+    }
+
+    @Override
+    public void launch() {
         if (!ignoresGround() && isOnGround()) {
             verticalSpeed = GameSettings.JUMP_SPEED;
         }
@@ -152,11 +157,7 @@ public abstract class PhysicsBody implements Serializable, Collidable {
         this.ground = ground;
     }
 
-    /**
-     * Returns how high the body's feet are above the lowest ground.
-     *
-     * @return the height, in pixels
-     */
+    @Override
     public double getElevation() {
         return elevation;
     }
@@ -185,12 +186,7 @@ public abstract class PhysicsBody implements Serializable, Collidable {
         return ground.heightAt(Ground.tileAt(x), Ground.tileAt(y)) * (double) Ground.STEP_PX;
     }
 
-    /**
-     * Knocks the body away, quickly at first, then slowing down.
-     *
-     * @param x how far to the right, in pixels
-     * @param y how far up, in pixels
-     */
+    @Override
     public void knockBack(double x, double y) {
         knockbackX = x;
         knockbackY = y;

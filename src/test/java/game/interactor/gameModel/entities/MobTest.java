@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import game.data.TextureFactory;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.weather.Ground;
-import game.interactor.outputData.SystemCommand;
+import game.interactor.outputData.HitCommand;
 import game.settings.GameSettings;
 import java.util.ArrayList;
 import java.util.List;
@@ -176,53 +176,52 @@ class MobTest {
   }
 
   @Test
-  void attacksHurtEveryoneElseAheadAndInReach() {
+  void anAttackHurtsOnlyTheNearestAheadAndInReach() {
     player.getStateMachine().startMovingRight();
     player.getStateMachine().stopMovingRight();
-    Zombie ahead = zombieAt(100, 0);
-    Zombie behind = zombieAt(-100, 0);
-    Zombie alsoAhead = zombieAt(90, 30);
-    Zombie tooFar = zombieAt(130, 0);
+    Zombie ahead = zombieAt(70, 0);
+    Zombie behind = zombieAt(-50, 0);
+    Zombie alsoAhead = zombieAt(80, 10);
+    player.attack();
+    InteractiveSystem.tick();
+    assertEquals(GameSettings.ZOMBIE_HP, ahead.getStats().getHp(), "only once told");
+    InteractiveSystem.execute(InteractiveSystem.getCommands());
+    assertEquals(GameSettings.ZOMBIE_HP - 1, ahead.getStats().getHp());
+    assertEquals(GameSettings.ZOMBIE_HP, alsoAhead.getStats().getHp());
+    assertEquals(GameSettings.ZOMBIE_HP, behind.getStats().getHp());
+  }
+
+  @Test
+  void anAttackOnAnotherPlayerIsTheirComputersToDecide() {
+    player.getStateMachine().startMovingRight();
+    player.getStateMachine().stopMovingRight();
     Player friend = new Player("friend", new TextureFactory());
     friend.follow(70, 0);
     player.attack();
     InteractiveSystem.tick();
-    assertTrue(
-        InteractiveSystem.getCommands()
-            .contains(new SystemCommand("friend", 1, GameSettings.PLAYER_KNOCKBACK, 0)));
-    assertEquals(GameSettings.ZOMBIE_HP, ahead.getStats().getHp(), "only once told");
-    InteractiveSystem.execute(InteractiveSystem.getCommands());
-    assertEquals(GameSettings.ZOMBIE_HP - 1, ahead.getStats().getHp());
-    assertEquals(GameSettings.ZOMBIE_HP - 1, alsoAhead.getStats().getHp());
-    assertEquals(GameSettings.ZOMBIE_HP, behind.getStats().getHp());
-    assertEquals(GameSettings.ZOMBIE_HP, tooFar.getStats().getHp());
     assertEquals(
-        GameSettings.PLAYER_HP, friend.getStats().getHp(), "their own computer decides");
-
-    // Zombies in the way are not hurt by other zombies.
-    run(5, ahead, tooFar);
-    assertEquals(GameSettings.ZOMBIE_HP, tooFar.getStats().getHp());
+        List.of(new HitCommand("friend", "me", 1, GameSettings.PLAYER_KNOCKBACK, 0, false)),
+        InteractiveSystem.getCommands());
+    InteractiveSystem.execute(InteractiveSystem.getCommands());
+    assertEquals(GameSettings.PLAYER_HP, friend.getStats().getHp());
   }
 
   @Test
-  void aHitKnocksEveryZombieBackTheWayThePlayerAttacks() {
+  void aHitKnocksAZombieBackTheWayThePlayerAttacks() {
     player.getStateMachine().startMovingForward();
     player.getStateMachine().stopMovingForward();
-    Zombie one = zombieAt(-30, 100);
-    Zombie other = zombieAt(30, 100);
+    Zombie zombie = zombieAt(-30, 100);
     player.attack();
     InteractiveSystem.tick();
     InteractiveSystem.execute(InteractiveSystem.getCommands());
-    for (Zombie zombie : List.of(one, other)) {
-      double x = zombie.getLocation()[0];
-      // Without the system's ticks, the zombies do not walk back.
-      for (int i = 0; i < 60; i++) {
-        zombie.getStateMachine().resetMovement();
-        zombie.tick();
-      }
-      assertEquals(100 + GameSettings.PLAYER_KNOCKBACK, zombie.getLocation()[1], 0.1);
-      assertEquals(x, zombie.getLocation()[0], 0.1);
+    InteractiveSystem.tick(); // The physics system's turn.
+    // Without more of the system's ticks, the zombie does not walk back.
+    for (int i = 0; i < 60; i++) {
+      zombie.getStateMachine().resetMovement();
+      zombie.tick();
     }
+    assertEquals(100 + GameSettings.PLAYER_KNOCKBACK, zombie.getLocation()[1], 0.1);
+    assertEquals(-30, zombie.getLocation()[0], 0.1);
   }
 
   /** Runs the generator through a number of attempts, returning what each generated. */

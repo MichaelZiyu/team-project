@@ -10,7 +10,7 @@ final class FreeState implements EntityState {
     }
 
     @Override
-    public Animation getAnimation() {
+    public String getAnimation() {
         return movement.isResting() ? Animation.REST : Animation.moving(movement.getFacing());
     }
 

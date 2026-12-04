@@ -2,13 +2,45 @@ package game.interactor.gameModel.systems;
 
 import game.settings.GameSettings;
 
+import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.List;
+import java.util.Queue;
 
-/** Pushes apart bodies whose collision boxes overlap: the more they overlap, the faster. */
+/**
+ * Applies forces to bodies: the ones it is told of, and those that push apart bodies whose
+ * collision boxes overlap (the more they overlap, the faster).
+ */
 final class PhysicsSystem {
 
+    /** What it was told since the last tick. */
+    private final Queue<PhysicsCommand> commands = new ArrayDeque<>();
+
+    /** Applies a force in the next tick. */
+    void submit(PhysicsCommand command) {
+        commands.add(command);
+    }
+
+    /** Forgets every force not applied yet. */
+    void clear() {
+        commands.clear();
+    }
+
     void tick(Collection<? extends Collidable> entities) {
+        while (!commands.isEmpty()) {
+            apply(commands.remove());
+        }
+        collideAll(entities);
+    }
+
+    private static void apply(PhysicsCommand command) {
+        command.body().knockBack(command.repelX(), command.repelY());
+        if (command.launch()) {
+            command.body().launch();
+        }
+    }
+
+    private void collideAll(Collection<? extends Collidable> entities) {
         List<Collidable> bodies = List.copyOf(entities);
         for (int i = 0; i < bodies.size(); i++) {
             for (int j = i + 1; j < bodies.size(); j++) {

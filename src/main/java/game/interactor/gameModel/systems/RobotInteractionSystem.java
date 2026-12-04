@@ -21,11 +21,6 @@ final class RobotInteractionSystem {
         return entities.stream()
                 .filter(entity -> entity.getTeam() == Team.PLAYERS)
                 .min(Comparator.comparing(InteractiveEntity::isCollidable, Comparator.reverseOrder())
-                        .thenComparingDouble(player -> distance(robot, player)));
-    }
-
-    private static double distance(InteractiveEntity a, InteractiveEntity b) {
-        return Math.hypot(
-                a.getLocation()[0] - b.getLocation()[0], a.getLocation()[1] - b.getLocation()[1]);
+                        .thenComparingDouble(robot::distanceTo));
     }
 }

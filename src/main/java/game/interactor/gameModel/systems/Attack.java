@@ -1,16 +1,21 @@
 package game.interactor.gameModel.systems;
 
 import game.interactor.gameModel.entityStates.Direction;
+import game.interactor.outputData.HitCommand;
+
+import java.util.List;
 
 /** A way of attacking: whom it hits, and what it does to each of them. */
 public interface Attack {
 
-    /** Returns whether an attack in a direction gets to a target. */
-    boolean reaches(Collidable attacker, Direction direction, Collidable target);
-
-    /** Returns how much hp it takes away. */
-    int damage();
-
-    /** Returns how far it knocks the target back, in pixels. */
-    double knockback();
+    /**
+     * Attacks in a direction.
+     *
+     * @param attacker who attacks
+     * @param direction the way they attack
+     * @param targets everyone the attacker may hurt, wherever they are
+     * @return what happens to those it hits
+     */
+    List<HitCommand> hit(
+            InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets);
 }

@@ -26,5 +26,16 @@ public interface PlayerActions {
 
     void stopRunning();
 
+    /** Uses the item in hand, such as attacking with a weapon. */
     void attack();
+
+    /** Lets go of the item in hand, such as releasing a charged staff. */
+    void stopAttacking();
+
+    void raiseShield();
+
+    void lowerShield();
+
+    /** Takes the item in a hotbar slot in hand. */
+    void selectSlot(int slot);
 }

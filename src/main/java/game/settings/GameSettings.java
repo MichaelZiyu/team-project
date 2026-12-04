@@ -24,10 +24,46 @@ public class GameSettings {
     public static final int PLAYER_WIDTH = 45;
     public static final int PLAYER_HEIGHT = 64;
 
-    /** How far a player's attack reaches, in pixels: further than a zombie's. */
-    public static final int PLAYER_ATTACK_RANGE = 80;
-    /** How far a player's attack knocks its targets back, in pixels. */
+    /** How far a player's bare hands reach, in pixels. */
+    public static final int PLAYER_ATTACK_RANGE = 52;
+    /** How far a player's bare hands knock their targets back, in pixels. */
     public static final double PLAYER_KNOCKBACK = 48;
+
+    /** The size of an item's picture, in pixels. */
+    public static final int ITEM_SIZE = 32;
+
+    public static final int SWORD_DAMAGE = PLAYER_ATTACK + 3;
+    /** How far a sword reaches, in pixels: a block further than bare hands. */
+    public static final int SWORD_RANGE = PLAYER_ATTACK_RANGE + 64;
+    public static final double SWORD_KNOCKBACK = 1.5 * PLAYER_KNOCKBACK;
+
+    public static final int HAMMER_DAMAGE = 2;
+    public static final double HAMMER_KNOCKBACK = 2 * PLAYER_KNOCKBACK;
+    /** How far around where it lands a hammer hits, in pixels: one and a half blocks. */
+    public static final int HAMMER_SPLASH_RADIUS = 96;
+
+    public static final int ARCANE_PULSE_DAMAGE = 7;
+    public static final double ARCANE_PULSE_KNOCKBACK = PLAYER_KNOCKBACK;
+    /** How fast the staff's bullet flies, in pixels per tick: faster than anyone runs. */
+    public static final double ARCANE_PULSE_SPEED = 12;
+    /** How far from its owner the staff's bullet vanishes, in pixels: 10 blocks. */
+    public static final int ARCANE_PULSE_RANGE = 10 * 64;
+    /** The size of the staff's bullet, in pixels. */
+    public static final int ARCANE_PULSE_SIZE = 48;
+
+    public static final int POTION_HEALING = 8;
+    public static final int STARTING_POTIONS = 5;
+
+    /** How many ticks a newly raised shield turns attacks back. */
+    public static final int PARRY_TICKS = 15;
+    /** How many ticks a shield can be held up after that: one second. */
+    public static final int SHIELD_TICKS = 60;
+    /** How much of the damage gets through a shield: 40% does not. */
+    public static final double SHIELD_DAMAGE_SHARE = 0.6;
+    /** How many ticks a lowered shield cannot be raised again: one and a half seconds. */
+    public static final int SHIELD_COOLDOWN = 90;
+    /** How many ticks someone whose attack was turned back is stunned. */
+    public static final int STUN_TICKS = 90;
 
     /**
      * How fast two bodies are pushed apart when one covers the other

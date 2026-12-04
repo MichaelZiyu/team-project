@@ -3,6 +3,8 @@ package game.interactor.inputData;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entities.Mob;
+import game.interactor.gameModel.entities.Player;
+import game.interactor.gameModel.inventorysystem.InventorySystem;
 import game.interactor.outputData.SystemCommand;
 
 import java.util.ArrayList;
@@ -18,8 +20,8 @@ import java.util.stream.Collectors;
 public class WorldState {
 
     /**
-     * One entity's state, read back: where it is, the animation it shows, its hp, its kind and
-     * how high it is in the air.
+     * One entity's state, read back: where it is, the animation it shows, its hp, its kind,
+     * how high it is in the air and the item in its hand.
      *
      * @param x the middle of its feet, in world pixels
      * @param y the bottom of its feet, in world pixels
@@ -27,10 +29,11 @@ public class WorldState {
      * @param hp its hp; null from an older version, which does not send it
      * @param type what kind of entity it is; a player from an older version
      * @param elevation how high its feet are, in pixels; null unless it is in the air
+     * @param item the name of the item in its hand
      */
     public record EntityState(
             double x, double y, String animation, Integer hp, EntityType type,
-            Double elevation) {}
+            Double elevation, String item) {}
 
     /** A number as Double.toString writes it, possibly negative or in E notation. */
     private static final String NUMBER = "-?\\d+(?:\\.\\d+)?(?:E-?\\d+)?";
@@ -41,12 +44,13 @@ public class WorldState {
             .collect(Collectors.joining("|"));
 
     /**
-     * x, y, animation, then hp, kind and elevation if sent: the y's own minus sign follows the
+     * x, y, animation, then hp, kind, elevation and item if sent: the y's own minus sign follows the
      * separating one.
      */
     private static final Pattern STATE =
-            Pattern.compile("(" + NUMBER + ")-(" + NUMBER + "),([A-Za-z]+)"
-                    + "(?:,(\\d{1,9}))?(?:,(" + TYPES + ")(?:,(" + NUMBER + "))?)?");
+            Pattern.compile("(" + NUMBER + ")-(" + NUMBER + "),([A-Za-z]+(?:-[a-z]+)?)"
+                    + "(?:,(\\d{1,9}))?(?:,(" + TYPES + ")(?:,(" + NUMBER + "))?"
+                    + "(?:,holding-([a-z]+))?)?");
 
     /**
      * data map that store data to be synchornized, formatted as:
@@ -75,7 +79,8 @@ public class WorldState {
 
     /**
      * Adds an entity's state: its position, the animation it shows, its hp and its kind, and how
-     * high it is if it is a mob in the air. Players' jumps are not shared.
+     * high it is if it is a mob in the air, or what it holds if it is a player with an item.
+     * Players' jumps are not shared.
      *
      * @param entity the entity, named by its ID
      */
@@ -89,6 +94,12 @@ public class WorldState {
                 entity.getType());
         if (entity instanceof Mob && !entity.isOnGround()) {
             state += "," + entity.getElevation();
+        }
+        if (entity instanceof Player player) {
+            String item = player.getHeldItem().getName();
+            if (!item.equals(InventorySystem.EMPTY_HANDS)) {
+                state += ",holding-" + item;
+            }
         }
         dataMap.put(entity.getId(), state);
     }
@@ -136,12 +147,14 @@ public class WorldState {
         String hp = matcher.group(4);
         String type = matcher.group(5);
         String elevation = matcher.group(6);
+        String item = matcher.group(7);
         return new EntityState(
                 Double.parseDouble(matcher.group(1)),
                 Double.parseDouble(matcher.group(2)),
                 matcher.group(3),
                 hp == null ? null : Integer.valueOf(hp),
                 type == null ? EntityType.PLAYER : EntityType.valueOf(type),
-                elevation == null ? null : Double.valueOf(elevation));
+                elevation == null ? null : Double.valueOf(elevation),
+                item == null ? InventorySystem.EMPTY_HANDS : item);
     }
 }

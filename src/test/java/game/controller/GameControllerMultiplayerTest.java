@@ -108,6 +108,7 @@ class GameControllerMultiplayerTest {
     Player other = world.addPlayer("other");
     other.setLocation(60, 0);
     world.handlePlayerCommand(PlayerCommand.getCommand("+d"));
+    world.handlePlayerCommand(PlayerCommand.getCommand("+9")); // An empty slot.
     world.handlePlayerCommand(PlayerCommand.getCommand("+j"));
     for (int i = 0; i < 5; i++) {
       world.tick();
@@ -125,13 +126,14 @@ class GameControllerMultiplayerTest {
         "{\"type\":\"world\",\"players\":{\"p1\":\"60.0-0.0,rest,20\"},\"sky\":null}");
     controller.synchronize();
     world.handlePlayerCommand(PlayerCommand.getCommand("+d"));
+    world.handlePlayerCommand(PlayerCommand.getCommand("+9")); // An empty slot.
     world.handlePlayerCommand(PlayerCommand.getCommand("+j"));
     for (int i = 0; i < 5; i++) {
       world.tick();
       controller.synchronize();
     }
     assertEquals(1, wire.count("command"), "one hit, told once");
-    assertTrue(wire.sent.contains("{\"type\":\"command\",\"command\":\"1,48.0,0.0,p1\"}"));
+    assertTrue(wire.sent.contains("{\"type\":\"command\",\"command\":\"hit,p1,p2,1,48.0,0.0,false\"}"));
     assertEquals(
         20, WorldState.parse((String) world.getWorldState().getState().get("p1")).hp());
   }
@@ -142,10 +144,11 @@ class GameControllerMultiplayerTest {
     wire.listener.accept("{\"type\":\"welcome\",\"playerId\":\"p2\"}");
     wire.listener.accept(
         "{\"type\":\"world\",\"players\":{},\"sky\":null,"
-            + "\"commands\":[\"1,48.0,0.0,p2\",\"1,0.0,0.0,p1\",\"nonsense\"]}");
+            + "\"commands\":[\"hit,p2,p1,1,48.0,0.0,false\",\"hit,p1,p2,1,0.0,0.0,false\",\"nonsense\"]}");
     controller.synchronize();
     controller.synchronize();
     assertEquals(19, myHp());
+    world.tick();
     world.tick();
     assertTrue(
         WorldState.parse((String) world.getLocalState().getState().get("me")).x() > 0,

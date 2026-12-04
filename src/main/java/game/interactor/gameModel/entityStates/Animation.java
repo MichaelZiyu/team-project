@@ -1,46 +1,48 @@
 package game.interactor.gameModel.entityStates;
 
+import java.util.Locale;
+
 /**
- * Every animation an entity has, and the folder its images are in,
- * inside the entity's own texture folder.
+ * Names an entity's animations. Each name is the folder its images are in, inside the entity's
+ * own texture folder, such as "moveforward" or "attackleft-sword".
  */
-enum Animation {
+final class Animation {
 
-    REST("rest"),
-    MOVE_UP("moveforward"),
-    MOVE_DOWN("movebackward"),
-    MOVE_LEFT("moveleft"),
-    MOVE_RIGHT("moveright"),
-    ATTACK_UP("attackup"),
-    ATTACK_DOWN("attackdown"),
-    ATTACK_LEFT("attackleft"),
-    ATTACK_RIGHT("attackright");
+    static final String REST = "rest";
 
-    private final String directory;
+    private static final String ATTACK = "attack";
+    private static final String SHIELD = "shield";
 
-    Animation(String directory) {
-        this.directory = directory;
+    private Animation() {
     }
 
-    String getDirectory() {
-        return directory;
-    }
-
-    static Animation moving(Direction direction) {
+    static String moving(Direction direction) {
         return switch (direction) {
-            case UP -> MOVE_UP;
-            case DOWN -> MOVE_DOWN;
-            case LEFT -> MOVE_LEFT;
-            case RIGHT -> MOVE_RIGHT;
+            case UP -> "moveforward";
+            case DOWN -> "movebackward";
+            case LEFT -> "moveleft";
+            case RIGHT -> "moveright";
         };
     }
 
-    static Animation attacking(Direction direction) {
-        return switch (direction) {
-            case UP -> ATTACK_UP;
-            case DOWN -> ATTACK_DOWN;
-            case LEFT -> ATTACK_LEFT;
-            case RIGHT -> ATTACK_RIGHT;
-        };
+    /** Names the animation of attacking with an item, or of using it. */
+    static String attacking(Direction direction, String item) {
+        return ATTACK + suffix(direction) + "-" + item;
+    }
+
+    static String shielding(Direction direction) {
+        return SHIELD + suffix(direction);
+    }
+
+    /**
+     * Returns whether an animation shows an action rather than walking or standing. Its images
+     * have room around the entity, for what it holds.
+     */
+    static boolean isAction(String name) {
+        return name.startsWith(ATTACK) || name.startsWith(SHIELD);
+    }
+
+    private static String suffix(Direction direction) {
+        return direction.name().toLowerCase(Locale.ROOT);
     }
 }

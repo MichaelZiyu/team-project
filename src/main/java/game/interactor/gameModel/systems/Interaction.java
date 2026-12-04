@@ -1,15 +1,13 @@
 package game.interactor.gameModel.systems;
 
 import game.interactor.gameModel.entityStates.Direction;
-import game.interactor.gameModel.systems.EntityInteractionSystem.InteractionAction;
 
 /**
- * What an entity broadcasts when it does something to the others.
+ * What an entity broadcasts when it attacks the others.
  *
- * @param action what it does
- * @param actor the entity doing it
- * @param direction the way it does it
+ * @param actor the entity attacking
+ * @param direction the way it attacks
+ * @param attack how it attacks
  */
-public record Interaction(
-        InteractionAction action, InteractiveEntity actor, Direction direction) {
+public record Interaction(InteractiveEntity actor, Direction direction, Attack attack) {
 }

@@ -1,64 +1,99 @@
 package game.interactor.gameModel.systems;
 
-import game.interactor.gameModel.entityStates.Direction;
+import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.bullets.Bullet;
+import game.interactor.gameModel.bullets.BulletType;
+import game.interactor.outputData.HitCommand;
+import game.interactor.outputData.StunCommand;
+import game.interactor.outputData.SummonCommand;
 import game.interactor.outputData.SystemCommand;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 
-/** Decides what entities' actions do to other entities. */
-public final class EntityInteractionSystem {
+/** Decides what entities' attacks and bullets do to other entities. */
+final class EntityInteractionSystem {
 
-    /** Everything an entity can do to others. Each is settled in {@link #resolve}. */
-    public enum InteractionAction {
-        ATTACK
-    }
+    /** Every kind of bullet's animation, which each bullet gets a copy of. */
+    private static final Map<BulletType, Texture> BULLET_TEXTURES = new EnumMap<>(BulletType.class);
 
-    /** What was broadcast since the last tick. */
+    private final PhysicsSystem physics;
+
+    /** The attacks broadcast since the last tick. */
     private final Queue<Interaction> interactions = new ArrayDeque<>();
 
-    /** What the last tick's interactions do to entities, for every computer to be told. */
+    /** Commands announced since the last tick, to be told with the next one's. */
+    private final List<SystemCommand> announced = new ArrayList<>();
+
+    /** What happened in the last tick, for every computer to be told. */
     private final List<SystemCommand> commands = new ArrayList<>();
 
-    EntityInteractionSystem() {
+    /** The bullets in the air. */
+    private final List<Bullet> bullets = new ArrayList<>();
+
+    /**
+     * Creates the system.
+     *
+     * @param physics moves those who are knocked back
+     */
+    EntityInteractionSystem(PhysicsSystem physics) {
+        this.physics = physics;
+    }
+
+    void loadTexture(LoadTextureBoundary loader) {
+        for (BulletType type : BulletType.values()) {
+            BULLET_TEXTURES.put(type, type.loadTexture(loader));
+        }
     }
 
     void broadcast(Interaction interaction) {
         interactions.add(interaction);
     }
 
-    /** Settles everything broadcast since the last tick. */
-    void tick(Collection<InteractiveEntity> entities) {
-        commands.clear();
-        while (!interactions.isEmpty()) {
-            resolve(interactions.remove(), entities);
-        }
+    void announce(SystemCommand command) {
+        announced.add(command);
     }
 
-    private void resolve(Interaction interaction, Collection<InteractiveEntity> entities) {
-        switch (interaction.action()) {
-            case ATTACK -> attack(interaction, entities);
+    /** Settles everything broadcast since the last tick, and moves the bullets on. */
+    void tick(Collection<InteractiveEntity> entities) {
+        commands.clear();
+        commands.addAll(announced);
+        announced.clear();
+        while (!interactions.isEmpty()) {
+            attack(interactions.remove(), entities);
         }
+        for (Bullet bullet : bullets) {
+            fly(bullet, entities);
+        }
+        bullets.removeIf(Bullet::isOver);
     }
 
     /**
-     * Commands that everyone the attack reaches is hurt and knocked back. It
+     * Commands that everyone the attack hits is hurt and knocked back. It
      * happens once the command comes back, on the computer that decides about them.
      */
     private void attack(Interaction interaction, Collection<InteractiveEntity> entities) {
         InteractiveEntity attacker = interaction.actor();
-        Direction direction = interaction.direction();
-        Attack attack = attacker.getAttack();
+        List<InteractiveEntity> targets =
+                entities.stream().filter(target -> canHurt(attacker, target)).toList();
+        commands.addAll(interaction.attack().hit(attacker, interaction.direction(), targets));
+    }
+
+    /** Moves a bullet. Every computer shows it, but only its owner's decides whom it hits. */
+    private void fly(Bullet bullet, Collection<InteractiveEntity> entities) {
+        bullet.tick();
+        if (!bullet.getOwner().isLocal()) {
+            return;
+        }
         for (InteractiveEntity target : entities) {
-            if (canHurt(attacker, target) && attack.reaches(attacker, direction, target)) {
-                commands.add(new SystemCommand(
-                        target.getId(),
-                        attack.damage(),
-                        direction.x() * attack.knockback(),
-                        direction.y() * attack.knockback()));
+            if (canHurt(bullet.getOwner(), target) && bullet.startsTouching(target)) {
+                commands.add(bullet.hit(target));
             }
         }
     }
@@ -70,28 +105,62 @@ public final class EntityInteractionSystem {
                 && target.isCollidable();
     }
 
-    /** Returns what the last tick's interactions do to entities. */
+    /** Returns what happened in the last tick. */
     List<SystemCommand> getCommands() {
         return List.copyOf(commands);
     }
 
-    /** Carries out commands on the entities this computer decides about, if they are in reach. */
+    List<Bullet> getBullets() {
+        return List.copyOf(bullets);
+    }
+
+    /** Carries out commands on the entities they are about. */
     void execute(List<SystemCommand> received, Collection<InteractiveEntity> entities) {
         for (SystemCommand command : received) {
-            for (InteractiveEntity entity : entities) {
-                if (entity.getId().equals(command.targetId())
-                        && entity.isLocal()
-                        && entity.isCollidable()) {
-                    entity.getStats().takeDamage(command.damage());
-                    entity.knockBack(command.knockbackX(), command.knockbackY());
-                }
+            switch (command) {
+                case HitCommand hit -> find(hit.targetId(), entities)
+                        .forEach(target -> takeHit(target, hit));
+                case StunCommand stun -> find(stun.targetId(), entities)
+                        .forEach(InteractiveEntity::stun);
+                case SummonCommand summon -> find(summon.ownerId(), entities)
+                        .forEach(owner -> summon(owner, summon));
             }
         }
     }
 
-    /** Forgets everything not settled yet. */
+    private static List<InteractiveEntity> find(
+            String id, Collection<InteractiveEntity> entities) {
+        return entities.stream().filter(entity -> entity.getId().equals(id)).toList();
+    }
+
+    /**
+     * Hurts and knocks back an entity this computer decides about, if it is in reach. One that
+     * parries is left alone, and its attacker stunned instead.
+     */
+    private void takeHit(InteractiveEntity target, HitCommand hit) {
+        if (!target.isLocal() || !target.isCollidable()) {
+            return;
+        }
+        if (target.isParrying()) {
+            announce(new StunCommand(hit.attackerId()));
+            return;
+        }
+        target.takeDamage(hit.damage());
+        physics.submit(new PhysicsCommand(
+                target, hit.knockbackX(), hit.knockbackY(), hit.launch()));
+    }
+
+    private void summon(InteractiveEntity owner, SummonCommand summon) {
+        Texture texture = BULLET_TEXTURES.get(summon.bullet()).copy();
+        bullets.add(summon.bullet().create(
+                texture, owner, summon.directionX(), summon.directionY()));
+    }
+
+    /** Forgets everything not settled yet, and every bullet. */
     void clear() {
         interactions.clear();
+        announced.clear();
         commands.clear();
+        bullets.clear();
     }
 }

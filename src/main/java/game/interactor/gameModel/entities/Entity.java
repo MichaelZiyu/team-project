@@ -1,11 +1,10 @@
 package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
-import game.interactor.gameModel.Inventory;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
-import game.interactor.gameModel.systems.EntityInteractionSystem.InteractionAction;
-import game.interactor.gameModel.systems.Interaction;
+import game.interactor.gameModel.entityStates.StunState;
+import game.interactor.gameModel.inventorysystem.Inventory;
 import game.interactor.gameModel.systems.InteractiveEntity;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.serverAccess.ServerSenderData;
@@ -57,14 +56,45 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
     }
 
     /**
-     * Attacks the way the entity faces, standing still until the attack
-     * is over. Does nothing if it is already busy attacking.
+     * Starts the animation of attacking with an item the way the entity faces, standing still
+     * until it is over. Does nothing if the entity cannot act, such as while already attacking.
+     *
+     * @param item the item's name
+     * @return whether the attack started
      */
-    public void attack() {
-        if (stateManager.startAttack()) {
-            applyMovementState();
-            InteractiveSystem.broadcast(new Interaction(
-                    InteractionAction.ATTACK, this, stateManager.getFacing()));
+    public boolean startAttack(String item) {
+        boolean started = stateManager.startAttack(item);
+        applyMovementState();
+        return started;
+    }
+
+    /** Starts charging an item, standing still, if the entity can act. */
+    public void startCharging(String item) {
+        stateManager.startCharging(item);
+        applyMovementState();
+    }
+
+    @Override
+    public void takeDamage(int damage) {
+        stats.takeDamage(damage * stateManager.getDamageShare());
+    }
+
+    @Override
+    public boolean isParrying() {
+        return stateManager.isParrying();
+    }
+
+    @Override
+    public void stun() {
+        stateManager.addStatus(new StunState());
+        applyMovementState();
+    }
+
+    /** Jumps, unless something holds the entity in place. */
+    @Override
+    public void jump() {
+        if (!stateManager.isHeldInPlace()) {
+            super.jump();
         }
     }
 
@@ -156,7 +186,7 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
      * Converts the current movement state into physical velocity.
      * Diagonal movement is normalized to maintain a constant speed.
      */
-    private void applyMovementState() {
+    protected final void applyMovementState() {
         double x = stateManager.getHorizontalDirection();
         double y = -stateManager.getVerticalDirection();
 

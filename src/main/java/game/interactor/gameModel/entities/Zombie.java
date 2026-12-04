@@ -89,7 +89,7 @@ public class Zombie extends Mob {
     }
 
     @Override
-    public Attack getAttack() {
+    protected Attack getAttack() {
         return new SweepAttack(
                 stats.getAttack(), GameSettings.ZOMBIE_ATTACK_RANGE, GameSettings.ZOMBIE_KNOCKBACK);
     }

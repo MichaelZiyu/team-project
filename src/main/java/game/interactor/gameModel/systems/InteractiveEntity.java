@@ -11,20 +11,18 @@ public interface InteractiveEntity extends Collidable {
     /** Returns the ID that names the entity in the whole game. */
     String getId();
 
-    /** Returns the entity's statistics, for interactions to read and change. */
+    /** Returns the entity's statistics. */
     EntityStats getStats();
-
-    /** Returns how the entity attacks at the moment. */
-    Attack getAttack();
-
-    /**
-     * Knocks the entity away, quickly at first, then slowing down.
-     *
-     * @param x how far to the right, in pixels
-     * @param y how far up, in pixels
-     */
-    void knockBack(double x, double y);
 
     /** Returns whose side the entity is on. */
     Team getTeam();
+
+    /** Hurts the entity, less if something such as a shield protects it. */
+    void takeDamage(int damage);
+
+    /** Returns whether the entity turns attacks back on whoever makes them. */
+    boolean isParrying();
+
+    /** Leaves the entity unable to move or act for a while. */
+    void stun();
 }

@@ -1,6 +1,7 @@
 package game.data;
 
 import game.interactor.World;
+import game.interactor.gameModel.inventorysystem.Inventory;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -45,7 +46,7 @@ public class GameStorage implements GamePersistenceBoundary {
     public World loadGame(String filename) {
         Path path = Path.of(saveDirectory).resolve(filename + ".dat");
 
-        try (ObjectInputStream input = new ObjectInputStream(
+        try (ObjectInputStream input = new SaveInputStream(
                 Files.newInputStream(path))) {
 
             return (World) input.readObject();
@@ -53,6 +54,23 @@ public class GameStorage implements GamePersistenceBoundary {
         } catch (IOException | ClassNotFoundException e) {
             throw new IllegalStateException(
                     "Failed to load world: " + filename, e);
+        }
+    }
+
+    /** Reads saves, including those made before a class moved to another package. */
+    private static final class SaveInputStream extends ObjectInputStream {
+        private static final String OLD_INVENTORY = "game.interactor.gameModel.Inventory";
+
+        SaveInputStream(InputStream input) throws IOException {
+            super(input);
+        }
+
+        @Override
+        protected Class<?> resolveClass(ObjectStreamClass saved)
+                throws IOException, ClassNotFoundException {
+            return saved.getName().equals(OLD_INVENTORY)
+                    ? Inventory.class
+                    : super.resolveClass(saved);
         }
     }
 

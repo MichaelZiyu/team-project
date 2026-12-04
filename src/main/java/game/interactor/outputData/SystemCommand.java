@@ -1,21 +1,21 @@
 package game.interactor.outputData;
 
-/**
- * What an attack does to an entity. Every computer in the game is told,
- * and the one that decides about the entity carries it out.
- *
- * @param targetId the ID of the entity it happens to
- * @param damage how much hp it takes away
- * @param knockbackX how far it knocks them to the right, in pixels
- * @param knockbackY how far it knocks them up, in pixels
- */
-public record SystemCommand(
-        String targetId, int damage, double knockbackX, double knockbackY) {
+import game.interactor.gameModel.bullets.BulletType;
 
-    /** Writes the command as text for the server, such as "1,48.0,0.0,p2". */
-    public String format() {
-        return damage + "," + knockbackX + "," + knockbackY + "," + targetId;
-    }
+/**
+ * Something that happens to an entity, or because of one. Every computer in the game is told,
+ * and each carries out what it decides about.
+ */
+public sealed interface SystemCommand permits HitCommand, StunCommand, SummonCommand {
+
+    /** Writes the command as text for the server, such as "stun,p2". */
+    String format();
+
+    /**
+     * Returns the command with one player called by another ID: the server
+     * does not know a player by the ID their own computer uses.
+     */
+    SystemCommand rename(String from, String to);
 
     /**
      * Reads a command back.
@@ -23,29 +23,27 @@ public record SystemCommand(
      * @param text a command as {@link #format} writes it
      * @return the command, or null if it is not one
      */
-    public static SystemCommand parse(String text) {
-        String[] parts = text.split(",", 4);
-        if (parts.length != 4) {
-            return null;
-        }
+    static SystemCommand parse(String text) {
+        String[] parts = text.split(",");
         try {
-            return new SystemCommand(
-                    parts[3],
-                    Integer.parseInt(parts[0]),
-                    Double.parseDouble(parts[1]),
-                    Double.parseDouble(parts[2]));
-        } catch (NumberFormatException notACommand) {
+            return switch (parts[0]) {
+                case "hit" -> new HitCommand(
+                        parts[1],
+                        parts[2],
+                        Integer.parseInt(parts[3]),
+                        Double.parseDouble(parts[4]),
+                        Double.parseDouble(parts[5]),
+                        Boolean.parseBoolean(parts[6]));
+                case "stun" -> new StunCommand(parts[1]);
+                case "summon" -> new SummonCommand(
+                        BulletType.valueOf(parts[1]),
+                        parts[2],
+                        Double.parseDouble(parts[3]),
+                        Double.parseDouble(parts[4]));
+                default -> null;
+            };
+        } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException notACommand) {
             return null;
         }
-    }
-
-    /**
-     * Returns the command with one player called by another ID: the server
-     * does not know a player by the ID their own computer uses.
-     */
-    public SystemCommand rename(String from, String to) {
-        return targetId.equals(from)
-                ? new SystemCommand(to, damage, knockbackX, knockbackY)
-                : this;
     }
 }

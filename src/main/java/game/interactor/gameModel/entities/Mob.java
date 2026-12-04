@@ -1,7 +1,11 @@
 package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.inventorysystem.InventorySystem;
+import game.interactor.gameModel.systems.Attack;
+import game.interactor.gameModel.systems.Interaction;
 import game.interactor.gameModel.systems.InteractiveEntity;
+import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.systems.Robot;
 import game.interactor.gameModel.systems.Team;
 
@@ -22,6 +26,9 @@ public abstract class Mob extends Entity implements Robot {
     /** Returns how many ticks the mob waits between attacks. */
     protected abstract int getAttackCooldown();
 
+    /** Returns how the mob attacks. */
+    protected abstract Attack getAttack();
+
     @Override
     public Team getTeam() {
         return Team.MOBS;
@@ -39,10 +46,13 @@ public abstract class Mob extends Entity implements Robot {
         return cooldown == 0;
     }
 
-    @Override
-    public void attack() {
-        super.attack();
-        cooldown = getAttackCooldown();
+    /** Attacks the way the mob faces, if it can act. */
+    protected void attack() {
+        if (startAttack(InventorySystem.EMPTY_HANDS)) {
+            InteractiveSystem.broadcast(
+                    new Interaction(this, stateManager.getFacing(), getAttack()));
+            cooldown = getAttackCooldown();
+        }
     }
 
     /** Returns whether an entity is within a distance, in pixels, and not out of reach. */
