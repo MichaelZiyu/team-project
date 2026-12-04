@@ -4,6 +4,7 @@ import game.data.GamePersistenceBoundary;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.daynight.SunPosition;
+import game.interactor.gameModel.Inventory;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.Mob;
 import game.interactor.gameModel.entities.MobGenerator;
@@ -267,6 +268,15 @@ public class World implements GameWorldBoundary, Serializable {
         return sceneOf(GameMap.class);
     }
 
+    /**
+     * Returns the local player's inventory.
+     *
+     * @return the inventory
+     */
+    public Inventory getPlayerInventory() {
+        return player.getInventory();
+    }
+
     /** Returns the local player's world location, or null before initialization. */
     public double[] getPlayerLocation() {
         return player != null ? player.getLocation() : null;
@@ -298,6 +308,8 @@ public class World implements GameWorldBoundary, Serializable {
     public void handlePlayerCommand(CommandType command) {
         if (command instanceof PlayerCommand.MovementCommandType movement) {
             movementCommands.get(movement).run();
+        } else if (command instanceof PlayerCommand.SlotCommandType slot) {
+            player.getInventory().selectSlot(slot.slot());
         } else if (command instanceof PlayerCommand.OtherCommandType other) {
             switch (other) {
                 case ATTACK -> player.attack();
