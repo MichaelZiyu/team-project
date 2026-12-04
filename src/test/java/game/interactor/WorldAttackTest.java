@@ -20,6 +20,7 @@ class WorldAttackTest {
   private static World newWorld() {
     World world = new World(new GameStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
+    press(world, "+9"); // An empty slot.
     return world;
   }
 
@@ -33,7 +34,7 @@ class WorldAttackTest {
 
   @Test
   void thePlayerAttacksTheWayTheyFace() {
-    Map.of("w", "attackup", "s", "attackdown", "a", "attackleft", "d", "attackright")
+    Map.of("w", "attackup-empty", "s", "attackdown-empty", "a", "attackleft-empty", "d", "attackright-empty")
         .forEach(
             (key, animation) -> {
               World world = newWorld();
@@ -58,7 +59,7 @@ class WorldAttackTest {
       world.tick();
       press(world, "+j"); // Attacking again has to wait.
       assertEquals(
-          new WorldState.EntityState(start.x(), start.y(), "attackright", start.hp(), start.type(), null), me(world));
+          new WorldState.EntityState(start.x(), start.y(), "attackright-empty", start.hp(), start.type(), null, "empty"), me(world));
     }
     world.tick();
     assertEquals("moveright", me(world).animation());
@@ -73,7 +74,7 @@ class WorldAttackTest {
     press(world, "+j");
     press(world, "-d");
     press(world, "+a");
-    assertEquals("attackright", me(world).animation());
+    assertEquals("attackright-empty", me(world).animation());
     for (int i = 0; i <= ATTACK_TICKS; i++) {
       world.tick();
     }
@@ -84,11 +85,11 @@ class WorldAttackTest {
   void anotherPlayersAttackIsShownUntilTheirComputerSaysItIsOver() {
     Player friend = new Player("friend", new TextureFactory());
     friend.loadTexture();
-    friend.show("attackup");
+    friend.show("attackup-empty");
     for (int i = 0; i < ATTACK_TICKS * 3; i++) {
       friend.tick();
     }
-    assertEquals("attackup", friend.getStateMachine().getAnimationName());
+    assertEquals("attackup-empty", friend.getStateMachine().getAnimationName());
     friend.show("moveleft");
     assertEquals("moveleft", friend.getStateMachine().getAnimationName());
   }

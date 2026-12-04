@@ -2,12 +2,11 @@ package game.interactor;
 
 import game.data.GamePersistenceBoundary;
 import game.data.LoadTextureBoundary;
-import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.daynight.SunPosition;
-import game.interactor.gameModel.Inventory;
+import game.interactor.gameModel.systems.inventorysystem.Inventory;
 import game.interactor.gameModel.entities.Entity;
-import game.interactor.gameModel.entities.Mob;
-import game.interactor.gameModel.entities.MobGenerator;
+import game.interactor.gameModel.entities.robots.Mob;
+import game.interactor.gameModel.entities.robots.MobGenerator;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.weather.Weather;
 import game.interactor.gameModel.weather.WeatherLayer;
@@ -156,6 +155,9 @@ public class World implements GameWorldBoundary, Serializable {
             entity.follow(read.x(), read.y());
             entity.followElevation(read.elevation());
             entity.show(read.animation());
+            if (entity instanceof Player other) {
+                other.hold(read.item());
+            }
             if (read.hp() != null) {
                 entity.getStats().setHp(read.hp());
             }
@@ -329,10 +331,13 @@ public double getPlayerElevation() {
         if (command instanceof PlayerCommand.MovementCommandType movement) {
             movementCommands.get(movement).run();
         } else if (command instanceof PlayerCommand.SlotCommandType slot) {
-            player.getInventory().selectSlot(slot.slot());
+            player.selectSlot(slot.slot());
         } else if (command instanceof PlayerCommand.OtherCommandType other) {
             switch (other) {
                 case ATTACK -> player.attack();
+                case CANCEL_ATTACK -> player.stopAttacking();
+                case SHIELD -> player.raiseShield();
+                case CANCEL_SHIELD -> player.lowerShield();
                 case JUMP -> player.jump();
                 case EXIT -> this.end = true;
             }
@@ -350,6 +355,7 @@ public double getPlayerElevation() {
     @Override
     public void initialize(InitializeGameData data) {
         InteractiveSystem.reset();
+        InteractiveSystem.loadTexture(textureLoader);
         if (data.load()) {
             World world = gameLoader.loadGame(data.filename());
 
@@ -378,19 +384,8 @@ public double getPlayerElevation() {
             entities().standAmong(map);
             entities().standOn(map.ground());
             entities().startInteracting();
-            // Cave runtime references are transient; reconnect them to this loaded world.
-            this.sceneList = new ArrayList<>(sceneList);
-            for (int i = 0; i < sceneList.size(); i++) {
-                if (sceneList.get(i) instanceof Caves) {
-                    sceneList.set(i, new Caves(map.terrain(), textureLoader, () -> player,
-                            GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT));
-                }
-            }
-            sceneList.removeIf(EntityStatsBars.class::isInstance);
-            sceneList.addFirst(new EntityStatsBars(this::entitiesInView));
-            sceneList.removeIf(Hotbar.class::isInstance);
-            sceneList.addFirst(newHotbar());
-
+            // Only these three are saved whole; the other scenes are made again.
+            this.sceneList = arrangeScenes(filter, entities(), map);
         } else {
             this.seed = data.seed();
             // The map's terrain is lit by the filter's sun and weather, and the weather's rain
@@ -406,35 +401,34 @@ public double getPlayerElevation() {
             characters.standAmong(map);
             characters.standOn(map.ground());
 
-            // Caves are drawn over the world, the statistics over them, and the hotbar over
-            // everything.
-            Caves caves = new Caves(
-                    map.terrain(),
-                    textureLoader,
-                    () -> player,
-                    GameSettings.FRAME_WIDTH,
-                    GameSettings.FRAME_HEIGHT
-            );
-            this.sceneList = List.of(
-                    newHotbar(),
-                    new EntityStatsBars(this::entitiesInView),
-                    caves,
-                    filter,
-                    characters,
-                    map
-            );
+            this.sceneList = arrangeScenes(filter, characters, map);
             this.player = addPlayer(data.playerId());
         }
+        player.takeStartingItems();
         this.end = false;
 
         initializeMovementCommands();
         loadTexture();
     }
 
-    /** Makes the hotbar, showing the local player's inventory over the whole view. */
-    private Hotbar newHotbar() {
-        return new Hotbar(() -> player.getInventory(), textureLoader,
-                GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
+    /**
+     * Puts the world's scenes in order, from the front to the back: caves are drawn over the
+     * world, what is known of entities over them, and the hotbar over everything.
+     */
+    private List<Scene> arrangeScenes(Filter filter, Entities characters, GameMap map) {
+        return List.of(
+                new Hotbar(() -> player.getInventory(), textureLoader,
+                        GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT),
+                new EntityStatsBars(this::entitiesInView),
+                new StatusEffects(this::entitiesInView, textureLoader),
+                new Caves(map.terrain(), textureLoader, () -> player,
+                        GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT),
+                filter,
+                new HeldItems(this::entitiesInView, textureLoader),
+                new Effects(),
+                characters,
+                map
+        );
     }
 
     private void initializeMovementCommands() {

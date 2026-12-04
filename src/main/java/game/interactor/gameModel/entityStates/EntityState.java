@@ -8,8 +8,8 @@ package game.interactor.gameModel.entityStates;
  */
 interface EntityState {
 
-    /** Returns the animation to show in this state. */
-    Animation getAnimation();
+    /** Returns the name of the animation to show in this state. */
+    String getAnimation();
 
     /**
      * Returns whether the entity is taken up by this state: until it

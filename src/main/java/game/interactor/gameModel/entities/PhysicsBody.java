@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entities;
 
-import game.interactor.gameModel.systems.Collidable;
+import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.gameModel.weather.Ground;
 import game.settings.GameSettings;
 
@@ -115,6 +115,11 @@ public abstract class PhysicsBody implements Serializable, Collidable {
 
     /** Jumps, if standing on the ground: high enough to climb one terrace, not two. */
     public void jump() {
+        launch();
+    }
+
+    @Override
+    public void launch() {
         if (!ignoresGround() && isOnGround()) {
             verticalSpeed = GameSettings.JUMP_SPEED;
         }
@@ -152,11 +157,7 @@ public abstract class PhysicsBody implements Serializable, Collidable {
         this.ground = ground;
     }
 
-    /**
-     * Returns how high the body's feet are above the lowest ground.
-     *
-     * @return the height, in pixels
-     */
+    @Override
     public double getElevation() {
         return elevation;
     }
@@ -198,12 +199,7 @@ public abstract class PhysicsBody implements Serializable, Collidable {
         return highest * (double) Ground.STEP_PX;
     }
 
-    /**
-     * Knocks the body away, quickly at first, then slowing down.
-     *
-     * @param x how far to the right, in pixels
-     * @param y how far up, in pixels
-     */
+    @Override
     public void knockBack(double x, double y) {
         knockbackX = x;
         knockbackY = y;

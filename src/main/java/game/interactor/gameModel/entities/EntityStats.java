@@ -16,6 +16,9 @@ public class EntityStats implements Serializable {
     private double runCoefficient;
     private double walkingSpeed;
 
+    /** Damage taken that does not add up to a whole hp yet, such as through a shield. */
+    private double partialDamage;
+
     public EntityStats(int hp, int attack, double runCoefficient, double walkingSpeed) {
         this.maxHp = hp;
         this.hp = hp;
@@ -32,9 +35,18 @@ public class EntityStats implements Serializable {
         }
     }
 
-    /** Takes away hp, down to 0. */
-    public void takeDamage(int damage) {
-        setHp(hp - damage);
+    /** Takes away hp, down to 0. Fractions are kept until they add up to a whole hp. */
+    public void takeDamage(double damage) {
+        // Rounded, so that sums such as five times 0.6 are exact.
+        double total = Math.round((partialDamage + damage) * 1000) / 1000.0;
+        int whole = (int) total;
+        partialDamage = total - whole;
+        setHp(hp - whole);
+    }
+
+    /** Gives back hp, up to the maximum. */
+    public void heal(int amount) {
+        setHp(hp + amount);
     }
 
     /** Sets the hp, kept between 0 and the maximum. */

@@ -1,5 +1,10 @@
 package game.interactor.gameModel.systems;
 
+import game.interactor.gameModel.entities.robots.Robot;
+
+import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.gameModel.systems.systemBoundaries.Team;
+
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Optional;
@@ -21,11 +26,6 @@ final class RobotInteractionSystem {
         return entities.stream()
                 .filter(entity -> entity.getTeam() == Team.PLAYERS)
                 .min(Comparator.comparing(InteractiveEntity::isCollidable, Comparator.reverseOrder())
-                        .thenComparingDouble(player -> distance(robot, player)));
-    }
-
-    private static double distance(InteractiveEntity a, InteractiveEntity b) {
-        return Math.hypot(
-                a.getLocation()[0] - b.getLocation()[0], a.getLocation()[1] - b.getLocation()[1]);
+                        .thenComparingDouble(robot::distanceTo));
     }
 }

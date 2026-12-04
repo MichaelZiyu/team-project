@@ -2,7 +2,7 @@ package menu;
 
 import game.controller.LiveWeatherController;
 import game.data.OnlineWeatherDataAccess;
-import game.interactor.LiveWeatherInteractor;
+import game.interactor.gameModel.LiveWeatherInteractor;
 import game.interactor.World;
 import game.interactor.gameModel.daynight.DayClock;
 import game.interactor.gameModel.daynight.SunPosition;

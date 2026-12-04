@@ -1,14 +1,27 @@
 package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
-import game.interactor.gameModel.systems.Attack;
-import game.interactor.gameModel.systems.SweepAttack;
-import game.interactor.gameModel.systems.Team;
+import game.interactor.gameModel.entityStates.StatusState;
+import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
+import game.interactor.gameModel.systems.inventorysystem.items.Item;
+import game.interactor.gameModel.systems.systemBoundaries.Team;
 import game.settings.GameSettings;
+
+import java.io.IOException;
+import java.io.ObjectInputStream;
 
 /** A player: the one played on this computer, or another. */
 public class Player extends Entity implements PlayerActions {
     private static final long serialVersionUID = 1L;
+
+    /** The item in hand. */
+    private transient Item heldItem;
+
+    private transient ShieldSkill shield;
+
+    /** Whether the keys are held down: the system repeats their presses meanwhile. */
+    private transient boolean attackHeld;
+    private transient boolean shieldHeld;
 
     public Player(String id, LoadTextureBoundary textureLoader) {
         super(new EntityStats(
@@ -17,6 +30,96 @@ public class Player extends Entity implements PlayerActions {
                 GameSettings.PLAYER_RUN_COEFFICIENT,
                 GameSettings.PLAYER_WALKING_SPEED
         ), id, textureLoader);
+        prepare();
+    }
+
+    private void readObject(ObjectInputStream input) throws IOException, ClassNotFoundException {
+        input.defaultReadObject();
+        prepare();
+    }
+
+    /** Sets up everything that is not saved. */
+    private void prepare() {
+        shield = new ShieldSkill(stateManager);
+        holdSelectedItem();
+    }
+
+    /** Takes what every player starts with, unless they already have something. */
+    public void takeStartingItems() {
+        InventorySystem.giveStartingItems(getInventory());
+        holdSelectedItem();
+    }
+
+    private void holdSelectedItem() {
+        hold(getInventory().getSelectedItem());
+    }
+
+    /**
+     * Takes an item in hand, such as the one another player's computer reports.
+     *
+     * @param item the item's name
+     */
+    public void hold(String item) {
+        heldItem = InventorySystem.getItem(item);
+    }
+
+    public Item getHeldItem() {
+        return heldItem;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        shield.tick();
+        if (isLocal()) {
+            holdSelectedItem();
+        }
+    }
+
+    @Override
+    public void selectSlot(int slot) {
+        stateManager.cancelCharge();
+        getInventory().selectSlot(slot);
+        holdSelectedItem();
+    }
+
+    @Override
+    public void attack() {
+        boolean repeated = attackHeld;
+        attackHeld = true;
+        if (stateManager.canAct() && (!repeated || heldItem.isUsedRepeatedly())) {
+            shield.lower();
+            heldItem.use(this);
+        }
+    }
+
+    @Override
+    public void stopAttacking() {
+        attackHeld = false;
+        heldItem.release(this);
+    }
+
+    @Override
+    public void raiseShield() {
+        if (!shieldHeld) {
+            shield.raise();
+            applyMovementState();
+        }
+        shieldHeld = true;
+    }
+
+    @Override
+    public void lowerShield() {
+        shieldHeld = false;
+        shield.lower();
+    }
+
+    @Override
+    public void addStatus(StatusState status) {
+        if (status.preventsActing()) {
+            shield.lower();
+        }
+        super.addStatus(status);
     }
 
     @Override
@@ -27,12 +130,6 @@ public class Player extends Entity implements PlayerActions {
     @Override
     public Team getTeam() {
         return Team.PLAYERS;
-    }
-
-    @Override
-    public Attack getAttack() {
-        return new SweepAttack(
-                stats.getAttack(), GameSettings.PLAYER_ATTACK_RANGE, GameSettings.PLAYER_KNOCKBACK);
     }
 
     @Override

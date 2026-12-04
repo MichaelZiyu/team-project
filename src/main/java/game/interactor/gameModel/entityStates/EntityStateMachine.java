@@ -6,7 +6,8 @@ import game.interactor.gameModel.Texture;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -16,6 +17,7 @@ import java.util.Set;
  * <ul>
  *   <li>{@link MovementRequests}: where the entity is asked to go;</li>
  *   <li>{@link EntityState}: what it is doing, such as attacking;</li>
+ *   <li>{@link StatusState}: what affects it meanwhile, such as being stunned;</li>
  *   <li>{@link AnimationPlayer}: the animation that shows it.</li>
  * </ul>
  *
@@ -26,7 +28,8 @@ public class EntityStateMachine implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    private final Set<StatusState> statusStateSet = new HashSet<>();
+    /** Everything the entity is under, the newest last. */
+    private final Set<StatusState> statusStateSet = new LinkedHashSet<>();
 
     private transient MovementRequests movement;
     private transient EntityState freeState;
@@ -62,16 +65,16 @@ public class EntityStateMachine implements Serializable {
     }
 
     /**
-     * Loads all animations from the entity's texture directory.
+     * Shows the entity with the animations in its texture directory.
      * All entities must follow the same animation directory convention.
-     * Each animation is loaded from its corresponding subdirectory.
+     * Each animation is loaded from its own subdirectory when first needed.
      *
      * @param texturePath the root texture directory of the entity
      * @param width the drawing width in pixels
      * @param height the drawing height in pixels
      */
     public void loadTexture(String texturePath, int width, int height) {
-        animations.load(textureLoader, texturePath, width, height, state.getAnimation());
+        animations.load(textureLoader, texturePath, width, height, getAnimationName());
     }
 
     /**
@@ -82,11 +85,10 @@ public class EntityStateMachine implements Serializable {
      */
     public void tick() {
         state = state.tick();
-        animations.play(state.getAnimation());
+        animations.play(getAnimationName());
 
-        for (StatusState status : statusStateSet) {
-            status.tick();
-        }
+        statusStateSet.forEach(StatusState::tick);
+        statusStateSet.removeIf(StatusState::isOver);
     }
 
     /**
@@ -105,7 +107,8 @@ public class EntityStateMachine implements Serializable {
      * @return the animation's name
      */
     public String getAnimationName() {
-        return state.getAnimation().getDirectory();
+        // An entity held in place does not walk on the spot.
+        return state == freeState && isHeldInPlace() ? Animation.REST : state.getAnimation();
     }
 
     /**
@@ -117,42 +120,152 @@ public class EntityStateMachine implements Serializable {
     public void setState(String name) {
         resetMovement();
         state = freeState;
-        for (Animation animation : Animation.values()) {
-            if (animation.getDirectory().equals(name)) {
-                switch (animation) {
-                    case REST -> { }
-                    case MOVE_UP -> startMovingForward();
-                    case MOVE_DOWN -> startMovingBackward();
-                    case MOVE_LEFT -> startMovingLeft();
-                    case MOVE_RIGHT -> startMovingRight();
-                    case ATTACK_UP -> showAttack(Direction.UP);
-                    case ATTACK_DOWN -> showAttack(Direction.DOWN);
-                    case ATTACK_LEFT -> showAttack(Direction.LEFT);
-                    case ATTACK_RIGHT -> showAttack(Direction.RIGHT);
-                }
+        if (Animation.isAction(name)) {
+            if (animations.canPlay(name)) {
+                // It ends when the other computer says so, not after a set time.
+                state = new PoseState(() -> name, true);
+            }
+            return;
+        }
+        for (Direction direction : Direction.values()) {
+            if (Animation.moving(direction).equals(name)) {
+                movement.start(direction);
             }
         }
     }
 
-    /** Shows an attack that ends when the other computer says so, not after a set time. */
-    private void showAttack(Direction direction) {
-        state = new AttackState(direction, Integer.MAX_VALUE, freeState);
+    /**
+     * Starts attacking the way the entity faces, until the attack's
+     * animation has played once. Does nothing if the entity cannot act.
+     *
+     * @param item the name of the item it attacks with, which the animation is named after
+     * @return whether the attack started
+     */
+    public boolean startAttack(String item) {
+        if (!canAct()) {
+            return false;
+        }
+        attack(item);
+        return true;
+    }
+
+    private void attack(String item) {
+        perform(Animation.attacking(getFacing(), item));
     }
 
     /**
-     * Starts attacking the way the entity faces, until the attack's
-     * animation has played once. Does nothing if the entity is busy.
+     * Plays an animation of the entity's own once, whatever it was doing. It can do nothing else
+     * meanwhile.
+     *
+     * @param animation the animation's folder name, such as "explode"
+     */
+    public void perform(String animation) {
+        state = new AttackState(animation, animations.getDurationTicks(animation), freeState);
+    }
+
+    /**
+     * Starts charging an item, standing still until the charge is released or cancelled. Does
+     * nothing if the entity cannot act.
+     *
+     * @param item the item's name
+     * @param chargeTicks how many ticks it takes to charge
+     */
+    public void startCharging(String item, int chargeTicks) {
+        if (canAct()) {
+            state = new ChargeState(movement, item, chargeTicks);
+        }
+    }
+
+    /**
+     * Returns the way a charging entity aims: one of eight.
+     *
+     * @return how much is to the right and how much up, for a length of 1; null if not charging
+     */
+    public double[] getAim() {
+        return state instanceof ChargeState charge ? charge.getAim() : null;
+    }
+
+    /**
+     * Attacks with the item being charged, or just stops charging if it is too early.
      *
      * @return whether the attack started
      */
-    public boolean startAttack() {
-        if (state.isBusy()) {
+    public boolean releaseCharge() {
+        if (state instanceof ChargeState charge && charge.isCharged()) {
+            attack(charge.getItem());
+            return true;
+        }
+        cancelCharge();
+        return false;
+    }
+
+    /** Stops charging without attacking. */
+    public void cancelCharge() {
+        if (state instanceof ChargeState) {
+            state = freeState;
+        }
+    }
+
+    /**
+     * Holds a pose, whichever way the entity faces, until it ends it or attacks. The pose does not
+     * keep it from walking. Does nothing if the entity cannot act.
+     *
+     * @param pose what its four animations' folder names start with, such as "shield"
+     * @return whether the entity holds the pose
+     */
+    public boolean startPose(String pose) {
+        if (!canAct()) {
             return false;
         }
-        Direction direction = getFacing();
-        int duration = animations.getDurationTicks(Animation.attacking(direction));
-        state = new AttackState(direction, duration, freeState);
+        state = new PoseState(() -> Animation.posing(pose, getFacing()), false);
         return true;
+    }
+
+    /** Stops holding a pose. Other actions go on. */
+    public void endPose() {
+        if (!state.isBusy()) {
+            state = freeState;
+        }
+    }
+
+    /** Puts the entity under a status, in place of any of the same kind. */
+    public void addStatus(StatusState status) {
+        statusStateSet.removeIf(old -> old.getClass() == status.getClass());
+        statusStateSet.add(status);
+        if (status.preventsActing()) {
+            state = freeState;
+        }
+    }
+
+    public void removeStatus(StatusState status) {
+        statusStateSet.remove(status);
+    }
+
+    public List<StatusState> getStatuses() {
+        return List.copyOf(statusStateSet);
+    }
+
+    /** Returns whether the entity turns attacks back on whoever makes them. */
+    public boolean isParrying() {
+        return statusStateSet.stream().anyMatch(StatusState::parries);
+    }
+
+    /** Returns how much of the damage done to the entity gets through, from 0 to 1. */
+    public double getDamageShare() {
+        return statusStateSet.stream()
+                .mapToDouble(StatusState::getDamageShare)
+                .reduce(1, (a, b) -> a * b);
+    }
+
+    /** Returns whether the entity can neither walk nor jump. */
+    public boolean isHeldInPlace() {
+        return state instanceof ChargeState
+                || statusStateSet.stream().anyMatch(StatusState::preventsMoving);
+    }
+
+    /** Returns whether the entity is free to attack, use an item or use a skill. */
+    public boolean canAct() {
+        return !isBusy() && statusStateSet.stream().noneMatch(StatusState::preventsActing);
     }
 
     /**
@@ -172,14 +285,14 @@ public class EntityStateMachine implements Serializable {
      * Returns the effective horizontal movement direction.
      */
     public int getHorizontalDirection() {
-        return isBusy() ? 0 : movement.getHorizontalDirection();
+        return isBusy() || isHeldInPlace() ? 0 : movement.getHorizontalDirection();
     }
 
     /**
      * Returns the effective vertical movement direction.
      */
     public int getVerticalDirection() {
-        return isBusy() ? 0 : movement.getVerticalDirection();
+        return isBusy() || isHeldInPlace() ? 0 : movement.getVerticalDirection();
     }
 
     /**

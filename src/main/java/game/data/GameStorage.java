@@ -5,6 +5,7 @@ import game.interactor.World;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 
 /**
  * Handles loading and saving serialized game worlds.
@@ -45,7 +46,7 @@ public class GameStorage implements GamePersistenceBoundary {
     public World loadGame(String filename) {
         Path path = Path.of(saveDirectory).resolve(filename + ".dat");
 
-        try (ObjectInputStream input = new ObjectInputStream(
+        try (ObjectInputStream input = new SaveInputStream(
                 Files.newInputStream(path))) {
 
             return (World) input.readObject();
@@ -53,6 +54,36 @@ public class GameStorage implements GamePersistenceBoundary {
         } catch (IOException | ClassNotFoundException e) {
             throw new IllegalStateException(
                     "Failed to load world: " + filename, e);
+        }
+    }
+
+    /** Reads saves, including those made before a class moved to another package. */
+    private static final class SaveInputStream extends ObjectInputStream {
+        private static final String MODEL = "game.interactor.gameModel.";
+
+        /** What moved classes' names used to start with, and what they start with now. */
+        private static final Map<String, String> MOVED = Map.of(
+                MODEL + "Inventory", MODEL + "systems.inventorysystem.Inventory",
+                MODEL + "inventorysystem.", MODEL + "systems.inventorysystem.",
+                MODEL + "entities.Mob", MODEL + "entities.robots.Mob",
+                MODEL + "entities.Zombie", MODEL + "entities.robots.Zombie",
+                MODEL + "entities.Creeper", MODEL + "entities.robots.Creeper");
+
+        SaveInputStream(InputStream input) throws IOException {
+            super(input);
+        }
+
+        @Override
+        protected Class<?> resolveClass(ObjectStreamClass saved)
+                throws IOException, ClassNotFoundException {
+            String name = saved.getName();
+            for (Map.Entry<String, String> move : MOVED.entrySet()) {
+                // An array's name has its elements' class in the middle.
+                if (name.contains(move.getKey())) {
+                    return Class.forName(name.replace(move.getKey(), move.getValue()));
+                }
+            }
+            return super.resolveClass(saved);
         }
     }
 

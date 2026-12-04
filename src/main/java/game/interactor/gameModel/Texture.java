@@ -56,6 +56,16 @@ public class Texture {
         reset();
     }
     
+    /** Returns the same animation, played from its start independently of this one. */
+    public Texture copy() {
+        return new Texture(frames, width, height);
+    }
+
+    /** Returns the current image on its own, for a frame of the game to keep. */
+    public Texture still() {
+        return new Texture(image, width, height);
+    }
+
     /** Returns the shared image used by the panel when drawing. */
     public BufferedImage getImage() {
         return image;

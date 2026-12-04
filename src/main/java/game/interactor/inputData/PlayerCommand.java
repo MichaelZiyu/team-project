@@ -44,6 +44,9 @@ public class PlayerCommand {
         // character interaction
         INTERACT,
         ATTACK,
+        CANCEL_ATTACK,
+        SHIELD,
+        CANCEL_SHIELD,
         JUMP,
 
         EXIT,
@@ -67,6 +70,9 @@ public class PlayerCommand {
             Map.entry("+shift", MovementCommandType.RUN),
             Map.entry("-shift", MovementCommandType.CANCEL_RUN),
             Map.entry("+j", OtherCommandType.ATTACK),
+            Map.entry("-j", OtherCommandType.CANCEL_ATTACK),
+            Map.entry("+k", OtherCommandType.SHIELD),
+            Map.entry("-k", OtherCommandType.CANCEL_SHIELD),
             Map.entry("+space", OtherCommandType.JUMP),
             Map.entry("+esc", OtherCommandType.MENU),
             Map.entry("+m", OtherCommandType.MENU),

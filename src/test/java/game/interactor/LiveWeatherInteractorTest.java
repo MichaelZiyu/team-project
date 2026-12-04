@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import game.interactor.dataAccess.LiveWeatherDataAccessInterface;
 import game.interactor.dataAccess.LiveWeatherDataAccessInterface.Place;
 import game.interactor.dataAccess.LiveWeatherException;
+import game.interactor.gameModel.LiveWeatherInteractor;
 import game.interactor.gameModel.scene.Filter;
 import game.interactor.gameModel.weather.Weather;
 import game.interactor.inputData.LiveWeatherInputData;

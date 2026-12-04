@@ -2,15 +2,24 @@ package game.interactor.gameModel.scene;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.World;
-import game.interactor.gameModel.Inventory;
 import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.systems.inventorysystem.Inventory;
+import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
+import game.interactor.gameModel.systems.inventorysystem.ItemStack;
 import game.interactor.outputData.RenderableData;
+import game.settings.GameSettings;
+
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * The hotbar: a row of {@link Inventory#HOTBAR_SIZE} slots at the bottom of the screen, with a
- * frame around the selected one. The slots are empty until items are added.
+ * The hotbar: a row of {@link Inventory#HOTBAR_SIZE} slots at the bottom of the screen, showing
+ * the items in them, with a frame around the selected one.
  */
 public class Hotbar extends Scene {
     private static final long serialVersionUID = 1L;
@@ -31,6 +40,11 @@ public class Hotbar extends Scene {
     /** How far the frame sticks out past its slot, on each side. */
     private static final int FRAME_OVERHANG = (FRAME_SIZE - (SLOT_PITCH + 2)) / 2;
 
+    /** How far into the bar the first slot's item is, across and down. */
+    private static final int ITEM_INSET = (SLOT_PITCH + 2 - GameSettings.ITEM_SIZE) / 2;
+
+    private static final Font COUNT_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 12);
+
     private final transient Supplier<Inventory> inventory;
     private final transient LoadTextureBoundary textures;
     private final int viewWidth;
@@ -41,7 +55,7 @@ public class Hotbar extends Scene {
     /**
      * Creates the hotbar.
      *
-     * @param inventory returns the inventory whose selected slot is shown, asked each frame
+     * @param inventory returns the inventory to show, asked each frame
      * @param textures loads the bar's pictures
      * @param viewWidth the width of the screen it is drawn on, in pixels
      * @param viewHeight the height of the screen it is drawn on, in pixels
@@ -72,10 +86,43 @@ public class Hotbar extends Scene {
     ) {
         int barX = (viewWidth - BAR_WIDTH) / 2;
         int barY = viewHeight - BAR_HEIGHT - BOTTOM_GAP;
-        int slot = inventory.get().getSelectedSlot();
-        return List.of(RenderableData.Layer.onScreen(List.of(
-                new RenderableData.RenderableItem(bar, barX, barY),
-                new RenderableData.RenderableItem(frame,
-                        barX + SLOT_PITCH * slot - FRAME_OVERHANG, barY - FRAME_OVERHANG))));
+        Inventory shown = inventory.get();
+
+        List<RenderableData.RenderableItem> items = new ArrayList<>();
+        items.add(new RenderableData.RenderableItem(bar, barX, barY));
+        for (int slot = 0; slot < Inventory.HOTBAR_SIZE; slot++) {
+            if (!shown.getStack(slot).isEmpty()) {
+                items.add(new RenderableData.RenderableItem(
+                        draw(shown.getStack(slot)),
+                        barX + SLOT_PITCH * slot + ITEM_INSET,
+                        barY + ITEM_INSET));
+            }
+        }
+        items.add(new RenderableData.RenderableItem(frame,
+                barX + SLOT_PITCH * shown.getSelectedSlot() - FRAME_OVERHANG,
+                barY - FRAME_OVERHANG));
+        return List.of(RenderableData.Layer.onScreen(items));
+    }
+
+    /** Draws an item, with how many there are if there is more than one. */
+    private static Texture draw(ItemStack stack) {
+        Texture item = InventorySystem.getItem(stack.item()).getTexture().still();
+        if (stack.count() == 1) {
+            return item;
+        }
+        BufferedImage image = new BufferedImage(
+                item.getWidth(), item.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+        graphics.drawImage(item.getImage(), 0, 0, item.getWidth(), item.getHeight(), null);
+        graphics.setFont(COUNT_FONT);
+        String count = String.valueOf(stack.count());
+        int x = item.getWidth() - graphics.getFontMetrics().stringWidth(count) - 1;
+        // A shadow keeps the number readable on the item.
+        graphics.setColor(Color.BLACK);
+        graphics.drawString(count, x + 1, item.getHeight() - 1);
+        graphics.setColor(Color.WHITE);
+        graphics.drawString(count, x, item.getHeight() - 2);
+        graphics.dispose();
+        return new Texture(image, item.getWidth(), item.getHeight());
     }
 }
