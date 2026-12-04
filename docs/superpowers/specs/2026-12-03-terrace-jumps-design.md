@@ -62,3 +62,15 @@ higher ground is a wall unless they jump onto it; lower ground is a drop they fa
 ## Not in this change
 
 - Jump sprites; sharing other players' hops; jumping in caves (they have their own climbing).
+
+## Addendum: raised tiles in front hide characters (approved 2026-12-03)
+
+A character on lower ground just behind a raised tile was drawn over it, because the terrain is
+painted as one image per chunk, under everyone. Now, each frame, for each character, the tiles in
+the rows in front of them (lower world y) whose ground is higher than the character's feet are cut
+out of the already-painted chunk image, clipped to where they overlap the character and never below
+the character's feet, and drawn back over that character. The cut-outs are sorted with the
+characters and trees (`StandingProps`), just after the character they cover, so anyone in front is
+still drawn over them. Same pixels, so lighting, flowers and edges match. Rejected: painting the
+terrain as separate rows sorted among characters (a big rework of chunk painting for the same
+result). Known gap: during a lightning flash the cut-outs show the usual light.
