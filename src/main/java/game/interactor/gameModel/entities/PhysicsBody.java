@@ -181,8 +181,21 @@ public abstract class PhysicsBody implements Serializable, Collidable {
         return ignoresGround() || groundPx(x, y) <= elevation + 1e-9;
     }
 
+    /**
+     * Returns how high the ground is under the body's feet, at its highest: the feet are as wide
+     * as the body, so it is stopped by a terrace at its side, not halfway in, and stands on a
+     * terrace while any part of it is over one.
+     */
+
     private double groundPx(double x, double y) {
-        return ground.heightAt(Ground.tileAt(x), Ground.tileAt(y)) * (double) Ground.STEP_PX;
+        double half = getWidth() / 2.0;
+        int row = Ground.tileAt(y);
+        int last = Ground.tileAt(Math.nextDown(x + half));
+        int highest = Integer.MIN_VALUE;
+        for (int column = Ground.tileAt(x - half); column <= last; column++) {
+            highest = Math.max(highest, ground.heightAt(column, row));
+        }
+        return highest * (double) Ground.STEP_PX;
     }
 
     /**
