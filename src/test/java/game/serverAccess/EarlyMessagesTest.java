@@ -34,6 +34,6 @@ class EarlyMessagesTest {
         "{\"type\":\"world\",\"players\":{\"p1\":\"0.0-0.0,rest\",\"p2\":\"5.0-5.0,rest\"},\"sky\":null}"));
 
     assertEquals("p1", session.playerId());
-    assertEquals(java.util.Map.of("p2", "5.0-5.0,rest"), session.latestPlayers(), "no ghost of oneself");
+    assertEquals(java.util.Map.of("p2", "5.0-5.0,rest"), session.latestEntities(), "no ghost of oneself");
   }
 }

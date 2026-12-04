@@ -28,6 +28,11 @@ public class Zombie extends Mob {
     }
 
     @Override
+    public EntityType getType() {
+        return EntityType.ZOMBIE;
+    }
+
+    @Override
     public void act(InteractiveEntity player) {
         switch (command) {
             case RELAX -> relax(player);

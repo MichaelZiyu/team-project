@@ -22,7 +22,6 @@ class MobTest {
   void startWithOnlyThePlayer() {
     InteractiveSystem.reset();
     player = new Player("me", new TextureFactory());
-    InteractiveSystem.setPlayer(player);
   }
 
   @AfterEach
@@ -31,7 +30,7 @@ class MobTest {
   }
 
   private static Zombie zombieAt(double x, double y) {
-    Zombie zombie = new Zombie("zombie", new TextureFactory());
+    Zombie zombie = new Zombie("zombie at " + x + ", " + y, new TextureFactory());
     zombie.setLocation(x, y);
     return zombie;
   }
@@ -74,6 +73,27 @@ class MobTest {
   }
 
   @Test
+  void aZombieFollowsTheNearestPlayerWhoeverTheyAre() {
+    Player friend = new Player("friend", new TextureFactory());
+    friend.follow(400, 0);
+    Zombie zombie = zombieAt(250, 0);
+    run(10, player, friend, zombie);
+    assertTrue(zombie.getLocation()[0] > 250, "towards the friend");
+    friend.setCollidable(false);
+    run(20, player, friend, zombie);
+    assertTrue(zombie.getLocation()[0] < 250, "the friend is out of reach");
+  }
+
+  @Test
+  void aZombieAnotherComputerDecidesAboutDoesNotActHere() {
+    Zombie zombie = zombieAt(0, 0);
+    zombie.follow(60, 0);
+    run(GameSettings.ZOMBIE_ATTACK_COOLDOWN, player, zombie);
+    assertArrayEquals(new double[] {60, 0}, zombie.getLocation());
+    assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
+  }
+
+  @Test
   void zombiesLeaveAPlayerInACaveAlone() {
     Zombie zombie = zombieAt(60, 0);
     player.setCollidable(false);
@@ -90,19 +110,19 @@ class MobTest {
     Zombie behind = zombieAt(-100, 0);
     Zombie alsoAhead = zombieAt(90, 30);
     Zombie tooFar = zombieAt(130, 0);
-    RemotePlayer friend = new RemotePlayer("friend", new TextureFactory());
-    friend.setLocation(70, 0);
+    Player friend = new Player("friend", new TextureFactory());
+    friend.follow(70, 0);
     player.attack();
     InteractiveSystem.tick();
+    assertTrue(
+        InteractiveSystem.getCommands()
+            .contains(new SystemCommand("friend", 1, GameSettings.PLAYER_KNOCKBACK, 0)));
+    assertEquals(GameSettings.ZOMBIE_HP, ahead.getStats().getHp(), "only once told");
+    InteractiveSystem.execute(InteractiveSystem.getCommands());
     assertEquals(GameSettings.ZOMBIE_HP - 1, ahead.getStats().getHp());
     assertEquals(GameSettings.ZOMBIE_HP - 1, alsoAhead.getStats().getHp());
     assertEquals(GameSettings.ZOMBIE_HP, behind.getStats().getHp());
     assertEquals(GameSettings.ZOMBIE_HP, tooFar.getStats().getHp());
-    assertEquals(
-        List.of(new SystemCommand("friend", 1, GameSettings.PLAYER_KNOCKBACK, 0)),
-        InteractiveSystem.getCommands(),
-        "what happens to players is told, not done");
-    InteractiveSystem.execute(InteractiveSystem.getCommands());
     assertEquals(
         GameSettings.PLAYER_HP, friend.getStats().getHp(), "their own computer decides");
 
@@ -119,6 +139,7 @@ class MobTest {
     Zombie other = zombieAt(30, 100);
     player.attack();
     InteractiveSystem.tick();
+    InteractiveSystem.execute(InteractiveSystem.getCommands());
     for (Zombie zombie : List.of(one, other)) {
       double x = zombie.getLocation()[0];
       // Without the system's ticks, the zombies do not walk back.
@@ -133,11 +154,13 @@ class MobTest {
 
   /** Runs the generator through a number of attempts, returning what each generated. */
   private List<List<Mob>> attempts(int count, List<Entity> around, boolean night) {
+    List<Entity> entities = new ArrayList<>(around);
+    entities.add(player);
     List<List<Mob>> groups = new ArrayList<>();
     for (int i = 0; i < count; i++) {
       List<Mob> group = new ArrayList<>();
       for (int tick = 0; tick < GameSettings.MOB_SPAWN_INTERVAL; tick++) {
-        group.addAll(MobGenerator.tick(player, around, night, new TextureFactory()));
+        group.addAll(MobGenerator.tick(entities, night, new TextureFactory()));
       }
       groups.add(group);
     }

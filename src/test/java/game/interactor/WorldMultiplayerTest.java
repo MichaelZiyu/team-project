@@ -64,7 +64,7 @@ class WorldMultiplayerTest {
     World world = newWorld();
     Map<String, Object> state = world.getLocalState().getState();
     assertEquals(1, state.size());
-    WorldState.PlayerState mine = WorldState.parse((String) state.values().iterator().next());
+    WorldState.EntityState mine = WorldState.parse((String) state.values().iterator().next());
     assertEquals("rest", mine.animation());
   }
 

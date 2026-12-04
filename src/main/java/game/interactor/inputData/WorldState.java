@@ -1,46 +1,56 @@
 package game.interactor.inputData;
 
-import game.interactor.World;
 import game.interactor.gameModel.entities.Entity;
+import game.interactor.gameModel.entities.EntityType;
 import game.interactor.outputData.SystemCommand;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** World synchronization payload: entities' location data by ID, and commands to carry out. */
 public class WorldState {
 
     /**
-     * One player's state, read back: where they are, the animation they show and their hp.
+     * One entity's state, read back: where it is, the animation it shows, its hp and its kind.
      *
-     * @param x the middle of their feet, in world pixels
-     * @param y the bottom of their feet, in world pixels
+     * @param x the middle of its feet, in world pixels
+     * @param y the bottom of its feet, in world pixels
      * @param animation the animation's folder name, such as "moveleft"
-     * @param hp their hp; null if they play an older version, which does not send it
+     * @param hp its hp; null from an older version, which does not send it
+     * @param type what kind of entity it is; a player from an older version
      */
-    public record PlayerState(double x, double y, String animation, Integer hp) {}
+    public record EntityState(
+            double x, double y, String animation, Integer hp, EntityType type) {}
 
     /** A number as Double.toString writes it, possibly negative or in E notation. */
     private static final String NUMBER = "-?\\d+(?:\\.\\d+)?(?:E-?\\d+)?";
 
-    /** x, y, animation, then hp if sent: the y's own minus sign follows the separating one. */
+    /** Every kind of entity, as alternatives. */
+    private static final String TYPES = Arrays.stream(EntityType.values())
+            .map(EntityType::name)
+            .collect(Collectors.joining("|"));
+
+    /** x, y, animation, then hp and kind if sent: the y's own minus sign follows the separating one. */
     private static final Pattern STATE =
-            Pattern.compile("(" + NUMBER + ")-(" + NUMBER + "),([A-Za-z]+)(?:,(\\d{1,9}))?");
+            Pattern.compile("(" + NUMBER + ")-(" + NUMBER + "),([A-Za-z]+)"
+                    + "(?:,(\\d{1,9}))?(?:,(" + TYPES + "))?");
 
     /**
      * data map that store data to be synchornized, formatted as:
-     *  Stringplayerid: String for location and state
+     *  String entity id: String for location and state
      *
      * e.g.:
-     *  player1:1.0-130.5,moveleft,20
+     *  player1:1.0-130.5,moveleft,20,PLAYER
      */
     private Map<String, String> dataMap = new HashMap<>();
 
-    /** What happened to players since the last synchronization. */
+    /** What attacks did to entities since the last synchronization. */
     private final List<SystemCommand> commands = new ArrayList<>();
 
     /** Creates an empty state, to add entities to. */
@@ -48,16 +58,16 @@ public class WorldState {
     }
 
     /**
-     * Creates a state from each player's state, by ID.
+     * Creates a state from each entity's state, by ID.
      *
-     * @param data player ID to state, such as "1.0-130.5,moveleft,20"
+     * @param data entity ID to state, such as "1.0-130.5,moveleft,20,PLAYER"
      */
     public WorldState(Map<String, String> data) {
         this.dataMap = new HashMap<>(data);
     }
 
     /**
-     * Adds an entity's state: its position, the animation it shows and its hp.
+     * Adds an entity's state: its position, the animation it shows, its hp and its kind.
      *
      * @param entity the entity, named by its ID
      */
@@ -68,7 +78,8 @@ public class WorldState {
                         location[0],
                         location[1],
                         entity.getStateMachine().getAnimationName(),
-                        entity.getStats().getHp()));
+                        entity.getStats().getHp(),
+                        entity.getType()));
     }
 
     public void addCommands(List<SystemCommand> added) {
@@ -84,25 +95,26 @@ public class WorldState {
     }
 
     /**
-     * Writes one player's state, such as "1.0-130.5,moveleft,20".
+     * Writes one entity's state, such as "1.0-130.5,moveleft,20,PLAYER".
      *
-     * @param x the middle of their feet, in world pixels
-     * @param y the bottom of their feet, in world pixels
+     * @param x the middle of its feet, in world pixels
+     * @param y the bottom of its feet, in world pixels
      * @param animation the animation's folder name
-     * @param hp their hp
+     * @param hp its hp
+     * @param type what kind of entity it is
      * @return the state
      */
-    public static String format(double x, double y, String animation, int hp) {
-        return x + "-" + y + "," + animation + "," + hp;
+    public static String format(double x, double y, String animation, int hp, EntityType type) {
+        return x + "-" + y + "," + animation + "," + hp + "," + type.name();
     }
 
     /**
-     * Reads one player's state back.
+     * Reads one entity's state back.
      *
      * @param state a state as {@link #format} writes it
      * @return the state, or null if it is not one
      */
-    public static PlayerState parse(String state) {
+    public static EntityState parse(String state) {
         if (state == null) {
             return null;
         }
@@ -111,10 +123,12 @@ public class WorldState {
             return null;
         }
         String hp = matcher.group(4);
-        return new PlayerState(
+        String type = matcher.group(5);
+        return new EntityState(
                 Double.parseDouble(matcher.group(1)),
                 Double.parseDouble(matcher.group(2)),
                 matcher.group(3),
-                hp == null ? null : Integer.valueOf(hp));
+                hp == null ? null : Integer.valueOf(hp),
+                type == null ? EntityType.PLAYER : EntityType.valueOf(type));
     }
 }

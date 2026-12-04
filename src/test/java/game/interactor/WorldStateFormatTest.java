@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import game.data.TextureFactory;
+import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
 import game.interactor.inputData.WorldState;
@@ -13,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class WorldStateFormatTest {
 
   @Test
-  void aPlayersStateIsTheirPositionAnimationAndHp() {
+  void anEntitysStateIsItsPositionAnimationHpAndKind() {
     Player player = new Player("me", new TextureFactory());
     player.setLocation(1.0, 130.5);
     player.startMovingLeft();
@@ -22,20 +23,20 @@ class WorldStateFormatTest {
     WorldState state = new WorldState();
     state.addEntity(player);
 
-    assertEquals(Map.of("me", "1.0-130.5,moveleft,17"), state.getState());
+    assertEquals(Map.of("me", "1.0-130.5,moveleft,17,PLAYER"), state.getState());
   }
 
   @Test
   void aStateReadsBackEvenWithNegativeCoordinates() {
     assertEquals(
-        new WorldState.PlayerState(-12.5, -3.0, "rest", 17),
-        WorldState.parse(WorldState.format(-12.5, -3.0, "rest", 17)));
+        new WorldState.EntityState(-12.5, -3.0, "rest", 17, EntityType.ZOMBIE),
+        WorldState.parse(WorldState.format(-12.5, -3.0, "rest", 17, EntityType.ZOMBIE)));
   }
 
   @Test
-  void aStateFromAnOlderVersionHasNoHp() {
+  void aStateFromAnOlderVersionIsAPlayerWithoutHp() {
     assertEquals(
-        new WorldState.PlayerState(1.0, 130.5, "moveleft", null),
+        new WorldState.EntityState(1.0, 130.5, "moveleft", null, EntityType.PLAYER),
         WorldState.parse("1.0-130.5,moveleft"));
   }
 
@@ -43,6 +44,7 @@ class WorldStateFormatTest {
   void somethingThatIsNotAStateReadsAsNothing() {
     assertNull(WorldState.parse("hello"));
     assertNull(WorldState.parse("1.0-130.5,moveleft,99999999999"));
+    assertNull(WorldState.parse("1.0-130.5,moveleft,17,DRAGON"));
     assertNull(WorldState.parse(null));
   }
 

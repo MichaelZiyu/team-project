@@ -87,6 +87,7 @@ class GameControllerMultiplayerTest {
     world.tick();
 
     assertEquals(0, wire.count("sky"), "visitors do not set the sky");
+    assertEquals(0, wire.count("mobs"), "or the mobs");
     assertEquals("SNOW", world.getSky().split(",")[1]);
     // Drawn on the terrace under where their computer says they are.
     int lift = world.getMap().ground().heightAt(Ground.tileAt(100), Ground.tileAt(250))

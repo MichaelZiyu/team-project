@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.PhysicsBody;
 import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.entities.RemotePlayer;
 import game.settings.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -73,8 +72,8 @@ class PhysicsSystemTest {
   @Test
   void collisionsMoveThisComputersPlayerAndThingsButNotOtherPlayers() {
     Player me = new Player("me", new TextureFactory());
-    RemotePlayer friend = new RemotePlayer("friend", new TextureFactory());
-    friend.moveTo(10, 0);
+    Player friend = new Player("friend", new TextureFactory());
+    friend.follow(10, 0);
     afterOneTick(me, friend);
     assertTrue(me.getLocation()[0] < 0, "pushed away from the friend");
     assertArrayEquals(new double[] {10, 0}, friend.getLocation(), 0);

@@ -27,6 +27,9 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
 
     private boolean dead;
 
+    /** How another computer moves this entity; null while this computer decides about it. */
+    private transient RemoteMotion remoteMotion;
+
     private LoadTextureBoundary textureLoader;
 
     public Entity(EntityStats stats, String id, LoadTextureBoundary textureLoader) {
@@ -62,6 +65,40 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
         }
     }
 
+    /** Returns what kind of entity this is. */
+    public abstract EntityType getType();
+
+    @Override
+    public boolean isLocal() {
+        return remoteMotion == null;
+    }
+
+    /**
+     * Follows another computer, which decides about this entity from now on. The
+     * first time, the entity appears where it is told; after that, it glides there.
+     *
+     * @param x the middle of its feet, in world pixels
+     * @param y the bottom of its feet, in world pixels
+     */
+    public void follow(double x, double y) {
+        if (remoteMotion == null) {
+            remoteMotion = new RemoteMotion();
+            setLocation(x, y);
+        }
+        remoteMotion.setTarget(x, y);
+    }
+
+    /**
+     * Shows the animation another computer reports, such as walking left or standing.
+     *
+     * @param animation the animation's folder name, such as "moveleft"
+     */
+    public void show(String animation) {
+        if (!animation.equals(stateManager.getAnimationName())) {
+            stateManager.setState(animation);
+        }
+    }
+
     /** Checks whether this entity has died. */
     public void updateDead() {
         dead = stats.getHp() == 0;
@@ -72,9 +109,15 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
     }
 
     @Override
-    /** Updates physics before advancing movement and status animations. */
+    /** Moves the entity before advancing movement and status animations. */
     public void tick() {
-        super.tick();
+        if (isLocal()) {
+            super.tick();
+        } else {
+            remoteMotion.move(this, stats.getWalkingSpeed() * stats.getRunCoefficient());
+            // Their own computer moves them across; here they stand on the ground under them.
+            settle();
+        }
         stateManager.tick();
         applyMovementState();
     }
