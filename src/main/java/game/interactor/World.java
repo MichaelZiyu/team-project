@@ -530,10 +530,14 @@ public double getPlayerElevation() {
             }
         }
 
+        // The frame's sound: the weather's rain loops and its thunder, from the filter.
+        Filter filter = getFilter();
         return new RenderableData(
                 location[0],
                 location[1],
-                layers
+                layers,
+                filter.loopingSounds(),
+                filter.soundEvents()
         );
     }
 
