@@ -11,6 +11,8 @@ import game.settings.GameSettings;
  */
 final class ShieldSkill {
 
+    private static final String POSE = "shield";
+
     private final EntityStateMachine user;
 
     /** What the raised shield does; null while it is not raised. */
@@ -25,7 +27,7 @@ final class ShieldSkill {
 
     /** Raises the shield, if the user can act and is not still resting from the last time. */
     void raise() {
-        if (shield == null && cooldown == 0 && user.raiseShield()) {
+        if (shield == null && cooldown == 0 && user.startPose(POSE)) {
             shield = new ShieldState();
             parry = new ParryState();
             user.addStatus(shield);
@@ -38,7 +40,7 @@ final class ShieldSkill {
         if (shield != null) {
             user.removeStatus(shield);
             user.removeStatus(parry);
-            user.lowerShield();
+            user.endPose();
             shield = null;
             cooldown = GameSettings.SHIELD_COOLDOWN;
         }

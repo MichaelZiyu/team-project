@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entityStates;
 
-/** Attacking one way, for a number of ticks. */
+/** Attacking, or doing anything else that takes a number of ticks. */
 final class AttackState implements EntityState {
 
     private final String animation;

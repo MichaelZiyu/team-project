@@ -49,10 +49,20 @@ public abstract class Mob extends Entity implements Robot {
     /** Attacks the way the mob faces, if it can act. */
     protected void attack() {
         if (startAttack(InventorySystem.EMPTY_HANDS)) {
-            InteractiveSystem.broadcast(
-                    new Interaction(this, stateManager.getFacing(), getAttack()));
-            cooldown = getAttackCooldown();
+            strike();
+            startCooldown();
         }
+    }
+
+    /** Does what the mob's attack does, without showing it. */
+    protected final void strike() {
+        InteractiveSystem.broadcast(
+                new Interaction(this, stateManager.getFacing(), getAttack()));
+    }
+
+    /** Makes the mob wait before it may attack again. */
+    protected final void startCooldown() {
+        cooldown = getAttackCooldown();
     }
 
     /** Returns whether an entity is within a distance, in pixels, and not out of reach. */
@@ -68,8 +78,32 @@ public abstract class Mob extends Entity implements Robot {
 
     /** Starts walking towards an entity, facing it. */
     protected void walkTowards(InteractiveEntity target) {
-        double right = distanceRight(target);
-        double up = distanceUp(target);
+        walk(distanceRight(target), distanceUp(target));
+    }
+
+    /** Walks towards an entity, jumping onto a terrace in the way. */
+    protected void pursue(InteractiveEntity target) {
+        walkTowards(target);
+        if (isBlockedByTerrace()) {
+            jump();
+        }
+    }
+
+    /**
+     * Starts walking across the way to an entity, in the one of the eight ways nearest to that.
+     *
+     * @param side 1 to go one way around it, -1 to go the other
+     */
+    protected void walkAround(InteractiveEntity target, int side) {
+        double right = -distanceUp(target) * side;
+        double up = distanceRight(target) * side;
+        // Less than half of a diagonal's angle away from straight is straight.
+        double least = Math.max(Math.abs(right), Math.abs(up)) * Math.tan(Math.PI / 8);
+        walk(Math.abs(right) < least ? 0 : right, Math.abs(up) < least ? 0 : up);
+    }
+
+    /** Starts walking to a place this far to the right and this far up. */
+    private void walk(double right, double up) {
         stand();
         // The mob faces the way it was told last, so that is the longer way.
         if (Math.abs(right) > Math.abs(up)) {

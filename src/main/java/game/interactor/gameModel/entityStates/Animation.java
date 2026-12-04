@@ -11,7 +11,7 @@ final class Animation {
     static final String REST = "rest";
 
     private static final String ATTACK = "attack";
-    private static final String SHIELD = "shield";
+    private static final String MOVE = "move";
     private static final String CHARGED = "charged";
 
     private Animation() {
@@ -36,8 +36,9 @@ final class Animation {
         return CHARGED + suffix(direction) + "-" + item;
     }
 
-    static String shielding(Direction direction) {
-        return SHIELD + suffix(direction);
+    /** Names the animation of holding a pose, such as "shield". */
+    static String posing(String pose, Direction direction) {
+        return pose + suffix(direction);
     }
 
     /**
@@ -45,7 +46,7 @@ final class Animation {
      * have room around the entity, for what it holds.
      */
     static boolean isAction(String name) {
-        return name.startsWith(ATTACK) || name.startsWith(SHIELD) || name.startsWith(CHARGED);
+        return !name.equals(REST) && !name.startsWith(MOVE);
     }
 
     private static String suffix(Direction direction) {

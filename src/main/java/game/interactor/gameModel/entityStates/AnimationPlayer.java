@@ -55,10 +55,10 @@ final class AnimationPlayer {
         });
     }
 
-    /** Returns whether the entity has an animation, as far as is known before loading any. */
+    /** Returns whether the entity has an animation. It has none before {@link #load}. */
     boolean canPlay(String animation) {
         try {
-            return loader == null || find(animation) != null;
+            return loader != null && find(animation) != null;
         } catch (IllegalArgumentException noSuchFolder) {
             return false;
         }

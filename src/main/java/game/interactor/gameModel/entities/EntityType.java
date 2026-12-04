@@ -7,7 +7,8 @@ import java.util.function.BiFunction;
 /** The kinds of entities, for a computer to create the ones others tell it about. */
 public enum EntityType {
     PLAYER(Player::new),
-    ZOMBIE(Zombie::new);
+    ZOMBIE(Zombie::new),
+    CREEPER(Creeper::new);
 
     private final BiFunction<String, LoadTextureBoundary, Entity> constructor;
 

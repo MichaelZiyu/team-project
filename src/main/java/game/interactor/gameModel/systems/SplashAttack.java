@@ -32,22 +32,12 @@ public record SplashAttack(int damage, int range, int radius, double knockback)
         for (InteractiveEntity target : targets) {
             double[] feet = target.getLocation();
             if (Math.hypot(feet[0] - landing[0], feet[1] - landing[1]) <= radius) {
-                hits.add(hit(attacker, direction, target));
+                double[] away = attacker.directionTo(target);
+                hits.add(new HitCommand(target.getId(), attacker.getId(), damage,
+                        away[0] * knockback, away[1] * knockback,
+                        target.getTeam() == Team.MOBS));
             }
         }
         return hits;
-    }
-
-    private HitCommand hit(
-            InteractiveEntity attacker, Direction direction, InteractiveEntity target) {
-        double x = direction.x();
-        double y = direction.y();
-        double distance = attacker.distanceTo(target);
-        if (distance > 0) {
-            x = (target.getLocation()[0] - attacker.getLocation()[0]) / distance;
-            y = (target.getLocation()[1] - attacker.getLocation()[1]) / distance;
-        }
-        return new HitCommand(target.getId(), attacker.getId(), damage,
-                x * knockback, y * knockback, target.getTeam() == Team.MOBS);
     }
 }

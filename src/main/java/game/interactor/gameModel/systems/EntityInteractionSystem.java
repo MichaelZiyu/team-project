@@ -80,9 +80,13 @@ final class EntityInteractionSystem {
      */
     private void attack(Interaction interaction, Collection<InteractiveEntity> entities) {
         InteractiveEntity attacker = interaction.actor();
-        List<InteractiveEntity> targets =
-                entities.stream().filter(target -> canHurt(attacker, target)).toList();
-        commands.addAll(interaction.attack().hit(attacker, interaction.direction(), targets));
+        Attack attack = interaction.attack();
+        List<InteractiveEntity> targets = entities.stream()
+                .filter(target -> attack.hurtsEveryone()
+                        ? canReach(attacker, target)
+                        : canHurt(attacker, target))
+                .toList();
+        commands.addAll(attack.hit(attacker, interaction.direction(), targets));
     }
 
     /** Moves a bullet. Every computer shows it, but only its owner's decides whom it hits. */
@@ -99,8 +103,11 @@ final class EntityInteractionSystem {
     }
 
     private static boolean canHurt(InteractiveEntity attacker, InteractiveEntity target) {
+        return canReach(attacker, target) && attacker.getTeam().canHurt(target.getTeam());
+    }
+
+    private static boolean canReach(InteractiveEntity attacker, InteractiveEntity target) {
         return target != attacker
-                && attacker.getTeam().canHurt(target.getTeam())
                 && attacker.isCollidable()
                 && target.isCollidable();
     }

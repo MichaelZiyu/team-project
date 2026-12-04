@@ -18,4 +18,9 @@ public interface Attack {
      */
     List<HitCommand> hit(
             InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets);
+
+    /** Returns whether it can hurt even those on the attacker's own side. */
+    default boolean hurtsEveryone() {
+        return false;
+    }
 }

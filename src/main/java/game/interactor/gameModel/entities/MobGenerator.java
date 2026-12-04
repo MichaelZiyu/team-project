@@ -8,9 +8,14 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiFunction;
 
 /** Generates mobs around each player at night: the fewer there are, the more likely. */
 public final class MobGenerator {
+
+    /** Every kind of mob, each as likely as the others. */
+    private static final List<BiFunction<String, LoadTextureBoundary, Mob>> KINDS =
+            List.of(Zombie::new, Creeper::new);
 
     private static int ticksUntilAttempt = GameSettings.MOB_SPAWN_INTERVAL;
 
@@ -56,7 +61,8 @@ public final class MobGenerator {
         double[] place = randomPlaceAround(player);
         List<Mob> group = new ArrayList<>();
         for (int i = 0; i < size; i++) {
-            Mob mob = new Zombie("zombie-" + UUID.randomUUID(), textureLoader);
+            int kind = ThreadLocalRandom.current().nextInt(KINDS.size());
+            Mob mob = KINDS.get(kind).apply("mob-" + UUID.randomUUID(), textureLoader);
             mob.setLocation(place[0], place[1]);
             group.add(mob);
         }

@@ -149,7 +149,16 @@ public class EntityStateMachine implements Serializable {
     }
 
     private void attack(String item) {
-        String animation = Animation.attacking(getFacing(), item);
+        perform(Animation.attacking(getFacing(), item));
+    }
+
+    /**
+     * Plays an animation of the entity's own once, whatever it was doing. It can do nothing else
+     * meanwhile.
+     *
+     * @param animation the animation's folder name, such as "explode"
+     */
+    public void perform(String animation) {
         state = new AttackState(animation, animations.getDurationTicks(animation), freeState);
     }
 
@@ -197,21 +206,22 @@ public class EntityStateMachine implements Serializable {
     }
 
     /**
-     * Shows a raised shield until the entity lowers it or attacks. Does nothing if the entity
-     * cannot act.
+     * Holds a pose, whichever way the entity faces, until it ends it or attacks. The pose does not
+     * keep it from walking. Does nothing if the entity cannot act.
      *
-     * @return whether the shield was raised
+     * @param pose what its four animations' folder names start with, such as "shield"
+     * @return whether the entity holds the pose
      */
-    public boolean raiseShield() {
+    public boolean startPose(String pose) {
         if (!canAct()) {
             return false;
         }
-        state = new PoseState(() -> Animation.shielding(getFacing()), false);
+        state = new PoseState(() -> Animation.posing(pose, getFacing()), false);
         return true;
     }
 
-    /** Stops showing a raised shield. Other actions go on. */
-    public void lowerShield() {
+    /** Stops holding a pose. Other actions go on. */
+    public void endPose() {
         if (!state.isBusy()) {
             state = freeState;
         }

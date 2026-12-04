@@ -57,9 +57,8 @@ public class Zombie extends Mob {
         if (!isNear(player, GameSettings.ZOMBIE_SIGHT_RANGE)) {
             command = Command.RELAX;
         } else if (!isNear(player, GameSettings.ZOMBIE_ATTACK_RANGE)) {
-            walkTowards(player);
-            if (isBlockedByTerrace()) {
-                jump();
+            pursue(player);
+            if (!isOnGround()) {
                 command = Command.JUMP;
             }
         } else if (canAttack()) {

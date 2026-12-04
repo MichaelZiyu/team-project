@@ -58,4 +58,22 @@ public interface Collidable {
                 getLocation()[0] - other.getLocation()[0],
                 getLocation()[1] - other.getLocation()[1]);
     }
+
+    /** Returns how much room is between this body's box and another's, in pixels. */
+    default double gapTo(Collidable other) {
+        Rectangle2D a = getBox();
+        Rectangle2D b = other.getBox();
+        double across = Math.max(a.getMinX() - b.getMaxX(), b.getMinX() - a.getMaxX());
+        double upDown = Math.max(a.getMinY() - b.getMaxY(), b.getMinY() - a.getMaxY());
+        return Math.hypot(Math.max(0, across), Math.max(0, upDown));
+    }
+
+    /** Returns the way to another body, for a length of 1; or 0 if it is in the same place. */
+    default double[] directionTo(Collidable other) {
+        double distance = Math.max(distanceTo(other), Double.MIN_NORMAL);
+        return new double[]{
+                (other.getLocation()[0] - getLocation()[0]) / distance,
+                (other.getLocation()[1] - getLocation()[1]) / distance
+        };
+    }
 }

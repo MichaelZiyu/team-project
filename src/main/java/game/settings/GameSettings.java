@@ -103,6 +103,32 @@ public class GameSettings {
     /** How many ticks a zombie waits between attacks: one second. */
     public static final int ZOMBIE_ATTACK_COOLDOWN = 60;
 
+    /** As much as a player's, not to give it away. */
+    public static final int CREEPER_HP = PLAYER_HP;
+    public static final double CREEPER_WALKING_SPEED = PLAYER_WALKING_SPEED;
+    /** Running makes a creeper faster by half as much as it does a player. */
+    public static final double CREEPER_RUN_COEFFICIENT = 1 + (PLAYER_RUN_COEFFICIENT - 1) / 2;
+    /** How far away a creeper notices the player, in pixels: 20 blocks. */
+    public static final int CREEPER_SIGHT_RANGE = 20 * 64;
+    /** How close to the player a creeper strolls around them, in pixels: 5 blocks. */
+    public static final int CREEPER_STROLL_RANGE = 5 * 64;
+    /** How close a creeper that only follows the player comes, in pixels. */
+    public static final int CREEPER_FOLLOW_DISTANCE = 96;
+    /** How many ticks a creeper strolls for: 2 seconds. */
+    public static final int CREEPER_STROLL_TICKS = 120;
+    /** How many ticks a strolling creeper goes one way for. */
+    public static final int CREEPER_TURN_TICKS = 40;
+    /** How many ticks a creeper waits before it strolls again: 5 seconds. */
+    public static final int CREEPER_COOLDOWN = 300;
+    /** How many ticks after it starts running a creeper explodes: 1.3 seconds. */
+    public static final int CREEPER_FUSE_TICKS = 78;
+    public static final int CREEPER_DAMAGE = 18;
+    public static final double CREEPER_KNOCKBACK = 3 * PLAYER_KNOCKBACK;
+    /** How far apart an explosion gets weaker, in pixels (0.3 blocks), and by how much. */
+    public static final double CREEPER_DECAY_DISTANCE = 0.3 * 64;
+    public static final int CREEPER_DAMAGE_DECAY = 5;
+    public static final double CREEPER_KNOCKBACK_DECAY = 0.8 * PLAYER_KNOCKBACK;
+
     /** How much faster a body falls each tick, in pixels per tick. */
     public static final double GRAVITY = 0.6;
 
