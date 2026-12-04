@@ -58,7 +58,7 @@ class WorldAttackTest {
       world.tick();
       press(world, "+j"); // Attacking again has to wait.
       assertEquals(
-          new WorldState.PlayerState(start.x(), start.y(), "attackright"), me(world));
+          new WorldState.PlayerState(start.x(), start.y(), "attackright", start.hp()), me(world));
     }
     world.tick();
     assertEquals("moveright", me(world).animation());

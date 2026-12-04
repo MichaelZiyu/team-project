@@ -30,8 +30,8 @@ import java.util.function.Supplier;
  * up, just south of the entrance.
  *
  * <p>While the player is in a cave, this scene moves them, instead of their usual walking, and
- * draws the cave over the whole view, so it must come first in the world's scenes, to be drawn
- * last, on top. Out of caves, it draws nothing. Ported from the terrain preview's testing window.
+ * draws the cave over the whole view, so it must come before the scenes it covers. Out of caves,
+ * it draws nothing. Ported from the terrain preview's testing window.
  */
 public class Caves extends Scene {
 
@@ -116,6 +116,7 @@ public class Caves extends Scene {
       toggleRequested = false;
       if (visit != null) {
         body.setLocation(visit.returnX(), visit.returnY());
+        body.setCollidable(true);
         visit = null;
         return;
       }

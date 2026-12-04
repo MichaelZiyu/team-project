@@ -96,6 +96,11 @@ public class Entities extends Scene {
         this.props = props;
     }
 
+    /** Returns everyone here now. Adding or removing entities does not change the list. */
+    public List<Entity> getEntities() {
+        return List.copyOf(entities);
+    }
+
     /**
      * Registers an entity for simulation and rendering.
      */

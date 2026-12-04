@@ -3,7 +3,10 @@ package game.interactor;
 import game.data.GamePersistenceBoundary;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.daynight.SunPosition;
 import game.interactor.gameModel.entities.Entity;
+import game.interactor.gameModel.entities.Mob;
+import game.interactor.gameModel.entities.MobGenerator;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.entities.RemotePlayer;
 import game.interactor.gameModel.weather.Weather;
@@ -75,7 +78,7 @@ public class World implements GameWorldBoundary, Serializable {
     /**
      * Advances the game world by one simulation tick.
      * All scenes are updated sequentially, then whatever happens
-     * between entities.
+     * between entities, then who is in the world.
      */
     @Override
     public void tick() {
@@ -83,6 +86,34 @@ public class World implements GameWorldBoundary, Serializable {
             scene.tick(this);
         }
         InteractiveSystem.tick();
+        updateEntities();
+    }
+
+    /** Removes entities that died, and adds newly generated mobs. */
+    private void updateEntities() {
+        Entities characters = entities();
+        for (Entity entity : characters.getEntities()) {
+            entity.updateDead();
+            // Nothing happens to dead players yet.
+            if (entity.isDead() && !(entity instanceof Player)) {
+                characters.removeEntity(entity);
+            }
+        }
+        for (Mob mob : MobGenerator.tick(
+                player, characters.getEntities(), isNight(), textureLoader)) {
+            mob.loadTexture();
+            characters.addEntity(mob);
+        }
+    }
+
+    /** Returns whether the sun is below the horizon. */
+    private boolean isNight() {
+        return SunPosition.at(filter().clock().timeOfDay()).elevation() < 0;
+    }
+
+    /** Returns everyone in view: in a cave, only the player, whom nobody else can reach there. */
+    private List<Entity> entitiesInView() {
+        return player.isCollidable() ? entities().getEntities() : List.of(player);
     }
 
     /**
@@ -124,6 +155,9 @@ public class World implements GameWorldBoundary, Serializable {
             RemotePlayer remote = (RemotePlayer) other;
             remote.moveTo(read.x(), read.y());
             remote.show(read.animation());
+            if (read.hp() != null) {
+                remote.getStats().setHp(read.hp());
+            }
         });
     }
 
@@ -301,6 +335,8 @@ public class World implements GameWorldBoundary, Serializable {
                             GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT));
                 }
             }
+            sceneList.removeIf(EntityStatsBars.class::isInstance);
+            sceneList.addFirst(new EntityStatsBars(this::entitiesInView));
 
         } else {
             this.seed = data.seed();
@@ -316,7 +352,7 @@ public class World implements GameWorldBoundary, Serializable {
             Entities characters = new Entities();
             characters.standAmong(map);
 
-            // Caves are drawn last, over the other scenes.
+            // Caves are drawn over the world, and the statistics over everything.
             Caves caves = new Caves(
                     map.terrain(),
                     textureLoader,
@@ -325,6 +361,7 @@ public class World implements GameWorldBoundary, Serializable {
                     GameSettings.FRAME_HEIGHT
             );
             this.sceneList = List.of(
+                    new EntityStatsBars(this::entitiesInView),
                     caves,
                     filter,
                     characters,
@@ -334,6 +371,7 @@ public class World implements GameWorldBoundary, Serializable {
             playerRegistry.put(data.playerId(), player);
         }
         player.setLocal();
+        InteractiveSystem.setPlayer(player);
         this.end = false;
 
         initializeMovementCommands();

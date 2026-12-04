@@ -39,10 +39,10 @@ final class PhysicsSystem {
         double pushX = x / distance * speed;
         double pushY = y / distance * speed;
 
-        if (a.isPushable()) {
+        if (a.isLocal()) {
             a.push(pushX, pushY);
         }
-        if (b.isPushable()) {
+        if (b.isLocal()) {
             b.push(-pushX, -pushY);
         }
     }

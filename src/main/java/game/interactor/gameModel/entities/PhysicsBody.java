@@ -11,6 +11,9 @@ import java.io.Serializable;
 public abstract class PhysicsBody implements Serializable, Collidable {
     private static final long serialVersionUID = 1L;
 
+    /** How much of the rest of a knockback happens each tick. */
+    private static final double KNOCKBACK_SHARE = 0.2;
+
     private double[] location = new double[]{0.0, 0.0};
     private double[] velocity = new double[]{0.0, 0.0};
 
@@ -20,22 +23,39 @@ public abstract class PhysicsBody implements Serializable, Collidable {
     private transient double pushX;
     private transient double pushY;
 
+    /** How much of a knockback is still to come, in pixels. */
+    private transient double knockbackX;
+    private transient double knockbackY;
+
     /** Not saved: a loaded body can be collided with. */
     private transient boolean outOfReach;
 
     /**
      * Updates the body's location by its velocity scaled by velocityCoefficient,
-     * and by whatever pushed it since the last tick.
+     * and by whatever pushed it since the last tick or knocked it back.
      * The coefficient affects displacement without modifying the velocity itself.
      */
     public void tick() {
         for (int i = 0; i < location.length; i++) {
             location[i] += velocity[i] * velocityCoefficient;
         }
-        location[0] += pushX;
-        location[1] += pushY;
+        location[0] += pushX + knockbackX * KNOCKBACK_SHARE;
+        location[1] += pushY + knockbackY * KNOCKBACK_SHARE;
         pushX = 0;
         pushY = 0;
+        knockbackX *= 1 - KNOCKBACK_SHARE;
+        knockbackY *= 1 - KNOCKBACK_SHARE;
+    }
+
+    /**
+     * Knocks the body away, quickly at first, then slowing down.
+     *
+     * @param x how far to the right, in pixels
+     * @param y how far up, in pixels
+     */
+    public void knockBack(double x, double y) {
+        knockbackX = x;
+        knockbackY = y;
     }
 
     @Override
@@ -45,7 +65,7 @@ public abstract class PhysicsBody implements Serializable, Collidable {
     }
 
     @Override
-    public boolean isPushable() {
+    public boolean isLocal() {
         return true;
     }
 
@@ -62,6 +82,7 @@ public abstract class PhysicsBody implements Serializable, Collidable {
         outOfReach = !collidable;
         pushX = 0;
         pushY = 0;
+        knockBack(0, 0);
     }
 
     public void setVelocity(double[] velocity) {

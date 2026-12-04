@@ -13,29 +13,36 @@ import org.junit.jupiter.api.Test;
 class WorldStateFormatTest {
 
   @Test
-  void aPlayersStateIsTheirPositionAndAnimation() {
+  void aPlayersStateIsTheirPositionAnimationAndHp() {
     Player player = new Player("me", new TextureFactory());
     player.setLocation(1.0, 130.5);
     player.startMovingLeft();
+    player.getStats().takeDamage(3);
 
     WorldState state = new WorldState();
     state.addEntity(player);
 
-    assertEquals(Map.of("me", "1.0-130.5,moveleft"), state.getState());
+    assertEquals(Map.of("me", "1.0-130.5,moveleft,17"), state.getState());
   }
 
   @Test
   void aStateReadsBackEvenWithNegativeCoordinates() {
     assertEquals(
-        new WorldState.PlayerState(-12.5, -3.0, "rest"),
-        WorldState.parse(WorldState.format(-12.5, -3.0, "rest")));
+        new WorldState.PlayerState(-12.5, -3.0, "rest", 17),
+        WorldState.parse(WorldState.format(-12.5, -3.0, "rest", 17)));
+  }
+
+  @Test
+  void aStateFromAnOlderVersionHasNoHp() {
     assertEquals(
-        new WorldState.PlayerState(1.0, 130.5, "moveleft"), WorldState.parse("1.0-130.5,moveleft"));
+        new WorldState.PlayerState(1.0, 130.5, "moveleft", null),
+        WorldState.parse("1.0-130.5,moveleft"));
   }
 
   @Test
   void somethingThatIsNotAStateReadsAsNothing() {
     assertNull(WorldState.parse("hello"));
+    assertNull(WorldState.parse("1.0-130.5,moveleft,99999999999"));
     assertNull(WorldState.parse(null));
   }
 

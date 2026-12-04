@@ -15,8 +15,11 @@ public interface Collidable {
     /** Returns whether the body can touch others at all. */
     boolean isCollidable();
 
-    /** Returns whether collisions move this body, rather than only the other one. */
-    boolean isPushable();
+    /**
+     * Returns whether this computer decides what happens to the body.
+     * Other players' own computers decide what happens to them.
+     */
+    boolean isLocal();
 
     /**
      * Adds to the speed the body is pushed at during its next tick.

@@ -19,6 +19,8 @@ public final class InteractiveSystem {
     private static final EntityInteractionSystem ENTITY_INTERACTIONS =
             new EntityInteractionSystem();
 
+    private static final RobotInteractionSystem ROBOTS = new RobotInteractionSystem();
+
     private static final PhysicsSystem PHYSICS = new PhysicsSystem();
 
     private InteractiveSystem() {
@@ -28,6 +30,12 @@ public final class InteractiveSystem {
     public static void reset() {
         ENTITIES.clear();
         ENTITY_INTERACTIONS.clear();
+        ROBOTS.setPlayer(null);
+    }
+
+    /** Tells the robots who this computer's player is. */
+    public static void setPlayer(InteractiveEntity player) {
+        ROBOTS.setPlayer(player);
     }
 
     /** Lets an entity interact with others. Registering it again changes nothing. */
@@ -39,13 +47,14 @@ public final class InteractiveSystem {
         ENTITIES.remove(entity);
     }
 
-    /** Tells the entity interactions about an attack, to be settled this tick. */
-    public static void broadcast(Attack attack) {
-        ENTITY_INTERACTIONS.broadcast(attack);
+    /** Announces what an entity does to the others, to be settled this tick. */
+    public static void broadcast(Interaction interaction) {
+        ENTITY_INTERACTIONS.broadcast(interaction);
     }
 
     /** Advances every subsystem by one tick. */
     public static void tick() {
+        ROBOTS.tick(ENTITIES);
         ENTITY_INTERACTIONS.tick(ENTITIES);
         PHYSICS.tick(ENTITIES);
     }

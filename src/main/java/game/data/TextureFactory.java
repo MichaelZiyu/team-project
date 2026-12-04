@@ -16,7 +16,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.jar.JarFile;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -49,6 +51,12 @@ public class TextureFactory implements LoadTextureBoundary {
      */
     private static final Pattern FRAME_PATTERN =
             Pattern.compile("([0-9]+)-([0-9]+)\\.png");
+
+    /**
+     * The frames of every directory loaded so far, so that the same
+     * images are not read again for each new entity.
+     */
+    private static final Map<String, List<Texture.Frame>> LOADED = new ConcurrentHashMap<>();
 
     /**
      * Metadata extracted from a texture resource filename.
@@ -93,6 +101,11 @@ public class TextureFactory implements LoadTextureBoundary {
             throw new IllegalArgumentException("Texture path cannot be empty");
         }
 
+        return new Texture(LOADED.computeIfAbsent(path, this::loadFrames), width, height);
+    }
+
+    /** Reads the images in a directory, in the order they are played. */
+    private List<Texture.Frame> loadFrames(String path) {
         URL directory = getClass().getResource("/" + path);
 
         if (directory == null) {
@@ -140,7 +153,7 @@ public class TextureFactory implements LoadTextureBoundary {
                 previousIndex = frameFile.index();
             }
 
-            return new Texture(frames, width, height);
+            return frames;
 
         } catch (IOException e) {
             throw new UncheckedIOException(

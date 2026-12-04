@@ -1,0 +1,95 @@
+package game.interactor;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import game.data.GameStorage;
+import game.data.TextureFactory;
+import game.interactor.gameModel.entities.Entity;
+import game.interactor.gameModel.entities.Mob;
+import game.interactor.gameModel.scene.Entities;
+import game.interactor.inputData.WorldState;
+import game.interactor.outputData.RenderableData;
+import game.settings.GameSettings;
+import java.util.List;
+import java.util.Map;
+import menu.inputData.InitializeGameData;
+import org.junit.jupiter.api.Test;
+
+class WorldMobTest {
+
+  private static Entities characters(World world) throws ReflectiveOperationException {
+    var scenes = World.class.getDeclaredField("sceneList");
+    scenes.setAccessible(true);
+    return ((List<?>) scenes.get(world)).stream()
+        .filter(Entities.class::isInstance)
+        .map(Entities.class::cast)
+        .findFirst()
+        .orElseThrow();
+  }
+
+  private static Mob findMob(World world) throws ReflectiveOperationException {
+    for (Entity entity : characters(world).getEntities()) {
+      if (entity instanceof Mob mob) {
+        return mob;
+      }
+    }
+    return null;
+  }
+
+  /** Counts the statistics bars, which are drawn in the last layer. */
+  private static int bars(World world) {
+    List<RenderableData.Layer> layers = world.getSnapshot().layers();
+    return layers.get(layers.size() - 1).items().size();
+  }
+
+  @Test
+  void anotherPlayersHpIsTheOneTheirComputerSends() throws ReflectiveOperationException {
+    World world = new World(new GameStorage(), new TextureFactory());
+    world.initialize(new InitializeGameData(false, null, 42L, "me"));
+    for (String hp : List.of("17", "0", "20")) {
+      world.synchronize(new WorldState(Map.of("friend", "10.0-0.0,rest," + hp)));
+      world.tick();
+      Entity friend =
+          characters(world).getEntities().stream()
+              .filter(entity -> entity.getId().equals("friend"))
+              .findFirst()
+              .orElseThrow();
+      assertEquals(Integer.parseInt(hp), friend.getStats().getHp());
+    }
+  }
+
+  @Test
+  void mobsAppearAtNightWithTheirBarsAndAreGoneOnceDead() throws ReflectiveOperationException {
+    World world = new World(new GameStorage(), new TextureFactory());
+    world.initialize(new InitializeGameData(false, null, 42L, "me"));
+    assertEquals(1, bars(world), "the player's");
+
+    for (int i = 0; i < GameSettings.MOB_SPAWN_INTERVAL; i++) {
+      world.tick();
+    }
+    assertNull(findMob(world), "a new world starts in the morning");
+
+    world.applySky("0.9,CLEAR");
+    for (int i = 0; i < GameSettings.MOB_SPAWN_INTERVAL; i++) {
+      world.tick();
+    }
+    Mob mob = findMob(world);
+    assertNotNull(mob);
+    int before = characters(world).getEntities().size();
+    assertEquals(before, bars(world));
+    world.synchronize(new WorldState(Map.of("friend", "10.0-0.0,rest")));
+    assertEquals(before + 1, bars(world), "other players have one too");
+    world.synchronize(new WorldState(Map.of()));
+
+    assertEquals(1, world.getLocalState().getState().size(), "mobs are not shared");
+    assertEquals(1, world.getWorldState().getState().size(), "mobs are not shared");
+
+    mob.getStats().takeDamage(1000);
+    world.tick();
+    assertTrue(mob.isDead());
+    assertEquals(before - 1, characters(world).getEntities().size());
+  }
+}

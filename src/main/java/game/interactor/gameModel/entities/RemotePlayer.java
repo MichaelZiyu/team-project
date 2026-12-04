@@ -1,7 +1,6 @@
 package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
-import game.settings.GameSettings;
 
 /**
  * Another player in a multiplayer game, moved by the positions the server sends rather than by
@@ -68,7 +67,7 @@ public class RemotePlayer extends Player {
       double distance = Math.hypot(dx, dy);
       double step =
           Math.max(
-              GameSettings.ENTITY_WALKING_SPEED * GameSettings.ENTITY_RUN_COEFFICIENT,
+              stats.getWalkingSpeed() * stats.getRunCoefficient(),
               distance * CATCH_UP_SHARE);
       if (distance > SNAP_DISTANCE_PX || distance <= step) {
         setLocation(target[0], target[1]);

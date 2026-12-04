@@ -4,11 +4,11 @@ import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Inventory;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
-import game.interactor.gameModel.systems.Attack;
+import game.interactor.gameModel.systems.EntityInteractionSystem.InteractionAction;
+import game.interactor.gameModel.systems.Interaction;
 import game.interactor.gameModel.systems.InteractiveEntity;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.serverAccess.ServerSenderData;
-import game.settings.GameSettings;
 
 
 import java.io.Serializable;
@@ -24,6 +24,8 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
     Inventory inventory;
 
     EntityStateMachine stateManager;
+
+    private boolean dead;
 
     private LoadTextureBoundary textureLoader;
 
@@ -55,9 +57,18 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
     public void attack() {
         if (stateManager.startAttack()) {
             applyMovementState();
-            InteractiveSystem.broadcast(
-                    new Attack(this, stateManager.getFacing(), GameSettings.ATTACK_RANGE));
+            InteractiveSystem.broadcast(new Interaction(
+                    InteractionAction.ATTACK, this, stateManager.getFacing()));
         }
+    }
+
+    /** Checks whether this entity has died. */
+    public void updateDead() {
+        dead = stats.getHp() == 0;
+    }
+
+    public boolean isDead() {
+        return dead;
     }
 
     @Override
@@ -84,13 +95,13 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
         }
 
         setVelocity(new double[]{
-                x * GameSettings.ENTITY_WALKING_SPEED,
-                y * GameSettings.ENTITY_WALKING_SPEED
+                x * stats.getWalkingSpeed(),
+                y * stats.getWalkingSpeed()
         });
 
         setVelocityCoefficient(
                 stateManager.isRunning()
-                        ? GameSettings.ENTITY_RUN_COEFFICIENT
+                        ? stats.getRunCoefficient()
                         : 1.0
         );
     }

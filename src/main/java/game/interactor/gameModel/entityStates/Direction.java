@@ -7,6 +7,16 @@ public enum Direction {
     LEFT,
     RIGHT;
 
+    /** Returns which way this goes across the world: 1 right, -1 left, 0 neither. */
+    public int x() {
+        return isHorizontal() ? sign() : 0;
+    }
+
+    /** Returns which way this goes up the world: 1 up, -1 down, 0 neither. */
+    public int y() {
+        return isHorizontal() ? 0 : -sign();
+    }
+
     boolean isHorizontal() {
         return this == LEFT || this == RIGHT;
     }

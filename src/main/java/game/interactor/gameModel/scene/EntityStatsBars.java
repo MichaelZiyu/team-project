@@ -1,0 +1,95 @@
+package game.interactor.gameModel.scene;
+
+import game.interactor.World;
+import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.entities.Entity;
+import game.interactor.gameModel.entities.EntityStats;
+import game.interactor.outputData.RenderableData;
+
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.function.Supplier;
+
+/** Shows entities' statistics above their heads: for now, their hp. */
+public class EntityStatsBars extends Scene {
+    private static final long serialVersionUID = 1L;
+
+    private static final int BAR_WIDTH = 32;
+    private static final int BAR_HEIGHT = 8;
+    private static final int TEXT_WIDTH = 30;
+    private static final int HEIGHT = 12;
+    private static final int GAP = 2;
+    private static final Font FONT = new Font(Font.SANS_SERIF, Font.BOLD, 10);
+
+    private final transient Supplier<? extends Collection<Entity>> entities;
+
+    /**
+     * Creates the bars.
+     *
+     * @param entities returns the entities in view, asked each frame
+     */
+    public EntityStatsBars(Supplier<? extends Collection<Entity>> entities) {
+        this.entities = entities;
+    }
+
+    @Override
+    public void tick(World world) {
+    }
+
+    @Override
+    public void loadTexture() {
+    }
+
+    @Override
+    public List<RenderableData.Layer> getRenderableLayers(
+            double cameraX,
+            double cameraY,
+            List<RenderableData.RenderableItem> characters
+    ) {
+        List<RenderableData.RenderableItem> bars = new ArrayList<>();
+        for (Entity entity : entities.get()) {
+            bars.add(barAbove(entity));
+        }
+        return List.of(RenderableData.Layer.inWorld(bars));
+    }
+
+    private static RenderableData.RenderableItem barAbove(Entity entity) {
+        BufferedImage image = draw(entity.getStats());
+        double[] feet = entity.getLocation();
+        return new RenderableData.RenderableItem(
+                new Texture(image, image.getWidth(), image.getHeight()),
+                (int) Math.round(feet[0]),
+                (int) Math.round(feet[1]) + entity.getHeight() + GAP);
+    }
+
+    /** Draws the hp as a red bar on black, with the numbers to its right. */
+    private static BufferedImage draw(EntityStats stats) {
+        BufferedImage image = new BufferedImage(
+                BAR_WIDTH + GAP + TEXT_WIDTH, HEIGHT, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+        int top = (HEIGHT - BAR_HEIGHT) / 2;
+        graphics.setColor(Color.BLACK);
+        graphics.fillRect(0, top, BAR_WIDTH, BAR_HEIGHT);
+        graphics.setColor(Color.RED);
+        graphics.fillRect(1, top + 1,
+                (BAR_WIDTH - 2) * stats.getHp() / stats.getMaxHp(), BAR_HEIGHT - 2);
+
+        graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        graphics.setFont(FONT);
+        String hp = stats.getHp() + "/" + stats.getMaxHp();
+        // A shadow keeps the numbers readable on snow.
+        graphics.setColor(Color.BLACK);
+        graphics.drawString(hp, BAR_WIDTH + GAP + 1, HEIGHT - 1);
+        graphics.setColor(Color.WHITE);
+        graphics.drawString(hp, BAR_WIDTH + GAP, HEIGHT - 2);
+        graphics.dispose();
+        return image;
+    }
+}

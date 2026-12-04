@@ -10,4 +10,18 @@ public interface InteractiveEntity extends Collidable {
 
     /** Returns the entity's statistics, for interactions to read and change. */
     EntityStats getStats();
+
+    /** Returns how the entity attacks at the moment. */
+    Attack getAttack();
+
+    /**
+     * Knocks the entity away, quickly at first, then slowing down.
+     *
+     * @param x how far to the right, in pixels
+     * @param y how far up, in pixels
+     */
+    void knockBack(double x, double y);
+
+    /** Returns whose side the entity is on. */
+    Team getTeam();
 }

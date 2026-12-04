@@ -1,6 +1,9 @@
 package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.systems.Attack;
+import game.interactor.gameModel.systems.SweepAttack;
+import game.interactor.gameModel.systems.Team;
 import game.settings.GameSettings;
 
 /** A player: the one played on this computer, or another. */
@@ -14,8 +17,8 @@ public class Player extends Entity implements PlayerActions {
         super(new EntityStats(
                 GameSettings.PLAYER_HP,
                 GameSettings.PLAYER_ATTACK,
-                GameSettings.ENTITY_RUN_COEFFICIENT,
-                GameSettings.ENTITY_WALKING_SPEED
+                GameSettings.PLAYER_RUN_COEFFICIENT,
+                GameSettings.PLAYER_WALKING_SPEED
         ), id, textureLoader);
     }
 
@@ -24,10 +27,20 @@ public class Player extends Entity implements PlayerActions {
         local = true;
     }
 
-    /** Collisions move only this computer's own player: the others' computers move them. */
     @Override
-    public boolean isPushable() {
+    public boolean isLocal() {
         return local;
+    }
+
+    @Override
+    public Team getTeam() {
+        return Team.PLAYERS;
+    }
+
+    @Override
+    public Attack getAttack() {
+        return new SweepAttack(
+                stats.getAttack(), GameSettings.PLAYER_ATTACK_RANGE, GameSettings.PLAYER_KNOCKBACK);
     }
 
     @Override

@@ -1,0 +1,170 @@
+package game.interactor.gameModel.entities;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import game.data.TextureFactory;
+import game.interactor.gameModel.systems.InteractiveSystem;
+import game.settings.GameSettings;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class MobTest {
+
+  private Player player;
+
+  @BeforeEach
+  void startWithOnlyThePlayer() {
+    InteractiveSystem.reset();
+    player = new Player("me", new TextureFactory());
+    player.setLocal();
+    InteractiveSystem.setPlayer(player);
+  }
+
+  @AfterEach
+  void forgetEveryone() {
+    InteractiveSystem.reset();
+  }
+
+  private static Zombie zombieAt(double x, double y) {
+    Zombie zombie = new Zombie("zombie", new TextureFactory());
+    zombie.setLocation(x, y);
+    return zombie;
+  }
+
+  private static void run(int ticks, Entity... entities) {
+    for (int i = 0; i < ticks; i++) {
+      for (Entity entity : entities) {
+        entity.tick();
+      }
+      InteractiveSystem.tick();
+    }
+  }
+
+  @Test
+  void aZombieFollowsThePlayerOnlyWithinItsSight() {
+    Zombie near = zombieAt(GameSettings.ZOMBIE_SIGHT_RANGE - 1, 0);
+    Zombie far = zombieAt(0, GameSettings.ZOMBIE_SIGHT_RANGE + 10);
+    double[] start = far.getLocation().clone();
+    run(60, player, near, far);
+    double walked = GameSettings.ZOMBIE_SIGHT_RANGE - 1 - near.getLocation()[0];
+    assertTrue(walked > 50 * GameSettings.ZOMBIE_WALKING_SPEED, "walked " + walked);
+    assertTrue(walked <= 60 * GameSettings.ZOMBIE_WALKING_SPEED, "at its own speed");
+    assertArrayEquals(start, far.getLocation());
+  }
+
+  @Test
+  void aZombieAttacksFromEverySideButWaitsBetweenAttacks() {
+    for (double[] place : new double[][] {{60, 0}, {-60, 0}, {0, 60}, {0, -60}, {44, 44}}) {
+      startWithOnlyThePlayer();
+      Zombie zombie = zombieAt(place[0], place[1]);
+      run(10, player, zombie);
+      assertEquals(GameSettings.PLAYER_HP - 1, player.getStats().getHp());
+      run(GameSettings.ZOMBIE_ATTACK_COOLDOWN - 10, player, zombie);
+      assertEquals(GameSettings.PLAYER_HP - 1, player.getStats().getHp(), "still waiting");
+      run(10, player, zombie);
+      assertEquals(GameSettings.PLAYER_HP - 2, player.getStats().getHp());
+    }
+  }
+
+  @Test
+  void zombiesLeaveAPlayerInACaveAlone() {
+    Zombie zombie = zombieAt(60, 0);
+    player.setCollidable(false);
+    run(120, player, zombie);
+    assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
+    assertEquals("rest", zombie.getStateMachine().getAnimationName());
+  }
+
+  @Test
+  void attacksHurtOnlyEnemiesAheadAndInReach() {
+    player.getStateMachine().startMovingRight();
+    player.getStateMachine().stopMovingRight();
+    Zombie ahead = zombieAt(100, 0);
+    Zombie behind = zombieAt(-100, 0);
+    Zombie alsoAhead = zombieAt(90, 30);
+    Zombie tooFar = zombieAt(130, 0);
+    RemotePlayer friend = new RemotePlayer("friend", new TextureFactory());
+    friend.setLocation(70, 0);
+    player.attack();
+    InteractiveSystem.tick();
+    assertEquals(GameSettings.ZOMBIE_HP - 1, ahead.getStats().getHp());
+    assertEquals(GameSettings.ZOMBIE_HP - 1, alsoAhead.getStats().getHp());
+    assertEquals(GameSettings.ZOMBIE_HP, behind.getStats().getHp());
+    assertEquals(GameSettings.ZOMBIE_HP, tooFar.getStats().getHp());
+    assertEquals(GameSettings.PLAYER_HP, friend.getStats().getHp());
+
+    // Zombies in the way are not hurt by other zombies.
+    run(5, ahead, tooFar);
+    assertEquals(GameSettings.ZOMBIE_HP, tooFar.getStats().getHp());
+  }
+
+  @Test
+  void aHitKnocksEveryZombieBackTheWayThePlayerAttacks() {
+    player.getStateMachine().startMovingForward();
+    player.getStateMachine().stopMovingForward();
+    Zombie one = zombieAt(-30, 100);
+    Zombie other = zombieAt(30, 100);
+    player.attack();
+    InteractiveSystem.tick();
+    for (Zombie zombie : List.of(one, other)) {
+      double x = zombie.getLocation()[0];
+      // Without the system's ticks, the zombies do not walk back.
+      for (int i = 0; i < 60; i++) {
+        zombie.getStateMachine().resetMovement();
+        zombie.tick();
+      }
+      assertEquals(100 + GameSettings.PLAYER_KNOCKBACK, zombie.getLocation()[1], 0.1);
+      assertEquals(x, zombie.getLocation()[0], 0.1);
+    }
+  }
+
+  /** Runs the generator through a number of attempts, returning what each generated. */
+  private List<List<Mob>> attempts(int count, List<Entity> around, boolean night) {
+    List<List<Mob>> groups = new ArrayList<>();
+    for (int i = 0; i < count; i++) {
+      List<Mob> group = new ArrayList<>();
+      for (int tick = 0; tick < GameSettings.MOB_SPAWN_INTERVAL; tick++) {
+        group.addAll(MobGenerator.tick(player, around, night, new TextureFactory()));
+      }
+      groups.add(group);
+    }
+    return groups;
+  }
+
+  @Test
+  void mobsAreGeneratedInGroupsAroundThePlayer() {
+    player.setLocation(5000, -3000);
+    for (List<Mob> group : attempts(100, List.of(), true)) {
+      assertTrue(group.size() >= 3 && group.size() <= 5, "with no mobs around, always a group");
+      for (Mob mob : group) {
+        double[] at = mob.getLocation();
+        double distance = Math.hypot(at[0] - 5000, at[1] + 3000);
+        assertTrue(distance >= GameSettings.MOB_SPAWN_MIN_DISTANCE - 1e-6);
+        assertTrue(distance <= GameSettings.SIMULATION_DISTANCE + 1e-6);
+        assertArrayEquals(group.get(0).getLocation(), at, "one place for the group");
+      }
+    }
+  }
+
+  @Test
+  void theMoreMobsThereAreTheFewerAreGenerated() {
+    List<Entity> crowd = new ArrayList<>();
+    for (int i = 0; i < 50; i++) {
+      crowd.add(zombieAt(100, 100));
+    }
+    long generated = attempts(500, crowd, true).stream().mapToLong(List::size).sum();
+    assertTrue(generated < 150, "about a group for every fifty attempts: " + generated);
+  }
+
+  @Test
+  void noMobsAreGeneratedByDayOrWhileThePlayerIsInACave() {
+    assertTrue(attempts(100, List.of(), false).stream().allMatch(List::isEmpty));
+    player.setCollidable(false);
+    assertTrue(attempts(100, List.of(), true).stream().allMatch(List::isEmpty));
+  }
+}
