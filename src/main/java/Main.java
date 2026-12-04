@@ -13,6 +13,7 @@ import menu.interface_adapter.start_menu.StartMenuViewModel;
 import java.awt.Dimension;
 import java.util.List;
 import javax.swing.SwingUtilities;
+import menu.ClickSound;
 import menu.PanelManager;
 import menu.view.SettingsMenuPanel;
 import menu.view.StartMenuPanel;
@@ -43,6 +44,8 @@ public class Main {
      */
 
     private static void start() {
+        // Every button and toggle clicked with the mouse makes a click.
+        ClickSound.install();
         LocalSaveStorage saveStorage = new LocalSaveStorage(FileManager.SAVE_DIRECTORY);
         StartMenuViewModel startMenuModel = new StartMenuViewModel();
         SaveListViewModel saveListModel = new SaveListViewModel();
