@@ -12,6 +12,7 @@ final class Animation {
 
     private static final String ATTACK = "attack";
     private static final String SHIELD = "shield";
+    private static final String CHARGED = "charged";
 
     private Animation() {
     }
@@ -30,6 +31,11 @@ final class Animation {
         return ATTACK + suffix(direction) + "-" + item;
     }
 
+    /** Names the animation of an item flashing, now that it is charged. */
+    static String charged(Direction direction, String item) {
+        return CHARGED + suffix(direction) + "-" + item;
+    }
+
     static String shielding(Direction direction) {
         return SHIELD + suffix(direction);
     }
@@ -39,7 +45,7 @@ final class Animation {
      * have room around the entity, for what it holds.
      */
     static boolean isAction(String name) {
-        return name.startsWith(ATTACK) || name.startsWith(SHIELD);
+        return name.startsWith(ATTACK) || name.startsWith(SHIELD) || name.startsWith(CHARGED);
     }
 
     private static String suffix(Direction direction) {

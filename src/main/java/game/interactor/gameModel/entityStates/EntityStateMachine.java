@@ -158,10 +158,11 @@ public class EntityStateMachine implements Serializable {
      * nothing if the entity cannot act.
      *
      * @param item the item's name
+     * @param chargeTicks how many ticks it takes to charge
      */
-    public void startCharging(String item) {
+    public void startCharging(String item, int chargeTicks) {
         if (canAct()) {
-            state = new ChargeState(movement, item);
+            state = new ChargeState(movement, item, chargeTicks);
         }
     }
 
@@ -174,11 +175,18 @@ public class EntityStateMachine implements Serializable {
         return state instanceof ChargeState charge ? charge.getAim() : null;
     }
 
-    /** Attacks with the item being charged, if any. */
-    public void releaseCharge() {
-        if (state instanceof ChargeState charge) {
+    /**
+     * Attacks with the item being charged, or just stops charging if it is too early.
+     *
+     * @return whether the attack started
+     */
+    public boolean releaseCharge() {
+        if (state instanceof ChargeState charge && charge.isCharged()) {
             attack(charge.getItem());
+            return true;
         }
+        cancelCharge();
+        return false;
     }
 
     /** Stops charging without attacking. */

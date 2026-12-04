@@ -105,7 +105,10 @@ class CombatTest {
     player.attack();
     player.startMovingForward();
     player.startMovingRight();
-    run(30, player);
+    run(GameSettings.STAFF_CHARGE_TICKS - 1, player);
+    assertEquals("attackright-staff", player.getStateMachine().getAnimationName());
+    run(1, player);
+    assertEquals("chargedright-staff", player.getStateMachine().getAnimationName());
     assertEquals(0, player.getLocation()[0], "charging stands still");
     assertEquals(0, player.getLocation()[1]);
     assertTrue(InteractiveSystem.getBullets().isEmpty());
@@ -123,6 +126,17 @@ class CombatTest {
     assertEquals(0, inTheWay.getStats().getHp());
     assertEquals(0, behindIt.getStats().getHp());
     assertEquals(5, elsewhere.getStats().getHp());
+  }
+
+  @Test
+  void aStaffLetGoOfTooEarlyDoesNotFire() {
+    player.selectSlot(2);
+    player.attack();
+    run(GameSettings.STAFF_CHARGE_TICKS - 1, player);
+    player.stopAttacking();
+    assertFalse(player.getStateMachine().isBusy());
+    run(2, player);
+    assertTrue(InteractiveSystem.getBullets().isEmpty());
   }
 
   @Test

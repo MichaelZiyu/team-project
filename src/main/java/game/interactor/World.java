@@ -425,7 +425,7 @@ public double getPlayerElevation() {
                 new Caves(map.terrain(), textureLoader, () -> player,
                         GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT),
                 filter,
-                new HeldItems(this::entitiesInView),
+                new HeldItems(this::entitiesInView, textureLoader),
                 new Effects(),
                 characters,
                 map

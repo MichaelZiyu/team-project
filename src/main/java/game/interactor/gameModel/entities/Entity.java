@@ -68,9 +68,9 @@ public abstract class Entity extends PhysicsBody implements Serializable, Entity
         return started;
     }
 
-    /** Starts charging an item, standing still, if the entity can act. */
-    public void startCharging(String item) {
-        stateManager.startCharging(item);
+    /** Starts charging an item for a number of ticks, standing still, if the entity can act. */
+    public void startCharging(String item, int chargeTicks) {
+        stateManager.startCharging(item, chargeTicks);
         applyMovementState();
     }
 

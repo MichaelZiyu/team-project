@@ -42,6 +42,8 @@ public class GameSettings {
     /** How far around where it lands a hammer hits, in pixels: one and a half blocks. */
     public static final int HAMMER_SPLASH_RADIUS = 96;
 
+    /** How many ticks a staff has to be charged before it can fire: 0.7 seconds. */
+    public static final int STAFF_CHARGE_TICKS = 42;
     public static final int ARCANE_PULSE_DAMAGE = 7;
     public static final double ARCANE_PULSE_KNOCKBACK = PLAYER_KNOCKBACK;
     /** How fast the staff's bullet flies, in pixels per tick: faster than anyone runs. */
