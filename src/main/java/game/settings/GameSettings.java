@@ -78,13 +78,16 @@ public class GameSettings {
     public static final int SIMULATION_DISTANCE = 30 * 64;
     /** How close to the player mobs may be generated, in pixels: 10 blocks. */
     public static final int MOB_SPAWN_MIN_DISTANCE = 10 * 64;
-    /** How many ticks apart the attempts to generate mobs are: 5 seconds. */
-    public static final int MOB_SPAWN_INTERVAL = 300;
+    /** How many ticks apart the attempts to generate mobs are: 3 seconds. */
+    public static final int MOB_SPAWN_INTERVAL = 180;
     /** How likely an attempt generates mobs while there are none around, from 0 to 1. */
     public static final double MOB_SPAWN_CHANCE = 1;
     /** The fewest and most mobs generated at once. */
     public static final int MOB_SPAWN_MIN_GROUP = 3;
     public static final int MOB_SPAWN_MAX_GROUP = 5;
+    /** How many of each kind are generated for every ten mobs, on average. */
+    public static final int ZOMBIE_SPAWN_SHARE = 6;
+    public static final int CREEPER_SPAWN_SHARE = 4;
 
     public static final int ZOMBIE_HP = 5;
     public static final int ZOMBIE_ATTACK = 1;
@@ -103,8 +106,7 @@ public class GameSettings {
     /** How many ticks a zombie waits between attacks: one second. */
     public static final int ZOMBIE_ATTACK_COOLDOWN = 60;
 
-    /** As much as a player's, not to give it away. */
-    public static final int CREEPER_HP = PLAYER_HP;
+    public static final int CREEPER_HP = 7;
     public static final double CREEPER_WALKING_SPEED = PLAYER_WALKING_SPEED;
     /** Running makes a creeper faster by half as much as it does a player. */
     public static final double CREEPER_RUN_COEFFICIENT = 1.6;

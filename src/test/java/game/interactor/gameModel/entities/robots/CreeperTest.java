@@ -126,7 +126,7 @@ class CreeperTest {
     other.setLocation(-touching - 0.5 * step, 0);
     creeper.strike();
     run(2);
-    assertEquals(GameSettings.CREEPER_HP - 18, other.getStats().getHp(), "mobs too");
+    assertEquals(0, other.getStats().getHp(), "mobs too");
     assertEquals(GameSettings.CREEPER_HP, creeper.getStats().getHp(), "not itself");
     double before = other.getLocation()[0];
     run(12, other);

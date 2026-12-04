@@ -257,6 +257,13 @@ class MobTest {
   }
 
   @Test
+  void fourInTenMobsGeneratedAreCreepers() {
+    List<Mob> mobs = attempts(2000, List.of(), true).stream().flatMap(List::stream).toList();
+    long creepers = mobs.stream().filter(Creeper.class::isInstance).count();
+    assertEquals(0.4, (double) creepers / mobs.size(), 0.04);
+  }
+
+  @Test
   void theMoreMobsThereAreTheFewerAreGenerated() {
     List<Entity> crowd = new ArrayList<>();
     for (int i = 0; i < 50; i++) {
