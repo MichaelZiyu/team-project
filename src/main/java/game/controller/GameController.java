@@ -1,6 +1,7 @@
 
 package game.controller;
 
+import common.GameThreads;
 import common.InputBuffer;
 import game.interactor.inputBoundaries.GameWorldBoundary;
 import game.interactor.inputData.CommandType;
@@ -16,6 +17,7 @@ import javax.swing.SwingUtilities;
 import java.awt.AWTEvent;
 import java.awt.event.KeyEvent;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.LockSupport;
 
 /**
@@ -33,8 +35,8 @@ public class GameController implements GameControllerBoundary {
 
     private final InputBuffer inputListener;
 
-    /** Thread responsible for running the game loop. */
-    private Thread gameThread;
+    /** Whether the game loop has been started and has not ended. */
+    private final AtomicBoolean running = new AtomicBoolean();
 
     /**
      * Callback executed on the Swing event dispatch thread
@@ -50,6 +52,21 @@ public class GameController implements GameControllerBoundary {
      * when the player asks for the in-game menu.
      */
     private final Runnable onMenu;
+
+    /**
+     * Callback executed on the Swing event dispatch thread
+     * when the player dies, or is dead when the game starts.
+     */
+    private final Runnable onDeath;
+
+    /** Set from any thread to bring the player back to life at the loop's next command step. */
+    private volatile boolean respawnRequested;
+
+    /** Whether the world stands still, unless it is shared. */
+    private volatile boolean paused;
+
+    /** Whether the player's present death has been reported; only touched by the game loop. */
+    private boolean deathReported;
 
 
     /** The multiplayer session the game is shared through; null when it is not. */
@@ -100,12 +117,33 @@ public class GameController implements GameControllerBoundary {
                           InputBuffer inputListener,
                           Runnable onGameExit,
                           Runnable onMenu) {
+        this(world, gameRenderer, inputListener, onGameExit, onMenu, () -> {});
+    }
+
+    /**
+     * Constructs a controller that also tells the outer application
+     * when the player dies.
+     *
+     * @param world the local game world
+     * @param gameRenderer the renderer receiving world snapshots
+     * @param inputListener the queue containing local input events
+     * @param onGameExit the callback executed when the game loop ends
+     * @param onMenu the callback executed when the player asks for the menu
+     * @param onDeath the callback executed when the player dies, or starts the game dead
+     */
+    public GameController(GameWorldBoundary world,
+                          GameRendererBoundary gameRenderer,
+                          InputBuffer inputListener,
+                          Runnable onGameExit,
+                          Runnable onMenu,
+                          Runnable onDeath) {
 
         this.world = Objects.requireNonNull(world);
         this.gameRenderer = Objects.requireNonNull(gameRenderer);
         this.inputListener = Objects.requireNonNull(inputListener);
         this.onGameExit = Objects.requireNonNull(onGameExit);
         this.onMenu = Objects.requireNonNull(onMenu);
+        this.onDeath = Objects.requireNonNull(onDeath);
     }
 
     /**
@@ -126,6 +164,7 @@ public class GameController implements GameControllerBoundary {
     void synchronize() {
         WorldState local = world.getLocalState();
         MultiplayerSession session = multiplayer;
+        world.setServerId(session == null ? null : session.playerId());
         if (session == null) {
             world.synchronize(local);
             return;
@@ -148,6 +187,12 @@ public class GameController implements GameControllerBoundary {
         if (!hosting) {
             world.applySky(session.latestSky());
         }
+    }
+
+    /** Removes other computers' players, who are gone once the game is no longer shared. */
+    private void removeOthers() {
+        world.setServerId(null);
+        world.synchronize(new WorldState());
     }
 
     /**
@@ -190,11 +235,36 @@ public class GameController implements GameControllerBoundary {
             exitRequested = false;
             world.handlePlayerCommand(PlayerCommand.OtherCommandType.EXIT);
         }
+        if (respawnRequested) {
+            respawnRequested = false;
+            world.handlePlayerCommand(PlayerCommand.OtherCommandType.RESPAWN);
+            // Dying again, even at once, is another death.
+            deathReported = false;
+        }
+    }
+
+    /** Checks whether the player is dead, and reports each death once. */
+    private void checkDeath() {
+        boolean dead = world.isPlayerDead();
+        if (dead && !deathReported) {
+            SwingUtilities.invokeLater(onDeath);
+        }
+        deathReported = dead;
     }
 
     @Override
     public void requestExit() {
         exitRequested = true;
+    }
+
+    @Override
+    public void requestRespawn() {
+        respawnRequested = true;
+    }
+
+    @Override
+    public void setPaused(boolean paused) {
+        this.paused = paused;
     }
 
     /**
@@ -282,19 +352,24 @@ public class GameController implements GameControllerBoundary {
     }
 
     /**
-     * Starts the game loop on a dedicated thread.
+     * Starts the game loop on one of the application's threads (GameThreads).
      *
-     * Repeated calls while the game thread is running have no effect.
+     * Repeated calls while the game loop is running have no effect.
      * The world must be initialized before this method is called.
      */
     @Override
-    public synchronized void start() {
-        if (gameThread != null && gameThread.isAlive()) {
+    public void start() {
+        if (!running.compareAndSet(false, true)) {
             return;
         }
 
-        gameThread = new Thread(this::run, "GameLoop");
-        gameThread.start();
+        GameThreads.loops().execute(() -> {
+            try {
+                run();
+            } finally {
+                running.set(false);
+            }
+        });
     }
 
     /**
@@ -302,7 +377,7 @@ public class GameController implements GameControllerBoundary {
      *
      * Each iteration publishes the current world snapshot,
      * synchronizes remote state, processes player commands,
-     * and advances the simulation.
+     * and advances the simulation, unless it is paused.
      *
      * The loop terminates when the world ends or the game
      * thread is interrupted. The exit callback is then scheduled
@@ -328,9 +403,18 @@ public class GameController implements GameControllerBoundary {
 
                 // Publish the current state before advancing the world.
                 render();
-                synchronize();
+                // Decided once: what happens in a tick is carried out once, before the next one.
+                boolean standsStill = paused && multiplayer == null;
+                if (standsStill) {
+                    removeOthers();
+                } else {
+                    synchronize();
+                }
                 handleCommand();
-                tick();
+                if (!standsStill) {
+                    tick();
+                }
+                checkDeath();
 
                 nextFrame += frameTime;
                 remainder += frameRemainder;

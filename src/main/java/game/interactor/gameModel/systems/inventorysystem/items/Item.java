@@ -9,7 +9,7 @@ import java.util.Locale;
 
 /**
  * A kind of thing an entity can hold and use. Everyone holding one shares the same object, so it
- * remembers nothing about who uses it.
+ * keeps anything that differs between its users by user.
  */
 public abstract class Item {
 
@@ -37,8 +37,8 @@ public abstract class Item {
         }
     }
 
-    /** Returns the item's picture. */
-    public Texture getTexture() {
+    /** Returns the item's picture, as it looks in its user's possession. */
+    public Texture getTexture(Entity user) {
         return texture;
     }
 
@@ -47,6 +47,10 @@ public abstract class Item {
 
     /** Reacts to its user letting go of the key. Most items do nothing. */
     public void release(Entity user) {
+    }
+
+    /** Reacts to its user pressing the key that changes items. Most items do nothing. */
+    public void transform(Entity user) {
     }
 
     /** Returns whether holding the key down uses the item again and again. */

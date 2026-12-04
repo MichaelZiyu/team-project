@@ -1,5 +1,6 @@
 package game.interactor.gameModel.terrain.render;
 
+import common.GameThreads;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.terrain.OverworldGenerator;
 import game.interactor.gameModel.terrain.Terrain;
@@ -9,7 +10,7 @@ import game.interactor.outputData.RenderableData.RenderableItem;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -17,7 +18,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 
 /**
  * The terrain around the camera, painted a chunk at a time, for the map's layer.
@@ -55,15 +55,14 @@ public final class TerrainChunks {
   /** How much the terrain's colour must change before the chunks are repainted for it. */
   static final double REPAINT_SATURATION = 0.05;
 
-  /** How many background threads paint chunks. */
-  static final int PAINT_THREADS =
-      Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 2));
-
   private static final int CHUNK_PX =
       TerrainCoordinates.CHUNK_SIZE * TerrainCoordinates.BLOCK_SIZE_PX;
 
   /** A chunk's place, in chunks. */
   private record ChunkKey(int chunkX, int chunkY) {}
+
+  /** The chunks the screen reaches, and the one the camera is in. */
+  private record View(int minX, int minY, int maxX, int maxY, int centreX, int centreY) {}
 
   /** A chunk asked to be painted in a generation of the light. */
   private record Request(ChunkKey chunk, int generation) {}
@@ -83,6 +82,16 @@ public final class TerrainChunks {
   private final Set<Request> pending = ConcurrentHashMap.newKeySet();
   private final Map<ChunkKey, Shown> displayed = new HashMap<>();
   private final Map<ChunkKey, Shown> staged = new HashMap<>();
+
+  /** The chunks on screen when the two lists below were last worked out. */
+  private View view;
+
+  /** The chunks to have painted, nearest the camera first. */
+  private List<ChunkKey> wanted = List.of();
+
+  /** The chunks to hold on to once painted; replaced, never changed, as painters read it too. */
+  private volatile Set<ChunkKey> keep = Set.of();
+
   private int shownGeneration;
   private volatile int targetGeneration;
   private TerrainLight targetSun;
@@ -116,8 +125,7 @@ public final class TerrainChunks {
   }
 
   /**
-   * Creates the chunks of a terrain and the trees on it, painted on background threads of their
-   * own.
+   * Creates the chunks of a terrain and the trees on it, painted on the game's background threads.
    *
    * @param terrain the terrain to paint
    * @param trees the trees growing on it, whose shadows fall on it; {@code null} for none
@@ -130,13 +138,7 @@ public final class TerrainChunks {
       Terrain terrain, Trees trees, TerrainImages images, int viewWidthPx, int viewHeightPx) {
     return new TerrainChunks(
         new ChunkPainter(terrain, trees, images),
-        Executors.newFixedThreadPool(
-            PAINT_THREADS,
-            task -> {
-              Thread thread = new Thread(task, "terrain-chunks");
-              thread.setDaemon(true);
-              return thread;
-            }),
+        GameThreads.background(),
         viewWidthPx,
         viewHeightPx,
         DEFAULT_RENDER_DISTANCE);
@@ -160,20 +162,18 @@ public final class TerrainChunks {
       targetGeneration++;
       staged.clear();
     }
-    List<ChunkKey> wanted = chunksAround(cameraX, cameraY, renderDistance);
-    Set<ChunkKey> keep = new LinkedHashSet<>(chunksAround(cameraX, cameraY, renderDistance + 1));
-    boolean changed = showFinished(keep);
-    changed |= displayed.keySet().retainAll(keep);
-    staged.keySet().retainAll(keep);
-    TerrainLight lighting = targetSun;
-    for (ChunkKey chunk : wanted) {
-      boolean ready = isRelighting() ? staged.containsKey(chunk) : displayed.containsKey(chunk);
-      Request request = new Request(chunk, targetGeneration);
-      if (!ready && pending.add(request)) {
-        executor.execute(() -> paintInBackground(request, lighting));
-      }
+    boolean changed = false;
+    View now = viewAround(cameraX, cameraY);
+    if (!now.equals(view)) {
+      view = now;
+      wanted = chunksAround(now, renderDistance);
+      keep = new HashSet<>(chunksAround(now, renderDistance + 1));
+      changed = displayed.keySet().retainAll(keep);
+      staged.keySet().retainAll(keep);
     }
-    changed |= showFinished(keep);
+    changed |= showFinished();
+    requestMissing();
+    changed |= showFinished();
     if (isRelighting() && staged.keySet().containsAll(wanted)) {
       displayed.clear();
       displayed.putAll(staged);
@@ -243,8 +243,23 @@ public final class TerrainChunks {
     return shownGeneration != targetGeneration;
   }
 
+  /** Starts painting the wanted chunks that are neither painted nor being painted. */
+  private void requestMissing() {
+    Map<ChunkKey, Shown> painted = isRelighting() ? staged : displayed;
+    TerrainLight lighting = targetSun;
+    for (ChunkKey chunk : wanted) {
+      if (!painted.containsKey(chunk)) {
+        Request request = new Request(chunk, targetGeneration);
+        if (pending.add(request)) {
+          executor.execute(() -> paintInBackground(request, lighting));
+        }
+      }
+    }
+  }
+
   private void paintInBackground(Request request, TerrainLight sun) {
-    if (request.generation() != targetGeneration) {
+    // The light may have changed, or the camera moved away, while this waited its turn.
+    if (request.generation() != targetGeneration || !keep.contains(request.chunk())) {
       pending.remove(request);
       return;
     }
@@ -257,7 +272,7 @@ public final class TerrainChunks {
     }
   }
 
-  private boolean showFinished(Set<ChunkKey> keep) {
+  private boolean showFinished() {
     boolean changed = false;
     Painted painted;
     while ((painted = finished.poll()) != null) {
@@ -329,24 +344,31 @@ public final class TerrainChunks {
         || reachedLimit;
   }
 
-  private List<ChunkKey> chunksAround(double cameraX, double cameraY, int border) {
-    int minX = toChunk(cameraX - viewWidthPx / 2.0) - border;
-    int maxX = toChunk(cameraX + viewWidthPx / 2.0) + border;
-    // Tiles below the screen are drawn lifted up into it, by up to their height.
-    int minY = toChunk(cameraY - viewHeightPx / 2.0 - MAX_LIFT_PX) - border;
-    int maxY = toChunk(cameraY + viewHeightPx / 2.0) + border;
-    int centreX = toChunk(cameraX);
-    int centreY = toChunk(cameraY);
+  private View viewAround(double cameraX, double cameraY) {
+    return new View(
+        toChunk(cameraX - viewWidthPx / 2.0),
+        // Tiles below the screen are drawn lifted up into it, by up to their height.
+        toChunk(cameraY - viewHeightPx / 2.0 - MAX_LIFT_PX),
+        toChunk(cameraX + viewWidthPx / 2.0),
+        toChunk(cameraY + viewHeightPx / 2.0),
+        toChunk(cameraX),
+        toChunk(cameraY));
+  }
+
+  /** Returns the chunks in a view and a border around it, nearest the camera first. */
+  private static List<ChunkKey> chunksAround(View view, int border) {
     List<ChunkKey> chunks = new ArrayList<>();
-    for (int chunkY = minY; chunkY <= maxY; chunkY++) {
-      for (int chunkX = minX; chunkX <= maxX; chunkX++) {
+    for (int chunkY = view.minY() - border; chunkY <= view.maxY() + border; chunkY++) {
+      for (int chunkX = view.minX() - border; chunkX <= view.maxX() + border; chunkX++) {
         chunks.add(new ChunkKey(chunkX, chunkY));
       }
     }
-    // Nearest the camera first, so what the player is looking at is painted first.
+    // So what the player is looking at is painted first.
     chunks.sort(
         Comparator.comparingInt(
-            chunk -> Math.abs(chunk.chunkX() - centreX) + Math.abs(chunk.chunkY() - centreY)));
+            chunk ->
+                Math.abs(chunk.chunkX() - view.centreX())
+                    + Math.abs(chunk.chunkY() - view.centreY())));
     return chunks;
   }
 

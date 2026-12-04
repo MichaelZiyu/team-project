@@ -2,6 +2,7 @@ package game.interactor.gameModel.entityStates;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -85,6 +86,9 @@ public class EntityStateMachine implements Serializable {
      */
     public void tick() {
         state = state.tick();
+        if (state == freeState) {
+            movement.turn(); // It may have faced an enemy instead.
+        }
         animations.play(getAnimationName());
 
         statusStateSet.forEach(StatusState::tick);
@@ -169,20 +173,36 @@ public class EntityStateMachine implements Serializable {
      *
      * @param item the item's name
      * @param chargeTicks how many ticks it takes to charge
+     * @param lock finds an enemy to aim at
+     * @param onCharged run once it is charged
+     * @return whether the entity started charging
      */
-    public void startCharging(String item, int chargeTicks) {
-        if (canAct()) {
-            state = new ChargeState(movement, item, chargeTicks);
+    public boolean startCharging(
+            String item, int chargeTicks, TargetLock lock, Runnable onCharged) {
+        if (!canAct()) {
+            return false;
         }
+        state = new ChargeState(movement, lock, item, chargeTicks, onCharged);
+        return true;
     }
 
     /**
-     * Returns the way a charging entity aims: one of eight.
+     * Returns the way a charging entity aims: at its target, or one of eight ways.
      *
      * @return how much is to the right and how much up, for a length of 1; null if not charging
      */
     public double[] getAim() {
         return state instanceof ChargeState charge ? charge.getAim() : null;
+    }
+
+    /** Returns the enemy a charging entity aims at, or null if there is none. */
+    public Collidable getTarget() {
+        return state instanceof ChargeState charge ? charge.getTarget() : null;
+    }
+
+    /** Returns whether the entity holds an item that is charged by now. */
+    public boolean isCharged() {
+        return state instanceof ChargeState charge && charge.isCharged();
     }
 
     /**
@@ -245,9 +265,21 @@ public class EntityStateMachine implements Serializable {
         return List.copyOf(statusStateSet);
     }
 
+    /** Ends every status, action and movement: the entity stands still, free to act. */
+    public void reset() {
+        statusStateSet.clear();
+        resetMovement();
+        state = freeState;
+    }
+
     /** Returns whether the entity turns attacks back on whoever makes them. */
     public boolean isParrying() {
         return statusStateSet.stream().anyMatch(StatusState::parries);
+    }
+
+    /** Returns whether attacks do nothing to the entity. */
+    public boolean isInvincible() {
+        return statusStateSet.stream().anyMatch(StatusState::preventsHarm);
     }
 
     /** Returns how much of the damage done to the entity gets through, from 0 to 1. */

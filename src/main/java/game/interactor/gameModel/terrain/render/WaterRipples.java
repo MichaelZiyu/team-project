@@ -1,5 +1,6 @@
 package game.interactor.gameModel.terrain.render;
 
+import common.GameThreads;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
@@ -90,27 +91,14 @@ final class WaterRipples {
   }
 
   /**
-   * Returns the game's ripples, starting to work them out on a background thread the first time,
+   * Returns the game's ripples, starting to work them out in the background the first time,
    * so that every sheet of ripples shares one animation instead of each making its own.
    *
    * @return the ripples, once they are ready
    */
   static synchronized CompletableFuture<WaterRipples> shared() {
     if (shared == null) {
-      shared = new CompletableFuture<>();
-      CompletableFuture<WaterRipples> result = shared;
-      Thread thread =
-          new Thread(
-              () -> {
-                try {
-                  result.complete(create(SEED));
-                } catch (RuntimeException e) {
-                  result.completeExceptionally(e);
-                }
-              },
-              "water-ripples");
-      thread.setDaemon(true);
-      thread.start();
+      shared = CompletableFuture.supplyAsync(() -> create(SEED), GameThreads.background());
     }
     return shared;
   }

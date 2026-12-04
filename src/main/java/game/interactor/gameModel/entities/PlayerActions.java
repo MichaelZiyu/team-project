@@ -32,6 +32,9 @@ public interface PlayerActions {
     /** Lets go of the item in hand, such as releasing a charged staff. */
     void stopAttacking();
 
+    /** Changes the item in hand, such as a charged staff to keep its charge. */
+    void transformItem();
+
     void raiseShield();
 
     void lowerShield();

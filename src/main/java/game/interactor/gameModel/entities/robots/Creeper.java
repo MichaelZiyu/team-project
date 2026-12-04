@@ -1,6 +1,7 @@
 package game.interactor.gameModel.entities.robots;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entityStates.StatusState;
@@ -67,9 +68,10 @@ public class Creeper extends Mob {
     }
 
     private void relax(InteractiveEntity player) {
-        stand();
         if (isNear(player, GameSettings.CREEPER_SIGHT_RANGE)) {
             start(Command.TRACK);
+        } else {
+            wander();
         }
     }
 
@@ -87,11 +89,13 @@ public class Creeper extends Mob {
 
     /** Walks across the way to the player, now and then turning around, then lights its fuse. */
     private void stroll(InteractiveEntity player) {
-        if (!isNear(player, GameSettings.CREEPER_STROLL_RANGE)) {
+        // Further than where it starts, as strolling takes it a little further away.
+        if (!isNear(player, GameSettings.CREEPER_SIGHT_RANGE)) {
             startCooldown();
             start(Command.TRACK);
         } else if (commandTicks > GameSettings.CREEPER_STROLL_TICKS
                 && stateManager.startPose(IGNITING)) {
+            makeSound(Sound.CREEPER_IGNITE);
             start(Command.DASH);
         } else {
             if (commandTicks % GameSettings.CREEPER_TURN_TICKS == 1) {
@@ -106,6 +110,7 @@ public class Creeper extends Mob {
         stateManager.startRunning();
         if (commandTicks >= GameSettings.CREEPER_FUSE_TICKS) {
             stateManager.perform(EXPLOSION);
+            makeSound(Sound.CREEPER_EXPLODE);
             strike();
             start(Command.EXPLODE);
         }

@@ -1,6 +1,8 @@
 package game.interactor.gameModel.systems;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Effect;
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.bullets.Bullet;
 import game.interactor.gameModel.bullets.BulletType;
@@ -10,6 +12,8 @@ import game.interactor.gameModel.systems.systemBoundaries.PhysicsCommand;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.Interaction;
 import game.interactor.outputData.commands.HitCommand;
+import game.interactor.outputData.commands.KillCommand;
+import game.interactor.outputData.commands.SoundCommand;
 import game.interactor.outputData.commands.StatusCommand;
 import game.interactor.outputData.commands.SummonCommand;
 import game.interactor.outputData.commands.SystemCommand;
@@ -17,6 +21,7 @@ import game.interactor.outputData.commands.SystemCommand;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +33,12 @@ final class EntityInteractionSystem {
     /** Every kind of bullet's animation, which each bullet gets a copy of. */
     private static final Map<BulletType, Texture> BULLET_TEXTURES = new EnumMap<>(BulletType.class);
 
+    /** Every kind of bullet's explosion, which each explosion gets a copy of. */
+    private static final Map<BulletType, Texture> EXPLOSION_TEXTURES =
+            new EnumMap<>(BulletType.class);
+
     private final PhysicsSystem physics;
+    private final SoundSystem sounds;
 
     /** The attacks broadcast since the last tick. */
     private final Queue<Interaction> interactions = new ArrayDeque<>();
@@ -46,14 +56,17 @@ final class EntityInteractionSystem {
      * Creates the system.
      *
      * @param physics moves those who are knocked back
+     * @param sounds makes the sounds it is told about
      */
-    EntityInteractionSystem(PhysicsSystem physics) {
+    EntityInteractionSystem(PhysicsSystem physics, SoundSystem sounds) {
         this.physics = physics;
+        this.sounds = sounds;
     }
 
     void loadTexture(LoadTextureBoundary loader) {
         for (BulletType type : BulletType.values()) {
             BULLET_TEXTURES.put(type, type.loadTexture(loader));
+            EXPLOSION_TEXTURES.put(type, type.loadExplosion(loader));
         }
     }
 
@@ -80,7 +93,7 @@ final class EntityInteractionSystem {
     }
 
     /**
-     * Commands that everyone the attack hits is hurt and knocked back. It
+     * Commands what the attack does, such as hurting and knocking back everyone it hits. It
      * happens once the command comes back, on the computer that decides about them.
      */
     private void attack(Interaction interaction, Collection<InteractiveEntity> entities) {
@@ -94,17 +107,37 @@ final class EntityInteractionSystem {
         commands.addAll(attack.hit(attacker, interaction.direction(), targets));
     }
 
-    /** Moves a bullet. Every computer shows it, but only its owner's decides whom it hits. */
+    /**
+     * Moves a bullet, which explodes once it touches someone. Every computer shows that, but only
+     * its owner's decides whom it hurts.
+     */
     private void fly(Bullet bullet, Collection<InteractiveEntity> entities) {
         bullet.tick();
-        if (!bullet.getOwner().isLocal()) {
+        List<InteractiveEntity> targets = entities.stream()
+                .filter(target -> canHurt(bullet.getOwner(), target))
+                .toList();
+        if (targets.stream().noneMatch(bullet::touches)) {
             return;
         }
-        for (InteractiveEntity target : entities) {
-            if (canHurt(bullet.getOwner(), target) && bullet.startsTouching(target)) {
-                commands.add(bullet.hit(target));
-            }
+        bullet.end();
+        sounds.play(Sound.BULLET_EXPLODE, bullet);
+        double[] location = bullet.getLocation();
+        InteractiveSystem.show(new Effect(
+                EXPLOSION_TEXTURES.get(bullet.getType()).copy(),
+                location[0], location[1] + bullet.getElevation()));
+        if (bullet.getOwner().isLocal()) {
+            commands.addAll(bullet.explode(targets));
         }
+    }
+
+    /** Returns those alive it may hurt within a distance, in pixels, the nearest first. */
+    List<InteractiveEntity> findEnemies(
+            InteractiveEntity entity, double distance, Collection<InteractiveEntity> entities) {
+        return entities.stream()
+                .filter(other -> canHurt(entity, other) && other.getStats().getHp() > 0)
+                .filter(other -> entity.distanceTo(other) <= distance)
+                .sorted(Comparator.comparingDouble(entity::distanceTo))
+                .toList();
     }
 
     private static boolean canHurt(InteractiveEntity attacker, InteractiveEntity target) {
@@ -132,10 +165,14 @@ final class EntityInteractionSystem {
             switch (command) {
                 case HitCommand hit -> find(hit.targetId(), entities)
                         .forEach(target -> takeHit(target, hit));
+                case KillCommand kill -> find(kill.killerId(), entities).stream()
+                        .filter(InteractiveEntity::isLocal)
+                        .forEach(killer -> killer.gainExp(kill.exp()));
                 case StatusCommand given -> find(given.targetId(), entities)
                         .forEach(target -> target.addStatus(given.status().create()));
                 case SummonCommand summon -> find(summon.ownerId(), entities)
                         .forEach(owner -> summon(owner, summon));
+                case SoundCommand made -> sounds.play(made.sound(), made.x(), made.y());
             }
         }
     }
@@ -147,17 +184,25 @@ final class EntityInteractionSystem {
 
     /**
      * Hurts and knocks back an entity this computer decides about, if it is in reach. One that
-     * parries is left alone, and its attacker stunned instead.
+     * parries is left alone, and its attacker stunned instead. Its attacker is told if it dies.
      */
     private void takeHit(InteractiveEntity target, HitCommand hit) {
         if (!target.isLocal() || !target.isCollidable()) {
             return;
         }
         if (target.isParrying()) {
+            target.makeSound(Sound.PARRY);
             announce(new StatusCommand(StatusType.STUN, hit.attackerId()));
             return;
         }
+        if (target.isInvincible()) {
+            return;
+        }
+        boolean wasAlive = target.getStats().getHp() > 0;
         target.takeDamage(hit.damage());
+        if (wasAlive && target.getStats().getHp() == 0) {
+            announce(new KillCommand(hit.attackerId(), target.getStats().getMaxHp()));
+        }
         physics.submit(new PhysicsCommand(
                 target, hit.knockbackX(), hit.knockbackY(), hit.launch()));
     }
@@ -165,7 +210,8 @@ final class EntityInteractionSystem {
     private void summon(InteractiveEntity owner, SummonCommand summon) {
         Texture texture = BULLET_TEXTURES.get(summon.bullet()).copy();
         bullets.add(summon.bullet().create(
-                texture, owner, summon.directionX(), summon.directionY()));
+                texture, owner, summon.x(), summon.y(),
+                summon.directionX(), summon.directionY()));
     }
 
     /** Forgets everything not settled yet, and every bullet. */

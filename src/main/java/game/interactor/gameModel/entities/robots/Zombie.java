@@ -1,8 +1,10 @@
 package game.interactor.gameModel.entities.robots;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.gameModel.entities.EntityType;
+import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.interactions.Attack;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.interactions.SweepAttack;
@@ -38,6 +40,15 @@ public class Zombie extends Mob {
         return EntityType.ZOMBIE;
     }
 
+    /** Groans now and then, on each computer for itself. */
+    @Override
+    public void tick() {
+        super.tick();
+        if (Math.random() * GameSettings.ZOMBIE_GROAN_TICKS < 1) {
+            InteractiveSystem.play(Sound.ZOMBIE, this);
+        }
+    }
+
     @Override
     public void act(InteractiveEntity player) {
         switch (command) {
@@ -49,9 +60,10 @@ public class Zombie extends Mob {
     }
 
     private void relax(InteractiveEntity player) {
-        stand();
         if (isNear(player, GameSettings.ZOMBIE_SIGHT_RANGE)) {
             command = Command.TRACK;
+        } else {
+            wander();
         }
     }
 

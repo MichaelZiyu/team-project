@@ -38,6 +38,11 @@ public abstract class StatusState implements Serializable {
         return false;
     }
 
+    /** Returns whether attacks do nothing to the entity. */
+    public boolean preventsHarm() {
+        return false;
+    }
+
     /** Returns how much of the damage done to the entity gets through, from 0 to 1. */
     public double getDamageShare() {
         return 1;

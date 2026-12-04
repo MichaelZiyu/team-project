@@ -92,7 +92,7 @@ public class World implements GameWorldBoundary, Serializable {
         Entities characters = entities();
         for (Entity entity : characters.getEntities()) {
             entity.updateDead();
-            // Nothing happens to dead players yet.
+            // Dead players stay, until they choose to respawn.
             if (entity.isDead() && !(entity instanceof Player)) {
                 characters.removeEntity(entity);
             }
@@ -157,6 +157,7 @@ public class World implements GameWorldBoundary, Serializable {
             entity.show(read.animation());
             if (entity instanceof Player other) {
                 other.hold(read.item());
+                other.getStats().setProgress(read.level(), read.exp());
             }
             if (read.hp() != null) {
                 entity.getStats().setHp(read.hp());
@@ -193,6 +194,11 @@ public class World implements GameWorldBoundary, Serializable {
     @Override
     public void setVisiting(boolean visiting) {
         this.visiting = visiting;
+    }
+
+    @Override
+    public void setServerId(String serverId) {
+        player.setServerId(serverId);
     }
 
     @Override
@@ -336,12 +342,20 @@ public double getPlayerElevation() {
             switch (other) {
                 case ATTACK -> player.attack();
                 case CANCEL_ATTACK -> player.stopAttacking();
+                case TRANSFORM -> player.transformItem();
                 case SHIELD -> player.raiseShield();
                 case CANCEL_SHIELD -> player.lowerShield();
                 case JUMP -> player.jump();
                 case EXIT -> this.end = true;
+                case RESPAWN -> respawn();
             }
         }
+    }
+
+    /** Brings the local player back to life, out of any cave they were in. */
+    private void respawn() {
+        getCaves().leave();
+        player.respawn();
     }
 
     /**
@@ -417,7 +431,7 @@ public double getPlayerElevation() {
      */
     private List<Scene> arrangeScenes(Filter filter, Entities characters, GameMap map) {
         return List.of(
-                new Hotbar(() -> player.getInventory(), textureLoader,
+                new Hotbar(() -> player, textureLoader,
                         GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT),
                 new EntityStatsBars(this::entitiesInView),
                 new StatusEffects(this::entitiesInView, textureLoader),
@@ -526,13 +540,16 @@ public double getPlayerElevation() {
         }
 
         // The frame's sound: the weather's rain loops and its thunder, from the filter.
+        // Then the sounds of what entities do, as the player hears them.
         Filter filter = getFilter();
+        List<RenderableData.SoundEvent> sounds = new ArrayList<>(filter.soundEvents());
+        sounds.addAll(InteractiveSystem.getSoundEvents(player));
         return new RenderableData(
                 location[0],
                 location[1],
                 layers,
                 filter.loopingSounds(),
-                filter.soundEvents()
+                sounds
         );
     }
 
@@ -544,6 +561,11 @@ public double getPlayerElevation() {
     @Override
     public boolean isEnd() {
         return end;
+    }
+
+    @Override
+    public boolean isPlayerDead() {
+        return player.getStats().getHp() == 0;
     }
 
     @Override

@@ -41,17 +41,37 @@ public class GameSettings {
     public static final double HAMMER_KNOCKBACK = 2 * PLAYER_KNOCKBACK;
     /** How far around where it lands a hammer hits, in pixels: one and a half blocks. */
     public static final int HAMMER_SPLASH_RADIUS = 96;
+    /** What a hammer does instead when used in the air, such as while jumping. */
+    public static final int HAMMER_JUMP_DAMAGE = 3;
+    public static final int HAMMER_JUMP_SPLASH_RADIUS = HAMMER_SPLASH_RADIUS * 3 / 2;
 
-    /** How many ticks a staff has to be charged before it can fire: 0.7 seconds. */
-    public static final int STAFF_CHARGE_TICKS = 42;
+    /** How many ticks a staff has to be charged before it can fire: one and a half seconds. */
+    public static final int STAFF_CHARGE_TICKS = 90;
+    /** How far away a staff being charged locks onto an enemy, in pixels: 8 blocks. */
+    public static final int STAFF_LOCK_RANGE = 8 * 64;
+    /** How far a charged staff reaches, in pixels. */
+    public static final int CHARGED_STAFF_RANGE = PLAYER_ATTACK_RANGE + 64;
     public static final int ARCANE_PULSE_DAMAGE = 7;
-    public static final double ARCANE_PULSE_KNOCKBACK = PLAYER_KNOCKBACK;
+    /** How far the explosion of the staff's bullet knocks everyone in it away, in pixels. */
+    public static final double ARCANE_PULSE_KNOCKBACK = 230;
+    /** How far around it the staff's bullet explodes, in pixels: 2 blocks. */
+    public static final int ARCANE_PULSE_RADIUS = 2 * 64;
     /** How fast the staff's bullet flies, in pixels per tick: faster than anyone runs. */
     public static final double ARCANE_PULSE_SPEED = 12;
     /** How far from its owner the staff's bullet vanishes, in pixels: 10 blocks. */
     public static final int ARCANE_PULSE_RANGE = 10 * 64;
-    /** The size of the staff's bullet, in pixels. */
+    /** The size of the staff's bullet's picture, in pixels. */
     public static final int ARCANE_PULSE_SIZE = 48;
+    /** How far from its middle the staff's bullet touches someone: as far as its rings are seen. */
+    public static final int ARCANE_PULSE_TOUCH_RADIUS = 22;
+
+    /** How much experience makes a player's next level. */
+    public static final int MAX_EXP = 20;
+    /**
+     * How many ticks a player who gains a level cannot be hurt: three seconds, well beyond the
+     * animation that holds them still meanwhile.
+     */
+    public static final int INVINCIBLE_TICKS = 180;
 
     public static final int POTION_HEALING = 8;
     public static final int STARTING_POTIONS = 5;
@@ -59,7 +79,7 @@ public class GameSettings {
     /** How many ticks a newly raised shield turns attacks back. */
     public static final int PARRY_TICKS = 15;
     /** How many ticks a shield can be held up after that: one second. */
-    public static final int SHIELD_TICKS = 60;
+    public static final int SHIELD_TICKS = 120;
     /** How much of the damage gets through a shield: 40% does not. */
     public static final double SHIELD_DAMAGE_SHARE = 0.6;
     /** How many ticks a lowered shield cannot be raised again: one and a half seconds. */
@@ -89,6 +109,13 @@ public class GameSettings {
     public static final double ZOMBIE_SPAWN_SHARE = 6;
     public static final double CREEPER_SPAWN_SHARE = 4;
 
+    /**
+     * How many ticks a mob with nothing to do walks for, then rests for, on average: between half
+     * and one and a half times that.
+     */
+    public static final int MOB_WALK_TICKS = 80;
+    public static final int MOB_REST_TICKS = 140;
+
     public static final int ZOMBIE_HP = 5;
     public static final int ZOMBIE_ATTACK = 1;
     /** How fast a zombie walks, in pixels per tick. */
@@ -97,8 +124,8 @@ public class GameSettings {
     public static final double ZOMBIE_RUN_COEFFICIENT = 1;
     public static final int ZOMBIE_WIDTH = 45;
     public static final int ZOMBIE_HEIGHT = 64;
-    /** How far away a zombie notices the player, in pixels: 20 blocks. */
-    public static final int ZOMBIE_SIGHT_RANGE = 20 * 64;
+    /** How far away a zombie notices the player, in pixels: 7 blocks. */
+    public static final int ZOMBIE_SIGHT_RANGE = 7 * 64;
     /** How far a zombie's attack reaches, in pixels: one block. */
     public static final int ZOMBIE_ATTACK_RANGE = 64;
     /** Zombies do not knock anyone back. */
@@ -110,10 +137,10 @@ public class GameSettings {
     public static final double CREEPER_WALKING_SPEED = PLAYER_WALKING_SPEED;
     /** Running makes a creeper faster by half as much as it does a player. */
     public static final double CREEPER_RUN_COEFFICIENT = 1.6;
-    /** How far away a creeper notices the player, in pixels: 20 blocks. */
-    public static final int CREEPER_SIGHT_RANGE = 20 * 64;
-    /** How close to the player a creeper strolls around them, in pixels: 5 blocks. */
-    public static final int CREEPER_STROLL_RANGE = 5 * 64;
+    /** How far away a creeper notices the player, in pixels: 5 blocks. */
+    public static final int CREEPER_SIGHT_RANGE = 5 * 64;
+    /** How close to the player a creeper starts to stroll around them, in pixels: 4 blocks. */
+    public static final int CREEPER_STROLL_RANGE = 4 * 64;
     /** How close a creeper that only follows the player comes, in pixels. */
     public static final int CREEPER_FOLLOW_DISTANCE = 96;
     /** How many ticks a creeper strolls for: 2 seconds. */
@@ -130,6 +157,14 @@ public class GameSettings {
     public static final double CREEPER_DECAY_DISTANCE = 0.3 * 64;
     public static final int CREEPER_DAMAGE_DECAY = 5;
     public static final double CREEPER_KNOCKBACK_DECAY = 0.8 * PLAYER_KNOCKBACK;
+
+    /** How far away sounds can be heard, getting quieter on the way, in pixels: 12 blocks. */
+    public static final double HEARING_DISTANCE = 12 * 64;
+    /** How many ticks apart the steps of someone walking, or running, are. */
+    public static final int STEP_TICKS = 20;
+    public static final int RUNNING_STEP_TICKS = 13;
+    /** How many ticks apart a zombie's groans are, on average: 8 seconds. */
+    public static final int ZOMBIE_GROAN_TICKS = 480;
 
     /** How much faster a body falls each tick, in pixels per tick. */
     public static final double GRAVITY = 0.6;

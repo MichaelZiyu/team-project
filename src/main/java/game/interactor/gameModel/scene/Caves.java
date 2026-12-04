@@ -92,6 +92,14 @@ public class Caves extends Scene {
     return visit != null;
   }
 
+  /** Ends the player's visit to a cave, if any, leaving it to the caller where they go. */
+  public void leave() {
+    if (visit != null) {
+      player.get().setCollidable(true);
+      visit = null;
+    }
+  }
+
   /**
    * Requests toggling between the overworld and the nearest cave within {@code maxDistancePx}
    * on the next game tick.
@@ -116,8 +124,7 @@ public class Caves extends Scene {
       toggleRequested = false;
       if (visit != null) {
         body.setLocation(visit.returnX(), visit.returnY());
-        body.setCollidable(true);
-        visit = null;
+        leave();
         return;
       }
       List<CaveEntrance> near = terrain.caveEntrancesNear(at[0], at[1], toggleMaxDistancePx);
@@ -138,11 +145,11 @@ public class Caves extends Scene {
     CaveMover.Input input = input(body.getStateMachine());
     if (input.left() && visit.cave().isAtWayOut(visit.mover().feetX())) {
       body.setLocation(visit.returnX(), visit.returnY());
-      body.setCollidable(true);
-      visit = null;
+      leave();
       return;
     }
     visit.mover().update(1.0 / GameSettings.FPS, input);
+    body.soundSteps(visit.mover().isGrounded() && visit.mover().isMoving());
     visit.sprite().update(visit.mover());
     if (body.getStateMachine().isBusy()) {
       visit.sprite().show(body.getTexture(), visit.mover());

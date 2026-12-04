@@ -211,8 +211,25 @@ public class TextureFactory implements LoadTextureBoundary {
                         "Failed to decode image: " + imagePath);
             }
 
+            return drawable(image);
+        }
+    }
+
+    /**
+     * Copies an image into the format Java draws fastest. Images are decoded
+     * in whatever format their file has, and drawing most of those is slow,
+     * and makes threads that draw at the same time wait for each other.
+     */
+    private static BufferedImage drawable(BufferedImage image) {
+        if (image.getType() == BufferedImage.TYPE_INT_ARGB) {
             return image;
         }
+        int width = image.getWidth();
+        int height = image.getHeight();
+        BufferedImage copy = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        copy.setRGB(0, 0, width, height,
+                image.getRGB(0, 0, width, height, null, 0, width), 0, width);
+        return copy;
     }
 
     /**

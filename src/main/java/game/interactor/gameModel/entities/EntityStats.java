@@ -1,5 +1,7 @@
 package game.interactor.gameModel.entities;
 
+import game.settings.GameSettings;
+
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
@@ -18,6 +20,11 @@ public class EntityStats implements Serializable {
 
     /** Damage taken that does not add up to a whole hp yet, such as through a shield. */
     private double partialDamage;
+
+    private int level;
+
+    /** The experience gained since the last level. */
+    private int exp;
 
     public EntityStats(int hp, int attack, double runCoefficient, double walkingSpeed) {
         this.maxHp = hp;
@@ -49,9 +56,40 @@ public class EntityStats implements Serializable {
         setHp(hp + amount);
     }
 
+    /** Gives back all hp, and forgets any damage that had not added up to a whole hp. */
+    public void restore() {
+        hp = maxHp;
+        partialDamage = 0;
+    }
+
     /** Sets the hp, kept between 0 and the maximum. */
     public void setHp(int hp) {
         this.hp = Math.clamp(hp, 0, maxHp);
+    }
+
+    /**
+     * Adds experience, which turns into a level each time there is enough.
+     *
+     * @return how many levels were gained
+     */
+    public int gainExp(int amount) {
+        int total = exp + amount;
+        int gained = total / GameSettings.MAX_EXP;
+        setProgress(level + gained, total % GameSettings.MAX_EXP);
+        return gained;
+    }
+
+    public void setProgress(int level, int exp) {
+        this.level = level;
+        this.exp = Math.clamp(exp, 0, GameSettings.MAX_EXP);
+    }
+
+    public int getLevel() {
+        return level;
+    }
+
+    public int getExp() {
+        return exp;
     }
 
     public int getHp() {

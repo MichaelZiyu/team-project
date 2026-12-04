@@ -94,6 +94,14 @@ class CreeperTest {
   }
 
   @Test
+  void itStrollsAsSoonAsItMeetsAPlayer() {
+    creeper.setLocation(GameSettings.CREEPER_SIGHT_RANGE - 1, 0);
+    // Coming closer, then the stroll: it has no need to cool down first.
+    run(30 + GameSettings.CREEPER_STROLL_TICKS, player, creeper);
+    assertTrue(animation().startsWith("ignite"), animation());
+  }
+
+  @Test
   void aParryCancelsTheDamageAndTheCreeperStillDies() {
     while (!animation().startsWith("ignite")) {
       run(1, player, creeper);

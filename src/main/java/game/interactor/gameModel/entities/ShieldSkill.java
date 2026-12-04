@@ -25,14 +25,20 @@ final class ShieldSkill {
         this.user = user;
     }
 
-    /** Raises the shield, if the user can act and is not still resting from the last time. */
-    void raise() {
-        if (shield == null && cooldown == 0 && user.startPose(POSE)) {
-            shield = new ShieldState();
-            parry = new ParryState();
-            user.addStatus(shield);
-            user.addStatus(parry);
+    /**
+     * Raises the shield, if the user can act and is not still resting from the last time.
+     *
+     * @return whether it was raised
+     */
+    boolean raise() {
+        if (shield != null || cooldown > 0 || !user.startPose(POSE)) {
+            return false;
         }
+        shield = new ShieldState();
+        parry = new ParryState();
+        user.addStatus(shield);
+        user.addStatus(parry);
+        return true;
     }
 
     /** Lowers the shield, if it is raised. */

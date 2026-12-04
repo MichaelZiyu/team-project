@@ -1,10 +1,14 @@
 package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entityStates.StatusState;
+import game.interactor.gameModel.entityStates.StatusType;
+import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
 import game.interactor.gameModel.systems.inventorysystem.items.Item;
 import game.interactor.gameModel.systems.systemBoundaries.Team;
+import game.interactor.outputData.commands.StatusCommand;
 import game.settings.GameSettings;
 
 import java.io.IOException;
@@ -14,6 +18,9 @@ import java.io.ObjectInputStream;
 public class Player extends Entity implements PlayerActions {
     private static final long serialVersionUID = 1L;
 
+    /** Names the animation of gaining a level. */
+    private static final String LEVEL_UP = "levelup";
+
     /** The item in hand. */
     private transient Item heldItem;
 
@@ -22,6 +29,9 @@ public class Player extends Entity implements PlayerActions {
     /** Whether the keys are held down: the system repeats their presses meanwhile. */
     private transient boolean attackHeld;
     private transient boolean shieldHeld;
+
+    /** What the server calls this computer's player; null while not in multiplayer. */
+    private transient String serverId;
 
     public Player(String id, LoadTextureBoundary textureLoader) {
         super(new EntityStats(
@@ -48,6 +58,17 @@ public class Player extends Entity implements PlayerActions {
     public void takeStartingItems() {
         InventorySystem.giveStartingItems(getInventory());
         holdSelectedItem();
+    }
+
+    /** Comes back to life at the world's origin, with full hp and under no status. */
+    public void respawn() {
+        stateManager.reset();
+        prepare(); // The shield is no longer raised.
+        stats.restore();
+        setLocation(0, 0);
+        setElevation(0); // On the ground there, however high it is.
+        knockBack(0, 0);
+        applyMovementState();
     }
 
     private void holdSelectedItem() {
@@ -100,9 +121,14 @@ public class Player extends Entity implements PlayerActions {
     }
 
     @Override
+    public void transformItem() {
+        heldItem.transform(this);
+    }
+
+    @Override
     public void raiseShield() {
-        if (!shieldHeld) {
-            shield.raise();
+        if (!shieldHeld && shield.raise()) {
+            makeSound(Sound.SHIELD);
             applyMovementState();
         }
         shieldHeld = true;
@@ -114,12 +140,38 @@ public class Player extends Entity implements PlayerActions {
         shield.lower();
     }
 
+    /** Gains experience. A new level comes with items, and a moment in which nothing hurts. */
+    @Override
+    public void gainExp(int amount) {
+        int levels = stats.gainExp(amount);
+        if (levels == 0) {
+            return;
+        }
+        InventorySystem.giveLevelItems(getInventory(), levels);
+        shield.lower();
+        stateManager.perform(LEVEL_UP);
+        makeSound(Sound.LEVEL_UP);
+        // At once here, as it takes a while until every computer is told.
+        addStatus(StatusType.INVINCIBLE.create());
+        InteractiveSystem.announce(new StatusCommand(StatusType.INVINCIBLE, getId()));
+    }
+
     @Override
     public void addStatus(StatusState status) {
         if (status.preventsActing()) {
             shield.lower();
         }
         super.addStatus(status);
+    }
+
+    public void setServerId(String serverId) {
+        this.serverId = serverId;
+    }
+
+    /** Returns the player's ID on the server, which others are called by here too. */
+    @Override
+    public String getNameTag() {
+        return isLocal() ? serverId : getId();
     }
 
     @Override

@@ -22,4 +22,16 @@ public interface GameControllerBoundary {
      * command step. Safe to call from any thread.
      */
     void requestExit();
+
+    /**
+     * Asks for the dead player to come back to life, at the loop's next
+     * command step. Safe to call from any thread.
+     */
+    void requestRespawn();
+
+    /**
+     * Stops the world where it is, or lets it go on. A world shared with others goes on anyway,
+     * for as long as it is shared. Safe to call from any thread.
+     */
+    void setPaused(boolean paused);
 }

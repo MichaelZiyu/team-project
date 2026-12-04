@@ -2,10 +2,13 @@ package game.interactor.gameModel.systems;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Effect;
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.bullets.Bullet;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
+import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.interactions.Interaction;
+import game.interactor.outputData.RenderableData.SoundEvent;
 import game.interactor.outputData.commands.SystemCommand;
 
 import java.util.ArrayList;
@@ -28,8 +31,10 @@ public final class InteractiveSystem {
 
     private static final PhysicsSystem PHYSICS = new PhysicsSystem();
 
+    private static final SoundSystem SOUNDS = new SoundSystem();
+
     private static final EntityInteractionSystem ENTITY_INTERACTIONS =
-            new EntityInteractionSystem(PHYSICS);
+            new EntityInteractionSystem(PHYSICS, SOUNDS);
 
     private static final RobotInteractionSystem ROBOTS = new RobotInteractionSystem();
 
@@ -44,6 +49,7 @@ public final class InteractiveSystem {
         ENTITIES.clear();
         ENTITY_INTERACTIONS.clear();
         PHYSICS.clear();
+        SOUNDS.clear();
         EFFECTS.clear();
     }
 
@@ -60,6 +66,11 @@ public final class InteractiveSystem {
 
     public static void unregister(InteractiveEntity entity) {
         ENTITIES.remove(entity);
+    }
+
+    /** Returns those alive an entity may hurt within a distance, in pixels, the nearest first. */
+    public static List<InteractiveEntity> findEnemies(InteractiveEntity entity, double distance) {
+        return ENTITY_INTERACTIONS.findEnemies(entity, distance, ENTITIES);
     }
 
     /** Announces an entity's attack on the others, to be settled this tick. */
@@ -79,6 +90,19 @@ public final class InteractiveSystem {
 
     public static List<Effect> getEffects() {
         return List.copyOf(EFFECTS);
+    }
+
+    /**
+     * Makes a sound where a body is, on this computer only. Entities make the sounds that every
+     * computer has to be told about.
+     */
+    public static void play(Sound sound, Collidable source) {
+        SOUNDS.play(sound, source);
+    }
+
+    /** Returns the sounds of the last moment that a listener can hear. */
+    public static List<SoundEvent> getSoundEvents(Collidable listener) {
+        return SOUNDS.getEvents(listener);
     }
 
     public static List<Bullet> getBullets() {
@@ -103,5 +127,6 @@ public final class InteractiveSystem {
         InventorySystem.tick();
         EFFECTS.forEach(Effect::tick);
         EFFECTS.removeIf(Effect::isOver);
+        SOUNDS.tick();
     }
 }

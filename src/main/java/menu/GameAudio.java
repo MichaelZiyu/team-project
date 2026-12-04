@@ -28,7 +28,7 @@ import javax.sound.sampled.UnsupportedAudioFileException;
  *
  * <p>Sounds are 16-bit WAV files under {@link #SOUND_FOLDER} among the game's resources, named
  * without their ending: {@code "weather/light-rain"} is {@code sounds/weather/light-rain.wav}.
- * Each is read once, the first time it is needed, and kept.
+ * Each is read once, when {@link #load}ed or else the first time it is needed, and kept.
  *
  * <p>A looping sound plays on its own clip for as long as it is asked for, at the volume asked;
  * when it is no longer asked for, it stops. Recordings rarely loop cleanly, so the last {@link
@@ -48,7 +48,7 @@ public final class GameAudio {
   static final double LOOP_BLEND_SECONDS = 0.5;
 
   /** The most sounds played once that play together. */
-  static final int MAX_ONE_SHOTS = 8;
+  static final int MAX_ONE_SHOTS = 32;
 
   /** The quietest volume set, in decibels; quieter than that is stopped instead. */
   private static final float MIN_GAIN_DB = -60;
@@ -65,8 +65,41 @@ public final class GameAudio {
   /** The looping sounds playing right now. */
   private final Set<String> looping = new HashSet<>();
 
+  /** A silent clip, kept open because the computer's sound is slow to start while none is. */
+  private Clip silence;
+
   /** The sounds played once that are still playing, oldest first. */
   private final Deque<Clip> oneShots = new ArrayDeque<>();
+
+  /**
+   * Reads sounds ahead of time, and keeps the computer's sound awake from then on, so that playing
+   * one never holds up the game.
+   *
+   * @param names the sounds, named without their ending
+   */
+  public synchronized void load(List<String> names) {
+    for (String name : names) {
+      sounds.computeIfAbsent(name, GameAudio::read);
+    }
+    if (silence == null) {
+      try {
+        silence = openSilence();
+        // Opening a second clip is what takes long, unless another is open already.
+        openSilence().close();
+      } catch (LineUnavailableException | IllegalArgumentException noSound) {
+        // Reported once there is something to hear.
+      }
+    }
+  }
+
+  private static Clip openSilence() throws LineUnavailableException {
+    AudioFormat format = new AudioFormat(44100, 16, 1, true, false);
+    byte[] bytes = new byte[8820];
+    Clip clip = AudioSystem.getClip();
+    clip.open(format, bytes, 0, bytes.length);
+    clip.start();
+    return clip;
+  }
 
   /**
    * Brings the sound up to date: every loop listed plays at its volume, every loop not listed
@@ -104,6 +137,10 @@ public final class GameAudio {
       clip.close();
     }
     oneShots.clear();
+    if (silence != null) {
+      silence.close();
+      silence = null;
+    }
   }
 
   /**

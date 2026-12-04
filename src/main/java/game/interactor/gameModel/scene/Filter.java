@@ -17,6 +17,7 @@ import game.interactor.outputData.RenderableData.LoopingSound;
 import game.interactor.outputData.RenderableData.RenderableItem;
 import game.interactor.outputData.RenderableData.SoundEvent;
 import game.settings.GameSettings;
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -58,6 +59,12 @@ public class Filter extends Scene implements LightningSource {
    */
   static final int TINT_STEP = 2;
 
+  /**
+   * How many images the tint takes turns between, so that the one repainted for a new colour is
+   * never one the renderer may still be drawing.
+   */
+  private static final int TINT_IMAGES = 3;
+
   private final DayClock clock;
   private final Sun sun;
   private final long seed;
@@ -83,6 +90,8 @@ public class Filter extends Scene implements LightningSource {
   private double cameraY;
   private Color tintColour;
   private transient Texture tintTexture;
+  private transient BufferedImage[] tintImages;
+  private transient int nextTintImage;
 
   /** Creates the filter at the start of a day's morning, in clear weather. */
   public Filter() {
@@ -312,6 +321,7 @@ public class Filter extends Scene implements LightningSource {
     this.weather = newWeatherLayer();
     this.weather.setWeather(currentWeather);
     this.weather.setGround(ground);
+    this.tintImages = null;
     this.tintColour = null;
     this.tintTexture = null;
   }
@@ -352,8 +362,8 @@ public class Filter extends Scene implements LightningSource {
 
   /**
    * Returns the sky's tint as a screen-sized image, or {@code null} in the middle of the day when
-   * there is none. A new image is made only when the colour has changed enough to see; an image
-   * once handed over is never painted again.
+   * there is none. It is painted again only when the colour has changed enough to see, into the
+   * image handed over longest ago.
    */
   private Texture tint() {
     Color colour = SkyTint.at(clock.timeOfDay(), getGoldenHourStrength());
@@ -363,9 +373,10 @@ public class Filter extends Scene implements LightningSource {
       return null;
     }
     if (tintTexture == null || farApart(colour, tintColour)) {
-      BufferedImage image = new BufferedImage(viewWidth, viewHeight, BufferedImage.TYPE_INT_ARGB);
+      BufferedImage image = nextTintImage();
       Graphics2D g = image.createGraphics();
       try {
+        g.setComposite(AlphaComposite.Src);
         g.setColor(colour);
         g.fillRect(0, 0, viewWidth, viewHeight);
       } finally {
@@ -375,6 +386,18 @@ public class Filter extends Scene implements LightningSource {
       tintTexture = new Texture(image, viewWidth, viewHeight);
     }
     return tintTexture;
+  }
+
+  private BufferedImage nextTintImage() {
+    if (tintImages == null) {
+      tintImages = new BufferedImage[TINT_IMAGES];
+    }
+    nextTintImage = (nextTintImage + 1) % TINT_IMAGES;
+    if (tintImages[nextTintImage] == null) {
+      tintImages[nextTintImage] =
+          new BufferedImage(viewWidth, viewHeight, BufferedImage.TYPE_INT_ARGB);
+    }
+    return tintImages[nextTintImage];
   }
 
   private static boolean farApart(Color a, Color b) {

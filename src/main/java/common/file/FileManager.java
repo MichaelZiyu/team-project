@@ -1,5 +1,5 @@
 
-package file;
+package common.file;
 
 import game.interactor.World;
 

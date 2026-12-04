@@ -1,5 +1,6 @@
 package game.interactor.gameModel.systems.systemBoundaries;
 
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.gameModel.entityStates.StatusState;
 
@@ -24,6 +25,15 @@ public interface InteractiveEntity extends Collidable {
     /** Returns whether the entity turns attacks back on whoever makes them. */
     boolean isParrying();
 
+    /** Returns whether attacks do nothing to the entity. */
+    boolean isInvincible();
+
+    /** Rewards the entity for killing another. */
+    void gainExp(int amount);
+
     /** Puts the entity under a status, along with those it is under already. */
     void addStatus(StatusState status);
+
+    /** Makes a sound, which everyone near hears, on every computer. */
+    void makeSound(Sound sound);
 }

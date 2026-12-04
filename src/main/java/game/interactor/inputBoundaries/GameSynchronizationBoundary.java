@@ -36,6 +36,13 @@ public interface GameSynchronizationBoundary {
     void setVisiting(boolean visiting);
 
     /**
+     * Sets what the server calls the local player, which is shown above them.
+     *
+     * @param serverId the ID; null while not in multiplayer
+     */
+    void setServerId(String serverId);
+
+    /**
      * Returns the world's time of day, weather and lightning, for a host to
      * send its visitors, as
      * "timeOfDay,WEATHER,strikes,secondsUntilStrike,strikeSeed,upcomingSeed".

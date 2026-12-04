@@ -6,6 +6,7 @@ import game.data.GamePersistenceBoundary;
 import game.data.TextureFactory;
 import game.gameOutput.GameRenderer;
 import game.interactor.World;
+import game.interactor.gameModel.Sound;
 import game.settings.GameSettings;
 import menu.inputData.InitializeGameData;
 
@@ -21,8 +22,8 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.*;
 
-import file.FileManager;
-import file.LocalSaveStorage;
+import common.file.FileManager;
+import common.file.LocalSaveStorage;
 import game.interactor.inputData.WorldState;
 import menu.interface_adapter.delete_world.DeleteWorldController;
 import menu.interface_adapter.delete_world.DeleteWorldPresenter;
@@ -37,6 +38,7 @@ import menu.use_case.delete_world.DeleteWorldInteractor;
 import menu.use_case.delete_world.SaveDeleter;
 import menu.use_case.save_world.SaveWorldInteractor;
 import java.util.concurrent.ThreadLocalRandom;
+import menu.view.DeathMenu;
 import menu.view.InGameMenu;
 import menu.view.NewWorldPanel;
 import menu.view.MultiplayerMenuPanel;
@@ -85,11 +87,12 @@ public class PanelManager {
     /** Whether the visit ended because the host left. */
     private boolean hostLeft;
 
-    /** The game being played: its panel, its keys, and the menu laid over it; null between games. */
+    /** The game being played: its panel, its keys, and the menus laid over it; null between games. */
     private GamePanel playingPanel;
     private InputBuffer playingInput;
     private HeldKeys heldKeys;
     private InGameMenu inGameMenu;
+    private DeathMenu deathMenu;
     private GameController playingController;
     private World playingWorld;
     private String playingName;
@@ -177,7 +180,7 @@ public class PanelManager {
 
     /** Opens the in-game menu if it is closed, or closes it if it is open. */
     private void toggleInGameMenu() {
-        if (inGameMenu == null) {
+        if (inGameMenu == null || deathMenu.isVisible()) {
             return;
         }
         if (inGameMenu.isVisible()) {
@@ -189,14 +192,40 @@ public class PanelManager {
 
     /**
      * Shows the in-game menu over the game and gives it the keyboard, first
-     * letting go of any keys held in the game, so the player stops walking.
+     * letting go of any keys held in the game, so the player stops walking. The
+     * world stands still meanwhile, unless others are in it.
      */
     private void openInGameMenu() {
+        openOverGame(inGameMenu);
+        playingController.setPaused(true);
+    }
+
+    private void openOverGame(JPanel menu) {
         for (java.awt.event.KeyEvent release : heldKeys.releases(playingPanel)) {
             playingInput.keyReleased(release);
         }
-        inGameMenu.setVisible(true);
-        inGameMenu.requestFocusInWindow();
+        menu.setVisible(true);
+        menu.requestFocusInWindow();
+    }
+
+    /** The player died: shows the death menu, in place of the in-game menu if that is open. */
+    private void openDeathMenu() {
+        if (deathMenu == null) {
+            return;
+        }
+        inGameMenu.setVisible(false);
+        playingController.setPaused(false);
+        openOverGame(deathMenu);
+    }
+
+    /** The death menu's Respawn. */
+    private void respawn() {
+        if (playingController == null) {
+            return;
+        }
+        playingController.requestRespawn();
+        deathMenu.setVisible(false);
+        playingPanel.requestFocusInWindow();
     }
 
     /** Hides the in-game menu and gives the keyboard back to the game. */
@@ -205,6 +234,7 @@ public class PanelManager {
             return;
         }
         inGameMenu.setVisible(false);
+        playingController.setPaused(false);
         playingPanel.requestFocusInWindow();
     }
 
@@ -454,7 +484,7 @@ public class PanelManager {
                 saveStorage, null, null, true);
     }
 
-    /** The in-game menu's Save and Quit, or Leave World for a visitor. */
+    /** The in-game and death menus' Save and Quit, or Leave World for a visitor. */
     private void saveAndQuit() {
         if (playingController == null) {
             return;
@@ -496,13 +526,15 @@ public class PanelManager {
                 GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
         InGameMenu menu = new InGameMenu(this::setMultiplayer, this::setDebugMenuVisible,
                 this::closeInGameMenu, this::saveAndQuit);
+        DeathMenu death = new DeathMenu(this::respawn, this::saveAndQuit);
         GameController controller = new GameController(world, renderer, input,
-                () -> gameEnded(renderer), this::toggleInGameMenu);
+                () -> gameEnded(renderer), this::toggleInGameMenu, this::openDeathMenu);
 
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
                 controller.initializeGame(data);
+                audio.load(Sound.getFiles());
                 if (isNew) {
                     // Before the loop starts, so nothing changes the world while it is written.
                     storage.saveGame(name, world);
@@ -523,6 +555,7 @@ public class PanelManager {
                     playingInput = input;
                     heldKeys = held;
                     inGameMenu = menu;
+                    deathMenu = death;
                     playingController = controller;
                     playingWorld = world;
                     playingName = name;
@@ -530,15 +563,18 @@ public class PanelManager {
                     hostLeft = false;
                     saveOnExit = false;
                     menu.setVisiting(visiting);
+                    death.setVisiting(visiting);
                     if (visiting) {
                         controller.setMultiplayer(visit, false);
                         menu.showConnection(InGameMenu.Connection.CONNECTED);
                     }
-                    gameScreen = new GameScreen(panel, menu);
+                    gameScreen = new GameScreen(panel, menu, death);
                     navigation.requestScreen(ScreenId.GAME);
                     renderer.start();
-                    controller.start();
+                    // Before the game starts: a player who is dead already gets the death menu,
+                    // which then takes the keyboard.
                     SwingUtilities.invokeLater(panel::requestFocusInWindow);
+                    controller.start();
                 } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                     startFailed(exception, visit != null);
@@ -576,6 +612,7 @@ public class PanelManager {
         }
         boolean wasVisit = visiting;
         inGameMenu = null;
+        deathMenu = null;
         playingPanel = null;
         playingInput = null;
         heldKeys = null;
@@ -623,23 +660,25 @@ public class PanelManager {
 
 
 
-    /** The game panel, with the in-game menu laid over its middle when it is open. */
+    /** The game panel, with the menus laid over its middle when they are open. */
     private static final class GameScreen extends JPanel {
 
         private final GamePanel game;
-        private final InGameMenu menu;
+        private final List<JPanel> menus;
 
-        GameScreen(GamePanel game, InGameMenu menu) {
+        GameScreen(GamePanel game, JPanel... menus) {
             super(null);
             this.game = game;
-            this.menu = menu;
-            menu.setVisible(false);
-            // Added first, so it is drawn over the game.
-            add(menu);
+            this.menus = List.of(menus);
+            // Added first, so they are drawn over the game.
+            for (JPanel menu : menus) {
+                menu.setVisible(false);
+                add(menu);
+            }
             add(game);
         }
 
-        /** The menu overlaps the game, so a repaint of the game must repaint the menu too. */
+        /** The menus overlap the game, so a repaint of the game must repaint them too. */
         @Override
         public boolean isOptimizedDrawingEnabled() {
             return false;
@@ -648,9 +687,11 @@ public class PanelManager {
         @Override
         public void doLayout() {
             game.setBounds(0, 0, getWidth(), getHeight());
-            java.awt.Dimension size = menu.getPreferredSize();
-            menu.setBounds((getWidth() - size.width) / 2, (getHeight() - size.height) / 2,
-                    size.width, size.height);
+            for (JPanel menu : menus) {
+                java.awt.Dimension size = menu.getPreferredSize();
+                menu.setBounds((getWidth() - size.width) / 2, (getHeight() - size.height) / 2,
+                        size.width, size.height);
+            }
         }
     }
 }

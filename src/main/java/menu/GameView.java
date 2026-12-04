@@ -19,6 +19,11 @@ public class GameView implements GameViewBoundary {
     }
 
     @Override
+    public void prepare(List<ScreenItem> frame) {
+        gamePanel.prepare(frame);
+    }
+
+    @Override
     public void show(List<ScreenItem> frame) {
         gamePanel.setFrame(frame);
         gamePanel.repaint();

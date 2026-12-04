@@ -2,6 +2,7 @@ package game.controller;
 
 import game.interactor.gameModel.weather.Ground;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import common.InputBuffer;
@@ -11,6 +12,7 @@ import game.interactor.World;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
+import game.interactor.outputData.RenderableData.Layer;
 import game.serverAccess.MultiplayerSession;
 import game.serverAccess.ServerInputBoundary;
 import game.serverAccess.ServerSenderData;
@@ -99,6 +101,51 @@ class GameControllerMultiplayerTest {
         "the host is drawn where their computer says");
   }
 
+  @Test
+  void everyoneIsCalledByTheirServerIdWhileInMultiplayer() {
+    assertEquals(2, shownAboveHeads(), "only this player's hp and experience");
+
+    controller.setMultiplayer(session, false);
+    wire.listener.accept("{\"type\":\"welcome\",\"playerId\":\"p2\"}");
+    wire.listener.accept(
+        "{\"type\":\"world\",\"players\":{\"p1\":\"60.0-0.0,rest,20\"},\"sky\":null}");
+    controller.synchronize();
+    assertEquals(6, shownAboveHeads(), "both players' hp, experience and IDs");
+
+    controller.setMultiplayer(null, false);
+    controller.synchronize();
+    assertEquals(2, shownAboveHeads());
+  }
+
+  /** Returns how much is shown above heads: the layer right under the hotbar. */
+  private int shownAboveHeads() {
+    List<Layer> layers = world.getSnapshot().layers();
+    return layers.get(layers.size() - 2).items().size();
+  }
+
+  @Test
+  void whoeverKillsSomeoneIsToldByTheirComputer() {
+    controller.setMultiplayer(session, false);
+    wire.listener.accept("{\"type\":\"welcome\",\"playerId\":\"p2\"}");
+    wire.listener.accept(
+        "{\"type\":\"world\",\"players\":{\"p1\":\"900.0-0.0,rest,20,PLAYER,level-3-7\"},"
+            + "\"sky\":null,\"commands\":[\"kill,p2,5\",\"kill,p1,5\",\"hit,p2,p1,99,0,0,false\"]}");
+    controller.synchronize();
+    assertEquals("5", progress("me"));
+    assertEquals("37", progress("p1"), "as their own computer says");
+    world.tick();
+    controller.synchronize();
+    controller.synchronize();
+    assertTrue(wire.sent.contains("{\"type\":\"command\",\"command\":\"kill,p1,20\"}"));
+  }
+
+  /** Returns someone's level, if any, and experience. */
+  private String progress(String id) {
+    WorldState.EntityState state =
+        WorldState.parse((String) world.getWorldState().getState().get(id));
+    return (state.level() == 0 ? "" : state.level()) + "" + state.exp();
+  }
+
   private int myHp() {
     return WorldState.parse((String) world.getLocalState().getState().get("me")).hp();
   }
@@ -132,7 +179,8 @@ class GameControllerMultiplayerTest {
       world.tick();
       controller.synchronize();
     }
-    assertEquals(1, wire.count("command"), "one hit, told once");
+    assertEquals(1, wire.sent.stream().filter(sent -> sent.contains("\"hit,")).count(),
+        "one hit, told once");
     assertTrue(wire.sent.contains("{\"type\":\"command\",\"command\":\"hit,p1,p2,1,48.0,0.0,false\"}"));
     assertEquals(
         20, WorldState.parse((String) world.getWorldState().getState().get("p1")).hp());
@@ -153,6 +201,55 @@ class GameControllerMultiplayerTest {
     assertTrue(
         WorldState.parse((String) world.getLocalState().getState().get("me")).x() > 0,
         "knocked back");
+  }
+
+  /** Returns whether time passes in the world, whose game is running. */
+  private boolean timePasses() throws InterruptedException {
+    Thread.sleep(100);
+    String before = world.getSky();
+    Thread.sleep(200);
+    return !before.equals(world.getSky());
+  }
+
+  @Test
+  void aPausedWorldGoesOnOnlyWhileItIsShared() throws InterruptedException {
+    controller.setPaused(true);
+    controller.start();
+    try {
+      assertFalse(timePasses());
+      wire.listener.accept("{\"type\":\"welcome\",\"playerId\":\"p1\"}");
+      wire.listener.accept(
+          "{\"type\":\"world\",\"players\":{\"p2\":\"900.0-0.0,rest,20\"},\"sky\":null}");
+      controller.setMultiplayer(session, true);
+      assertTrue(timePasses());
+      assertTrue(world.getWorldState().getState().containsKey("p2"));
+      controller.setMultiplayer(null, false);
+      assertFalse(timePasses());
+      assertFalse(world.getWorldState().getState().containsKey("p2"), "gone at once");
+    } finally {
+      controller.requestExit();
+    }
+  }
+
+  @Test
+  void aHitBeforeAPauseIsCarriedOutOnceAfterIt() throws InterruptedException {
+    Player other = world.addPlayer("other");
+    other.setLocation(60, 0);
+    world.handlePlayerCommand(PlayerCommand.getCommand("+d"));
+    world.handlePlayerCommand(PlayerCommand.getCommand("+9")); // An empty slot.
+    world.handlePlayerCommand(PlayerCommand.getCommand("+j"));
+    world.tick();
+    controller.setPaused(true);
+    controller.start();
+    try {
+      assertFalse(timePasses());
+      assertEquals(20, other.getStats().getHp());
+      controller.setPaused(false);
+      assertTrue(timePasses());
+      assertEquals(19, other.getStats().getHp());
+    } finally {
+      controller.requestExit();
+    }
   }
 
   @Test

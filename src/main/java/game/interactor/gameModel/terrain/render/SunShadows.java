@@ -266,7 +266,9 @@ public final class SunShadows {
       List<int[]> casters, TerrainLight sun, double length, double turn) {
     double cos = Math.cos(turn);
     double sin = Math.sin(turn);
-    Area shadow = new Area();
+    // One path of every shadow, made into an area once: adding areas up one by one is slow. The
+    // outlines all turn the same way, so the path covers everywhere any of them does.
+    Path2D shadows = new Path2D.Double(Path2D.WIND_NON_ZERO);
     double dx = sun.dxPerLevel() * length;
     double dy = sun.dyPerLevel() * length;
     double turnedX = dx * cos - dy * sin;
@@ -274,21 +276,36 @@ public final class SunShadows {
     for (int[] caster : casters) {
       int bottom = caster[2];
       int top = caster[3];
+      int left = caster[0] * BLOCK;
+      int south = caster[1] * BLOCK;
+      // Most shadows miss the tile by far, so check that before working out their outline.
+      if (misses(left, bottom * turnedX, top * turnedX)
+          || misses(south, bottom * turnedY, top * turnedY)) {
+        continue;
+      }
       Path2D cast =
           castShape(
-              caster[0] * BLOCK,
-              caster[1] * BLOCK,
-              bottom * turnedX,
-              bottom * turnedY,
-              top * turnedX,
-              top * turnedY);
-      // Building areas is slow, so skip shadows that cannot reach the tile at all.
+              left, south, bottom * turnedX, bottom * turnedY, top * turnedX, top * turnedY);
+      if (cast.contains(TILE)) {
+        return new Area(TILE);
+      }
       if (cast.intersects(TILE)) {
-        shadow.add(new Area(cast));
+        shadows.append(cast, false);
       }
     }
-    shadow.intersect(new Area(TILE));
+    Area shadow = new Area(shadows);
+    if (!shadow.isEmpty()) {
+      shadow.intersect(new Area(TILE));
+    }
     return shadow;
+  }
+
+  /**
+   * Returns whether a square starting at {@code start}, swept between two distances, stays clear of
+   * the tile along one axis.
+   */
+  private static boolean misses(int start, double from, double to) {
+    return start + Math.min(from, to) >= BLOCK || start + BLOCK + Math.max(from, to) <= 0;
   }
 
   /**

@@ -17,9 +17,11 @@ Notes for collaboration methods and class designs:
 - Use **W, A, S, D** to move the character in different directions and explore the map.
 - Hold **Shift** while moving to increase the character's movement speed.
 - Press **1**–**9** to choose an item: a sword, a hammer, a staff and potions, or an empty slot for bare hands.
-- Press **J** to use it: to attack the way the character faces, or to drink a potion. Hold **J** to charge the staff, aim with **W, A, S, D**, and let go to fire.
+- Press **J** to use it: to attack the way the character faces, or to drink a potion. Hold **J** to charge the staff, and let go to fire. It locks onto a monster or another player within 8 blocks; press **W, A, S, D** to lock onto one that way, or to aim if there are none.
+- Press **Z** once the staff is charged to keep the charge in it: then **J** strikes up close with an explosion, which uses the charge up once it hits.
 - Hold **K** to raise a shield. At first it stuns whoever attacks; then it takes 40% of the damage.
-- Press **Esc** to exit the game.
+- Killing a monster or another player gives as much experience as their full HP. Every 20 make a level, which comes with a potion and three seconds in which nothing hurts.
+- Press **Esc** or **M** to open the game menu, which pauses the game unless it is in multiplayer.
 
 ### 4. Multiplayer Feature
 - In the starting menu, there is an option to connect to a pre-determined server

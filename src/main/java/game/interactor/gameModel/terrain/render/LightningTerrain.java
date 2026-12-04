@@ -1,5 +1,6 @@
 package game.interactor.gameModel.terrain.render;
 
+import common.GameThreads;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.terrain.Terrain;
 import game.interactor.gameModel.terrain.TerrainCoordinates;
@@ -9,7 +10,6 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 
 /**
  * The terrain as a lightning strike lights it, shown over the usual terrain for the split second
@@ -82,7 +82,7 @@ public final class LightningTerrain {
 
   /**
    * Creates strike pictures of the terrain and the shadows its trees throw in the flash, painted
-   * on their own background thread.
+   * in the background.
    *
    * @param terrain the terrain to paint
    * @param trees the trees growing on it
@@ -94,12 +94,7 @@ public final class LightningTerrain {
       Terrain terrain, Trees trees, TerrainImages images, int viewWidthPx, int viewHeightPx) {
     this(
         new ChunkPainter(terrain, trees, images)::paintArea,
-        Executors.newSingleThreadExecutor(
-            task -> {
-              Thread thread = new Thread(task, "terrain-lightning");
-              thread.setDaemon(true);
-              return thread;
-            }),
+        GameThreads.background(),
         viewWidthPx,
         viewHeightPx,
         new RippleTiles(viewWidthPx, viewHeightPx));

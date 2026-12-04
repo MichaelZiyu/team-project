@@ -97,8 +97,14 @@ public final class Trees implements Serializable {
   }
 
   private Optional<Tree> treeInCell(int cellX, int cellY) {
-    return cells.computeIfAbsent(
-        (long) cellX << 32 | (cellY & 0xFFFFFFFFL), key -> growInCell(cellX, cellY));
+    long key = (long) cellX << 32 | (cellY & 0xFFFFFFFFL);
+    Optional<Tree> tree = cells.get(key);
+    if (tree == null) {
+      // Worked out outside the map, so that no other thread has to wait for it.
+      tree = growInCell(cellX, cellY);
+      cells.put(key, tree);
+    }
+    return tree;
   }
 
   /** Decides a cell's tree, if it has one. */

@@ -1,6 +1,7 @@
 package game.interactor.gameModel.entities.robots;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
@@ -9,6 +10,7 @@ import game.interactor.interactions.Interaction;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.systems.systemBoundaries.Team;
+import game.settings.GameSettings;
 
 /**
  * A monster. Each kind decides what to do in {@link #act}, out of the
@@ -19,6 +21,11 @@ public abstract class Mob extends Entity implements Robot {
 
     /** How many ticks are left until the mob may attack again. */
     private int cooldown;
+
+    /** Whether the mob, with nothing to do, is walking about, and for how many more ticks. */
+    private boolean wandering;
+    private int wanderTicks;
+    private double wanderAngle;
 
     protected Mob(EntityStats stats, String id, LoadTextureBoundary textureLoader) {
         super(stats, id, textureLoader);
@@ -50,6 +57,7 @@ public abstract class Mob extends Entity implements Robot {
     /** Attacks the way the mob faces, if it can act. */
     protected void attack() {
         if (startAttack(InventorySystem.EMPTY_HANDS)) {
+            makeSound(Sound.PUNCH);
             strike();
             startCooldown();
         }
@@ -96,8 +104,32 @@ public abstract class Mob extends Entity implements Robot {
      * @param side 1 to go one way around it, -1 to go the other
      */
     protected void walkAround(InteractiveEntity target, int side) {
-        double right = -distanceUp(target) * side;
-        double up = distanceRight(target) * side;
+        walkOneOfEightWays(-distanceUp(target) * side, distanceRight(target) * side);
+    }
+
+    /** Walks about at random, now and then resting, and jumping onto terraces in the way. */
+    protected void wander() {
+        if (wanderTicks > 0) {
+            wanderTicks--;
+        } else if (isOnGround()) { // Stopping in the air would drop it back down.
+            wandering = !wandering;
+            wanderTicks = (int) ((0.5 + Math.random())
+                    * (wandering ? GameSettings.MOB_WALK_TICKS : GameSettings.MOB_REST_TICKS));
+            wanderAngle = Math.random() * 2 * Math.PI;
+        }
+        if (!wandering) {
+            stand();
+            return;
+        }
+        double far = GameSettings.SIMULATION_DISTANCE;
+        walkOneOfEightWays(Math.cos(wanderAngle) * far, Math.sin(wanderAngle) * far);
+        if (isBlockedByTerrace()) {
+            jump();
+        }
+    }
+
+    /** Starts walking in the one of the eight ways nearest to this far right and this far up. */
+    private void walkOneOfEightWays(double right, double up) {
         // Less than half of a diagonal's angle away from straight is straight.
         double least = Math.max(Math.abs(right), Math.abs(up)) * Math.tan(Math.PI / 8);
         walk(Math.abs(right) < least ? 0 : right, Math.abs(up) < least ? 0 : up);

@@ -7,6 +7,14 @@ public enum Direction {
     LEFT,
     RIGHT;
 
+    /** Returns the one nearest to a way across the world: this far right and this far up. */
+    static Direction nearestTo(double right, double up) {
+        if (Math.abs(right) > Math.abs(up)) {
+            return right < 0 ? LEFT : RIGHT;
+        }
+        return up < 0 ? DOWN : UP;
+    }
+
     /** Returns which way this goes across the world: 1 right, -1 left, 0 neither. */
     public int x() {
         return isHorizontal() ? sign() : 0;

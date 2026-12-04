@@ -131,6 +131,11 @@ public abstract class PhysicsBody implements Serializable, Collidable {
                 || verticalSpeed == 0 && elevation == groundPx(location[0], location[1]);
     }
 
+    /** Returns how high the ground under the body is above the lowest ground, in pixels. */
+    public double getGroundElevation() {
+        return ignoresGround() ? 0 : groundPx(location[0], location[1]);
+    }
+
     /**
      * Returns whether the body is stopped from walking on by a terrace that a jump would climb:
      * one level higher, not more.

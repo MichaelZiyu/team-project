@@ -45,11 +45,15 @@ public class PlayerCommand {
         INTERACT,
         ATTACK,
         CANCEL_ATTACK,
+        TRANSFORM,
         SHIELD,
         CANCEL_SHIELD,
         JUMP,
 
         EXIT,
+
+        // back to life, after dying
+        RESPAWN,
 
         // the in-game menu, which the outer application shows
         MENU,
@@ -71,6 +75,7 @@ public class PlayerCommand {
             Map.entry("-shift", MovementCommandType.CANCEL_RUN),
             Map.entry("+j", OtherCommandType.ATTACK),
             Map.entry("-j", OtherCommandType.CANCEL_ATTACK),
+            Map.entry("+z", OtherCommandType.TRANSFORM),
             Map.entry("+k", OtherCommandType.SHIELD),
             Map.entry("-k", OtherCommandType.CANCEL_SHIELD),
             Map.entry("+space", OtherCommandType.JUMP),
