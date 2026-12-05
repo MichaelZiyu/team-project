@@ -78,13 +78,13 @@ class LevelTest {
   }
 
   @Test
-  void aLevelComesWithAPotionInTheFourthSlotEvenIfNoneAreLeft() {
+  void aLevelComesWithAPotionInTheFirstSlotEvenIfNoneAreLeft() {
     player.gainExp(GameSettings.MAX_EXP);
-    assertEquals(GameSettings.STARTING_POTIONS + 1, player.getInventory().getStack(3).count());
-    player.getInventory().remove(3, 99);
+    assertEquals(GameSettings.STARTING_POTIONS + 1, player.getInventory().getStack(0).count());
+    player.getInventory().remove(0, 99);
     player.gainExp(GameSettings.MAX_EXP);
-    assertEquals("potion", player.getInventory().getStack(3).item());
-    assertEquals(1, player.getInventory().getStack(3).count());
+    assertEquals("potion", player.getInventory().getStack(0).item());
+    assertEquals(1, player.getInventory().getStack(0).count());
   }
 
   @Test
@@ -109,6 +109,7 @@ class LevelTest {
     run(20);
     assertFalse(player.isInvincible());
     hit("me", "zombie", 9);
-    assertEquals(GameSettings.PLAYER_HP - 9, player.getStats().getHp());
+    assertEquals(GameSettings.PLAYER_HP - (9 - GameSettings.PLAYER_DEFENSE),
+        player.getStats().getHp());
   }
 }

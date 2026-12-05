@@ -7,13 +7,12 @@ import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
 import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.entityStates.TargetLock;
-import game.interactor.gameModel.systems.inventorysystem.Inventory;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.gameModel.systems.InteractiveSystem;
+import game.interactor.gameModel.systems.inventorysystem.Inventory;
+import game.interactor.gameModel.systems.systemBoundaries.Altitude;
+import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.outputData.commands.SoundCommand;
 import game.settings.GameSettings;
-
-
 import java.io.Serializable;
 
 /** Physics body with inventory, statistics and a movement/status state manager. */
@@ -74,17 +73,22 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
     }
 
     /**
-     * Starts charging an item for a number of ticks, standing still, if the entity can act.
+     * Starts charging an item for a number of ticks, walking slowly, if the entity can act.
+     * Started in the air, it hangs there instead, unable to walk, until the charge is let go of
+     * or cancelled; there it may cut short an attack to start charging at once.
      *
-     * @param lockRange how far away it aims at an enemy by itself, in pixels
+     * @param spec how long it charges, how fast it walks meanwhile and which enemies it aims at
      * @param onCharged run once it is charged
      * @return whether the entity started charging
      */
-    public boolean startCharging(
-            String item, int chargeTicks, double lockRange, Runnable onCharged) {
+    public boolean startCharging(String item, ChargeSpec spec, Runnable onCharged) {
         TargetLock lock = new TargetLock(
-                this, () -> InteractiveSystem.findEnemies(this, lockRange));
-        boolean started = stateManager.startCharging(item, chargeTicks, lock, onCharged);
+                this, () -> InteractiveSystem.findEnemies(this, spec.lockRange()),
+                spec.prefersAir()
+                        ? enemy -> enemy.getAltitude() == Altitude.AIR
+                        : enemy -> true);
+        boolean started = stateManager.startCharging(
+                item, spec.ticks(), spec.walkingShare(), lock, !isOnGround(), onCharged);
         applyMovementState();
         return started;
     }
@@ -110,11 +114,21 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         } else if (stepTicks > 0) {
             stepTicks--;
         } else {
+            Sound step = getStepSound();
+            if (step == null) {
+                return;
+            }
             // Every computer sees who walks, so there is no need to tell them.
-            InteractiveSystem.play(Sound.STEP, getSkin(), this);
+            InteractiveSystem.play(step, getSkin(), this);
             stepTicks = stateManager.isRunning()
                     ? GameSettings.RUNNING_STEP_TICKS : GameSettings.STEP_TICKS;
         }
+    }
+
+    /** A charge that hovers holds its user in the air. */
+    @Override
+    protected boolean isHeldInAir() {
+        return stateManager.isHovering();
     }
 
     @Override
@@ -135,6 +149,11 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         return stateManager.isInvincible();
     }
 
+    @Override
+    public boolean isBlocking() {
+        return stateManager.getDamageShare() < 1;
+    }
+
     /** Does nothing: only players gain experience. */
     @Override
     public void gainExp(int amount) {
@@ -153,9 +172,19 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
             boolean onGround = isOnGround();
             super.jump();
             if (onGround && !isOnGround()) {
-                makeSound(Sound.JUMP);
+                makeSound(getJumpSound());
             }
         }
+    }
+
+    /** Returns the sound of the entity's steps, or null for none. */
+    protected Sound getStepSound() {
+        return Sound.STEP;
+    }
+
+    /** Returns the sound of the entity jumping. */
+    protected Sound getJumpSound() {
+        return Sound.JUMP;
     }
 
     /**
@@ -239,11 +268,21 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
             }
         }
         stateManager.setAirborne(!isOnGround());
+        loseHp(); // Every tick a status lasts, before it runs out.
         stateManager.tick();
         applyMovementState();
         if (isCollidable()) { // In a cave, it moves another way.
             soundSteps(isOnGround() && (stateManager.getHorizontalDirection() != 0
                     || stateManager.getVerticalDirection() != 0));
+        }
+    }
+
+    /** Loses the hp its statuses take, such as to dark magic, unless nothing can hurt it. */
+    private void loseHp() {
+        double loss = stateManager.getHpLossPerTick();
+        // Its own computer decides; the others are told its hp.
+        if (loss > 0 && isLocal() && !isInvincible()) {
+            stats.takeDamage(loss);
         }
     }
 
@@ -262,14 +301,12 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
             y /= length;
         }
 
-        setVelocity(new double[]{
-                x * stats.getWalkingSpeed(),
-                y * stats.getWalkingSpeed()
-        });
+        double speed = stats.getWalkingSpeed() * stateManager.getWalkingShare();
+        setVelocity(new double[]{x * speed, y * speed});
 
         setVelocityCoefficient(
                 stateManager.isRunning()
-                        ? stats.getRunCoefficient()
+                        ? stats.getRunCoefficient() * stateManager.getRunningBoost()
                         : 1.0
         );
     }
@@ -290,6 +327,14 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
     /** Returns the skin the entity is seen and heard with. Only players have others than this. */
     public Skin getSkin() {
         return Skin.DEFAULT;
+    }
+
+    /**
+     * Returns whether the entity is hidden, such as under the ground: nothing is shown over it,
+     * neither its statistics nor its statuses.
+     */
+    public boolean isConcealed() {
+        return getAltitude() == Altitude.UNDERGROUND;
     }
 
     /** Returns what is written above the entity, over its statistics; null for nothing. */

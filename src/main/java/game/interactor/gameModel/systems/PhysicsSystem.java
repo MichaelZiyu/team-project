@@ -1,5 +1,6 @@
 package game.interactor.gameModel.systems;
 
+import game.interactor.gameModel.systems.systemBoundaries.Altitude;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.gameModel.systems.systemBoundaries.PhysicsCommand;
 import game.settings.GameSettings;
@@ -53,6 +54,10 @@ final class PhysicsSystem {
 
     private void collide(Collidable a, Collidable b) {
         if (!a.isCollidable() || !b.isCollidable()) {
+            return;
+        }
+        // In the air, on the ground and under it, bodies pass each other by.
+        if (a.getAltitude() != b.getAltitude() || a.getAltitude() == Altitude.UNDERGROUND) {
             return;
         }
         double speed = repulsionSpeed(a, b);

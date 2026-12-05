@@ -383,6 +383,9 @@ public final class WeatherLightingDebug {
                 }
             }
 
+            if (filter.hasRequests()) {
+                return; // Until the game carries them out, the filter still shows what was before.
+            }
             syncing[0] = true;
             try {
                 if (weather.getSelectedItem() != filter.getWeather()) {

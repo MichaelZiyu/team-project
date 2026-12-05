@@ -17,6 +17,11 @@ public interface Collidable {
     /** Returns whether the body can touch others at all. */
     boolean isCollidable();
 
+    /** Returns how high the body is: on the ground, unless it flies or burrows. */
+    default Altitude getAltitude() {
+        return Altitude.GROUND;
+    }
+
     /**
      * Returns whether this computer decides what happens to the body.
      * Other players' own computers decide what happens to them.
@@ -50,6 +55,16 @@ public interface Collidable {
         double[] feet = getLocation();
         return new Rectangle2D.Double(
                 feet[0] - getWidth() / 2.0, feet[1], getWidth(), getHeight());
+    }
+
+    /**
+     * Returns the collision box where the body is drawn: raised as high as it is above the lowest
+     * ground, in world pixels.
+     */
+    default Rectangle2D getSeenBox() {
+        Rectangle2D box = getBox();
+        return new Rectangle2D.Double(
+                box.getX(), box.getY() + getElevation(), box.getWidth(), box.getHeight());
     }
 
     /** Returns how far this body's feet are from another's, in pixels. */

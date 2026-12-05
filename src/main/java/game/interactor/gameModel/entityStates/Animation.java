@@ -13,7 +13,11 @@ final class Animation {
     private static final String ATTACK = "attack";
     private static final String MOVE = "move";
     private static final String CHARGED = "charged";
+    private static final String GLOWING = "glowing";
     private static final String JUMP = "jump";
+
+    /** What goes between standing or walking and the stance it is in. */
+    private static final String STANCE = "-";
 
     private Animation() {
     }
@@ -45,17 +49,50 @@ final class Animation {
         return CHARGED + suffix(direction) + "-" + item;
     }
 
+    /**
+     * Names the animation of an item glowing, charged, after its flash, until it is let go of.
+     * Items need not have one: those without show charging it again.
+     */
+    static String glowing(Direction direction, String item) {
+        return GLOWING + suffix(direction) + "-" + item;
+    }
+
     /** Names the animation of holding a pose, such as "shield". */
     static String posing(String pose, Direction direction) {
         return pose + suffix(direction);
     }
 
     /**
-     * Returns whether an animation shows an action rather than walking or standing. Its images
-     * have room around the entity, for what it holds.
+     * Names standing or walking in a stance, such as "rest-burrowed": the same animation, as an
+     * entity in that stance shows it.
+     *
+     * @param name standing or walking, such as "moveleft"
+     * @param stance the stance, or null for none
+     */
+    static String inStance(String name, String stance) {
+        return stance == null ? name : name + STANCE + stance;
+    }
+
+    /** Returns the stance an animation of standing or walking is in, or null for none. */
+    static String stanceOf(String name) {
+        int at = name.indexOf(STANCE);
+        return at < 0 || isAction(name) ? null : name.substring(at + 1);
+    }
+
+    /** Returns an animation of standing or walking without its stance, such as "moveleft". */
+    static String withoutStance(String name) {
+        int at = name.indexOf(STANCE);
+        return at < 0 || isAction(name) ? name : name.substring(0, at);
+    }
+
+    /**
+     * Returns whether an animation shows an action rather than walking or standing, in any
+     * stance. Its images have room around the entity, for what it holds.
      */
     static boolean isAction(String name) {
-        return !name.equals(REST) && !name.startsWith(MOVE);
+        int at = name.indexOf(STANCE);
+        String base = at < 0 ? name : name.substring(0, at);
+        return !base.equals(REST) && !base.startsWith(MOVE);
     }
 
     private static String suffix(Direction direction) {

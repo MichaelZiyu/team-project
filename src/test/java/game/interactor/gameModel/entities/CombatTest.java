@@ -10,14 +10,21 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
+import game.interactor.gameModel.DamageType;
 import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
+import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.bullets.Bullet;
 import game.interactor.gameModel.bullets.BulletType;
+import game.interactor.gameModel.entities.robots.Bat;
+import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.entities.robots.Zombie;
 import game.interactor.gameModel.systems.InteractiveSystem;
-import game.interactor.gameModel.systems.inventorysystem.items.Item;
+import game.interactor.gameModel.items.Item;
+import game.interactor.gameModel.items.weapons.WeaponKind;
 import game.interactor.gameModel.weather.Ground;
+import game.interactor.outputData.commands.CutCommand;
 import game.interactor.outputData.commands.HitCommand;
 import game.interactor.outputData.commands.SoundCommand;
 import game.interactor.outputData.commands.StatusCommand;
@@ -29,8 +36,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Weapons, potions, the shield and being stunned. Slots: sword, hammer, staff, potions. */
+/**
+ * Weapons, potions, the shield and being stunned. A player starts with a sword, a hammer and a
+ * moonlight sword at hand to strike close by, a spear and a staff to reach far, and potions.
+ */
 class CombatTest {
+
+  /** The hotbar slot of the potions a player starts with. */
+  private static final int POTION_SLOT = 0;
 
   private Player player;
 
@@ -43,6 +56,30 @@ class CombatTest {
     player.takeStartingItems();
     player.startMovingRight();
     player.stopMovingRight();
+  }
+
+  /** Takes up one of the weapons a player starts with, by name. */
+  private void take(String weapon) {
+    for (WeaponKind kind : WeaponKind.values()) {
+      int index = player.getArsenal().getRack(kind).getWeapons().indexOf(weapon);
+      if (index >= 0) {
+        player.takeUp(kind, index);
+        return;
+      }
+    }
+    throw new AssertionError("no " + weapon);
+  }
+
+  /** Smashes down with a hammer from a jump, which throws the player up again. */
+  private void bounceOffAHammer() {
+    player.setGround(Ground.FLAT);
+    take("hammer");
+    player.jump();
+    run(4, player);
+    player.attack();
+    player.stopAttacking();
+    run(1, player);
+    assertTrue(player.isBouncing());
   }
 
   @AfterEach
@@ -72,20 +109,123 @@ class CombatTest {
   }
 
   @Test
-  void aSwordReachesABlockFurtherAndTakesFourHp() {
-    Zombie zombie = zombieAt(150, 0);
-    player.selectSlot(8);
-    player.attack();
-    run(20, player);
-    assertEquals(5, zombie.getStats().getHp(), "bare hands do not reach it");
-    player.stopAttacking();
+  void aSwordSlashesOnlyTheNearestInAFanAheadForSixHp() {
+    Zombie zombie = zombieAt(150, -2000);
+    Player bare = new Player("bare", new TextureFactory());
+    bare.loadTexture();
+    bare.setLocation(0, -2000);
+    bare.setGround(Ground.FLAT);
+    bare.startMovingRight();
+    bare.stopMovingRight();
+    bare.attack();
+    run(20, bare);
+    assertEquals(GameSettings.ZOMBIE_HP, zombie.getStats().getHp(), "bare hands do not reach it");
+    InteractiveSystem.unregister(bare);
+    InteractiveSystem.unregister(zombie);
 
-    zombie.setLocation(150, 0);
-    player.selectSlot(0);
+    Player aside = friendAt("aside", 90, 70);
+    Player further = friendAt("further", 170, 0);
+    Player above = friendAt("above", 0, 130);
+    take("sword");
     player.attack();
     assertEquals("attackright-sword", player.getStateMachine().getAnimationName());
+    assertEquals(1, InteractiveSystem.getEffects().size(), "the slash is seen");
     run(2, player);
-    assertEquals(1, zombie.getStats().getHp());
+    assertEquals(GameSettings.PLAYER_HP - (GameSettings.SWORD_DAMAGE - GameSettings.PLAYER_DEFENSE),
+        aside.getStats().getHp(), "aside, within the fan");
+    assertEquals(GameSettings.PLAYER_HP, further.getStats().getHp(), "one at a time");
+    assertEquals(GameSettings.PLAYER_HP, above.getStats().getHp(), "out of the fan");
+
+    player.stopAttacking();
+    run(30, player);
+    InteractiveSystem.unregister(aside);
+    player.attack();
+    run(2, player);
+    assertEquals(GameSettings.PLAYER_HP - (GameSettings.SWORD_DAMAGE - GameSettings.PLAYER_DEFENSE),
+        further.getStats().getHp(), "over two blocks ahead");
+    assertEquals(GameSettings.PLAYER_HP, above.getStats().getHp());
+  }
+
+  @Test
+  void aSwordSlashesAslantTheWayTheMovementKeysHeldPoint() {
+    Player steep = friendAt("steep", 25, 140);
+    take("sword");
+    player.attack();
+    run(2, player);
+    assertEquals(GameSettings.PLAYER_HP, steep.getStats().getHp(), "straight right misses it");
+    player.stopAttacking();
+    run(30, player);
+
+    player.setLocation(0, 0);
+    player.startMovingForward();
+    player.startMovingRight();
+    player.attack();
+    run(2, player);
+    assertEquals(GameSettings.PLAYER_HP - (GameSettings.SWORD_DAMAGE - GameSettings.PLAYER_DEFENSE),
+        steep.getStats().getHp(), "up and right reaches it");
+  }
+
+  @Test
+  void aPlayerInTheAirIsOutOfReachOfBlowsButNotOfBullets() {
+    Player jumping = friendAt("jumping", 100, 0);
+    jumping.jump();
+    jumping.tick();
+    take("sword");
+    player.attack();
+    run(2, player);
+    assertEquals(GameSettings.PLAYER_HP, jumping.getStats().getHp(), "a blow misses");
+    InteractiveSystem.announce(new SummonCommand(BulletType.DARK_BOLT, "me",
+        0, jumping.getSeenBox().getCenterY(), 1, 0));
+    run(30, player);
+    assertEquals(GameSettings.PLAYER_HP - GameSettings.SHADOW_MAGE_ATTACK,
+        jumping.getStats().getHp(), "a bullet hits");
+  }
+
+  @Test
+  void aSwordStrikesDownABulletFlyingAtItsUserBeforeAnyoneFurther() {
+    Zombie shooter = zombieAt(600, 0);
+    Zombie further = zombieAt(140, 0);
+    InteractiveSystem.announce(new SummonCommand(BulletType.DARK_BOLT, shooter.getId(),
+        100, player.getBox().getCenterY(), -1, 0));
+    run(2, player);
+    assertEquals(1, InteractiveSystem.getBullets().size());
+    take("sword");
+    player.attack();
+    run(30, player);
+    assertTrue(InteractiveSystem.getBullets().isEmpty(), "struck down");
+    assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
+    assertEquals(GameSettings.ZOMBIE_HP, further.getStats().getHp(),
+        "the sword hits one thing at a time");
+    assertEquals(GameSettings.ZOMBIE_HP, shooter.getStats().getHp());
+
+    player.stopAttacking();
+    player.attack();
+    run(2, player);
+    assertEquals(GameSettings.ZOMBIE_HP - (GameSettings.SWORD_DAMAGE - GameSettings.ZOMBIE_DEFENSE),
+        further.getStats().getHp());
+  }
+
+  @Test
+  void aBulletFliesFlatAcrossThePictureAndHitsWhereItsTargetIsSeen() {
+    Player high = friendAt("high", 300, 0);
+    high.jump();
+    for (int i = 0; i < 8; i++) {
+      high.tick();
+    }
+    assertTrue(high.getElevation() > 30, "in the air");
+    double seen = high.getSeenBox().getCenterY();
+    InteractiveSystem.announce(new SummonCommand(BulletType.DARK_BOLT, "me",
+        0, high.getSeenBox().getMinY() - GameSettings.DARK_BOLT_TOUCH_RADIUS - 1, 1, 0));
+    run(80, player);
+    assertEquals(GameSettings.PLAYER_HP, high.getStats().getHp(),
+        "where it stands, but under where it is drawn");
+
+    InteractiveSystem.announce(new SummonCommand(BulletType.DARK_BOLT, "me", 0, seen, 1, 0));
+    run(1, player);
+    assertEquals(0, InteractiveSystem.getBullets().get(0).getElevation(), "drawn where it is");
+    run(80, player);
+    assertEquals(GameSettings.PLAYER_HP - GameSettings.SHADOW_MAGE_ATTACK,
+        high.getStats().getHp(), "where its body is drawn");
   }
 
   @Test
@@ -93,13 +233,15 @@ class CombatTest {
     Zombie ahead = zombieAt(100, 0);
     Zombie behind = zombieAt(-30, 0);
     Zombie far = zombieAt(200, 0);
-    player.selectSlot(1);
+    take("hammer");
     player.attack();
     assertEquals(1, InteractiveSystem.getEffects().size());
     run(2, player);
-    assertEquals(3, ahead.getStats().getHp());
-    assertEquals(3, behind.getStats().getHp());
-    assertEquals(5, far.getStats().getHp());
+    assertEquals(GameSettings.ZOMBIE_HP - (GameSettings.HAMMER_DAMAGE - GameSettings.ZOMBIE_DEFENSE),
+        ahead.getStats().getHp());
+    assertEquals(GameSettings.ZOMBIE_HP - (GameSettings.HAMMER_DAMAGE - GameSettings.ZOMBIE_DEFENSE),
+        behind.getStats().getHp());
+    assertEquals(GameSettings.ZOMBIE_HP, far.getStats().getHp());
     ahead.tick();
     behind.tick();
     assertTrue(ahead.getElevation() > 0);
@@ -114,18 +256,67 @@ class CombatTest {
     player.setGround(Ground.FLAT);
     Zombie far = zombieAt(180, 0);
     Zombie tooFar = zombieAt(220, 0);
-    player.selectSlot(1);
+    take("hammer");
     player.jump();
     player.attack();
     assertEquals(288, InteractiveSystem.getEffects().get(0).getTexture().getWidth());
     run(2, player);
-    assertEquals(2, far.getStats().getHp());
-    assertEquals(5, tooFar.getStats().getHp());
+    assertEquals(
+        GameSettings.ZOMBIE_HP - (GameSettings.HAMMER_JUMP_DAMAGE - GameSettings.ZOMBIE_DEFENSE),
+        far.getStats().getHp());
+    assertEquals(GameSettings.ZOMBIE_HP, tooFar.getStats().getHp());
+  }
+
+  @Test
+  void aHammerUsedInTheAirThrowsItsUserOnceUpOntoGroundFiveLevelsHigher() {
+    Ground cliff = (blockX, blockY) -> blockX >= 2 ? 5 : 0;
+    player.setGround(cliff);
+    player.setLocation(100, 0);
+    player.tick();
+    player.startMovingRight();
+    player.jump();
+    run(30, player);
+    assertTrue(player.getLocation()[0] < 128, "a jump does not climb five levels");
+    assertEquals(0, player.getElevation());
+
+    take("hammer");
+    player.jump();
+    run(4, player);
+    player.attack();
+    double highest = 0;
+    for (int i = 0; i < 60; i++) {
+      if (i == 20) { // Again, still in the air.
+        player.stopAttacking();
+        player.attack();
+      }
+      run(1, player);
+      highest = Math.max(highest, player.getElevation());
+    }
+    assertTrue(highest > 5 * Ground.STEP_PX, "over five levels: " + highest);
+    assertTrue(highest < 6 * Ground.STEP_PX, "once a jump: " + highest);
+    assertTrue(player.getLocation()[0] > 128 + Ground.BLOCK_PX, "well onto the cliff, going on "
+        + "in the air: " + player.getLocation()[0]);
+    assertEquals(5 * Ground.STEP_PX, player.getElevation());
+  }
+
+  @Test
+  void anAttackInTheAirDoesNotStopItsAttackerGoingOn() {
+    player.setGround(Ground.FLAT);
+    player.tick();
+    player.startMovingRight();
+    player.jump();
+    run(2, player);
+    double before = player.getLocation()[0];
+    take("hammer"); // A hammer, which strikes in the air.
+    player.attack();
+    run(4, player);
+    assertTrue(player.getStateMachine().isBusy(), "still attacking");
+    assertEquals(before + 4 * GameSettings.PLAYER_WALKING_SPEED, player.getLocation()[0], 1e-9);
   }
 
   @Test
   void aStaffIsAimedWhileChargedAndFiresOnceLetGoOf() {
-    player.selectSlot(2);
+    take("staff");
     player.attack();
     player.startMovingForward();
     player.startMovingRight();
@@ -133,8 +324,11 @@ class CombatTest {
     assertEquals("attackright-staff", player.getStateMachine().getAnimationName());
     run(1, player);
     assertEquals("chargedright-staff", player.getStateMachine().getAnimationName());
-    assertEquals(0, player.getLocation()[0], "charging stands still");
-    assertEquals(0, player.getLocation()[1]);
+    double walked = GameSettings.STAFF_CHARGE_TICKS * GameSettings.PLAYER_WALKING_SPEED
+        * GameSettings.STAFF_CHARGE_WALKING_SHARE / Math.sqrt(2);
+    assertEquals(walked, player.getLocation()[0], 3, "charging walks at half speed");
+    assertEquals(walked, player.getLocation()[1], 3);
+    player.setLocation(0, 0);
     assertTrue(InteractiveSystem.getBullets().isEmpty());
 
     Zombie inTheWay = zombieAt(200, 200);
@@ -146,8 +340,9 @@ class CombatTest {
     assertEquals(1, InteractiveSystem.getBullets().size());
     run(60, player);
     assertTrue(InteractiveSystem.getBullets().isEmpty());
-    assertEquals(0, inTheWay.getStats().getHp());
-    assertEquals(5, elsewhere.getStats().getHp());
+    assertEquals(Math.max(0, GameSettings.ZOMBIE_HP - GameSettings.ARCANE_PULSE_DAMAGE),
+        inTheWay.getStats().getHp(), "magic, which a zombie does not resist");
+    assertEquals(GameSettings.ZOMBIE_HP, elsewhere.getStats().getHp());
   }
 
   /** Presses a key for a moment, and returns whom the staff is aimed at then. */
@@ -164,7 +359,7 @@ class CombatTest {
     Zombie behind = zombieAt(-100, 0);
     Zombie far = zombieAt(450, 0);
     Zombie ahead = zombieAt(300, 120);
-    player.selectSlot(2);
+    take("staff");
     player.attack();
     assertSame(ahead, player.getStateMachine().getTarget());
     assertArrayEquals(player.directionTo(ahead), player.getStateMachine().getAim(), 1e-9);
@@ -182,16 +377,68 @@ class CombatTest {
     assertArrayEquals(player.directionTo(ahead),
         new double[] {fired.directionX(), fired.directionY()}, 1e-9);
     run(60, player);
-    assertEquals(0, ahead.getStats().getHp());
-    assertEquals(5, behind.getStats().getHp());
-    assertEquals(5, far.getStats().getHp());
+    assertEquals(Math.max(0, GameSettings.ZOMBIE_HP - GameSettings.ARCANE_PULSE_DAMAGE),
+        ahead.getStats().getHp());
+    assertEquals(GameSettings.ZOMBIE_HP, behind.getStats().getHp());
+    assertEquals(GameSettings.ZOMBIE_HP, far.getStats().getHp());
+  }
+
+  @Test
+  void aRangedWeaponLocksOntoAFlyingEnemyBeforeANearerOneOnTheGround() {
+    Zombie near = zombieAt(150, 0);
+    Bat bat = new Bat("bat", new TextureFactory());
+    bat.setLocation(400, 0);
+    bat.setGround(Ground.FLAT);
+    run(2, bat);
+    for (String weapon : new String[] {"staff", "spear"}) {
+      take(weapon);
+      player.attack();
+      assertSame(bat, player.getStateMachine().getTarget(), weapon);
+      player.transformItem();
+      player.stopAttacking();
+      run(1, player);
+    }
+    assertEquals(GameSettings.ZOMBIE_HP, near.getStats().getHp());
+  }
+
+  @Test
+  void aMeleeWeaponIsNeverUsedInAHammersBounceButARangedOneIs() {
+    bounceOffAHammer();
+    take("sword");
+    player.attack();
+    assertEquals("hammer", player.getStateMachine().getAnimationName().replaceAll(".*-", ""),
+        "the sword cuts nothing short");
+    player.stopAttacking();
+    take("staff");
+    player.attack();
+    assertNotNull(player.getStateMachine().getAim(), "the staff is charged at once");
+  }
+
+  @Test
+  void aSpearStuckInTheGroundLooksPlantedThereAndGlows() {
+    take("spear");
+    player.attack();
+    run(GameSettings.SPEAR_CHARGE_TICKS + 1, player);
+    player.stopAttacking();
+    run(2, player);
+    Bullet spear = InteractiveSystem.getBullets().get(0);
+    Texture flying = spear.getTexture();
+    run(40, player);
+    Texture stuck = spear.getTexture();
+    assertArrayEquals(spear.getLocation(), spear.getLastLocation(), 1e-9,
+        "it leaves no more laser once stuck");
+    assertNotSame(flying, stuck);
+    assertEquals(GameSettings.SPEAR_STUCK_SIZE, stuck.getWidth());
+    java.awt.image.BufferedImage first = stuck.getImage();
+    run(10, player);
+    assertNotSame(first, stuck.getImage(), "it pulses");
   }
 
   @Test
   void aStaffLocksOntoPlayersTooWhileTheyLive() {
     Zombie zombie = zombieAt(300, 0);
     Player other = friendAt("other", 200, 0);
-    player.selectSlot(2);
+    take("staff");
     player.attack();
     assertSame(other, player.getStateMachine().getTarget());
     other.getStats().setHp(0);
@@ -200,14 +447,14 @@ class CombatTest {
   }
 
   @Test
-  void whoeverAStaffWasLockedOntoCanRunOutOfItsBulletsWay() {
+  void aStaffsBulletHomesInOnWhomItWasLockedOnto() {
     Player runner = friendAt("runner", 400, 0);
     Player inTheWay = friendAt("in the way", 250, 300);
     fireStaffRight();
     runner.startMovingForward();
-    runner.startRunning();
     run(80, player, runner);
-    assertEquals(GameSettings.PLAYER_HP, runner.getStats().getHp(), "it flies straight on");
+    assertEquals(GameSettings.PLAYER_HP - 7, runner.getStats().getHp(), "it follows them");
+    assertEquals(GameSettings.PLAYER_HP, inTheWay.getStats().getHp());
 
     runner.stopMovingForward();
     runner.setLocation(400, 0);
@@ -238,7 +485,7 @@ class CombatTest {
   @Test
   void aStaffTurnsItsUserToAnEnemyElsewhereButNotOutOfRange() {
     Zombie above = zombieAt(20, GameSettings.STAFF_LOCK_RANGE + 5);
-    player.selectSlot(2);
+    take("staff");
     player.attack();
     run(1, player);
     assertNull(player.getStateMachine().getTarget());
@@ -256,32 +503,50 @@ class CombatTest {
   }
 
   @Test
-  void theMovementKeysChooseAmongEnemiesWhileAStaffIsCharged() {
+  void theMovementKeysWithShiftHeldChooseAmongEnemiesWhileAStaffIsCharged() {
     Zombie right = zombieAt(200, 0);
     Zombie further = zombieAt(300, 50);
     Zombie up = zombieAt(0, 300);
-    player.selectSlot(2);
-    player.startMovingRight(); // Held down all along.
+    take("staff");
     player.attack();
+    player.startRunning();
     run(3, player);
     assertSame(right, player.getStateMachine().getTarget());
+    assertSame(further, targetAfter(player::startMovingForward, player::stopMovingForward));
     assertSame(up, targetAfter(player::startMovingForward, player::stopMovingForward));
     assertEquals("attackup-staff", player.getStateMachine().getAnimationName());
-    player.startMovingRight(); // The system repeats it.
-    run(2, player);
-    assertSame(up, player.getStateMachine().getTarget());
     assertSame(up, targetAfter(player::startMovingLeft, player::stopMovingLeft), "nobody there");
-
-    player.stopMovingRight();
     assertSame(right, targetAfter(player::startMovingRight, player::stopMovingRight));
     assertSame(further, targetAfter(player::startMovingRight, player::stopMovingRight));
-    assertSame(right, targetAfter(player::startMovingRight, player::stopMovingRight));
+    assertSame(further, targetAfter(player::startMovingRight, player::stopMovingRight),
+        "no enemy to the right of the current target");
+    assertSame(right, targetAfter(player::startMovingLeft, player::stopMovingLeft));
+    assertEquals(0, player.getLocation()[0], "standing all along");
+    assertEquals(0, player.getLocation()[1]);
+
+    player.stopRunning();
+    assertSame(right, targetAfter(player::startMovingForward, player::stopMovingForward),
+        "without shift, the keys walk");
+    assertTrue(player.getLocation()[1] > 0);
+  }
+
+  @Test
+  void aStaffStaysAimedAtItsEnemyWhileItsUserWalksAnyWay() {
+    Zombie right = zombieAt(300, 0);
+    zombieAt(0, 400);
+    take("staff");
+    player.attack();
+    assertSame(right, player.getStateMachine().getTarget());
+    assertSame(right, targetAfter(player::startMovingForward, player::stopMovingForward));
+    assertEquals("attackright-staff", player.getStateMachine().getAnimationName(), "facing it");
+    assertTrue(player.getLocation()[1] > 0, "walked up");
+    assertSame(right, targetAfter(player::startMovingLeft, player::stopMovingLeft));
   }
 
   @Test
   void whoeverWalksOnAfterChargingFacesTheirWay() {
     zombieAt(-200, 0);
-    player.selectSlot(2);
+    take("staff");
     player.startMovingRight();
     player.attack();
     run(3, player);
@@ -292,7 +557,7 @@ class CombatTest {
   }
 
   private void fireStaffRight() {
-    player.selectSlot(2);
+    take("staff");
     player.attack();
     run(GameSettings.STAFF_CHARGE_TICKS, player);
     player.stopAttacking();
@@ -328,18 +593,21 @@ class CombatTest {
   }
 
   @Test
-  void aStaffsBulletThatTouchesNobodyVanishesAfterTenBlocks() {
+  void aStaffsBulletThatTouchesNobodyVanishesAtTheEndOfItsRange() {
     fireStaffRight();
     run(2, player);
     assertEquals(1, InteractiveSystem.getBullets().size());
-    run(60, player);
+    int flight = (int) (GameSettings.ARCANE_PULSE_RANGE / GameSettings.ARCANE_PULSE_SPEED);
+    run(flight - 5, player);
+    assertEquals(1, InteractiveSystem.getBullets().size(), "still on its way");
+    run(10, player);
     assertTrue(InteractiveSystem.getBullets().isEmpty());
     assertTrue(InteractiveSystem.getEffects().isEmpty());
   }
 
   /** Charges the staff, keeps the charge in it, and lets go of the keys. */
   private void keepCharge() {
-    player.selectSlot(2);
+    take("staff");
     player.attack();
     run(GameSettings.STAFF_CHARGE_TICKS, player);
     player.transformItem();
@@ -356,9 +624,360 @@ class CombatTest {
     player.attack();
     assertEquals("attackright-chargedstaff", player.getStateMachine().getAnimationName());
     run(60, player, target, near);
-    assertEquals(GameSettings.PLAYER_HP - 7, target.getStats().getHp());
-    assertEquals(GameSettings.PLAYER_HP - 7, near.getStats().getHp());
+    int burst = 2 * GameSettings.ARCANE_PULSE_DAMAGE;
+    assertEquals(GameSettings.PLAYER_HP - burst, target.getStats().getHp(), "twice the bullet's");
+    assertEquals(GameSettings.PLAYER_HP - burst, near.getStats().getHp());
     assertEquals(360, target.getLocation()[0], 1, "away from the attacker");
+  }
+
+  @Test
+  void aKeptChargeIsLetGoWithTheSameKeySoTheStaffChargesAnew() {
+    keepCharge();
+    player.transformItem();
+    player.attack();
+    assertNotNull(player.getStateMachine().getAim(), "charging, not striking");
+    assertEquals("attackright-staff", player.getStateMachine().getAnimationName());
+  }
+
+  @Test
+  void aMoonlightSwordLetGoOfEarlySlashesEveryoneInItsFanFurtherThanASwordWithMagicThenCoolsDown() {
+    Zombie zombie = zombieAt(GameSettings.SWORD_RANGE + 40, 0);
+    Zombie nearer = zombieAt(80, 40);
+    take("moonlightsword");
+    assertEquals("moonlightsword", player.getHeldItem().getName());
+    player.attack();
+    assertNotNull(player.getStateMachine().getAim(), "every press charges it");
+    run(5, player);
+    assertEquals("attackright-moonlightsword", player.getStateMachine().getAnimationName());
+    player.stopAttacking();
+    assertEquals("attackright-moonlightswordslash", player.getStateMachine().getAnimationName());
+    run(2, player, zombie, nearer);
+    for (Zombie hit : List.of(zombie, nearer)) {
+      assertEquals(Math.max(0, GameSettings.ZOMBIE_HP - GameSettings.MOONLIGHT_SWORD_DAMAGE),
+          hit.getStats().getHp(), "everyone in the fan");
+    }
+    assertTrue(InteractiveSystem.getBullets().isEmpty(), "no wave before it is charged");
+
+    run(30, player);
+    player.attack();
+    assertNull(player.getStateMachine().getAim(), "still cooling down");
+    run(GameSettings.MOONLIGHT_SWORD_COOLDOWN, player);
+    player.stopAttacking();
+    player.attack();
+    assertNotNull(player.getStateMachine().getAim());
+  }
+
+  @Test
+  void aChargedMoonlightSwordsWaveFliesThroughEveryoneStunningThemAndThrowingThemBack() {
+    Player near = friendAt("near", 400, 0);
+    Player far = friendAt("far", 600, 0);
+    Player aside = friendAt("aside", 500, GameSettings.SWORD_WAVE_WIDTH / 2.0 - 30);
+    Player beyond = friendAt("beyond", 500, GameSettings.SWORD_WAVE_WIDTH / 2.0 + 80);
+    take("moonlightsword");
+    player.attack();
+    run(GameSettings.MOONLIGHT_SWORD_CHARGE_TICKS + 1, player);
+    player.stopAttacking();
+    run(2, player, near, far, aside, beyond);
+    assertEquals(1, InteractiveSystem.getBullets().size(), "the wave");
+    run(60, player, near, far, aside, beyond);
+    assertEquals(GameSettings.PLAYER_HP, beyond.getStats().getHp(), "beyond its width");
+    for (Player hit : List.of(near, far, aside)) {
+      assertEquals(GameSettings.PLAYER_HP - GameSettings.SWORD_WAVE_DAMAGE, hit.getStats().getHp(),
+          hit.getId() + " hit once, by magic");
+      assertTrue(hit.getStateMachine().isStunned());
+    }
+    assertTrue(far.getLocation()[0] > 600 + GameSettings.SWORD_WAVE_KNOCKBACK / 2, "thrown back");
+  }
+
+  @Test
+  void aThrownSpearFliesThroughEveryoneSettingThemOnFireAndSticksTwelveBlocksAway() {
+    Player near = friendAt("near", 300, 0);
+    Player far = friendAt("far", 500, 0);
+    take("spear");
+    Item spear = player.getHeldItem();
+    assertEquals("spear", spear.getName());
+    player.attack();
+    assertNotNull(player.getStateMachine().getAim());
+    player.stopAttacking();
+    run(2, player);
+    assertTrue(InteractiveSystem.getBullets().isEmpty(), "let go of too early, it is not thrown");
+
+    player.attack();
+    run(3 * GameSettings.SPEAR_CHARGE_TICKS, player);
+    assertTrue(InteractiveSystem.getBullets().isEmpty(), "never thrown while the key is held");
+    player.stopAttacking();
+    run(2, player);
+    assertEquals(1, InteractiveSystem.getBullets().size());
+    assertNotSame(spear.getTexture(near), spear.getTexture(player), "out of hand");
+    for (int i = 0; i < 70; i++) {
+      run(1, player, near, far);
+    }
+    for (Player hit : List.of(near, far)) {
+      assertTrue(hit.getStats().getHp()
+          <= GameSettings.PLAYER_HP - (GameSettings.SPEAR_DAMAGE - GameSettings.PLAYER_DEFENSE),
+          hit.getId() + " " + hit.getStats().getHp());
+      assertTrue(hit.getStateMachine().getStatuses().stream()
+          .anyMatch(status -> status instanceof game.interactor.gameModel.entityStates.BurnState),
+          hit.getId() + " on fire");
+    }
+    assertEquals(1, InteractiveSystem.getBullets().size(), "stuck in the ground");
+    double stuckAt = InteractiveSystem.getBullets().get(0).getLocation()[0];
+    assertEquals(GameSettings.SPEAR_RANGE, stuckAt, GameSettings.SPEAR_SPEED + 1);
+    run(30, player);
+    assertEquals(stuckAt, InteractiveSystem.getBullets().get(0).getLocation()[0], 1e-9);
+  }
+
+  @Test
+  void aSpearIsCalledBackThroughWhoeverIsInTheWayAndThrownAgainAWhileLater() {
+    take("spear");
+    Item spear = player.getHeldItem();
+    player.attack();
+    run(GameSettings.SPEAR_CHARGE_TICKS + 1, player);
+    player.stopAttacking();
+    run(60, player);
+    Player between = friendAt("between", GameSettings.SPEAR_RANGE / 2.0, 0);
+
+    player.attack(); // Calls it back.
+    assertNull(player.getStateMachine().getAim(), "not aiming");
+    player.stopAttacking();
+    for (int i = 0; i < 120 && !InteractiveSystem.getBullets().isEmpty(); i++) {
+      run(1, player, between);
+    }
+    assertTrue(InteractiveSystem.getBullets().isEmpty(), "back in hand");
+    assertEquals(GameSettings.PLAYER_HP
+        - (GameSettings.RETURNING_SPEAR_DAMAGE - GameSettings.PLAYER_DEFENSE),
+        between.getStats().getHp(), "hit on the way, not set on fire");
+    run(2, player);
+    assertSame(spear.getTexture(between), spear.getTexture(player));
+
+    player.attack();
+    assertNull(player.getStateMachine().getAim(), "cooling down");
+    player.stopAttacking();
+    run(GameSettings.SPEAR_COOLDOWN, player);
+    player.attack();
+    assertNotNull(player.getStateMachine().getAim());
+  }
+
+  @Test
+  void aSpearAimedInTheAirHoldsItsUserThereUntilThrownOrPutAway() {
+    bounceOffAHammer();
+    take("spear");
+    player.attack();
+    double height = player.getElevation();
+    assertTrue(height > 0);
+    player.startMovingRight();
+    run(20, player);
+    assertTrue(player.getStateMachine().isHovering());
+    assertEquals(height, player.getElevation(), 1e-9, "hangs there");
+    assertEquals(0, player.getLocation()[0], 1e-9, "unable to walk");
+    player.transformItem();
+    assertNull(player.getStateMachine().getAim(), "put away");
+    run(120, player);
+    assertEquals(0, player.getElevation(), 1e-9, "down again");
+  }
+
+  @Test
+  void everyRangedWeaponChargedInAHammersBounceHoldsItsUserThere() {
+    for (String weapon : new String[] {"staff", "spear"}) {
+      startWithTheStartingItems();
+      bounceOffAHammer();
+      take(weapon);
+      player.attack();
+      double height = player.getElevation();
+      run(20, player);
+      assertTrue(player.getStateMachine().isHovering(), player.getHeldItem().getName());
+      assertEquals(height, player.getElevation(), 1e-9);
+    }
+  }
+
+  @Test
+  void inTheAirOnlyAChargedAttackOrAHammerStrikes() {
+    player.setGround(Ground.FLAT);
+    for (String weapon : new String[] {"sword", "spear", "staff"}) {
+      take(weapon);
+      player.jump();
+      run(4, player);
+      player.attack();
+      run(1, player);
+      assertFalse(player.getStateMachine().isBusy(), weapon + " does nothing up there");
+      assertNull(player.getStateMachine().getAim(), weapon + " is not charged in a jump");
+      player.stopAttacking();
+      run(60, player);
+    }
+    take("hammer");
+    player.jump();
+    run(4, player);
+    player.attack();
+    assertTrue(player.getStateMachine().isBusy(), "a hammer smashes down");
+  }
+
+  @Test
+  void thrownUpByAHammerItsUserCannotSmashAgainButChargesAtOnce() {
+    player.setGround(Ground.FLAT);
+    take("hammer");
+    player.jump();
+    run(4, player);
+    player.attack();
+    player.stopAttacking();
+    run(1, player);
+    assertTrue(player.isBouncing());
+    assertTrue(player.getStateMachine().isBusy(), "still smashing");
+
+    take("spear");
+    player.attack();
+    assertNotNull(player.getStateMachine().getAim(), "the spear is aimed at once");
+    assertTrue(player.getStateMachine().isHovering());
+    player.transformItem();
+    player.stopAttacking();
+
+    take("hammer");
+    run(30, player);
+    assertTrue(player.isBouncing(), "still in the air");
+    player.attack();
+    assertFalse(player.getStateMachine().isBusy(), "no second smash before landing");
+    player.stopAttacking();
+    run(120, player);
+    player.jump();
+    run(4, player);
+    player.attack();
+    assertTrue(player.getStateMachine().isBusy(), "smashes again on the next jump");
+  }
+
+  @Test
+  void aChargedMoonlightSwordGlowsOnAfterItsFlashUntilLetGoOf() {
+    take("moonlightsword");
+    player.attack();
+    run(GameSettings.MOONLIGHT_SWORD_CHARGE_TICKS - 1, player);
+    assertEquals("attackright-moonlightsword", player.getStateMachine().getAnimationName());
+    run(2, player);
+    assertEquals("chargedright-moonlightsword", player.getStateMachine().getAnimationName());
+    run(20, player);
+    assertEquals("glowingright-moonlightsword", player.getStateMachine().getAnimationName());
+    player.stopAttacking();
+    assertEquals("attackright-moonlightswordslash", player.getStateMachine().getAnimationName());
+
+    run(GameSettings.MOONLIGHT_SWORD_COOLDOWN, player);
+    take("staff");
+    player.attack();
+    run(GameSettings.STAFF_CHARGE_TICKS + 30, player);
+    assertEquals("attackright-staff", player.getStateMachine().getAnimationName(),
+        "a staff, which has no glow, shows charging it again");
+  }
+
+  @Test
+  void aMoonlightSwordFloatsTwiceAsBigAsInTheHotbar() {
+    take("moonlightsword");
+    Item moonlightSword = player.getHeldItem();
+    assertEquals(GameSettings.ITEM_SIZE, moonlightSword.getTexture(player).getWidth());
+    assertEquals(2 * GameSettings.ITEM_SIZE, moonlightSword.getFloatingTexture(player).getWidth());
+    take("sword");
+    assertSame(player.getHeldItem().getTexture(player),
+        player.getHeldItem().getFloatingTexture(player), "a sword floats as it is");
+  }
+
+  @Test
+  void aMoonlightSwordIsTooHeavyToChargeOrSwingInTheAir() {
+    player.setGround(Ground.FLAT);
+    take("moonlightsword");
+    player.jump();
+    run(4, player);
+    player.attack();
+    assertNull(player.getStateMachine().getAim(), "not charged up there");
+    player.stopAttacking();
+    run(60, player);
+
+    player.attack();
+    run(GameSettings.MOONLIGHT_SWORD_CHARGE_TICKS + 1, player);
+    assertTrue(player.getStateMachine().isCharged());
+    player.jump();
+    run(4, player);
+    player.stopAttacking();
+    run(2, player);
+    assertFalse(player.getStateMachine().isBusy(), "no slash in the air");
+    assertTrue(InteractiveSystem.getBullets().isEmpty(), "nor a wave");
+    run(60, player);
+    player.attack();
+    assertNotNull(player.getStateMachine().getAim(), "not cooling down: it never slashed");
+  }
+
+  @Test
+  void aMoonlightSwordsWaveStrikesDownEnemyBulletsAndFadesFifteenBlocksAway() {
+    Zombie shooter = zombieAt(2000, 0);
+    take("moonlightsword");
+    player.attack();
+    run(GameSettings.MOONLIGHT_SWORD_CHARGE_TICKS + 1, player);
+    InteractiveSystem.announce(new SummonCommand(BulletType.DARK_BOLT, shooter.getId(),
+        600, player.getBox().getCenterY() + 100, -1, 0));
+    player.stopAttacking();
+    run(2, player);
+    assertEquals(2, InteractiveSystem.getBullets().size());
+    run(40, player);
+    assertEquals(1, InteractiveSystem.getBullets().size(), "the bolt is struck down");
+    assertEquals(BulletType.SWORD_WAVE, InteractiveSystem.getBullets().get(0).getType());
+    assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
+    run((int) (GameSettings.SWORD_WAVE_RANGE / GameSettings.SWORD_WAVE_SPEED), player);
+    assertTrue(InteractiveSystem.getBullets().isEmpty(), "gone, fifteen blocks away");
+  }
+
+  /** Fires a dark bolt flying left from a place, and returns it once it is out. */
+  private Bullet boltAt(Zombie shooter, double x, double y) {
+    List<Bullet> before = InteractiveSystem.getBullets();
+    InteractiveSystem.announce(
+        new SummonCommand(BulletType.DARK_BOLT, shooter.getId(), x, y, -1, 0));
+    run(2, player); // Told with the next tick, and summoned on the one after.
+    return InteractiveSystem.getBullets().stream()
+        .filter(bullet -> bullet.getType() == BulletType.DARK_BOLT && !before.contains(bullet))
+        .findFirst().orElseThrow();
+  }
+
+  @Test
+  void aSpearStrikesDownEnemyBulletsOnItsWayThereAndBack() {
+    Zombie shooter = zombieAt(3000, 0);
+    double line = player.getSeenBox().getCenterY();
+    take("spear");
+    player.attack();
+    run(GameSettings.SPEAR_CHARGE_TICKS + 1, player);
+    Bullet onTheWay = boltAt(shooter, 400, line + 10);
+    Bullet aside = boltAt(shooter, 400, line + 200);
+    player.stopAttacking();
+    run(10, player);
+    assertTrue(onTheWay.isOver(), "struck down as the spear flew through it");
+    assertFalse(aside.isOver(), "well off its way");
+    run(30, player); // Stuck in the ground, and its thrower ready again.
+
+    Bullet onTheWayBack = boltAt(shooter, 300, line - 10);
+    player.attack();
+    player.stopAttacking();
+    run(10, player);
+    assertTrue(onTheWayBack.isOver(), "struck down as the spear came back through it");
+    assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
+  }
+
+  @Test
+  void aSpearFliesSeenOnlyByItsLaserAndIsCaughtWithABurst() {
+    take("spear");
+    player.attack();
+    run(GameSettings.SPEAR_CHARGE_TICKS + 1, player);
+    player.stopAttacking();
+    int effects = InteractiveSystem.getEffects().size();
+    run(2, player);
+    assertFalse(InteractiveSystem.getBullets().get(0).isSeen(), "a laser in flight");
+    assertTrue(InteractiveSystem.getEffects().size() > effects, "its laser");
+    run(30, player);
+    assertTrue(InteractiveSystem.getBullets().get(0).isSeen(), "the spear, stuck");
+
+    player.attack();
+    player.stopAttacking();
+    boolean caught = false;
+    for (int i = 0; i < 60 && !caught; i++) {
+      run(1, player);
+      caught = InteractiveSystem.getBullets().isEmpty();
+    }
+    assertTrue(caught, "back within " + GameSettings.SPEAR_RANGE / GameSettings.RETURNING_SPEAR_SPEED
+        + " ticks or so");
+    assertTrue(InteractiveSystem.getEffects().stream()
+        .anyMatch(effect -> effect.getTexture().getWidth() == GameSettings.SPEAR_CATCH_SIZE),
+        "a burst of sparks in the hand");
   }
 
   @Test
@@ -384,7 +1003,7 @@ class CombatTest {
   @Test
   void onlyAStaffHeldChargedKeepsItsCharge() {
     Player friend = friendAt("friend", 900, 0);
-    player.selectSlot(2);
+    take("staff");
     Item staff = player.getHeldItem();
     player.transformItem();
     player.attack();
@@ -396,7 +1015,7 @@ class CombatTest {
     keepCharge();
     assertNotSame(staff.getTexture(friend), staff.getTexture(player), "only its user's");
     player.transformItem();
-    assertNotSame(staff.getTexture(friend), staff.getTexture(player), "stays charged");
+    assertSame(staff.getTexture(friend), staff.getTexture(player), "let go of with the same key");
   }
 
   @Test
@@ -409,7 +1028,7 @@ class CombatTest {
 
   @Test
   void aStaffLetGoOfTooEarlyDoesNotFire() {
-    player.selectSlot(2);
+    take("staff");
     player.attack();
     run(GameSettings.STAFF_CHARGE_TICKS - 1, player);
     player.stopAttacking();
@@ -420,9 +1039,9 @@ class CombatTest {
 
   @Test
   void choosingAnotherItemCancelsTheCharge() {
-    player.selectSlot(2);
+    take("staff");
     player.attack();
-    player.selectSlot(0);
+    take("sword");
     assertNull(player.getStateMachine().getAim());
     player.stopAttacking();
     run(2, player);
@@ -430,40 +1049,68 @@ class CombatTest {
   }
 
   @Test
-  void aPotionIsUsedUpOncePerPress() {
+  void aPotionIsDrunkStraightFromItsSlotOncePerPressLeavingTheWeaponInHand() {
+    take("staff");
     player.getStats().setHp(5);
-    player.selectSlot(3);
-    for (int i = 0; i < 100; i++) {
-      player.attack(); // The key is held down, so the system repeats it.
+    for (int i = 0; i < 20; i++) {
+      player.useSlot(POTION_SLOT); // Pressed again while drinking, it does nothing.
       run(1, player);
     }
     assertEquals(13, player.getStats().getHp());
-    assertEquals(GameSettings.STARTING_POTIONS - 1, player.getInventory().getStack(3).count());
-    player.getStats().setHp(GameSettings.PLAYER_HP);
-    player.stopAttacking();
-    player.attack();
-    assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
-    assertEquals(GameSettings.STARTING_POTIONS - 2, player.getInventory().getStack(3).count());
+    assertEquals(GameSettings.STARTING_POTIONS - 1,
+        player.getInventory().getStack(POTION_SLOT).count());
+    assertEquals("staff", player.getHeldItem().getName(), "still in hand");
+    run(60, player);
+    player.useSlot(POTION_SLOT);
+    assertEquals(GameSettings.STARTING_POTIONS - 2,
+        player.getInventory().getStack(POTION_SLOT).count());
+    player.useSlot(7);
+    assertEquals("staff", player.getHeldItem().getName(), "an empty slot does nothing");
   }
 
   @Test
-  void aNewlyRaisedShieldStunsEveryoneWhoAttacks() {
+  void aNewlyRaisedShieldStunsTheAttackerAndThenNothingHurtsForAMoment() {
     Zombie one = zombieAt(400, 0);
     Zombie other = zombieAt(400, 100);
     player.raiseShield();
     hitPlayer(one.getId(), 3);
+    assertFalse(player.isParrying(), "a parry ends as soon as it succeeds");
     hitPlayer(other.getId(), 3);
     assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
     run(2, player);
-    for (Zombie zombie : List.of(one, other)) {
-      assertFalse(zombie.getStateMachine().canAct());
-      double[] before = zombie.getLocation().clone();
-      run(GameSettings.STUN_TICKS / 2, zombie);
-      assertEquals(before[0], zombie.getLocation()[0], "stunned");
-      run(GameSettings.STUN_TICKS, zombie);
-      assertTrue(zombie.getStateMachine().canAct());
-      assertTrue(zombie.getLocation()[0] < before[0], "walking again");
-    }
+    assertTrue(other.getStateMachine().canAct(), "only the parried attacker is stunned");
+    assertFalse(one.getStateMachine().canAct());
+    double[] before = one.getLocation().clone();
+    run(GameSettings.STUN_TICKS / 2, one);
+    assertEquals(before[0], one.getLocation()[0], "stunned");
+    run(GameSettings.STUN_TICKS, one);
+    assertTrue(one.getStateMachine().canAct());
+    assertTrue(one.getLocation()[0] < before[0], "walking again");
+  }
+
+  @Test
+  void aParryMakesThePlayerInvincibleAndPureAndReadiesTheShieldAgain() {
+    Zombie zombie = zombieAt(400, 0);
+    player.addStatus(StatusType.DRAIN.create());
+    player.raiseShield();
+    hitPlayer(zombie.getId(), 3);
+    assertTrue(player.isInvincible());
+    assertTrue(player.getStateMachine().getStatuses().stream()
+        .noneMatch(StatusState::isHarmful), "purified");
+    player.addStatus(StatusType.BIND.create());
+    assertTrue(player.getStateMachine().getStatuses().stream()
+        .noneMatch(StatusState::isHarmful), "and kept pure");
+    assertFalse(player.isParrying());
+    player.lowerShield();
+    player.raiseShield();
+    assertTrue(player.isParrying(), "no cooldown after a parry");
+
+    player.lowerShield();
+    run(GameSettings.PARRY_REWARD_TICKS + 1, player);
+    assertFalse(player.isInvincible());
+    player.addStatus(StatusType.BIND.create());
+    assertTrue(player.getStateMachine().getStatuses().stream()
+        .anyMatch(StatusState::isHarmful), "pure no longer");
   }
 
   @Test
@@ -472,11 +1119,12 @@ class CombatTest {
     player.startMovingRight();
     run(GameSettings.PARRY_TICKS + 1, player);
     hitPlayer("someone", 10);
-    assertEquals(GameSettings.PLAYER_HP - 6, player.getStats().getHp());
+    // Nine past the player's defense, and sixty percent of that past the shield.
+    assertEquals(GameSettings.PLAYER_HP - 5, player.getStats().getHp());
     for (int i = 0; i < 5; i++) {
       hitPlayer("someone", 1);
     }
-    assertEquals(GameSettings.PLAYER_HP - 9, player.getStats().getHp(), "fractions add up");
+    assertEquals(GameSettings.PLAYER_HP - 8, player.getStats().getHp(), "fractions add up");
     assertEquals("shieldright", player.getStateMachine().getAnimationName());
     assertEquals(0, player.getLocation()[0]);
 
@@ -490,6 +1138,26 @@ class CombatTest {
     run(GameSettings.SHIELD_COOLDOWN, player);
     player.raiseShield();
     assertEquals("shieldright", player.getStateMachine().getAnimationName());
+  }
+
+  @Test
+  void aShieldCanBeRaisedInTheMiddleOfAnAttackOrOfCharging() {
+    player.attack();
+    run(2, player);
+    assertTrue(player.getStateMachine().isBusy());
+    player.raiseShield();
+    assertTrue(player.isParrying());
+    assertEquals("shieldright", player.getStateMachine().getAnimationName());
+    player.lowerShield();
+    player.stopAttacking();
+
+    run(GameSettings.SHIELD_COOLDOWN + 1, player);
+    take("staff");
+    player.attack();
+    run(2, player);
+    player.raiseShield();
+    assertTrue(player.isParrying());
+    assertNull(player.getStateMachine().getAim(), "no longer charging");
   }
 
   @Test
@@ -507,8 +1175,8 @@ class CombatTest {
   @Test
   void aStunnedPlayerCanDoNothing() {
     player.getStats().setHp(5);
-    player.selectSlot(3);
     player.addStatus(StatusType.STUN.create());
+    player.useSlot(POTION_SLOT);
     player.startMovingRight();
     player.attack();
     player.raiseShield();
@@ -520,11 +1188,33 @@ class CombatTest {
   }
 
   @Test
+  void defenseTakesHpOffPhysicalHitsAndMagicResistanceAShareOfMagicOnes() {
+    assertEquals(9, DamageType.PHYSICAL.against(19, 10, 20));
+    assertEquals(1, DamageType.PHYSICAL.against(5, 10, 20), "at least one");
+    assertEquals(0, DamageType.PHYSICAL.against(0, 10, 20), "unless it does no harm");
+    assertEquals(15, DamageType.MAGIC.against(19, 10, 20), "15.2, rounded down");
+    assertEquals(0, DamageType.MAGIC.against(1, 10, 20));
+
+    hitPlayer("someone", 10);
+    assertEquals(GameSettings.PLAYER_HP - (10 - GameSettings.PLAYER_DEFENSE),
+        player.getStats().getHp());
+    player.getStats().setHp(GameSettings.PLAYER_HP);
+    InteractiveSystem.execute(List.of(
+        new HitCommand("me", "someone", 10, 0, 0, false).as(DamageType.MAGIC)));
+    assertEquals(GameSettings.PLAYER_HP - 10 * (100 - GameSettings.PLAYER_MAGIC_RESIST) / 100,
+        player.getStats().getHp());
+  }
+
+  @Test
   void commandsReadBackAndNameThePlayerAsTheServerDoes() {
     for (SystemCommand command : List.of(
         new HitCommand("me", "zombie-1", 4, -72.0, 0.5, true),
+        new HitCommand("me", "zombie-1", 4, -72.0, 0.5, true).as(DamageType.MAGIC),
+        new HitCommand("me", "m", 4, 0, 0, false, StatusType.STUN, 9, DamageType.MAGIC),
         new StatusCommand(StatusType.STUN, "me"),
-        new SummonCommand(BulletType.ARCANE_PULSE, "me", 12.5, -3, -0.7, 0.7))) {
+        new SummonCommand(BulletType.ARCANE_PULSE, "me", 12.5, -3, -0.7, 0.7),
+        new SummonCommand(BulletType.ARCANE_PULSE, "zombie-1", 1, 2, 1, 0, 0, "me"),
+        new CutCommand("me", 12.5, -3))) {
       assertEquals(command, SystemCommand.parse(command.format()));
       assertTrue(command.rename("me", "p2").format().contains(",p2"));
     }

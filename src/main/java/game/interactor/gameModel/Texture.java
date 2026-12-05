@@ -1,5 +1,7 @@
 package game.interactor.gameModel;
 
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Objects;
@@ -70,6 +72,32 @@ public class Texture {
     /** Returns the same animation, played from its start independently of this one. */
     public Texture copy() {
         return new Texture(frames, width, height);
+    }
+
+    /**
+     * Returns the same animation turned about its middle, played from its start. Each image keeps
+     * its size: what is turned past its corners is cut off.
+     *
+     * @param radians how far to turn it, anticlockwise as the picture is seen
+     */
+    public Texture rotated(double radians) {
+        List<Frame> turned = frames.stream()
+                .map(frame -> new Frame(rotate(frame.image(), radians), frame.durationTicks()))
+                .toList();
+        return new Texture(turned, width, height);
+    }
+
+    private static BufferedImage rotate(BufferedImage image, double radians) {
+        BufferedImage turned = new BufferedImage(
+                image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = turned.createGraphics();
+        graphics.setRenderingHint(
+                RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        // An image's y runs down, so turning it anticlockwise is turning it by less than nothing.
+        graphics.rotate(-radians, image.getWidth() / 2.0, image.getHeight() / 2.0);
+        graphics.drawImage(image, 0, 0, null);
+        graphics.dispose();
+        return turned;
     }
 
     /** Returns the current image on its own, for a frame of the game to keep. */

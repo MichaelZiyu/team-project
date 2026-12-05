@@ -419,7 +419,9 @@ public class GameController implements GameControllerBoundary {
                     synchronize();
                 }
                 handleCommand();
-                if (!standsStill) {
+                if (standsStill) {
+                    world.applyRequests();
+                } else {
                     tick();
                 }
                 checkDeath();

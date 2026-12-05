@@ -7,7 +7,11 @@ public final class ShieldState extends StatusState {
     private static final long serialVersionUID = 1L;
 
     public ShieldState() {
-        super(GameSettings.PARRY_TICKS + GameSettings.SHIELD_TICKS);
+        this(GameSettings.PARRY_TICKS + GameSettings.SHIELD_TICKS);
+    }
+
+    public ShieldState(int durationTicks) {
+        super(durationTicks);
     }
 
     @Override

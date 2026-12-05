@@ -24,10 +24,6 @@ class HotbarTest {
     return layer.items().get(0);
   }
 
-  private static RenderableData.RenderableItem frame(RenderableData.Layer layer) {
-    return layer.items().get(1);
-  }
-
   @Test
   void drawsTheBarCentredAtTheBottom() {
     RenderableData.RenderableItem bar = bar(draw(new Player("me", new TextureFactory()), 800, 600));
@@ -38,18 +34,9 @@ class HotbarTest {
   }
 
   @Test
-  void drawsTheFrameOverTheSelectedSlot() {
+  void drawsNoFrameAsNoSlotIsSelected() {
     Player player = new Player("me", new TextureFactory());
-    RenderableData.RenderableItem first = frame(draw(player, 800, 600));
-    assertEquals(46, first.texture().getWidth());
-    assertEquals(46, first.texture().getHeight());
-    assertEquals(217, first.x());
-    assertEquals(552, first.y());
-
-    player.selectSlot(8);
-    RenderableData.RenderableItem last = frame(draw(player, 800, 600));
-    assertEquals(537, last.x());
-    assertEquals(552, last.y());
+    assertEquals(1, draw(player, 800, 600).items().size(), "only the bar, while it is empty");
   }
 
   @Test

@@ -76,13 +76,18 @@ public class Filter extends Scene implements LightningSource {
   private boolean strikesOnTerrain;
   private Weather currentWeather = Weather.CLEAR;
 
-  /** Weather asked for from another thread, applied at the next tick; null if none is waiting. */
+  /** Weather asked for from another thread, not yet carried out; null if none is waiting. */
   private final AtomicReference<Weather> requestedWeather = new AtomicReference<>();
-  /** Time of day asked for from another thread, applied at the next tick; null if none. */
-  private transient volatile Double requestedTime;
-  private transient Double customDaySeconds;
+  /**
+   * Time of day asked for from another thread, not yet carried out; null if none. Guarded by
+   * {@code this}, so a request made while one is taken is never lost.
+   */
+  private transient Double requestedTime;
+  /** The day's length, set from the debug menu's thread; null for the game's own. */
+  private transient volatile Double customDaySeconds;
   private transient double dayTickCarry;
-  private transient Double customGoldenStrength;
+  /** The golden hour's strength, set from the debug menu's thread; null for the game's own. */
+  private transient volatile Double customGoldenStrength;
   private transient Ground ground = Ground.FLAT;
   private int viewWidth = DEFAULT_VIEW_WIDTH;
   private int viewHeight = DEFAULT_VIEW_HEIGHT;
@@ -112,21 +117,45 @@ public class Filter extends Scene implements LightningSource {
   }
 
   /**
+   * Carries out the weather and the time of day asked for from other threads, at once: the sky
+   * shows them even while the world stands still.
+   */
+  @Override
+  public void applyRequests() {
+    Weather requested = requestedWeather.getAndSet(null);
+    if (requested != null && requested != currentWeather) {
+      setWeather(requested);
+    }
+    Double timeRequest;
+    synchronized (this) {
+      timeRequest = requestedTime;
+      requestedTime = null;
+    }
+    if (timeRequest != null) {
+      clock.setTimeOfDay(timeRequest);
+      if (weather != null) { // A loaded filter has none until it is initialized.
+        weather.setSunlight(sun.daylight());
+      }
+    }
+  }
+
+  /**
+   * Whether a weather or a time of day asked for is still to be carried out. Until it is, the
+   * weather and the clock still show what was before it.
+   *
+   * @return whether a request is waiting
+   */
+  public synchronized boolean hasRequests() {
+    return requestedWeather.get() != null || requestedTime != null;
+  }
+
+  /**
    * Moves the time of day and the weather on by one tick ({@code 1 / GameSettings.FPS} seconds).
    *
    * @param world the world
    */
   @Override
   public void tick(World world) {
-    Weather requested = requestedWeather.getAndSet(null);
-    if (requested != null && requested != currentWeather) {
-      setWeather(requested);
-    }
-    Double timeRequest = requestedTime;
-    if (timeRequest != null) {
-      requestedTime = null;
-      clock.setTimeOfDay(timeRequest);
-    }
     double seconds = 1.0 / GameSettings.FPS;
     double dayLen = getDayLengthSeconds();
     if (dayLen > 0) {
@@ -211,9 +240,10 @@ public class Filter extends Scene implements LightningSource {
   }
 
   /**
-   * Asks for the weather to change at the next tick. Unlike {@link #setWeather}, this is safe to
+   * Asks for the weather to change when requests are next carried out ({@link #applyRequests}).
+   * Unlike {@link #setWeather}, this is safe to
    * call from any thread, such as one waiting on a weather service; if it is called again before
-   * the tick, the later weather wins.
+   * then, the later weather wins.
    *
    * @param weather the new weather
    */
@@ -231,30 +261,45 @@ public class Filter extends Scene implements LightningSource {
   }
 
   /**
-   * Returns how the terrain is lit now: shadows falling away from the sun, longer when it is low;
-   * sunlight and shadows fading through dusk to nothing at night; the edges facing a low sun gilded
-   * at golden hour; and all of it dimmed by the weather's clouds.
+   * Asks for the clock to be set when requests are next carried out ({@link #applyRequests}). Safe
+   * to call from any thread; if it is called again before then, the later time wins.
    *
-   * @return the terrain's light
+   * @param timeOfDay the time, from 0 (inclusive) to 1 (exclusive)
    */
-  public void requestTimeOfDay(double timeOfDay) {
+  public synchronized void requestTimeOfDay(double timeOfDay) {
     this.requestedTime = timeOfDay;
   }
 
+  /**
+   * Sets how long a day lasts, from now on. Safe to call from any thread.
+   *
+   * @param seconds the day's length in seconds; 0 stops the clock
+   */
   public void setDayLengthSeconds(double seconds) {
     this.customDaySeconds = seconds;
-    this.dayTickCarry = 0;
   }
 
   public double getDayLengthSeconds() {
     return customDaySeconds != null ? customDaySeconds : DAY_SECONDS;
   }
 
+  /**
+   * Sets how strongly dawn and dusk glow. Safe to call from any thread: the tint, painted on the
+   * game's thread, follows the colour this gives at its next frame.
+   *
+   * @param strength 1 for the game's own glow
+   */
   public void setGoldenHourStrength(double strength) {
     this.customGoldenStrength = strength;
-    this.tintColour = null;
-    this.tintTexture = null;
   }
+
+  /**
+   * Returns how the terrain is lit now: shadows falling away from the sun, longer when it is low;
+   * sunlight and shadows fading through dusk to nothing at night; the edges facing a low sun gilded
+   * at golden hour; and all of it dimmed by the weather's clouds.
+   *
+   * @return the terrain's light
+   */
 
   public double getGoldenHourStrength() {
     return customGoldenStrength != null ? customGoldenStrength : 1.0;

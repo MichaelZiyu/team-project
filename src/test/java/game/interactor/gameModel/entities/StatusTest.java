@@ -1,0 +1,153 @@
+package game.interactor.gameModel.entities;
+
+import game.interactor.gameModel.items.weapons.WeaponKind;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import game.data.TextureFactory;
+import game.interactor.gameModel.entityStates.BindState;
+import game.interactor.gameModel.entityStates.StatusState;
+import game.interactor.gameModel.entityStates.StatusType;
+import game.interactor.gameModel.systems.InteractiveSystem;
+import game.interactor.gameModel.weather.Ground;
+import game.settings.GameSettings;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** Purifying, being bound and being drained. */
+class StatusTest {
+
+  private Player player;
+
+  @BeforeEach
+  void startWithTheStartingItems() {
+    InteractiveSystem.reset();
+    InteractiveSystem.loadTexture(new TextureFactory());
+    player = new Player("me", new TextureFactory());
+    player.loadTexture();
+    player.takeStartingItems();
+    player.setGround(Ground.FLAT);
+  }
+
+  @AfterEach
+  void forgetEveryone() {
+    InteractiveSystem.reset();
+  }
+
+  private void run(int ticks) {
+    for (int i = 0; i < ticks; i++) {
+      InteractiveSystem.execute(InteractiveSystem.getCommands());
+      player.tick();
+      InteractiveSystem.tick();
+    }
+  }
+
+  private List<StatusState> statuses() {
+    return player.getStateMachine().getStatuses();
+  }
+
+  @Test
+  void stunBindAndDrainAreHarmfulAndTheOthersAreNot() {
+    for (StatusType type : StatusType.values()) {
+      boolean harmful = type == StatusType.STUN || type == StatusType.BIND
+          || type == StatusType.DRAIN || type == StatusType.BURN;
+      assertEquals(harmful, type.create().isHarmful(), type.name());
+    }
+  }
+
+  @Test
+  void aBurningPlayerRunsAboutFastLosingHpAndCanNeitherActNorShield() {
+    player.takeUp(WeaponKind.MELEE, 0);
+    player.addStatus(StatusType.BURN.create());
+    player.attack();
+    player.raiseShield();
+    double[] start = player.getLocation().clone();
+    double fastest = 0;
+    double[] last = start;
+    for (int i = 0; i < GameSettings.BURN_TICKS_PER_HP * 2; i++) {
+      run(1);
+      double[] now = player.getLocation().clone();
+      fastest = Math.max(fastest, Math.hypot(now[0] - last[0], now[1] - last[1]));
+      last = now;
+    }
+    assertEquals(GameSettings.PLAYER_HP - 2, player.getStats().getHp(), "one hp each half second");
+    assertFalse(player.getStateMachine().canAct());
+    assertFalse(player.getStateMachine().canUseShield());
+    assertTrue(Math.hypot(last[0] - start[0], last[1] - start[1]) > 0, "it runs without being asked");
+    double running = GameSettings.PLAYER_WALKING_SPEED * GameSettings.PLAYER_RUN_COEFFICIENT;
+    assertEquals(running * GameSettings.BURN_RUNNING_BOOST, fastest, 1e-6, "faster than it can run");
+
+    run(GameSettings.BURN_TICKS);
+    double[] stopped = player.getLocation().clone();
+    run(5);
+    assertEquals(stopped[0], player.getLocation()[0], 1e-9, "it stops once the fire is out");
+  }
+
+  @Test
+  void purifyingTakesEveryHarmfulStatusAwayButNotTheGamesOwn() {
+    player.addStatus(StatusType.STUN.create());
+    player.addStatus(StatusType.BIND.create());
+    player.addStatus(StatusType.DRAIN.create());
+    player.addStatus(StatusType.INVINCIBLE.create());
+    player.addStatus(StatusType.PURIFY.create());
+    assertEquals(2, statuses().size(), statuses().toString());
+    assertTrue(statuses().stream().noneMatch(StatusState::isHarmful));
+    assertTrue(player.isInvincible());
+
+    player.addStatus(StatusType.BIND.create());
+    assertTrue(statuses().stream().noneMatch(StatusState::isHarmful), "none stays on");
+    run(GameSettings.PARRY_REWARD_TICKS + 1);
+    player.addStatus(StatusType.BIND.create());
+    assertTrue(statuses().stream().anyMatch(BindState.class::isInstance), "once it is over");
+  }
+
+  @Test
+  void aBoundPlayerCannotWalkJumpOrShieldButTurnsAndAttacks() {
+    player.addStatus(StatusType.BIND.create());
+    player.startMovingRight();
+    player.jump();
+    run(10);
+    assertEquals(0, player.getLocation()[0]);
+    assertEquals(0, player.getElevation());
+
+    player.raiseShield();
+    assertFalse(player.isParrying());
+    player.lowerShield();
+
+    player.takeUp(WeaponKind.MELEE, 0);
+    player.attack();
+    assertEquals("attackright-sword", player.getStateMachine().getAnimationName(),
+        "turned right, and attacks");
+  }
+
+  @Test
+  void aBoundPlayerIsFreeAgainAfterThreeSeconds() {
+    player.addStatus(StatusType.BIND.create());
+    run(GameSettings.BIND_TICKS + 1);
+    player.startMovingRight();
+    run(10);
+    assertTrue(player.getLocation()[0] > 0);
+  }
+
+  @Test
+  void drainTakesAnHpEverySecondForFiveSeconds() {
+    player.addStatus(StatusType.DRAIN.create());
+    run(3 * GameSettings.DRAIN_TICKS_PER_HP + 1);
+    assertEquals(GameSettings.PLAYER_HP - 3, player.getStats().getHp());
+    run(GameSettings.DRAIN_TICKS);
+    assertEquals(GameSettings.PLAYER_HP - GameSettings.DRAIN_TICKS / GameSettings.DRAIN_TICKS_PER_HP,
+        player.getStats().getHp());
+  }
+
+  @Test
+  void anInvinciblePlayerIsNotDrained() {
+    player.addStatus(StatusType.INVINCIBLE.create(10 * GameSettings.DRAIN_TICKS_PER_HP));
+    player.addStatus(StatusType.DRAIN.create());
+    run(2 * GameSettings.DRAIN_TICKS_PER_HP + 1);
+    assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
+  }
+}

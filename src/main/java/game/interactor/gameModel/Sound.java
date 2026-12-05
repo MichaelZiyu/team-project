@@ -39,7 +39,51 @@ public enum Sound {
 
     ZOMBIE,
     CREEPER_IGNITE,
-    CREEPER_EXPLODE;
+    CREEPER_EXPLODE,
+
+    /** A laser sniper drawing her rifle, then her aim locking, then the laser. */
+    LASER_DRAW,
+    LASER_LOCK,
+    LASER_FIRE,
+    SLIME_HOP,
+    SLIME_LAND,
+    SLIME_SPLIT,
+    /** A fission beast tearing apart into maggots. */
+    FISSION_SPLIT,
+    MAGGOT_BITE,
+    BAT_SHOOT,
+    WEB_HIT,
+    /** A sandworm going under the ground, coming up, moving under it, and biting. */
+    SANDWORM_DIVE,
+    SANDWORM_EMERGE,
+    SANDWORM_BURROW,
+    SANDWORM_BITE,
+    GOLEM_STEP,
+    GOLEM_WINDUP,
+    GOLEM_SLAM,
+    GOLEM_THROW,
+    ROCK_HIT,
+    /** A shadow mage's spell, and its dark bolt hitting. */
+    MAGE_CAST,
+    DARK_BOLT_HIT,
+    /** A shadow mage's shadow appearing, her going to it, and her thrust. */
+    MAGE_SHADOW,
+    MAGE_TELEPORT,
+    MAGE_THRUST,
+
+    /** Swinging a moonlight sword, its charge being full, and its wave of moonlight going out. */
+    MOONLIGHT_SWORD,
+    MOONLIGHT_SWORD_CHARGED,
+    SWORD_WAVE,
+    SWORD_WAVE_HIT,
+    /** Catching fire. */
+    BURN,
+    /** A fire spear being ready to throw, throwing it, its hitting someone, and calling it back. */
+    SPEAR_CHARGED,
+    SPEAR_THROW,
+    SPEAR_HIT,
+    SPEAR_RECALL,
+    SPEAR_CATCH;
 
     private static final String FOLDER = "actions/";
 
@@ -81,8 +125,10 @@ public enum Sound {
 
     private boolean isMadeByPlayers() {
         return switch (this) {
-            case BULLET_EXPLODE, ZOMBIE, CREEPER_IGNITE, CREEPER_EXPLODE -> false;
-            default -> true;
+            case STEP, JUMP, HURT, PUNCH, SWORD, HAMMER, HAMMER_SMASH, POTION, LEVEL_UP,
+                 STAFF_CHARGE, STAFF_CHARGED, STAFF_FIRE, STAFF_TRANSFORM, SHIELD, BLOCK, PARRY ->
+                    true;
+            default -> false;
         };
     }
 

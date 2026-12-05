@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 
 /**
  * The hotbar: a row of {@link Inventory#HOTBAR_SIZE} slots at the bottom of the screen, showing
- * the items in them, with a frame around the selected one.
+ * the items in them. Each slot's number key uses what is in it.
  */
 public class Hotbar extends Scene {
     private static final long serialVersionUID = 1L;
@@ -31,17 +31,11 @@ public class Hotbar extends Scene {
     static final int BAR_WIDTH = 362;
     static final int BAR_HEIGHT = 42;
 
-    /** The selected frame's size on screen: 23×23 pixels, drawn twice as big. */
-    static final int FRAME_SIZE = 46;
-
     /** How far apart the slots are on screen. */
     static final int SLOT_PITCH = 40;
 
     /** The gap between the bar and the bottom of the screen. */
     static final int BOTTOM_GAP = 4;
-
-    /** How far the frame sticks out past its slot, on each side. */
-    private static final int FRAME_OVERHANG = (FRAME_SIZE - (SLOT_PITCH + 2)) / 2;
 
     /** How far into the bar the first slot's item is, across and down. */
     private static final int ITEM_INSET = (SLOT_PITCH + 2 - GameSettings.ITEM_SIZE) / 2;
@@ -59,7 +53,6 @@ public class Hotbar extends Scene {
     private final transient Map<Counted, Texture> counted = new HashMap<>();
 
     private transient Texture bar;
-    private transient Texture frame;
 
     /**
      * Creates the hotbar.
@@ -84,7 +77,6 @@ public class Hotbar extends Scene {
     @Override
     public void loadTexture() {
         bar = textures.loadTexture("textures/hud/hotbar", BAR_WIDTH, BAR_HEIGHT);
-        frame = textures.loadTexture("textures/hud/hotbar_selected", FRAME_SIZE, FRAME_SIZE);
     }
 
     @Override
@@ -107,9 +99,6 @@ public class Hotbar extends Scene {
                         barY + ITEM_INSET));
             }
         }
-        items.add(new RenderableData.RenderableItem(frame,
-                barX + SLOT_PITCH * shown.getSelectedSlot() - FRAME_OVERHANG,
-                barY - FRAME_OVERHANG));
         return List.of(RenderableData.Layer.onScreen(items));
     }
 

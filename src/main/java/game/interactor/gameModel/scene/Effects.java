@@ -33,9 +33,11 @@ public class Effects extends Scene {
             items.add(centred(effect.getTexture(), effect.getX(), effect.getY()));
         }
         for (Bullet bullet : InteractiveSystem.getBullets()) {
+            if (!bullet.isSeen()) {
+                continue; // Seen only by its trail.
+            }
             double[] location = bullet.getLocation();
-            items.add(centred(
-                    bullet.getTexture(), location[0], location[1] + bullet.getElevation()));
+            items.add(centred(bullet.getTexture(), location[0], location[1]));
         }
         return List.of(RenderableData.Layer.inWorld(items));
     }

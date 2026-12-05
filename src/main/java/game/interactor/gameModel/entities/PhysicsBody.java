@@ -12,13 +12,17 @@ import java.io.Serializable;
  *
  * <p>It stands on a {@link Ground}: its feet are as high as the terrace under them. It cannot walk
  * onto ground higher than its feet, so it climbs a terrace only by jumping, and it falls when it
- * walks off one.
+ * walks off one. A body that flies ({@link #getHoverHeight}) keeps that high above the ground
+ * under it instead, over any terrace.
  */
 public abstract class PhysicsBody implements Serializable, Collidable {
     private static final long serialVersionUID = 1L;
 
     /** How much of the rest of a knockback happens each tick. */
     private static final double KNOCKBACK_SHARE = 0.2;
+
+    /** How fast a flying body rises or sinks to its height over the ground, in pixels per tick. */
+    private static final double HOVER_SPEED = 3;
 
     private double[] location = new double[]{0.0, 0.0};
     private double[] velocity = new double[]{0.0, 0.0};
@@ -44,6 +48,9 @@ public abstract class PhysicsBody implements Serializable, Collidable {
 
     /** How fast it rises (or falls, when negative), in pixels per tick. */
     private transient double verticalSpeed;
+
+    /** Whether it has bounced off something in the air since it last stood on the ground. */
+    private transient boolean bounced;
 
     /**
      * Updates the body's location by its velocity scaled by velocityCoefficient,
@@ -80,11 +87,22 @@ public abstract class PhysicsBody implements Serializable, Collidable {
             verticalSpeed = 0;
             return;
         }
+        if (isFlying()) {
+            double height = groundPx(location[0], location[1]) + getHoverHeight();
+            elevation += Math.max(-HOVER_SPEED, Math.min(HOVER_SPEED, height - elevation));
+            verticalSpeed = 0;
+            return;
+        }
         if (liftOntoGround()) {
             return;
         }
         double floor = groundPx(location[0], location[1]);
+        if (isHeldInAir() && elevation > floor) {
+            verticalSpeed = 0; // It falls from where it was let go.
+            return;
+        }
         if (elevation == floor && verticalSpeed == 0) {
+            bounced = false;
             return; // Standing on it.
         }
         verticalSpeed -= GameSettings.GRAVITY;
@@ -92,6 +110,7 @@ public abstract class PhysicsBody implements Serializable, Collidable {
         if (elevation <= floor) {
             elevation = floor;
             verticalSpeed = 0;
+            bounced = false;
         }
     }
 
@@ -101,7 +120,7 @@ public abstract class PhysicsBody implements Serializable, Collidable {
      * @return whether it was below the ground
      */
     private boolean liftOntoGround() {
-        if (ignoresGround()) {
+        if (ignoresGround() || isFlying()) {
             return false;
         }
         double floor = groundPx(location[0], location[1]);
@@ -120,15 +139,67 @@ public abstract class PhysicsBody implements Serializable, Collidable {
 
     @Override
     public void launch() {
-        if (!ignoresGround() && isOnGround()) {
+        if (!ignoresGround() && !isFlying() && isOnGround()) {
             verticalSpeed = GameSettings.JUMP_SPEED;
         }
     }
 
-    /** Returns whether the body stands on the ground, neither jumping nor falling. */
+    /**
+     * Throws the body, in the air, up again, as off something it hits: to a height over the ground
+     * under it, so that it can land on ground that high. On the ground, or flying, it does not.
+     *
+     * @param height how high over the ground under it it rises, in pixels
+     */
+    public void bounce(double height) {
+        if (ignoresGround() || isFlying() || isOnGround()) {
+            return;
+        }
+        double rise = groundPx(location[0], location[1]) + height - elevation;
+        if (rise > 0) {
+            // The half tick of gravity makes up for moving in whole ticks, as a jump's does.
+            verticalSpeed = Math.sqrt(2 * GameSettings.GRAVITY * rise) + GameSettings.GRAVITY / 2;
+            bounced = true;
+        }
+    }
+
+    /** Returns whether something keeps the body where it is in the air, instead of falling. */
+    protected boolean isHeldInAir() {
+        return false;
+    }
+
+    /** Returns whether the body is in the air from a bounce, until it lands. */
+    public boolean isBouncing() {
+        return bounced;
+    }
+
+    /**
+     * Returns whether the body stands on the ground, neither jumping, falling nor flying. One
+     * below the ground, as just after spawning or loading, stands on it: it is put on top of it.
+     */
     public boolean isOnGround() {
         return ignoresGround()
-                || verticalSpeed == 0 && elevation == groundPx(location[0], location[1]);
+                || !isFlying()
+                && verticalSpeed == 0 && elevation <= groundPx(location[0], location[1]);
+    }
+
+    /**
+     * Returns how high above the ground under it the body flies, in pixels; 0 for a body that
+     * walks on it.
+     */
+    protected double getHoverHeight() {
+        return 0;
+    }
+
+    /** Returns whether the body flies, above the ground and any terrace. */
+    public final boolean isFlying() {
+        return getHoverHeight() > 0;
+    }
+
+    /**
+     * Returns how many times harder than others the body is to push or knock back: 1 for most.
+     */
+    protected double getHeaviness() {
+        return 1;
     }
 
     /** Returns how high the ground under the body is above the lowest ground, in pixels. */
@@ -184,7 +255,7 @@ public abstract class PhysicsBody implements Serializable, Collidable {
     }
 
     private boolean canStandAt(double x, double y) {
-        return ignoresGround() || groundPx(x, y) <= elevation + 1e-9;
+        return ignoresGround() || isFlying() || groundPx(x, y) <= elevation + 1e-9;
     }
 
     /**
@@ -206,14 +277,14 @@ public abstract class PhysicsBody implements Serializable, Collidable {
 
     @Override
     public void knockBack(double x, double y) {
-        knockbackX = x;
-        knockbackY = y;
+        knockbackX = x / getHeaviness();
+        knockbackY = y / getHeaviness();
     }
 
     @Override
     public void push(double x, double y) {
-        pushX += x;
-        pushY += y;
+        pushX += x / getHeaviness();
+        pushY += y / getHeaviness();
     }
 
     @Override

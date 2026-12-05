@@ -1,6 +1,7 @@
 package game.interactor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -131,7 +132,8 @@ class WorldMobTest {
     assertNull(findMob(world), "a new world starts in the morning");
 
     world.applySky("0.9,CLEAR");
-    for (int i = 0; i < GameSettings.MOB_SPAWN_INTERVAL; i++) {
+    // An attempt may fall on water, or where no mobs live: it takes a few at most.
+    for (int i = 0; i < 20 * GameSettings.MOB_SPAWN_INTERVAL && findMob(world) == null; i++) {
       world.tick();
     }
     Mob mob = findMob(world);
@@ -148,6 +150,7 @@ class WorldMobTest {
     mob.getStats().takeDamage(1000);
     world.tick();
     assertTrue(mob.isDead());
-    assertEquals(before - 1, characters(world).getEntities().size());
+    // Some mobs leave others behind, as a slime does, so only this one is sure to be gone.
+    assertFalse(characters(world).getEntities().contains(mob));
   }
 }

@@ -2,18 +2,23 @@ package game.interactor.gameModel.entities.robots;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Entity;
+import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.systems.InteractiveSystem;
+import game.interactor.gameModel.terrain.Biome;
+import game.interactor.gameModel.terrain.Terrain;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.commands.HitCommand;
 import game.settings.GameSettings;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -247,15 +252,22 @@ class MobTest {
     assertEquals(-30, zombie.getLocation()[0], 0.1);
   }
 
-  /** Runs the generator through a number of attempts, returning what each generated. */
+  /** Runs the generator through a number of attempts on mountains. */
   private List<List<Mob>> attempts(int count, List<Entity> around, boolean night) {
+    return attempts(count, around, night, new OneBiomeTerrain(Biome.MOUNTAINS));
+  }
+
+  /** Runs the generator through a number of attempts, returning what each generated. */
+  private List<List<Mob>> attempts(
+      int count, List<Entity> around, boolean night, Terrain terrain) {
     List<Entity> entities = new ArrayList<>(around);
     entities.add(player);
     List<List<Mob>> groups = new ArrayList<>();
+    MobGenerator generator = new MobGenerator();
     for (int i = 0; i < count; i++) {
       List<Mob> group = new ArrayList<>();
       for (int tick = 0; tick < GameSettings.MOB_SPAWN_INTERVAL; tick++) {
-        group.addAll(MobGenerator.tick(entities, night, new TextureFactory()));
+        group.addAll(generator.tick(entities, night, terrain, new TextureFactory()));
       }
       groups.add(group);
     }
@@ -266,7 +278,15 @@ class MobTest {
   void mobsAreGeneratedInGroupsAroundThePlayer() {
     player.setLocation(5000, -3000);
     for (List<Mob> group : attempts(100, List.of(), true)) {
-      assertTrue(group.size() >= 3 && group.size() <= 5, "with no mobs around, always a group");
+      assertTrue(group.size() >= 1 && group.size() <= 5, "with no mobs around, always a group");
+      assertEquals(1, group.stream().map(Object::getClass).distinct().count(), "of one kind");
+      if (group.getFirst() instanceof Zombie) {
+        assertTrue(group.size() >= 3, "zombies come in numbers");
+      } else if (group.getFirst() instanceof Creeper) {
+        assertTrue(group.size() <= 3, "creepers come one to three");
+      } else {
+        assertEquals(1, group.size(), "golems and mages come alone");
+      }
       for (Mob mob : group) {
         double[] at = mob.getLocation();
         double distance = Math.hypot(at[0] - 5000, at[1] + 3000);
@@ -278,22 +298,96 @@ class MobTest {
   }
 
   @Test
-  void eachKindOfMobIsGeneratedAsOftenAsItsShare() {
-    List<Mob> mobs = attempts(2000, List.of(), true).stream().flatMap(List::stream).toList();
-    long creepers = mobs.stream().filter(Creeper.class::isInstance).count();
-    double expected = GameSettings.CREEPER_SPAWN_SHARE
-        / (GameSettings.CREEPER_SPAWN_SHARE + GameSettings.ZOMBIE_SPAWN_SHARE);
-    assertEquals(expected, (double) creepers / mobs.size(), 0.04);
+  void batsComeOneOrTwoAtATime() {
+    player.setLocation(5000, -3000);
+    List<List<Mob>> bats = attempts(300, List.of(), true, new OneBiomeTerrain(Biome.DESERT))
+        .stream().filter(group -> !group.isEmpty() && group.getFirst() instanceof Bat).toList();
+    assertFalse(bats.isEmpty());
+    assertTrue(bats.stream().allMatch(group -> group.size() <= 2), "never more than two");
+    assertTrue(bats.stream().anyMatch(group -> group.size() == 1), "sometimes alone");
   }
 
   @Test
-  void theMoreMobsThereAreTheFewerAreGenerated() {
+  void asManyOfEachKindAreSeenAsItsShareSaysWhateverItsGroups() {
+    List<Mob> mobs = attempts(3000, List.of(), true).stream().flatMap(List::stream).toList();
+    double all = GameSettings.MOUNTAINS_CREEPER_SPAWN_SHARE
+        + GameSettings.MOUNTAINS_ZOMBIE_SPAWN_SHARE
+        + GameSettings.GOLEM_SPAWN_SHARE + GameSettings.SHADOW_MAGE_SPAWN_SHARE;
+    long creepers = mobs.stream().filter(Creeper.class::isInstance).count();
+    long mages = mobs.stream().filter(ShadowMage.class::isInstance).count();
+    assertEquals(GameSettings.MOUNTAINS_CREEPER_SPAWN_SHARE / all,
+        (double) creepers / mobs.size(), 0.04);
+    assertEquals(GameSettings.SHADOW_MAGE_SPAWN_SHARE / all, (double) mages / mobs.size(), 0.03,
+        "a mage comes alone, yet is seen as often as her share");
+  }
+
+  @Test
+  void eachBiomeHasItsOwnMobs() {
+    Map<Biome, Set<Class<?>>> expected = Map.of(
+        Biome.PLAINS, Set.of(Zombie.class, Creeper.class, LaserSniper.class, Slime.class),
+        Biome.DESERT, Set.of(Zombie.class, FissionBeast.class, Bat.class, Sandworm.class),
+        Biome.MOUNTAINS, Set.of(Zombie.class, Creeper.class, Golem.class, ShadowMage.class));
+    expected.forEach((biome, kinds) -> {
+      Set<Class<?>> seen = new HashSet<>();
+      attempts(400, List.of(), true, new OneBiomeTerrain(biome))
+          .forEach(group -> group.forEach(mob -> seen.add(mob.getClass())));
+      assertEquals(kinds, seen, biome.name());
+    });
+  }
+
+  @Test
+  void noMobsAreGeneratedOnWaterNorInCaves() {
+    assertTrue(attempts(50, List.of(), true, new OneBiomeTerrain(Biome.PLAINS, 0))
+        .stream().allMatch(List::isEmpty));
+    assertTrue(attempts(50, List.of(), true, new OneBiomeTerrain(Biome.CAVE))
+        .stream().allMatch(List::isEmpty));
+  }
+
+  @Test
+  void inEveryBiomeZombiesAreTheMostSeenAndEveryOtherKindIsFewer() {
+    for (Biome biome : List.of(Biome.PLAINS, Biome.DESERT, Biome.MOUNTAINS)) {
+      List<MobGenerator.Kind> kinds = MobGenerator.kindsAt(new OneBiomeTerrain(biome), 0, 0);
+      double all = kinds.stream().mapToDouble(MobGenerator.Kind::share).sum();
+      assertEquals(100, all, 1e-9, biome.name());
+      for (MobGenerator.Kind kind : kinds) {
+        if (kind.type() == EntityType.ZOMBIE) {
+          assertTrue(kind.share() >= 30, biome.name());
+        } else {
+          assertTrue(kind.share() < 30, biome + ": " + kind.type());
+        }
+      }
+    }
+  }
+
+  @Test
+  void attemptsAlwaysGenerateUntilHalfTheCapThenLessAndNeverAtIt() {
+    assertEquals(1, MobGenerator.spawnChance(0));
+    assertEquals(1, MobGenerator.spawnChance(GameSettings.MOB_CAP / 2));
+    double before = 1;
+    for (int around = GameSettings.MOB_CAP / 2 + 1; around <= GameSettings.MOB_CAP; around++) {
+      assertTrue(MobGenerator.spawnChance(around) < before, "at " + around);
+      before = MobGenerator.spawnChance(around);
+    }
+    assertEquals(0, MobGenerator.spawnChance(GameSettings.MOB_CAP));
+    assertEquals(0, MobGenerator.spawnChance(GameSettings.MOB_CAP + 10));
+
     List<Entity> crowd = new ArrayList<>();
-    for (int i = 0; i < 50; i++) {
+    for (int i = 0; i < GameSettings.MOB_CAP; i++) {
       crowd.add(zombieAt(100, 100));
     }
-    long generated = attempts(500, crowd, true).stream().mapToLong(List::size).sum();
-    assertTrue(generated < 150, "about a group for every fifty attempts: " + generated);
+    assertTrue(attempts(200, crowd, true).stream().allMatch(List::isEmpty), "none at the cap");
+  }
+
+  @Test
+  void aKindOfWhichTooManyAreAroundIsGeneratedLessSoOthersCome() {
+    List<Entity> zombies = new ArrayList<>();
+    for (int i = 0; i < 6; i++) {
+      zombies.add(zombieAt(100, 100));
+    }
+    List<Mob> mobs = attempts(3000, zombies, true).stream().flatMap(List::stream).toList();
+    double share = (double) mobs.stream().filter(Zombie.class::isInstance).count() / mobs.size();
+    double usual = GameSettings.MOUNTAINS_ZOMBIE_SPAWN_SHARE / 100;
+    assertTrue(share < 0.7 * usual, "fewer zombies than their share: " + share);
   }
 
   @Test
@@ -301,5 +395,25 @@ class MobTest {
     assertTrue(attempts(100, List.of(), false).stream().allMatch(List::isEmpty));
     player.setCollidable(false);
     assertTrue(attempts(100, List.of(), true).stream().allMatch(List::isEmpty));
+  }
+
+  @Test
+  void mobsFarFromEveryPlayerAreLetGo() {
+    Zombie near = zombieAt(GameSettings.MOB_DESPAWN_DISTANCE - 100, 0);
+    Zombie far = zombieAt(GameSettings.MOB_DESPAWN_DISTANCE + 100, 0);
+    List<Entity> world = new ArrayList<>(List.of(player, near, far));
+    assertEquals(List.of(far), new MobGenerator().strays(world));
+
+    Player other = new Player("other", new TextureFactory());
+    other.setLocation(GameSettings.MOB_DESPAWN_DISTANCE + 100, 0);
+    world.add(other);
+    assertTrue(new MobGenerator().strays(world).isEmpty(), "near another player");
+  }
+
+  @Test
+  void noMobIsLetGoWhileAPlayerIsInACave() {
+    Zombie far = zombieAt(GameSettings.MOB_DESPAWN_DISTANCE + 100, 0);
+    player.setCollidable(false);
+    assertTrue(new MobGenerator().strays(List.of(player, far)).isEmpty());
   }
 }

@@ -1,5 +1,6 @@
 package game.interactor.interactions;
 
+import game.interactor.gameModel.systems.systemBoundaries.Altitude;
 import game.interactor.gameModel.bullets.BulletType;
 import game.interactor.gameModel.entityStates.Direction;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
@@ -16,18 +17,28 @@ import java.util.List;
  */
 public record SummonAttack(BulletType bullet, int range) implements Attack {
 
+    /** Its bullet appears at the target, so it reaches those in the air too. */
+    @Override
+    public boolean reaches(Altitude altitude) {
+        return altitude != Altitude.UNDERGROUND;
+    }
+
     @Override
     public List<SummonCommand> hit(
             InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
-        return StrikeAttack.findNearest(attacker, direction, range, targets).stream()
+        SweepAttack ahead = new SweepAttack(0, range, 0);
+        return StrikeAttack.findNearest(attacker, direction, ahead, targets).stream()
                 .map(target -> summonAt(target, attacker))
                 .toList();
     }
 
-    /** Summons the bullet on the attacker's side of a target, which is so knocked away from them. */
+    /**
+     * Summons the bullet on the attacker's side of a target, as it is drawn, which is so knocked
+     * away from them.
+     */
     private SummonCommand summonAt(InteractiveEntity target, InteractiveEntity attacker) {
         double[] away = attacker.directionTo(target);
-        Rectangle2D body = target.getBox();
+        Rectangle2D body = target.getSeenBox();
         return new SummonCommand(
                 bullet,
                 attacker.getId(),

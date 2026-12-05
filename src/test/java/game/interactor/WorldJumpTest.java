@@ -44,13 +44,16 @@ class WorldJumpTest {
   }
 
   @Test
-  void theCameraFollowsThePlayerAsDrawn() {
+  void theCameraStaysAtTheGroundWhileThePlayerJumpsSoThatTheJumpIsSeen() {
     World world = newWorld();
+    ticks(world, 1);
+    double standing = world.getPlayerElevation();
     world.handlePlayerCommand(PlayerCommand.getCommand("+space"));
     ticks(world, 10);
+    assertTrue(world.getPlayerElevation() > standing + 30, "in the air");
     RenderableData frame = world.getSnapshot();
     double[] feet = world.getPlayerLocation();
-    assertEquals(feet[1] + world.getPlayerElevation(), frame.cameraY(), 1e-9);
+    assertEquals(feet[1] + standing, frame.cameraY(), 1e-9);
   }
 
   @Test

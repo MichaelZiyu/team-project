@@ -5,10 +5,15 @@ import game.interactor.gameModel.Texture;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Plays one of an entity's animations at a time, loading each when it is first needed. */
+/**
+ * Plays one of an entity's animations at a time, loading each when it is first needed. An entity's
+ * animations may be spread over several folders, such as those of its own and those of a skin it
+ * wears: each is taken from the first folder that has it.
+ */
 final class AnimationPlayer {
 
     /** How long an animation counts as lasting before its images can be loaded. */
@@ -25,7 +30,7 @@ final class AnimationPlayer {
 
     /** Null until the entity's textures are asked for. */
     private LoadTextureBoundary loader;
-    private String texturePath;
+    private List<String> folders;
     private int width;
     private int height;
 
@@ -35,15 +40,19 @@ final class AnimationPlayer {
      * Starts showing the entity.
      *
      * @param loader loads the images
-     * @param texturePath the entity's texture folder, with a folder for each animation
+     * @param folders the entity's texture folders, each with a folder for some of its
+     *     animations, the first to look in first
      * @param width the entity's drawing width in pixels
      * @param height the entity's drawing height in pixels
      * @param shown the animation to start with
      */
-    void load(LoadTextureBoundary loader, String texturePath, int width, int height,
+    void load(LoadTextureBoundary loader, List<String> folders, int width, int height,
               String shown) {
+        if (folders.isEmpty()) {
+            throw new IllegalArgumentException("An entity needs a texture folder");
+        }
         this.loader = loader;
-        this.texturePath = texturePath;
+        this.folders = List.copyOf(folders);
         this.width = width;
         this.height = height;
         textures.clear();
@@ -54,10 +63,9 @@ final class AnimationPlayer {
     private Texture find(String animation) {
         return textures.computeIfAbsent(animation, name -> {
             if (!Animation.isAction(name)) {
-                return loader.loadTexture(texturePath + "/" + name, width, height);
+                return loadFromFirst(name, width, height);
             }
-            Texture texture = loader.loadTexture(
-                    texturePath + "/" + name, width * ACTION_WIDTHS, height * ACTION_HEIGHTS);
+            Texture texture = loadFromFirst(name, width * ACTION_WIDTHS, height * ACTION_HEIGHTS);
             // Images larger than that, for an action that needs more room, such as a skin's
             // level-up, are drawn pixel for pixel, the entity's feet still at the bottom middle.
             int imageWidth = texture.getImage().getWidth();
@@ -68,6 +76,23 @@ final class AnimationPlayer {
             return new Texture(texture, Math.max(imageWidth, texture.getWidth()),
                     Math.max(imageHeight, texture.getHeight()));
         });
+    }
+
+    /**
+     * Loads an animation from the first of the entity's folders that has it.
+     *
+     * @throws IllegalArgumentException if none has it
+     */
+    private Texture loadFromFirst(String animation, int drawnWidth, int drawnHeight) {
+        IllegalArgumentException missingEverywhere = null;
+        for (String folder : folders) {
+            try {
+                return loader.loadTexture(folder + "/" + animation, drawnWidth, drawnHeight);
+            } catch (IllegalArgumentException notHere) {
+                missingEverywhere = notHere;
+            }
+        }
+        throw missingEverywhere;
     }
 
     /** Returns whether the entity has an animation. It has none before {@link #load}. */

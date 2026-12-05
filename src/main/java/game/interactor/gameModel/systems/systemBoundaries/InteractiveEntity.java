@@ -19,6 +19,16 @@ public interface InteractiveEntity extends Collidable {
     /** Returns whose side the entity is on. */
     Team getTeam();
 
+    /** Returns how many hp the entity takes off every physical hit; it still loses at least 1. */
+    default int getDefense() {
+        return 0;
+    }
+
+    /** Returns what percentage of every magic hit the entity takes off. */
+    default int getMagicResist() {
+        return 0;
+    }
+
     /** Hurts the entity, less if something such as a shield protects it. */
     void takeDamage(int damage);
 
@@ -28,8 +38,25 @@ public interface InteractiveEntity extends Collidable {
     /** Returns whether attacks do nothing to the entity. */
     boolean isInvincible();
 
+    /** Returns whether something such as a shield takes some of the damage done to the entity. */
+    default boolean isBlocking() {
+        return false;
+    }
+
     /** Rewards the entity for killing another. */
     void gainExp(int amount);
+
+    /** Returns how much experience killing the entity is worth: its maximum hp, usually. */
+    default int getKillExp() {
+        return getStats().getMaxHp();
+    }
+
+    /**
+     * Rewards the entity for parrying an attack. The attacker is stunned whatever the entity
+     * does here.
+     */
+    default void parried() {
+    }
 
     /** Puts the entity under a status, along with those it is under already. */
     void addStatus(StatusState status);

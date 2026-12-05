@@ -41,6 +41,9 @@ public class EntityStateMachine implements Serializable {
     /** Whether the entity is in the air, such as jumping. */
     private transient boolean airborne;
 
+    /** How the entity stands and walks, such as burrowed; null for the usual way. */
+    private transient String stance;
+
     public EntityStateMachine(LoadTextureBoundary textureLoader) {
         this.textureLoader = Objects.requireNonNull(textureLoader);
         standStill();
@@ -54,7 +57,7 @@ public class EntityStateMachine implements Serializable {
     /** Sets up everything that is not saved. */
     private void standStill() {
         movement = new MovementRequests();
-        freeState = new FreeState(movement);
+        freeState = new FreeState(movement, () -> stance);
         state = freeState;
         animations = new AnimationPlayer();
     }
@@ -78,7 +81,19 @@ public class EntityStateMachine implements Serializable {
      * @param height the drawing height in pixels
      */
     public void loadTexture(String texturePath, int width, int height) {
-        animations.load(textureLoader, texturePath, width, height, getAnimationName());
+        loadTexture(List.of(texturePath), width, height);
+    }
+
+    /**
+     * Shows the entity with the animations in several texture directories, such as its own and
+     * those of a skin it wears. Each animation is taken from the first directory that has it.
+     *
+     * @param texturePaths the texture directories, the first to look in first
+     * @param width the drawing width in pixels
+     * @param height the drawing height in pixels
+     */
+    public void loadTexture(List<String> texturePaths, int width, int height) {
+        animations.load(textureLoader, texturePaths, width, height, getAnimationName());
     }
 
     /**
@@ -96,6 +111,19 @@ public class EntityStateMachine implements Serializable {
 
         statusStateSet.forEach(StatusState::tick);
         statusStateSet.removeIf(StatusState::isOver);
+        Direction facing = getFacing();
+        movement.drive(statusStateSet.stream()
+                .map(status -> status.drive(facing))
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null));
+    }
+
+    /** Returns how many times as fast as usual the entity runs, for its statuses. */
+    public double getRunningBoost() {
+        return statusStateSet.stream()
+                .mapToDouble(StatusState::getRunningBoost)
+                .reduce(1, (a, b) -> a * b);
     }
 
     /**
@@ -117,11 +145,17 @@ public class EntityStateMachine implements Serializable {
         if (state == freeState) {
             // An entity held in place does not walk on the spot.
             if (isHeldInPlace()) {
-                return Animation.REST;
+                return Animation.inStance(Animation.REST, stance);
             }
             String jumping = Animation.jumping(getFacing());
             if (airborne && animations.canPlay(jumping)) {
                 return jumping;
+            }
+        }
+        if (state instanceof ChargeState charge) {
+            String glowing = charge.getGlowingAnimation();
+            if (glowing != null && animations.canPlay(glowing)) {
+                return glowing;
             }
         }
         return state.getAnimation();
@@ -146,15 +180,17 @@ public class EntityStateMachine implements Serializable {
     public void setState(String name) {
         resetMovement();
         state = freeState;
-        if (Animation.isAction(name)) {
-            if (animations.canPlay(name)) {
+        stance = Animation.stanceOf(name);
+        String plain = Animation.withoutStance(name);
+        if (Animation.isAction(plain)) {
+            if (animations.canPlay(plain)) {
                 // It ends when the other computer says so, not after a set time.
-                state = new PoseState(() -> name, true);
+                state = new PoseState(() -> plain, true);
             }
             return;
         }
         for (Direction direction : Direction.values()) {
-            if (Animation.moving(direction).equals(name)) {
+            if (Animation.moving(direction).equals(plain)) {
                 movement.start(direction);
             }
         }
@@ -186,26 +222,56 @@ public class EntityStateMachine implements Serializable {
      * @param animation the animation's folder name, such as "explode"
      */
     public void perform(String animation) {
-        state = new AttackState(animation, animations.getDurationTicks(animation), freeState);
+        perform(animation, animations.getDurationTicks(animation));
     }
 
     /**
-     * Starts charging an item, standing still until the charge is released or cancelled. Does
-     * nothing if the entity cannot act.
+     * Plays an animation of the entity's own for a number of ticks, whatever it was doing, over
+     * again if it is shorter. It can do nothing else meanwhile.
+     *
+     * @param animation the animation's folder name, such as "slamleft"
+     * @param ticks how many ticks it lasts
+     */
+    public void perform(String animation, int ticks) {
+        state = new AttackState(animation, ticks, freeState);
+    }
+
+    /**
+     * Names the animation of an action the way the entity faces, such as "slamleft" for "slam".
+     *
+     * @param action what the four animations' folder names start with
+     * @return the one for the way it faces
+     */
+    public String facing(String action) {
+        return Animation.posing(action, getFacing());
+    }
+
+    /**
+     * Starts charging an item, walking slowly until the charge is released or cancelled. Does
+     * nothing if the entity cannot act, unless, hanging in the air, it cuts short an attack.
      *
      * @param item the item's name
      * @param chargeTicks how many ticks it takes to charge
+     * @param walkingShare how much of its usual speed the entity walks at meanwhile
      * @param lock finds an enemy to aim at
+     * @param hovers whether it hangs where it is in the air meanwhile, unable to walk
      * @param onCharged run once it is charged
      * @return whether the entity started charging
      */
     public boolean startCharging(
-            String item, int chargeTicks, TargetLock lock, Runnable onCharged) {
-        if (!canAct()) {
+            String item, int chargeTicks, double walkingShare, TargetLock lock, boolean hovers,
+            Runnable onCharged) {
+        if (!canStartUsing(hovers)) {
             return false;
         }
-        state = new ChargeState(movement, lock, item, chargeTicks, onCharged);
+        state = new ChargeState(
+                movement, lock, item, chargeTicks, hovers ? 0 : walkingShare, hovers, onCharged);
         return true;
+    }
+
+    /** Returns whether the entity hangs in the air, charging an item there. */
+    public boolean isHovering() {
+        return state instanceof ChargeState charge && charge.hovers();
     }
 
     /**
@@ -256,7 +322,18 @@ public class EntityStateMachine implements Serializable {
      * @return whether the entity holds the pose
      */
     public boolean startPose(String pose) {
-        if (!canAct()) {
+        return canAct() && takePose(pose);
+    }
+
+    /**
+     * Holds a pose at once, as {@link #startPose} does, even in the middle of an attack or of
+     * charging an item, which it ends. Does nothing if a status keeps the entity from acting.
+     *
+     * @param pose what its four animations' folder names start with, such as "shield"
+     * @return whether the entity holds the pose
+     */
+    public boolean takePose(String pose) {
+        if (statusStateSet.stream().anyMatch(StatusState::preventsActing)) {
             return false;
         }
         state = new PoseState(() -> Animation.posing(pose, getFacing()), false);
@@ -270,12 +347,62 @@ public class EntityStateMachine implements Serializable {
         }
     }
 
-    /** Puts the entity under a status, in place of any of the same kind. */
+    /**
+     * Puts the entity under a status, in place of any of the same kind. A harmful status does
+     * not stay on an entity that is purified; being purified takes every harmful status away.
+     */
     public void addStatus(StatusState status) {
+        if (status.isHarmful() && isPurified()) {
+            return;
+        }
         statusStateSet.removeIf(old -> old.getClass() == status.getClass());
         statusStateSet.add(status);
+        if (status.purifies()) {
+            statusStateSet.removeIf(StatusState::isHarmful);
+        }
         if (status.preventsActing()) {
             state = freeState;
+        }
+    }
+
+    private boolean isPurified() {
+        return statusStateSet.stream().anyMatch(StatusState::purifies);
+    }
+
+    /** Returns whether the entity is stunned. */
+    public boolean isStunned() {
+        return statusStateSet.stream().anyMatch(StunState.class::isInstance);
+    }
+
+    /** Returns how much hp the entity loses each tick to its statuses, which may be a part of one. */
+    public double getHpLossPerTick() {
+        return statusStateSet.stream().mapToDouble(StatusState::getHpLossPerTick).sum();
+    }
+
+    /**
+     * Sets how the entity stands and walks: its animations of doing so are those of the stance,
+     * such as "rest-burrowed" for "burrowed".
+     *
+     * @param stance the stance, or null for the usual way
+     */
+    public void setStance(String stance) {
+        this.stance = stance;
+    }
+
+    /** Returns how the entity stands and walks, or null for the usual way. */
+    public String getStance() {
+        return stance;
+    }
+
+    /**
+     * Turns the entity to face the way nearest to a direction, without walking.
+     *
+     * @param right how far right the direction goes; negative for left
+     * @param up how far up it goes; negative for down
+     */
+    public void face(double right, double up) {
+        if (right != 0 || up != 0) {
+            movement.face(Direction.nearestTo(right, up));
         }
     }
 
@@ -296,7 +423,12 @@ public class EntityStateMachine implements Serializable {
 
     /** Returns whether the entity turns attacks back on whoever makes them. */
     public boolean isParrying() {
-        return statusStateSet.stream().anyMatch(StatusState::parries);
+        return statusStateSet.stream().anyMatch(StatusState::parries) && canUseShield();
+    }
+
+    /** Returns whether nothing keeps the entity from raising a shield or parrying with one. */
+    public boolean canUseShield() {
+        return statusStateSet.stream().noneMatch(StatusState::preventsShielding);
     }
 
     /** Returns whether attacks do nothing to the entity. */
@@ -313,8 +445,29 @@ public class EntityStateMachine implements Serializable {
 
     /** Returns whether the entity can neither walk nor jump. */
     public boolean isHeldInPlace() {
-        return state instanceof ChargeState
-                || statusStateSet.stream().anyMatch(StatusState::preventsMoving);
+        return statusStateSet.stream().anyMatch(StatusState::preventsMoving);
+    }
+
+    /**
+     * Returns how much of its usual speed the entity walks at now: none if it cannot walk. In the
+     * air it goes on at full speed whatever it does, such as attacking, as only a status holds it.
+     */
+    public double getWalkingShare() {
+        if (isHeldInPlace() || isHovering()) {
+            return 0;
+        }
+        return airborne ? 1 : state.getWalkingShare();
+    }
+
+    /**
+     * Returns whether the entity may start using an item now: if it can act, or, if it may cut
+     * an attack short, if it attacks and nothing else, such as a stun, keeps it from acting.
+     *
+     * @param cutsAttacksShort whether it may cut an attack short, as in the air after a hammer
+     */
+    public boolean canStartUsing(boolean cutsAttacksShort) {
+        return canAct() || cutsAttacksShort && state instanceof AttackState
+                && statusStateSet.stream().noneMatch(StatusState::preventsActing);
     }
 
     /** Returns whether the entity is free to attack, use an item or use a skill. */
@@ -330,6 +483,23 @@ public class EntityStateMachine implements Serializable {
         return state.isBusy();
     }
 
+    /**
+     * Returns the way the movement keys held point, one of eight, whatever the entity does: the
+     * way it faces if none are.
+     *
+     * @return how much is to the right and how much up, for a length of 1
+     */
+    public double[] getHeldWay() {
+        double x = movement.getHorizontalDirection();
+        double y = -movement.getVerticalDirection();
+        if (x == 0 && y == 0) {
+            x = getFacing().x();
+            y = getFacing().y();
+        }
+        double length = Math.hypot(x, y);
+        return new double[]{x / length, y / length};
+    }
+
     /** Returns the way the entity faces: the way it goes, or went last. */
     public Direction getFacing() {
         return movement.getFacing();
@@ -339,21 +509,19 @@ public class EntityStateMachine implements Serializable {
      * Returns the effective horizontal movement direction.
      */
     public int getHorizontalDirection() {
-        return isBusy() || isHeldInPlace() ? 0 : movement.getHorizontalDirection();
+        return getWalkingShare() == 0 ? 0 : movement.getHorizontalDirection();
     }
 
     /**
      * Returns the effective vertical movement direction.
      */
     public int getVerticalDirection() {
-        return isBusy() || isHeldInPlace() ? 0 : movement.getVerticalDirection();
+        return getWalkingShare() == 0 ? 0 : movement.getVerticalDirection();
     }
 
-    /**
-     * Returns whether running is currently requested.
-     */
+    /** Returns whether the entity runs: it is asked to, and walks at its usual speed. */
     public boolean isRunning() {
-        return movement.isRunning();
+        return movement.isRunning() && getWalkingShare() >= 1;
     }
 
     public void startMovingForward() {

@@ -117,14 +117,27 @@ class FilterTest {
   }
 
   @Test
-  void weatherAskedForFromAnotherThreadArrivesAtTheNextTick() throws Exception {
+  void weatherAskedForFromAnotherThreadArrivesWhenRequestsAreCarriedOut() throws Exception {
     Filter filter = new Filter(1);
     Thread service = new Thread(() -> filter.requestWeather(Weather.FOG));
     service.start();
     service.join();
-    assertEquals(Weather.CLEAR, filter.getWeather(), "not before the tick");
-    filter.tick(null);
+    assertEquals(Weather.CLEAR, filter.getWeather(), "not before");
+    assertTrue(filter.hasRequests());
+    filter.applyRequests();
+    assertFalse(filter.hasRequests());
     assertEquals(Weather.FOG, filter.getWeather());
+  }
+
+  @Test
+  void aTimeOfDayAskedForIsSetWhenRequestsAreCarriedOutAndOnlyThen() {
+    Filter filter = new Filter(1);
+    double before = filter.clock().timeOfDay();
+    filter.requestTimeOfDay(NOON);
+    assertEquals(before, filter.clock().timeOfDay(), "not before");
+    filter.applyRequests();
+    assertEquals(NOON, filter.clock().timeOfDay(), 1e-3);
+    assertFalse(filter.hasRequests());
   }
 
   @Test
@@ -132,7 +145,7 @@ class FilterTest {
     Filter filter = new Filter(1);
     filter.requestWeather(Weather.RAIN);
     filter.requestWeather(Weather.SNOW);
-    filter.tick(null);
+    filter.applyRequests();
     assertEquals(Weather.SNOW, filter.getWeather());
   }
 

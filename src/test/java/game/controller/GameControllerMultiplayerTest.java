@@ -15,6 +15,7 @@ import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData.Layer;
 import game.serverAccess.MultiplayerSession;
 import game.serverAccess.ServerInputBoundary;
+import game.settings.GameSettings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -22,6 +23,9 @@ import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class GameControllerMultiplayerTest {
+
+  /** How much hp a sword, which a player starts with in hand, takes from another player. */
+  private static final int SWORD_HIT = GameSettings.SWORD_DAMAGE - GameSettings.PLAYER_DEFENSE;
 
   /** A connection that keeps what is sent and lets a test play the server's part. */
   private static final class FakeWire implements ServerInputBoundary {
@@ -134,7 +138,8 @@ class GameControllerMultiplayerTest {
     world.tick();
     controller.synchronize();
     controller.synchronize();
-    assertTrue(wire.sent.contains("{\"type\":\"command\",\"command\":\"kill,p1,20\"}"));
+    assertTrue(wire.sent.contains(
+        "{\"type\":\"command\",\"command\":\"kill,p1," + GameSettings.PLAYER_HP + "\"}"));
   }
 
   /** Returns someone's level, if any, and experience. */
@@ -153,14 +158,13 @@ class GameControllerMultiplayerTest {
     Player other = world.addPlayer("other");
     other.setLocation(60, 0);
     world.handlePlayerCommand(PlayerCommand.getCommand("+d"));
-    world.handlePlayerCommand(PlayerCommand.getCommand("+9")); // An empty slot.
     world.handlePlayerCommand(PlayerCommand.getCommand("+j"));
     for (int i = 0; i < 5; i++) {
       world.tick();
       controller.synchronize();
     }
-    assertEquals(19, other.getStats().getHp());
-    assertEquals(20, myHp());
+    assertEquals(GameSettings.PLAYER_HP - SWORD_HIT, other.getStats().getHp());
+    assertEquals(GameSettings.PLAYER_HP, myHp());
   }
 
   @Test
@@ -171,7 +175,6 @@ class GameControllerMultiplayerTest {
         "{\"type\":\"world\",\"players\":{\"p1\":\"60.0-0.0,rest,20\"},\"sky\":null}");
     controller.synchronize();
     world.handlePlayerCommand(PlayerCommand.getCommand("+d"));
-    world.handlePlayerCommand(PlayerCommand.getCommand("+9")); // An empty slot.
     world.handlePlayerCommand(PlayerCommand.getCommand("+j"));
     for (int i = 0; i < 5; i++) {
       world.tick();
@@ -179,7 +182,9 @@ class GameControllerMultiplayerTest {
     }
     assertEquals(1, wire.sent.stream().filter(sent -> sent.contains("\"hit,")).count(),
         "one hit, told once");
-    assertTrue(wire.sent.contains("{\"type\":\"command\",\"command\":\"hit,p1,p2,1,48.0,0.0,false\"}"));
+    assertTrue(wire.sent.contains("{\"type\":\"command\",\"command\":\"hit,p1,p2,"
+        + GameSettings.SWORD_DAMAGE + "," + GameSettings.SWORD_KNOCKBACK + ",0.0,false\"}"),
+        String.valueOf(wire.sent));
     assertEquals(
         20, WorldState.parse((String) world.getWorldState().getState().get("p1")).hp());
   }
@@ -193,7 +198,7 @@ class GameControllerMultiplayerTest {
             + "\"commands\":[\"hit,p2,p1,1,48.0,0.0,false\",\"hit,p1,p2,1,0.0,0.0,false\",\"nonsense\"]}");
     controller.synchronize();
     controller.synchronize();
-    assertEquals(19, myHp());
+    assertEquals(GameSettings.PLAYER_HP - 1, myHp());
     world.tick();
     world.tick();
     assertTrue(
@@ -230,21 +235,36 @@ class GameControllerMultiplayerTest {
   }
 
   @Test
+  void aTimeOfDayAskedForWhileTheWorldStandsStillIsSetAtOnceAndStays()
+      throws InterruptedException {
+    controller.setPaused(true);
+    controller.start();
+    try {
+      world.getFilter().requestTimeOfDay(0.9);
+      Thread.sleep(200);
+      assertFalse(world.getFilter().hasRequests(), "carried out while paused");
+      assertEquals(0.9, world.getFilter().clock().timeOfDay(), 1e-3);
+      assertFalse(timePasses(), "and the world still stands still");
+    } finally {
+      controller.requestExit();
+    }
+  }
+
+  @Test
   void aHitBeforeAPauseIsCarriedOutOnceAfterIt() throws InterruptedException {
     Player other = world.addPlayer("other");
     other.setLocation(60, 0);
     world.handlePlayerCommand(PlayerCommand.getCommand("+d"));
-    world.handlePlayerCommand(PlayerCommand.getCommand("+9")); // An empty slot.
     world.handlePlayerCommand(PlayerCommand.getCommand("+j"));
     world.tick();
     controller.setPaused(true);
     controller.start();
     try {
       assertFalse(timePasses());
-      assertEquals(20, other.getStats().getHp());
+      assertEquals(GameSettings.PLAYER_HP, other.getStats().getHp());
       controller.setPaused(false);
       assertTrue(timePasses());
-      assertEquals(19, other.getStats().getHp());
+      assertEquals(GameSettings.PLAYER_HP - SWORD_HIT, other.getStats().getHp());
     } finally {
       controller.requestExit();
     }
