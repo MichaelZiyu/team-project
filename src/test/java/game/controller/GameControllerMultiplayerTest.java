@@ -29,6 +29,9 @@ class GameControllerMultiplayerTest {
     Consumer<String> listener;
 
     @Override
+    public void sendMessage(game.serverAccess.ServerSenderData data) {}
+
+    @Override
     public void sendText(String text) {
       sent.add(text);
     }

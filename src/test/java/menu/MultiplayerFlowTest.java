@@ -36,6 +36,9 @@ class MultiplayerFlowTest {
     volatile boolean closed;
 
     @Override
+    public void sendMessage(game.serverAccess.ServerSenderData data) {}
+
+    @Override
     public void sendText(String text) {
       sent.add(text);
     }

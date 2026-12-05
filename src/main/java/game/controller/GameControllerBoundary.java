@@ -2,6 +2,7 @@
 package game.controller;
 
 import common.InitializeGameData;
+import game.interactor.gameModel.Skin;
 import game.serverAccess.MultiplayerSession;
 
 /**
@@ -29,6 +30,12 @@ public interface GameControllerBoundary {
      * command step. Safe to call from any thread.
      */
     void requestRespawn();
+
+    /**
+     * Asks for the player to wear a skin, from the loop's next command step on, even while
+     * the game is paused. Safe to call from any thread.
+     */
+    void requestSkin(Skin skin);
 
     /**
      * Stops the world where it is, or lets it go on. A world shared with others goes on anyway,

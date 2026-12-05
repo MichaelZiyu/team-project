@@ -56,6 +56,17 @@ public class Texture {
         reset();
     }
     
+    /**
+     * Creates the same animation, played from its start, drawn at another size.
+     *
+     * @param animation the animation
+     * @param width the drawing width in pixels
+     * @param height the drawing height in pixels
+     */
+    public Texture(Texture animation, int width, int height) {
+        this(animation.frames, width, height);
+    }
+
     /** Returns the same animation, played from its start independently of this one. */
     public Texture copy() {
         return new Texture(frames, width, height);

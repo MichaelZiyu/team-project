@@ -1,6 +1,7 @@
 package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.entityStates.StatusType;
@@ -20,6 +21,8 @@ public class Player extends Entity {
 
     /** Names the animation of gaining a level. */
     private static final String LEVEL_UP = "levelup";
+
+    private Skin skin = Skin.DEFAULT;
 
     /** The item in hand. */
     private transient Item heldItem;
@@ -45,6 +48,9 @@ public class Player extends Entity {
 
     private void readObject(ObjectInputStream input) throws IOException, ClassNotFoundException {
         input.defaultReadObject();
+        if (skin == null) {
+            skin = Skin.DEFAULT; // Saved before there were skins.
+        }
         prepare();
     }
 
@@ -233,10 +239,23 @@ public class Player extends Entity {
     }
 
     @Override
+    public Skin getSkin() {
+        return skin;
+    }
+
+    /** Changes the player's skin. Only the new skin's images are loaded, as they are needed. */
+    public void setSkin(Skin skin) {
+        if (this.skin != skin) {
+            this.skin = skin;
+            loadTexture();
+        }
+    }
+
+    @Override
     /** Player texture-loading hook. */
     public void loadTexture() {
         stateManager.loadTexture(
-                "textures/player", getWidth(), getHeight()
+                skin.getTexturePath(), getWidth(), getHeight()
         );
     }
 

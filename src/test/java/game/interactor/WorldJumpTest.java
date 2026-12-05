@@ -1,12 +1,16 @@
 package game.interactor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.GameStorage;
 import game.data.TextureFactory;
 import game.interactor.gameModel.weather.Ground;
+import game.interactor.gameModel.Skin;
 import game.interactor.inputData.PlayerCommand;
+import game.interactor.inputData.SkinCommand;
+import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
 import java.nio.file.Path;
 import common.InitializeGameData;
@@ -80,5 +84,31 @@ class WorldJumpTest {
       }
     }
     throw new IllegalStateException("no terrace near the start");
+  }
+
+  private static String animation(World world) {
+    return WorldState.parse((String) world.getLocalState().getState().get("me")).animation();
+  }
+
+  @Test
+  void aSkinWithAJumpShowsItInTheAirAndOthersSeeItsSkin() {
+    World world = newWorld();
+    world.handlePlayerCommand(new SkinCommand(Skin.GPT));
+    world.tick();
+    assertEquals(Skin.GPT, world.getPlayerSkin());
+    assertEquals(Skin.GPT, WorldState.parse((String) world.getLocalState().getState().get("me")).skin());
+    world.handlePlayerCommand(PlayerCommand.getCommand("+space"));
+    ticks(world, 5);
+    assertTrue(animation(world).startsWith("jump"), animation(world));
+    ticks(world, 40);
+    assertFalse(animation(world).startsWith("jump"), "landed");
+  }
+
+  @Test
+  void theDefaultSkinHasNoJumpAndKeepsStanding() {
+    World world = newWorld();
+    world.handlePlayerCommand(PlayerCommand.getCommand("+space"));
+    ticks(world, 5);
+    assertEquals("rest", animation(world));
   }
 }

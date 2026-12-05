@@ -38,6 +38,9 @@ public class EntityStateMachine implements Serializable {
     private transient AnimationPlayer animations;
     private transient LoadTextureBoundary textureLoader;
 
+    /** Whether the entity is in the air, such as jumping. */
+    private transient boolean airborne;
+
     public EntityStateMachine(LoadTextureBoundary textureLoader) {
         this.textureLoader = Objects.requireNonNull(textureLoader);
         standStill();
@@ -111,8 +114,27 @@ public class EntityStateMachine implements Serializable {
      * @return the animation's name
      */
     public String getAnimationName() {
-        // An entity held in place does not walk on the spot.
-        return state == freeState && isHeldInPlace() ? Animation.REST : state.getAnimation();
+        if (state == freeState) {
+            // An entity held in place does not walk on the spot.
+            if (isHeldInPlace()) {
+                return Animation.REST;
+            }
+            String jumping = Animation.jumping(getFacing());
+            if (airborne && animations.canPlay(jumping)) {
+                return jumping;
+            }
+        }
+        return state.getAnimation();
+    }
+
+    /**
+     * Tells the entity whether it is in the air, to show its animation of jumping, if it has one,
+     * while it is free to.
+     *
+     * @param airborne whether it is in the air
+     */
+    public void setAirborne(boolean airborne) {
+        this.airborne = airborne;
     }
 
     /**

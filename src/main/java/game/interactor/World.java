@@ -2,6 +2,7 @@ package game.interactor;
 
 import game.data.GamePersistenceBoundary;
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.daynight.SunPosition;
 import game.interactor.gameModel.systems.inventorysystem.Inventory;
 import game.interactor.gameModel.entities.Entity;
@@ -15,6 +16,7 @@ import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.inputBoundaries.*;
 import game.interactor.inputData.CommandType;
 import game.interactor.inputData.PlayerCommand;
+import game.interactor.inputData.SkinCommand;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
 import game.settings.GameSettings;
@@ -151,6 +153,9 @@ public class World implements GameWorldBoundary, Serializable {
                 characters.addEntity(entity);
             } else if (entity.isLocal()) {
                 return;
+            }
+            if (entity instanceof Player other) {
+                other.setSkin(read.skin());
             }
             entity.follow(read.x(), read.y());
             entity.followElevation(read.elevation());
@@ -305,6 +310,11 @@ public double getPlayerElevation() {
     return player.getElevation();
 }
 
+    /** Returns the local player's skin. */
+    public Skin getPlayerSkin() {
+        return player.getSkin();
+    }
+
     /** Returns the local player's world location, or null before initialization. */
     public double[] getPlayerLocation() {
         return player != null ? player.getLocation() : null;
@@ -338,6 +348,8 @@ public double getPlayerElevation() {
             movementCommands.get(movement).run();
         } else if (command instanceof PlayerCommand.SlotCommandType slot) {
             player.selectSlot(slot.slot());
+        } else if (command instanceof SkinCommand change) {
+            player.setSkin(change.skin());
         } else if (command instanceof PlayerCommand.OtherCommandType other) {
             switch (other) {
                 case ATTACK -> player.attack();

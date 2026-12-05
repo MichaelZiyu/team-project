@@ -2,6 +2,7 @@ package game.interactor.gameModel.systems;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Effect;
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.bullets.Bullet;
@@ -120,7 +121,7 @@ final class EntityInteractionSystem {
             return;
         }
         bullet.end();
-        sounds.play(Sound.BULLET_EXPLODE, bullet);
+        sounds.play(Sound.BULLET_EXPLODE, Skin.DEFAULT, bullet);
         double[] location = bullet.getLocation();
         InteractiveSystem.show(new Effect(
                 EXPLOSION_TEXTURES.get(bullet.getType()).copy(),
@@ -172,7 +173,8 @@ final class EntityInteractionSystem {
                         .forEach(target -> target.addStatus(given.status().create()));
                 case SummonCommand summon -> find(summon.ownerId(), entities)
                         .forEach(owner -> summon(owner, summon));
-                case SoundCommand made -> sounds.play(made.sound(), made.x(), made.y());
+                case SoundCommand made ->
+                        sounds.play(made.sound(), made.skin(), made.x(), made.y());
             }
         }
     }

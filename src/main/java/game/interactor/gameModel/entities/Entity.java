@@ -1,6 +1,7 @@
 package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
@@ -92,9 +93,9 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
     public void makeSound(Sound sound) {
         if (isCollidable()) {
             double[] location = getLocation();
-            InteractiveSystem.announce(new SoundCommand(sound, location[0], location[1]));
+            InteractiveSystem.announce(new SoundCommand(sound, getSkin(), location[0], location[1]));
         } else {
-            InteractiveSystem.play(sound, this); // In a cave, where nobody else hears it.
+            InteractiveSystem.play(sound, getSkin(), this); // In a cave, where nobody else hears it.
         }
     }
 
@@ -110,7 +111,7 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
             stepTicks--;
         } else {
             // Every computer sees who walks, so there is no need to tell them.
-            InteractiveSystem.play(Sound.STEP, this);
+            InteractiveSystem.play(Sound.STEP, getSkin(), this);
             stepTicks = stateManager.isRunning()
                     ? GameSettings.RUNNING_STEP_TICKS : GameSettings.STEP_TICKS;
         }
@@ -237,6 +238,7 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
                 setElevation(remoteElevation);
             }
         }
+        stateManager.setAirborne(!isOnGround());
         stateManager.tick();
         applyMovementState();
         if (isCollidable()) { // In a cave, it moves another way.
@@ -283,6 +285,11 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
     @Override
     public String getId() {
         return id;
+    }
+
+    /** Returns the skin the entity is seen and heard with. Only players have others than this. */
+    public Skin getSkin() {
+        return Skin.DEFAULT;
     }
 
     /** Returns what is written above the entity, over its statistics; null for nothing. */

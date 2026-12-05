@@ -78,7 +78,7 @@ public final class InGameMenu extends JPanel {
   }
 
   /**
-   * Creates the menu with its toggles and its Save and Quit button.
+   * Creates the menu with its toggles and its Save and Quit button, but no skins.
    *
    * @param onMultiplayerToggled told true when the player switches multiplayer on, false off
    * @param onDebugToggled told true when the player switches the debug menu on, false off
@@ -90,6 +90,24 @@ public final class InGameMenu extends JPanel {
       Consumer<Boolean> onDebugToggled,
       Runnable onClose,
       Runnable onSaveAndQuit) {
+    this(onMultiplayerToggled, onDebugToggled, onClose, onSaveAndQuit, () -> {});
+  }
+
+  /**
+   * Creates the whole menu.
+   *
+   * @param onMultiplayerToggled told true when the player switches multiplayer on, false off
+   * @param onDebugToggled told true when the player switches the debug menu on, false off
+   * @param onClose run when the player presses M or Escape to close the menu
+   * @param onSaveAndQuit run by Save and Quit (Leave World for a visitor)
+   * @param onSkin run by Skin, to choose the player's skin
+   */
+  public InGameMenu(
+      Consumer<Boolean> onMultiplayerToggled,
+      Consumer<Boolean> onDebugToggled,
+      Runnable onClose,
+      Runnable onSaveAndQuit,
+      Runnable onSkin) {
     Objects.requireNonNull(onDebugToggled);
     Objects.requireNonNull(onClose);
     setLayout(new BorderLayout(0, 14));
@@ -128,12 +146,15 @@ public final class InGameMenu extends JPanel {
     options.add(row);
     options.add(status);
     options.add(debugRow);
+    JButton skinButton = SaveMenuPanel.createButton("Skin", Objects.requireNonNull(onSkin));
+    skinButton.setFocusable(false);
     quitButton = SaveMenuPanel.createButton("Save and Quit", Objects.requireNonNull(onSaveAndQuit));
     quitButton.setFocusable(false);
-    JPanel quitRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 8));
-    quitRow.setOpaque(false);
-    quitRow.add(quitButton);
-    options.add(quitRow);
+    JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 8));
+    buttonRow.setOpaque(false);
+    buttonRow.add(skinButton);
+    buttonRow.add(quitButton);
+    options.add(buttonRow);
     add(options, BorderLayout.CENTER);
 
     JLabel hint = new JLabel("M or Esc to close", SwingConstants.CENTER);

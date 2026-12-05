@@ -24,6 +24,9 @@ class MultiplayerSessionTest {
     boolean closed;
 
     @Override
+    public void sendMessage(ServerSenderData data) {}
+
+    @Override
     public void sendText(String text) {
       sent.add(text);
     }

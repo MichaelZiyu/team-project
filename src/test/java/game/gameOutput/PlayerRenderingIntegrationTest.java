@@ -30,7 +30,7 @@ class PlayerRenderingIntegrationTest {
 
     for (String name : REST) {
       int[] expected = pixels(ImageIO.read(
-          getClass().getResource("/textures/player/rest/" + name)));
+          getClass().getResource("/textures/player/default/rest/" + name)));
       int ticks = Integer.parseInt(name.substring(4, name.indexOf('.')));
       assertArrayEquals(expected, pixels(imageOfPlayer(world)), "first tick of " + name);
       tick(world, ticks - 1);

@@ -1,13 +1,19 @@
 package game.interactor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
+import game.interactor.gameModel.Skin;
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
 import game.interactor.inputData.WorldState;
+import game.interactor.outputData.commands.SoundCommand;
+import game.interactor.outputData.commands.SystemCommand;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -29,14 +35,14 @@ class WorldStateFormatTest {
   @Test
   void aStateReadsBackEvenWithNegativeCoordinates() {
     assertEquals(
-        new WorldState.EntityState(-12.5, -3.0, "rest", 17, EntityType.ZOMBIE, null, "empty", 0, 0),
+        new WorldState.EntityState(-12.5, -3.0, "rest", 17, EntityType.ZOMBIE, null, "empty", 0, 0, Skin.DEFAULT),
         WorldState.parse(WorldState.format(-12.5, -3.0, "rest", 17, EntityType.ZOMBIE)));
   }
 
   @Test
   void aStateOfAMobInTheAirSaysHowHigh() {
     assertEquals(
-        new WorldState.EntityState(-12.5, -3.0, "moveleft", 5, EntityType.ZOMBIE, 13.2, "empty", 0, 0),
+        new WorldState.EntityState(-12.5, -3.0, "moveleft", 5, EntityType.ZOMBIE, 13.2, "empty", 0, 0, Skin.DEFAULT),
         WorldState.parse("-12.5--3.0,moveleft,5,ZOMBIE,13.2"));
     assertNull(WorldState.parse("1.0-130.5,moveleft,5,ZOMBIE,high"));
   }
@@ -44,7 +50,7 @@ class WorldStateFormatTest {
   @Test
   void aStateFromAnOlderVersionIsAPlayerWithoutHp() {
     assertEquals(
-        new WorldState.EntityState(1.0, 130.5, "moveleft", null, EntityType.PLAYER, null, "empty", 0, 0),
+        new WorldState.EntityState(1.0, 130.5, "moveleft", null, EntityType.PLAYER, null, "empty", 0, 0, Skin.DEFAULT),
         WorldState.parse("1.0-130.5,moveleft"));
   }
 
@@ -70,5 +76,31 @@ class WorldStateFormatTest {
     assertEquals("rest", machine.getAnimationName());
     machine.setState("dancing");
     assertEquals("rest", machine.getAnimationName(), "an unknown animation is standing still");
+  }
+
+  @Test
+  void aSkinIsPartOfAPlayersStateOnlyWhenItIsNotTheDefault() {
+    Player player = new Player("me", new TextureFactory());
+    WorldState plain = new WorldState();
+    plain.addEntity(player);
+    assertEquals(Skin.DEFAULT, WorldState.parse((String) plain.getState().get("me")).skin());
+    assertFalse(((String) plain.getState().get("me")).contains("skin"), "older versions read it");
+
+    player.setSkin(Skin.CLAUDE);
+    WorldState dressed = new WorldState();
+    dressed.addEntity(player);
+    String state = (String) dressed.getState().get("me");
+    assertTrue(state.endsWith(",skin-claude"), state);
+    assertEquals(Skin.CLAUDE, WorldState.parse(state).skin());
+    assertEquals(Skin.DEFAULT, WorldState.parse(state.replace("claude", "unknown")).skin());
+  }
+
+  @Test
+  void aSoundSaysWhoseSkinMadeIt() {
+    SoundCommand sound = new SoundCommand(Sound.SWORD, Skin.GPT, 1.5, -2);
+    assertEquals(sound, SystemCommand.parse(sound.format()));
+    SoundCommand plain = new SoundCommand(Sound.SWORD, Skin.DEFAULT, 1.5, -2);
+    assertEquals(plain, SystemCommand.parse(plain.format()));
+    assertEquals(4, plain.format().split(",").length, "as older versions write it");
   }
 }

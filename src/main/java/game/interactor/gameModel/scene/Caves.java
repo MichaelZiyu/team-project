@@ -150,6 +150,7 @@ public class Caves extends Scene {
     }
     visit.mover().update(1.0 / GameSettings.FPS, input);
     body.soundSteps(visit.mover().isGrounded() && visit.mover().isMoving());
+    visit.sprite().setSkin(body.getSkin());
     visit.sprite().update(visit.mover());
     if (body.getStateMachine().isBusy()) {
       visit.sprite().show(body.getTexture(), visit.mover());
@@ -169,7 +170,7 @@ public class Caves extends Scene {
             cave::isSolid,
             cave.spawnPoint().blockX() * block + block / 2.0,
             cave.spawnPoint().blockY() * block);
-    CavePlayerSprite sprite = new CavePlayerSprite(textures);
+    CavePlayerSprite sprite = new CavePlayerSprite(textures, body.getSkin());
     sprite.update(mover);
     visit =
         new Visit(

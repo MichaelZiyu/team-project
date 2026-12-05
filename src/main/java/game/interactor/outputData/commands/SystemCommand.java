@@ -1,5 +1,6 @@
 package game.interactor.outputData.commands;
 
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.bullets.BulletType;
 import game.interactor.gameModel.entityStates.StatusType;
@@ -48,6 +49,7 @@ public sealed interface SystemCommand
                         Double.parseDouble(parts[6]));
                 case "sound" -> new SoundCommand(
                         Sound.valueOf(parts[1]),
+                        parts.length > 4 ? Skin.of(parts[4]) : Skin.DEFAULT,
                         Double.parseDouble(parts[2]),
                         Double.parseDouble(parts[3]));
                 default -> null;
