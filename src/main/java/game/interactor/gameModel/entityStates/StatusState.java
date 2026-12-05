@@ -40,6 +40,11 @@ public abstract sealed class StatusState implements Serializable
         remainingTicks--;
     }
 
+    /** Returns how many more ticks the status lasts. */
+    public final int getRemainingTicks() {
+        return remainingTicks;
+    }
+
     public final boolean isOver() {
         return remainingTicks <= 0;
     }

@@ -26,12 +26,19 @@ public abstract class ChargedWeapon extends RangedWeapon {
      * @param damage how much hp its strike takes away
      * @param range how far its strike reaches, in pixels
      * @param knockback how far its strike knocks its targets back, in pixels
+     * @param attackInterval how many ticks its user waits after an attack is over
      * @param charge how it is charged
      */
     protected ChargedWeapon(
-            Sound sound, int damage, int range, double knockback, ChargeSpec charge) {
-        super(sound, damage, range, knockback);
+            Sound sound, int damage, int range, double knockback, int attackInterval,
+            ChargeSpec charge) {
+        super(sound, damage, range, knockback, attackInterval);
         this.charge = charge;
+    }
+
+    /** Returns how many ticks it takes to charge. */
+    public int getChargeTicks() {
+        return charge.ticks();
     }
 
     /** Starts charging it, if its user can act. */

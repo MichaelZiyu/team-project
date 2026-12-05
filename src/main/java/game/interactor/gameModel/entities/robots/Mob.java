@@ -226,6 +226,14 @@ public abstract class Mob extends Entity implements Robot {
                 && Math.hypot(distanceRight(other), distanceUp(other)) <= distance;
     }
 
+    /**
+     * Returns about how far the mob goes in a tick, on average, while it is after a player, in
+     * pixels: as fast as it walks, unless it moves by fits and starts.
+     */
+    public double getAverageSpeed() {
+        return stats.getWalkingSpeed();
+    }
+
     /** Stops walking. */
     protected void stand() {
         stateManager.resetMovement();

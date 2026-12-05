@@ -7,12 +7,14 @@ import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
 import game.interactor.gameModel.entityStates.InWaterState;
 import game.interactor.gameModel.entityStates.StatusState;
+import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.entityStates.TargetLock;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.systems.inventorysystem.Inventory;
 import game.interactor.gameModel.systems.systemBoundaries.Altitude;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.outputData.commands.SoundCommand;
+import game.interactor.outputData.commands.StatusCommand;
 import game.settings.GameSettings;
 import java.io.Serializable;
 
@@ -166,6 +168,12 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         applyMovementState();
     }
 
+    @Override
+    public void giveStatus(StatusType type, int ticks) {
+        addStatus(type.create(ticks));
+        InteractiveSystem.announce(new StatusCommand(type, getId(), ticks));
+    }
+
     /** Jumps, unless something holds the entity in place. */
     @Override
     public void jump() {
@@ -271,6 +279,12 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         stateManager.setAirborne(!isOnGround());
         loseHp(); // Every tick a status lasts, before it runs out.
         stateManager.tick();
+        if (isLocal() && stateManager.isHovering()
+                && stateManager.getStatusTicksLeft(StatusType.INVINCIBLE) <= 1) {
+            // Charging up where a hammer threw it: renewed until the charge is over, never
+            // cutting a longer invincibility short.
+            giveStatus(StatusType.INVINCIBLE, GameSettings.HOVER_INVINCIBLE_TICKS);
+        }
         if (isInWater()) {
             // For the next tick only: given again every tick it is still in water.
             stateManager.addStatus(new InWaterState());

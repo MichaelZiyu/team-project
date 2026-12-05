@@ -94,7 +94,7 @@ public final class InGameMenu extends JPanel {
   }
 
   /**
-   * Creates the whole menu.
+   * Creates the menu with its skins, but no wiki.
    *
    * @param onMultiplayerToggled told true when the player switches multiplayer on, false off
    * @param onDebugToggled told true when the player switches the debug menu on, false off
@@ -108,6 +108,26 @@ public final class InGameMenu extends JPanel {
       Runnable onClose,
       Runnable onSaveAndQuit,
       Runnable onSkin) {
+    this(onMultiplayerToggled, onDebugToggled, onClose, onSaveAndQuit, onSkin, () -> {});
+  }
+
+  /**
+   * Creates the whole menu.
+   *
+   * @param onMultiplayerToggled told true when the player switches multiplayer on, false off
+   * @param onDebugToggled told true when the player switches the debug menu on, false off
+   * @param onClose run when the player presses M or Escape to close the menu
+   * @param onSaveAndQuit run by Save and Quit (Leave World for a visitor)
+   * @param onSkin run by Skin, to choose the player's skin
+   * @param onWiki run by Wiki, to read about the game's weapons and mobs
+   */
+  public InGameMenu(
+      Consumer<Boolean> onMultiplayerToggled,
+      Consumer<Boolean> onDebugToggled,
+      Runnable onClose,
+      Runnable onSaveAndQuit,
+      Runnable onSkin,
+      Runnable onWiki) {
     Objects.requireNonNull(onDebugToggled);
     Objects.requireNonNull(onClose);
     setLayout(new BorderLayout(0, 14));
@@ -148,11 +168,14 @@ public final class InGameMenu extends JPanel {
     options.add(debugRow);
     JButton skinButton = SaveMenuPanel.createButton("Skin", Objects.requireNonNull(onSkin));
     skinButton.setFocusable(false);
+    JButton wikiButton = SaveMenuPanel.createButton("Wiki", Objects.requireNonNull(onWiki));
+    wikiButton.setFocusable(false);
     quitButton = SaveMenuPanel.createButton("Save and Quit", Objects.requireNonNull(onSaveAndQuit));
     quitButton.setFocusable(false);
     JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 8));
     buttonRow.setOpaque(false);
     buttonRow.add(skinButton);
+    buttonRow.add(wikiButton);
     buttonRow.add(quitButton);
     options.add(buttonRow);
     add(options, BorderLayout.CENTER);

@@ -314,8 +314,29 @@ class NewMobsTest {
       still += step == 0 ? 1 : 0;
     }
     assertTrue(fastest > GameSettings.ZOMBIE_WALKING_SPEED * 1.5, "fast: " + fastest);
-    assertTrue(fastest <= GameSettings.BAT_FLYING_SPEED * Math.sqrt(2) + 1e-9, "" + fastest);
+    assertTrue(fastest <= GameSettings.BAT_DART_SPEED * Math.sqrt(2) + 1e-9, "" + fastest);
     assertTrue(still > GameSettings.BAT_DECIDE_TICKS, "it hangs a while too");
+  }
+
+  @Test
+  void aBatSeeingAPlayerDartsAroundThemNeitherNearNorFarAndStaysPutBetween() {
+    Bat bat = at(new Bat("bat", new TextureFactory()), 300, 0);
+    player.setCollidable(true);
+    int moving = 0;
+    int ticks = 20 * GameSettings.BAT_DECIDE_TICKS;
+    for (int i = 0; i < ticks; i++) {
+      double[] before = bat.getLocation().clone();
+      run(1, bat);
+      boolean moved = Math.hypot(bat.getLocation()[0] - before[0],
+          bat.getLocation()[1] - before[1]) > 0;
+      moving += moved ? 1 : 0;
+      if (!moved && bat.getStateMachine().canAct()) {
+        double away = Math.hypot(bat.getLocation()[0], bat.getLocation()[1]);
+        assertTrue(away <= GameSettings.BAT_KEEP_FAR + GameSettings.BAT_DART_SPEED * 2,
+            "not far: " + away);
+      }
+    }
+    assertTrue(moving < ticks / 2, "it darts in short bursts, not all the time: " + moving);
   }
 
   @Test

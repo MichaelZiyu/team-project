@@ -3,6 +3,7 @@ package game.interactor.gameModel.systems.systemBoundaries;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.gameModel.entityStates.StatusState;
+import game.interactor.gameModel.entityStates.StatusType;
 
 /**
  * Everything the interaction systems may know about an entity.
@@ -60,6 +61,15 @@ public interface InteractiveEntity extends Collidable {
 
     /** Puts the entity under a status, along with those it is under already. */
     void addStatus(StatusState status);
+
+    /**
+     * Puts the entity under a status at once here, and tells every other computer to, as it
+     * takes them a while to hear.
+     *
+     * @param type the kind of status
+     * @param ticks how long it lasts
+     */
+    void giveStatus(StatusType type, int ticks);
 
     /** Makes a sound, which everyone near hears, on every computer. */
     void makeSound(Sound sound);

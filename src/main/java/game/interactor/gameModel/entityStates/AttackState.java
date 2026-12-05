@@ -25,6 +25,11 @@ final class AttackState implements EntityState {
         return animation;
     }
 
+    /** Returns how many more ticks it lasts. */
+    int getRemainingTicks() {
+        return remainingTicks;
+    }
+
     @Override
     public boolean isBusy() {
         return true;

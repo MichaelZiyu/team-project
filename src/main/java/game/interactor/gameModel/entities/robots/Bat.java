@@ -12,19 +12,21 @@ import game.settings.GameSettings;
 
 /**
  * A bat. It flies, out of reach of blows from the ground: only what flies, such as the staff's
- * bullets, reaches it. It darts about: every while it picks a place and flies there fast, or
- * hangs where it is. Once it sees a player, it picks places around them, and spits a web at them
- * when it hangs near enough; the web goes after them and binds them if it hits.
+ * bullets, reaches it. It never glides about: every {@link GameSettings#BAT_DECIDE_TICKS} it
+ * chooses either to hang where it is or to dart, fast, to a new place, and stays there until it
+ * chooses again. Seeing a player, it darts to places around them, neither near nor far; hanging
+ * within reach of them, it spits a web at them, which goes after them and binds them if it hits.
+ * It cannot move while it spits.
  */
 public class Bat extends Mob {
     private static final long serialVersionUID = 1L;
 
     private static final String SHOOT = "shoot";
 
-    /** How many ticks before it picks where to fly next. */
+    /** How many ticks before it chooses again. */
     private transient int decideTicks;
 
-    /** Where it flies to, in world pixels; null while it hangs where it is. */
+    /** Where it darts to, in world pixels; null while it hangs where it is. */
     private transient double[] destination;
 
     public Bat(String id, LoadTextureBoundary textureLoader) {
@@ -32,7 +34,7 @@ public class Bat extends Mob {
                 GameSettings.BAT_HP,
                 GameSettings.BAT_ATTACK,
                 1,
-                GameSettings.BAT_FLYING_SPEED
+                GameSettings.BAT_DART_SPEED
         ), id, textureLoader);
     }
 
@@ -49,33 +51,34 @@ public class Bat extends Mob {
             decide(player);
             decideTicks = GameSettings.BAT_DECIDE_TICKS;
         }
-        if (destination != null && walkTo(destination[0], destination[1])) {
-            destination = null; // There: it hangs, and may spit.
+        if (!stateManager.canAct()) {
+            stand(); // Spitting, or stunned: it stays put.
+            return;
         }
-        if (destination == null) {
-            stand();
-            if (canAttack() && isNear(player, GameSettings.BAT_SHOOT_RANGE)
-                    && stateManager.canAct()) {
-                spit(player);
+        if (destination != null) {
+            if (!walkTo(destination[0], destination[1])) {
+                return; // Darting: it spits only once there.
             }
+            destination = null;
+        }
+        stand();
+        if (canAttack() && isNear(player, GameSettings.BAT_SHOOT_RANGE)) {
+            spit(player);
         }
     }
 
     /**
-     * Picks where to fly next. Seeing a player, it hangs to spit if it is near enough and ready
-     * to, and otherwise picks a place around them; seeing none, it may roam a little.
+     * Chooses to hang where it is, or where to dart to: around a player it sees, neither near
+     * them nor far; seeing none, a little way from where it is.
      */
     private void decide(InteractiveEntity player) {
-        if (isNear(player, GameSettings.BAT_SIGHT_RANGE)) {
-            if (canAttack() && isNear(player, GameSettings.BAT_SHOOT_RANGE)) {
-                destination = null;
-            } else {
-                destination = around(player.getLocation(), GameSettings.BAT_CIRCLE_RANGE);
-            }
-        } else if (Math.random() < 0.5) {
-            destination = around(getLocation(), Math.random() * GameSettings.BAT_ROAM_DISTANCE);
-        } else {
+        if (Math.random() < GameSettings.BAT_REST_CHANCE) {
             destination = null;
+        } else if (isNear(player, GameSettings.BAT_SIGHT_RANGE)) {
+            destination = around(player.getLocation(), GameSettings.BAT_KEEP_NEAR
+                    + Math.random() * (GameSettings.BAT_KEEP_FAR - GameSettings.BAT_KEEP_NEAR));
+        } else {
+            destination = around(getLocation(), Math.random() * GameSettings.BAT_ROAM_DISTANCE);
         }
     }
 
@@ -92,6 +95,18 @@ public class Bat extends Mob {
         shoot(BulletType.WEB, player, 0.5);
         makeSound(Sound.BAT_SHOOT);
         startCooldown();
+    }
+
+    /**
+     * About how far it goes in a tick, on average, darting around a player: it darts as often as
+     * it does not hang, about as far as between two places around them, which is 4 / pi times
+     * how far from them they are.
+     */
+    @Override
+    public double getAverageSpeed() {
+        double around = (GameSettings.BAT_KEEP_NEAR + GameSettings.BAT_KEEP_FAR) / 2.0;
+        double dart = 4 / Math.PI * around;
+        return (1 - GameSettings.BAT_REST_CHANCE) * dart / GameSettings.BAT_DECIDE_TICKS;
     }
 
     @Override

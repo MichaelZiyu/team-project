@@ -14,7 +14,9 @@ final class Cooldowns {
 
     /** Makes a user wait a number of ticks. */
     void start(Entity user, int ticks) {
-        remaining.put(user, ticks);
+        if (ticks > 0) {
+            remaining.put(user, ticks);
+        }
     }
 
     /** Returns whether a user need not wait. */

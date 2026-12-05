@@ -661,7 +661,7 @@ class CombatTest {
     run(30, player);
     player.attack();
     assertNull(player.getStateMachine().getAim(), "still cooling down");
-    run(GameSettings.MOONLIGHT_SWORD_COOLDOWN, player);
+    run(GameSettings.MOONLIGHT_SWORD_ATTACK_INTERVAL, player);
     player.stopAttacking();
     player.attack();
     assertNotNull(player.getStateMachine().getAim());
@@ -753,7 +753,7 @@ class CombatTest {
     player.attack();
     assertNull(player.getStateMachine().getAim(), "cooling down");
     player.stopAttacking();
-    run(GameSettings.SPEAR_COOLDOWN, player);
+    run(GameSettings.SPEAR_ATTACK_INTERVAL, player);
     player.attack();
     assertNotNull(player.getStateMachine().getAim());
   }
@@ -787,6 +787,13 @@ class CombatTest {
       run(20, player);
       assertTrue(player.getStateMachine().isHovering(), player.getHeldItem().getName());
       assertEquals(height, player.getElevation(), 1e-9);
+      assertTrue(player.getStateMachine().getStatusTicksLeft(StatusType.INVINCIBLE) > 0,
+          "invincible while they charge up there, golden light and all");
+      assertTrue(player.isInvincible());
+      player.transformItem(); // Puts the charge away.
+      player.stopAttacking();
+      run(GameSettings.HOVER_INVINCIBLE_TICKS, player);
+      assertFalse(player.isInvincible(), "until the charge is over");
     }
   }
 
@@ -856,7 +863,7 @@ class CombatTest {
     player.stopAttacking();
     assertEquals("attackright-moonlightswordslash", player.getStateMachine().getAnimationName());
 
-    run(GameSettings.MOONLIGHT_SWORD_COOLDOWN, player);
+    run(GameSettings.MOONLIGHT_SWORD_ATTACK_INTERVAL, player);
     take("staff");
     player.attack();
     run(GameSettings.STAFF_CHARGE_TICKS + 30, player);

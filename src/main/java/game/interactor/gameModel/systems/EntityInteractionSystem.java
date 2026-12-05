@@ -322,9 +322,7 @@ final class EntityInteractionSystem {
             announce(new KillCommand(hit.attackerId(), target.getKillExp()));
         }
         if (hit.inflicts() != null && !blocked) {
-            // At once here; the others see it when they are told.
-            target.addStatus(hit.inflicts().create(hit.inflictTicks()));
-            announce(new StatusCommand(hit.inflicts(), target.getId(), hit.inflictTicks()));
+            target.giveStatus(hit.inflicts(), hit.inflictTicks());
         }
         physics.submit(new PhysicsCommand(
                 target, hit.knockbackX(), hit.knockbackY(), hit.launch()));

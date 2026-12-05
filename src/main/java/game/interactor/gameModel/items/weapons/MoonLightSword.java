@@ -37,7 +37,8 @@ public final class MoonLightSword extends MeleeWeapon {
 
     public MoonLightSword() {
         super(Sound.MOONLIGHT_SWORD, GameSettings.MOONLIGHT_SWORD_DAMAGE,
-                GameSettings.MOONLIGHT_SWORD_RANGE, GameSettings.MOONLIGHT_SWORD_KNOCKBACK);
+                GameSettings.MOONLIGHT_SWORD_RANGE, GameSettings.MOONLIGHT_SWORD_KNOCKBACK,
+                GameSettings.MOONLIGHT_SWORD_ATTACK_INTERVAL);
     }
 
     @Override
@@ -57,10 +58,20 @@ public final class MoonLightSword extends MeleeWeapon {
     /** Pressing the key always charges it, unless it is cooling down. */
     @Override
     protected void wield(Entity user) {
-        if (cooldowns.isReady(user)) {
-            user.startCharging(getName(), CHARGE,
-                    () -> user.makeSound(Sound.MOONLIGHT_SWORD_CHARGED));
-        }
+        user.startCharging(getName(), CHARGE,
+                () -> user.makeSound(Sound.MOONLIGHT_SWORD_CHARGED));
+    }
+
+    /** Its slash is magic. */
+    @Override
+    public DamageType getDamageType() {
+        return DamageType.MAGIC;
+    }
+
+    /** Its usual attack is the slash, let go of before it is charged. */
+    @Override
+    public String getAttackAnimation() {
+        return SLASH;
     }
 
     @Override
@@ -80,7 +91,7 @@ public final class MoonLightSword extends MeleeWeapon {
         if (user.startAttack(SLASH)) {
             user.makeSound(charged ? Sound.SWORD_WAVE : Sound.MOONLIGHT_SWORD);
             slash(user, charged);
-            cooldowns.start(user, GameSettings.MOONLIGHT_SWORD_COOLDOWN);
+            startCooldown(user);
         }
     }
 
@@ -90,7 +101,7 @@ public final class MoonLightSword extends MeleeWeapon {
         int range = charged ? GameSettings.MOONLIGHT_SWORD_CHARGED_RANGE : getRange();
         attack(user, new SlashAttack(getDamage(), range,
                 GameSettings.MOONLIGHT_SWORD_SPREAD_DEGREES, getKnockback(), way[0], way[1],
-                DamageType.MAGIC, true));
+                getDamageType(), true));
         (charged ? chargedSlashes : slashes).show(user, way);
         if (charged) {
             Rectangle2D body = user.getSeenBox();

@@ -438,6 +438,19 @@ public class EntityStateMachine implements Serializable {
         return statusStateSet.stream().anyMatch(StatusState::preventsHarm);
     }
 
+    /**
+     * Returns how many more ticks the entity is under a status of the given kind: 0 if it is not.
+     *
+     * @param type the kind of status
+     */
+    public int getStatusTicksLeft(StatusType type) {
+        return statusStateSet.stream()
+                .filter(status -> status.getClass() == type.create(1).getClass())
+                .mapToInt(StatusState::getRemainingTicks)
+                .max()
+                .orElse(0);
+    }
+
     /** Returns how much of the damage done to the entity gets through, from 0 to 1. */
     public double getDamageShare() {
         return statusStateSet.stream()
@@ -470,6 +483,11 @@ public class EntityStateMachine implements Serializable {
     public boolean canStartUsing(boolean cutsAttacksShort) {
         return canAct() || cutsAttacksShort && state instanceof AttackState
                 && statusStateSet.stream().noneMatch(StatusState::preventsActing);
+    }
+
+    /** Returns how many more ticks the attack or other action under way lasts: 0 for none. */
+    public int getActionTicksLeft() {
+        return state instanceof AttackState attack ? attack.getRemainingTicks() : 0;
     }
 
     /** Returns whether the entity is free to attack, use an item or use a skill. */

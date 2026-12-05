@@ -15,10 +15,12 @@ public abstract class MeleeWeapon extends Weapon {
      * @param sound the sound of attacking with it
      * @param damage how much hp it takes away
      * @param range how far ahead it reaches, in pixels
+     * @param attackInterval how many ticks its user waits after an attack is over
      * @param knockback how far it knocks its targets back, in pixels
      */
-    protected MeleeWeapon(Sound sound, int damage, int range, double knockback) {
-        super(sound, damage, range, knockback);
+    protected MeleeWeapon(Sound sound, int damage, int range, double knockback,
+            int attackInterval) {
+        super(sound, damage, range, knockback, attackInterval);
     }
 
     @Override

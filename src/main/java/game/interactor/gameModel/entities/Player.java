@@ -5,7 +5,6 @@ import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.items.UsableItem;
 import game.interactor.gameModel.items.weapons.Weapon;
 import game.interactor.gameModel.items.weapons.WeaponKind;
@@ -15,7 +14,6 @@ import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
 import game.interactor.gameModel.systems.inventorysystem.Wielding;
 import game.interactor.gameModel.systems.systemBoundaries.Altitude;
 import game.interactor.gameModel.systems.systemBoundaries.Team;
-import game.interactor.outputData.commands.StatusCommand;
 import game.settings.GameSettings;
 
 import java.io.IOException;
@@ -194,12 +192,8 @@ public class Player extends Entity implements SkinWearer {
      */
     @Override
     public void parried() {
-        for (StatusType reward : new StatusType[]{StatusType.INVINCIBLE, StatusType.PURIFY}) {
-            // At once here, as it takes a while until every computer is told.
-            addStatus(reward.create(GameSettings.PARRY_REWARD_TICKS));
-            InteractiveSystem.announce(
-                    new StatusCommand(reward, getId(), GameSettings.PARRY_REWARD_TICKS));
-        }
+        giveStatus(StatusType.INVINCIBLE, GameSettings.PARRY_REWARD_TICKS);
+        giveStatus(StatusType.PURIFY, GameSettings.PARRY_REWARD_TICKS);
         shield.endParried();
         applyMovementState();
     }
@@ -237,9 +231,7 @@ public class Player extends Entity implements SkinWearer {
         shield.lower();
         stateManager.perform(LEVEL_UP);
         makeSound(Sound.LEVEL_UP);
-        // At once here, as it takes a while until every computer is told.
-        addStatus(StatusType.INVINCIBLE.create());
-        InteractiveSystem.announce(new StatusCommand(StatusType.INVINCIBLE, getId()));
+        giveStatus(StatusType.INVINCIBLE, GameSettings.INVINCIBLE_TICKS);
     }
 
     @Override

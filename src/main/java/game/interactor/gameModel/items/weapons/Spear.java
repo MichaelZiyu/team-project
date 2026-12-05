@@ -40,7 +40,7 @@ public final class Spear extends ChargedWeapon {
 
     public Spear() {
         super(Sound.SPEAR_THROW, GameSettings.SPEAR_DAMAGE, GameSettings.SPEAR_RANGE,
-                GameSettings.SPEAR_KNOCKBACK, CHARGE);
+                GameSettings.SPEAR_KNOCKBACK, GameSettings.SPEAR_ATTACK_INTERVAL, CHARGE);
     }
 
     @Override
@@ -64,7 +64,7 @@ public final class Spear extends ChargedWeapon {
             int ticks = thrown.merge(user, 1, Integer::sum);
             if (ticks > SUMMONING_TICKS && findSpear(user, null).isEmpty()) {
                 thrown.remove(user); // Back in hand.
-                cooldowns.start(user, GameSettings.SPEAR_COOLDOWN);
+                cooldowns.start(user, getAttackInterval());
             }
         }
     }
@@ -81,7 +81,7 @@ public final class Spear extends ChargedWeapon {
         Optional<Bullet> out = findSpear(user, BulletType.SPEAR);
         if (out.isPresent()) {
             recall(user, out.get());
-        } else if (!thrown.containsKey(user) && cooldowns.isReady(user)) {
+        } else if (!thrown.containsKey(user)) {
             startCharging(user, () -> user.makeSound(Sound.SPEAR_CHARGED));
         }
     }

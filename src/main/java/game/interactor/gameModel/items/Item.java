@@ -38,7 +38,8 @@ public abstract class Item {
         return 1;
     }
 
-    protected final String getTexturePath() {
+    /** Returns the folder of the item's picture. */
+    public final String getTexturePath() {
         return "textures/items/" + getName();
     }
 

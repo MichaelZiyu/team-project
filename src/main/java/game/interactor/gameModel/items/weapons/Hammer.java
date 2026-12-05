@@ -24,7 +24,8 @@ public final class Hammer extends MeleeWeapon {
         super(Sound.HAMMER,
                 GameSettings.HAMMER_DAMAGE,
                 GameSettings.PLAYER_ATTACK_RANGE,
-                GameSettings.HAMMER_KNOCKBACK);
+                GameSettings.HAMMER_KNOCKBACK,
+                GameSettings.HAMMER_ATTACK_INTERVAL);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package game.interactor.gameModel.items.weapons;
 
+import game.interactor.gameModel.DamageType;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.items.Item;
@@ -14,7 +15,8 @@ import game.interactor.interactions.SweepAttack;
  * {@link #letGo lets go} of it, on the ground; in the air only if it is {@link #usableInAir
  * usable there}: there a charge let go of comes to nothing. By default it strikes the nearest
  * target ahead; a weapon that does anything else overrides {@link #strike}, or {@link #wield}.
- * It may make each user wait between uses with its {@link #cooldowns}.
+ * Once an attack with it is over, each user waits its {@link #getAttackInterval attack interval}
+ * before using it again.
  */
 public abstract class Weapon extends Item {
 
@@ -22,8 +24,9 @@ public abstract class Weapon extends Item {
     private final int damage;
     private final int range;
     private final double knockback;
+    private final int attackInterval;
 
-    /** How long each user waits before using it again, for a weapon that makes them. */
+    /** How long each user waits before using it again. */
     protected final Cooldowns cooldowns = new Cooldowns();
 
     /**
@@ -33,12 +36,14 @@ public abstract class Weapon extends Item {
      * @param damage how much hp it takes away
      * @param range how far ahead it reaches, in pixels
      * @param knockback how far it knocks its targets back, in pixels
+     * @param attackInterval how many ticks its user waits after an attack is over
      */
-    protected Weapon(Sound sound, int damage, int range, double knockback) {
+    protected Weapon(Sound sound, int damage, int range, double knockback, int attackInterval) {
         this.sound = sound;
         this.damage = damage;
         this.range = range;
         this.knockback = knockback;
+        this.attackInterval = attackInterval;
     }
 
     @Override
@@ -50,9 +55,9 @@ public abstract class Weapon extends Item {
     /** Returns whether it strikes close by or reaches far. */
     public abstract WeaponKind getKind();
 
-    /** Uses it, as its user presses the attack key. */
+    /** Uses it, as its user presses the attack key, unless they must still wait. */
     public final void use(Entity user) {
-        if (canWield(user)) {
+        if (canWield(user) && cooldowns.isReady(user)) {
             wield(user);
         }
     }
@@ -87,7 +92,13 @@ public abstract class Weapon extends Item {
         if (user.startAttack(animations)) {
             user.makeSound(sound);
             strike(user);
+            startCooldown(user);
         }
+    }
+
+    /** Makes the user wait the attack interval once the attack they have started is over. */
+    protected final void startCooldown(Entity user) {
+        cooldowns.start(user, user.getStateMachine().getActionTicksLeft() + attackInterval);
     }
 
     /** Does what the weapon does as its user starts an attack. */
@@ -120,5 +131,20 @@ public abstract class Weapon extends Item {
 
     public double getKnockback() {
         return knockback;
+    }
+
+    /** Returns the kind of harm its attack does: physical, unless it says otherwise. */
+    public DamageType getDamageType() {
+        return DamageType.PHYSICAL;
+    }
+
+    /** Returns what its user's animations of its usual attack are named after. */
+    public String getAttackAnimation() {
+        return getName();
+    }
+
+    /** Returns how many ticks its user waits after an attack with it is over. */
+    public int getAttackInterval() {
+        return attackInterval;
     }
 }

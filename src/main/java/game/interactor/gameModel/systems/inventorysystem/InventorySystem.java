@@ -66,6 +66,11 @@ public final class InventorySystem {
     private static final List<Weapon> STARTING_WEAPONS =
             List.of(SWORD, HAMMER, MOONLIGHT_SWORD, SPEAR, STAFF);
 
+    /** Returns every weapon of the game, bare hands aside, each kind in the order of its rack. */
+    public static List<Weapon> getWeapons() {
+        return STARTING_WEAPONS;
+    }
+
     /**
      * Gives a player what they start with: the starting weapons, which they keep, and starting
      * potions if their hotbar is empty. A save from before weapons were kept apart from the
