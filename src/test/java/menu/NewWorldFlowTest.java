@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.WorldGenerator;
 import game.data.TextureFactory;
 import game.interactor.World;
 import game.interactor.gameModel.entities.Player;
@@ -232,13 +233,13 @@ class NewWorldFlowTest {
 
   @Test
   void deleteRemovesTheSave() throws Exception {
-    setUp(TestSaves.withFakeworld(root));
+    setUp(TestSaves.withSampleWorld(root));
     SwingUtilities.invokeAndWait(() -> {
-      list.setOptions(List.of(new SaveListViewModel.Option("fakeworld", "fakeworld")));
+      list.setOptions(List.of(new SaveListViewModel.Option(WorldGenerator.SAMPLE, WorldGenerator.SAMPLE)));
       button(ScreenId.SAVES, "Delete World").doClick();
       button(ScreenId.SAVES, "Delete").doClick();
     });
-    assertFalse(Files.exists(saves.folder.resolve("fakeworld.dat")));
+    assertFalse(Files.exists(saves.folder.resolve(WorldGenerator.SAMPLE + ".dat")));
     assertEquals(List.of(), list.options());
   }
 
@@ -254,7 +255,7 @@ class NewWorldFlowTest {
 
   @Test
   void createNewWorldOnLoadWorldOpensAFreshNewWorldScreen() throws Exception {
-    setUp(TestSaves.withFakeworld(root));
+    setUp(TestSaves.withSampleWorld(root));
     SwingUtilities.invokeAndWait(() -> {
       field("worldName").setText("Old");
       button(ScreenId.SAVES, "Create New World").doClick();

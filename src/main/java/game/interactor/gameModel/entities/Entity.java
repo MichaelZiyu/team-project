@@ -5,6 +5,7 @@ import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
+import game.interactor.gameModel.entityStates.InWaterState;
 import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.entityStates.TargetLock;
 import game.interactor.gameModel.systems.InteractiveSystem;
@@ -270,6 +271,10 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         stateManager.setAirborne(!isOnGround());
         loseHp(); // Every tick a status lasts, before it runs out.
         stateManager.tick();
+        if (isInWater()) {
+            // For the next tick only: given again every tick it is still in water.
+            stateManager.addStatus(new InWaterState());
+        }
         applyMovementState();
         if (isCollidable()) { // In a cave, it moves another way.
             soundSteps(isOnGround() && (stateManager.getHorizontalDirection() != 0
@@ -304,11 +309,8 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         double speed = stats.getWalkingSpeed() * stateManager.getWalkingShare();
         setVelocity(new double[]{x * speed, y * speed});
 
-        setVelocityCoefficient(
-                stateManager.isRunning()
-                        ? stats.getRunCoefficient() * stateManager.getRunningBoost()
-                        : 1.0
-        );
+        setVelocityCoefficient(stateManager.isRunning() ? stats.getRunCoefficient() : 1.0);
+        setStatusSpeedCoefficient(stateManager.getStatusSpeedCoefficient());
     }
 
     /** Initializes the textures needed to display this entity. */

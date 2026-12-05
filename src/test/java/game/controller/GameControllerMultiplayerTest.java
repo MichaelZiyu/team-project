@@ -1,12 +1,12 @@
 package game.controller;
 
+import game.TestStorage;
 import game.interactor.gameModel.weather.Ground;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import common.InputBuffer;
-import game.data.GameStorage;
 import game.data.TextureFactory;
 import game.interactor.World;
 import game.interactor.gameModel.entities.Player;
@@ -55,7 +55,7 @@ class GameControllerMultiplayerTest {
 
   private final FakeWire wire = new FakeWire();
   private final MultiplayerSession session = new MultiplayerSession(wire);
-  private final World world = new World(new GameStorage(), new TextureFactory());
+  private final World world = new World(new TestStorage(), new TextureFactory());
   private final GameController controller =
       new GameController(world, snapshot -> {}, new InputBuffer());
 

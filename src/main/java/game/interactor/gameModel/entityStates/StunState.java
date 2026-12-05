@@ -3,7 +3,7 @@ package game.interactor.gameModel.entityStates;
 import game.settings.GameSettings;
 
 /** Being unable to do anything, with stars circling over the head. */
-public final class StunState extends StatusState {
+public final class StunState extends NegativeStatus {
     private static final long serialVersionUID = 1L;
 
     public StunState() {
@@ -14,10 +14,6 @@ public final class StunState extends StatusState {
         super(durationTicks);
     }
 
-    @Override
-    public boolean isHarmful() {
-        return true;
-    }
 
     @Override
     public boolean preventsMoving() {

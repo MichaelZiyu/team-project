@@ -3,7 +3,7 @@ package game.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
-import game.data.GameStorage;
+import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.World;
 import game.interactor.inputData.PlayerCommand;
@@ -26,7 +26,7 @@ class MenuKeyTest {
   @Test
   void theControllerHandsTheMenuKeyToTheMenusNotTheWorld() throws Exception {
     AtomicInteger menuOpened = new AtomicInteger();
-    World world = new World(new GameStorage(), new TextureFactory());
+    World world = new World(new TestStorage(), new TextureFactory());
     GameController controller =
         new GameController(
             world,

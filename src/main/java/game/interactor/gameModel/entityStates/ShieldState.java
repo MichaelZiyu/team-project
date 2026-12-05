@@ -3,7 +3,7 @@ package game.interactor.gameModel.entityStates;
 import game.settings.GameSettings;
 
 /** Standing behind a raised shield, which takes some of the damage. */
-public final class ShieldState extends StatusState {
+public final class ShieldState extends SystemStatus {
     private static final long serialVersionUID = 1L;
 
     public ShieldState() {

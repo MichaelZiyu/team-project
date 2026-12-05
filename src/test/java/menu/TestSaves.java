@@ -1,6 +1,8 @@
 package menu;
 
 import menu.data_access.LocalSaveStorage;
+import game.TestStorage;
+import game.WorldGenerator;
 import game.data.GameStorage;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,7 +17,7 @@ final class TestSaves {
 
   private TestSaves(Path folder) {
     this.folder = folder;
-    this.storage = new GameStorage(folder);
+    this.storage = new TestStorage(folder);
     this.catalog = new LocalSaveStorage(folder);
   }
 
@@ -24,11 +26,10 @@ final class TestSaves {
     return new TestSaves(Files.createDirectories(root.resolve("saves")));
   }
 
-  /** A save folder inside {@code root} holding a copy of the game's fakeworld save. */
-  static TestSaves withFakeworld(Path root) throws IOException {
+  /** A save folder inside {@code root} holding a newly generated world, {@link WorldGenerator#SAMPLE}. */
+  static TestSaves withSampleWorld(Path root) throws IOException {
     TestSaves saves = empty(root);
-    Files.copy(Path.of("src", "main", "resources", "saves", "fakeworld.dat"),
-        saves.folder.resolve("fakeworld.dat"));
+    WorldGenerator.generateAndSave(saves.storage);
     return saves;
   }
 

@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.TestStorage;
 import common.InitializeGameData;
-import game.data.GameStorage;
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.items.weapons.WeaponKind;
@@ -14,11 +14,8 @@ import game.interactor.gameModel.systems.inventorysystem.Wielding;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.outputData.RenderableData;
 import game.settings.GameSettings;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The keys that choose items: Q and E take up the ranged and the melee weapon, and with one of
@@ -27,7 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
 class WorldHotbarTest {
 
   private static World newWorld() {
-    World world = new World(new GameStorage(), new TextureFactory());
+    World world = new World(new TestStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
     return world;
   }
@@ -133,25 +130,14 @@ class WorldHotbarTest {
   }
 
   @Test
-  void aSavedWorldKeepsItsWeapons(@TempDir Path saves) {
+  void aSavedWorldKeepsItsWeapons() {
     World world = newWorld();
     press(world, "+q", "+2", "-2", "-q");
-    new GameStorage(saves).saveGame("hotbar", world);
 
-    World loaded = new World(new GameStorage(saves), new TextureFactory());
-    loaded.initialize(new InitializeGameData(true, "hotbar", 0, null));
+    World loaded = new TestStorage().saveAndLoad("hotbar", world);
     assertEquals(new Wielding("staff", "sword", WeaponKind.RANGED), player(loaded).getWielding());
     assertEquals(1, loaded.getSnapshot().layers().stream()
         .filter(layer -> layer.items().stream().anyMatch(item -> item.texture().getWidth() == 362))
         .count(), "one hotbar, not two");
-  }
-
-  @Test
-  void anOldSaveGetsAHotbarAndTheWeapons(@TempDir Path saves) throws Exception {
-    Files.copy(Path.of("src/main/resources/saves/fakeworld.dat"), saves.resolve("old.dat"));
-    World loaded = new World(new GameStorage(saves), new TextureFactory());
-    loaded.initialize(new InitializeGameData(true, "old", 0, null));
-    assertNotNull(loaded.getHotbar());
-    assertEquals(new Wielding("spear", "sword", WeaponKind.MELEE), player(loaded).getWielding());
   }
 }

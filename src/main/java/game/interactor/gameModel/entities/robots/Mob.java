@@ -89,6 +89,12 @@ public abstract class Mob extends Entity implements Robot {
         return 1;
     }
 
+    /** A mob never goes into water: to it, water is a wall, like any other. */
+    @Override
+    protected boolean entersWater() {
+        return false;
+    }
+
     @Override
     public void addStatus(StatusState status) {
         if (status.isHarmful()) {

@@ -119,11 +119,13 @@ public class EntityStateMachine implements Serializable {
                 .orElse(null));
     }
 
-    /** Returns how many times as fast as usual the entity runs, for its statuses. */
-    public double getRunningBoost() {
-        return statusStateSet.stream()
-                .mapToDouble(StatusState::getRunningBoost)
-                .reduce(1, (a, b) -> a * b);
+    /**
+     * Returns how many times as fast as usual its statuses make the entity move: 1 and the bonus
+     * of every status it is under now added up, though never less than standing still. It is
+     * worked out afresh from them, so a status that ends takes away its own share and no other.
+     */
+    public double getStatusSpeedCoefficient() {
+        return Math.max(0, 1 + statusStateSet.stream().mapToDouble(StatusState::getSpeedBonus).sum());
     }
 
     /**

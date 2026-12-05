@@ -4,19 +4,21 @@ import java.io.Serializable;
 
 /**
  * Something affecting an entity for a while, whatever else it does. Each kind overrides what it
- * changes; by default it changes nothing.
+ * changes; by default it changes nothing. Every status is one of three sorts:
  *
- * <p>A status is either harmful, a negative effect someone put on the entity ({@link
- * #isHarmful}), or not. Being purified ({@link #purifies}) takes every harmful status away, and
- * keeps new ones off, for as long as it lasts.
+ * <ul>
+ *   <li>{@link NegativeStatus}: harm someone put on the entity, such as a stun, which being
+ *       purified ({@link #purifies}) takes away and keeps off;</li>
+ *   <li>{@link PositiveStatus}: a boon, such as being invincible;</li>
+ *   <li>{@link SystemStatus}: the game's own rules, such as being slowed in water or held still
+ *       behind a raised shield, which nothing lifts but the game.</li>
+ * </ul>
  *
- * <p><b>Only negative effects that may be purified are declared harmful.</b> The game's own
- * restrictions, such as being held still behind a raised shield, are not harmful and are never
- * purified. A negative effect that must hold whatever happens, which the game may want some day,
- * must therefore not be made a harmful status: declare it as a status that is not harmful, or
- * enforce it some other way, so that purifying cannot lift it.
+ * <p>How fast the entity moves is changed by every status together: each adds its {@link
+ * #getSpeedBonus share} to one coefficient, which starts at 1.
  */
-public abstract class StatusState implements Serializable {
+public abstract sealed class StatusState implements Serializable
+        permits NegativeStatus, PositiveStatus, SystemStatus {
     private static final long serialVersionUID = 1L;
 
     private int remainingTicks;
@@ -42,13 +44,8 @@ public abstract class StatusState implements Serializable {
         return remainingTicks <= 0;
     }
 
-    /**
-     * Returns whether this is a negative effect that someone put on the entity, which purifying
-     * takes away. See the class comment before declaring one.
-     */
-    public boolean isHarmful() {
-        return false;
-    }
+    /** Returns whether this is harm that someone put on the entity, which purifying takes away. */
+    public abstract boolean isHarmful();
 
     /** Returns whether the entity is purified: no harmful status can stay on it. */
     public boolean purifies() {
@@ -81,9 +78,12 @@ public abstract class StatusState implements Serializable {
         return null;
     }
 
-    /** Returns how many times as fast as usual the entity runs. */
-    public double getRunningBoost() {
-        return 1;
+    /**
+     * Returns how much faster the entity moves, as a share of its usual speed, added to every
+     * other status's: 0.5 for half as fast again, -0.3 for 30% slower.
+     */
+    public double getSpeedBonus() {
+        return 0;
     }
 
     /** Returns whether the entity cannot attack, use items or use skills. */

@@ -192,8 +192,10 @@ public class GameSettings {
     public static final int BURN_TICKS = 180;
     /** How many ticks apart a burning entity loses each hp: half a second. */
     public static final int BURN_TICKS_PER_HP = 30;
-    /** How many times as fast as it can otherwise a burning entity runs. */
-    public static final double BURN_RUNNING_BOOST = 1.5;
+    /** How much faster a burning entity moves, as a share of its usual speed: half as fast again. */
+    public static final double BURN_SPEED_BONUS = 0.5;
+    /** How much slower an entity moves in water, as a share of its usual speed. */
+    public static final double IN_WATER_SLOWDOWN = 0.3;
     /** About how many ticks a burning entity runs one way before it chooses again. */
     public static final int BURN_CHOOSING_TICKS = 30;
 
