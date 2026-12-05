@@ -22,7 +22,6 @@ public final class TileRenderable implements TerrainPiece {
 
   private final int blockX;
   private final int blockY;
-  private final BlockType type;
   private final int height;
 
   private final String imageFolder;
@@ -38,36 +37,8 @@ public final class TileRenderable implements TerrainPiece {
   public TileRenderable(int blockX, int blockY, BlockType type, int height) {
     this.blockX = blockX;
     this.blockY = blockY;
-    this.type = type;
     this.height = height;
     this.imageFolder = TEXTURE_FOLDER + type.getLabel();
-  }
-
-  /**
-   * Returns the tile's x coordinate.
-   *
-   * @return the x coordinate, in blocks
-   */
-  public int getBlockX() {
-    return blockX;
-  }
-
-  /**
-   * Returns the tile's y coordinate.
-   *
-   * @return the y coordinate, in blocks
-   */
-  public int getBlockY() {
-    return blockY;
-  }
-
-  /**
-   * Returns the block type shown on this tile.
-   *
-   * @return the tile's block type
-   */
-  public BlockType getType() {
-    return type;
   }
 
   /**

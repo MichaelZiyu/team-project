@@ -134,10 +134,6 @@ public final class RainPerspective implements Serializable {
     this.ovalSquash = squash;
   }
 
-  public double getOvalSquash() {
-    return ovalSquash;
-  }
-
   public double ovalRadiusY() {
     return ovalRadiusX() * ovalSquash;
   }

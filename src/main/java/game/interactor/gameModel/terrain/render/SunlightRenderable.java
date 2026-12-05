@@ -2,7 +2,6 @@ package game.interactor.gameModel.terrain.render;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
 import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**

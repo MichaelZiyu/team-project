@@ -229,15 +229,6 @@ public final class TerrainChunks {
     return displayed.size();
   }
 
-  /**
-   * Returns how many chunks are still being painted.
-   *
-   * @return the number of chunks asked for but not yet shown
-   */
-  public int pendingCount() {
-    return pending.size();
-  }
-
   /** Returns whether a repaint for a new light is under way. */
   boolean isRelighting() {
     return shownGeneration != targetGeneration;

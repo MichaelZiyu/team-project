@@ -3,21 +3,24 @@ package game.controller;
 
 import common.GameThreads;
 import common.InputBuffer;
+import game.interactor.gameModel.Skin;
 import game.interactor.inputBoundaries.GameWorldBoundary;
 import game.interactor.inputData.CommandType;
 import game.interactor.inputData.PlayerCommand;
+import game.interactor.inputData.SkinCommand;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.commands.SystemCommand;
 import game.serverAccess.MultiplayerSession;
 import game.gameOutput.GameRendererBoundary;
 import game.settings.GameSettings;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 
 import javax.swing.SwingUtilities;
 import java.awt.AWTEvent;
 import java.awt.event.KeyEvent;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.LockSupport;
 
 /**
@@ -61,6 +64,9 @@ public class GameController implements GameControllerBoundary {
 
     /** Set from any thread to bring the player back to life at the loop's next command step. */
     private volatile boolean respawnRequested;
+
+    /** The skin to put on at the loop's next command step, set from any thread; null for none. */
+    private final AtomicReference<Skin> requestedSkin = new AtomicReference<>();
 
     /** Whether the world stands still, unless it is shared. */
     private volatile boolean paused;
@@ -195,14 +201,7 @@ public class GameController implements GameControllerBoundary {
         world.synchronize(new WorldState());
     }
 
-    /**
-     * Shares this game through a multiplayer session from now on, or stops
-     * sharing it. Called from the menus, at any time during the game.
-     *
-     * @param session the session, or null to stop
-     * @param host true if this game hosts the world: it then sets the
-     *             world's time, weather and lightning for its visitors
-     */
+    @Override
     public void setMultiplayer(MultiplayerSession session, boolean host) {
         this.hosting = host;
         this.multiplayer = session;
@@ -241,6 +240,10 @@ public class GameController implements GameControllerBoundary {
             // Dying again, even at once, is another death.
             deathReported = false;
         }
+        Skin skin = requestedSkin.getAndSet(null);
+        if (skin != null) {
+            world.handlePlayerCommand(new SkinCommand(skin));
+        }
     }
 
     /** Checks whether the player is dead, and reports each death once. */
@@ -260,6 +263,11 @@ public class GameController implements GameControllerBoundary {
     @Override
     public void requestRespawn() {
         respawnRequested = true;
+    }
+
+    @Override
+    public void requestSkin(Skin skin) {
+        requestedSkin.set(skin);
     }
 
     @Override

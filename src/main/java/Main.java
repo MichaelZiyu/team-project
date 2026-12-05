@@ -1,8 +1,7 @@
 import menu.use_case.settings.Settings;
 import menu.use_case.settings.Settings.FrameSize;
 import common.GameThreads;
-import common.file.FileManager;
-import common.file.LocalSaveStorage;
+import menu.data_access.LocalSaveStorage;
 import game.data.GameStorage;
 import game.serverAccess.ServerAccessBuilder;
 import menu.interface_adapter.browse_saves.BrowseSavesController;
@@ -22,7 +21,6 @@ import menu.WindowManager;
 import menu.use_case.settings.SettingsAccess;
 import menu.use_case.settings.SettingsInteractor;
 import menu.use_case.settings.SettingsInputBoundary;
-import menu.PanelStateController;
 import menu.use_case.browse_saves.BrowseSavesInteractor;
 
 public class Main {
@@ -48,7 +46,7 @@ public class Main {
         GameThreads.start();
         // Every button and toggle clicked with the mouse makes a click.
         ClickSound.install();
-        LocalSaveStorage saveStorage = new LocalSaveStorage(FileManager.SAVE_DIRECTORY);
+        LocalSaveStorage saveStorage = new LocalSaveStorage(LocalSaveStorage.SAVE_DIRECTORY);
         StartMenuViewModel startMenuModel = new StartMenuViewModel();
         SaveListViewModel saveListModel = new SaveListViewModel();
         NavigationViewModel navigation = new NavigationViewModel();
@@ -92,7 +90,6 @@ public class Main {
                 startMenu, settingMenu, saveListModel, new GameStorage(), navigation,
                 () -> new ServerAccessBuilder().build(MULTIPLAYER_HOST, MULTIPLAYER_PORT),
                 saveStorage, saveStorage);
-        PanelStateController.setGameExitHandler(() -> navigation.requestScreen(ScreenId.SAVES));
         navigation.addScreenListener(screen -> window.setWindow(panels.panelFor(screen)));
         window.open();
     }

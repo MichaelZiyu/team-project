@@ -6,13 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.GameStorage;
 import game.data.TextureFactory;
-import game.interactor.gameModel.weather.Weather;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData.RenderableItem;
 import game.settings.GameSettings;
 import java.util.List;
 import java.util.Map;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class WorldMultiplayerTest {

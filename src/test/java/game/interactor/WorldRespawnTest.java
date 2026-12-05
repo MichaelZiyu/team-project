@@ -12,7 +12,7 @@ import game.interactor.gameModel.entityStates.StunState;
 import game.interactor.inputData.PlayerCommand.OtherCommandType;
 import game.settings.GameSettings;
 import java.nio.file.Path;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

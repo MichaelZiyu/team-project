@@ -8,7 +8,8 @@ import java.util.stream.IntStream;
 /**
  * The sounds of what happens between entities. To add one, list it here and give it a file named
  * after it: {@code STAFF_FIRE} is {@code sounds/actions/staff-fire.wav}. One with variants has a
- * numbered file for each, such as {@code step-1.wav}.
+ * numbered file for each, such as {@code step-1.wav}. Every skin but the default one has its own
+ * version of the sounds players make: {@code sounds/actions/gpt/staff-fire.wav}.
  */
 public enum Sound {
     STEP(4),
@@ -40,6 +41,8 @@ public enum Sound {
     CREEPER_IGNITE,
     CREEPER_EXPLODE;
 
+    private static final String FOLDER = "actions/";
+
     /** The sound's files, named under the game's sound folder, without the ending. */
     private final List<String> files;
 
@@ -53,16 +56,42 @@ public enum Sound {
     }
 
     private String getPath() {
-        return "actions/" + name().toLowerCase(Locale.ROOT).replace('_', '-');
+        return FOLDER + name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
     /** Returns the sound's file, or one of them at random. */
     public String getFile() {
-        return files.get((int) (Math.random() * files.size()));
+        return getFile(Skin.DEFAULT);
     }
 
-    /** Returns every sound's files, to load them all before the game starts. */
+    /** Returns the sound's file, or one of them at random, as made by a player with a skin. */
+    public String getFile(Skin skin) {
+        List<String> choices = getFiles(skin);
+        return choices.get((int) (Math.random() * choices.size()));
+    }
+
+    private List<String> getFiles(Skin skin) {
+        if (skin == Skin.DEFAULT || !isMadeByPlayers()) {
+            return files;
+        }
+        return files.stream()
+                .map(file -> file.replace(FOLDER, FOLDER + skin.getId() + "/"))
+                .toList();
+    }
+
+    private boolean isMadeByPlayers() {
+        return switch (this) {
+            case BULLET_EXPLODE, ZOMBIE, CREEPER_IGNITE, CREEPER_EXPLODE -> false;
+            default -> true;
+        };
+    }
+
+    /** Returns every sound's files, for every skin, to load them all before the game starts. */
     public static List<String> getFiles() {
-        return Arrays.stream(values()).flatMap(sound -> sound.files.stream()).toList();
+        return Arrays.stream(Skin.values())
+                .flatMap(skin -> Arrays.stream(values()).map(sound -> sound.getFiles(skin)))
+                .flatMap(List::stream)
+                .distinct()
+                .toList();
     }
 }

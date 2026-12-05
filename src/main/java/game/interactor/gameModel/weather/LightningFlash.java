@@ -191,15 +191,6 @@ public final class LightningFlash implements Serializable {
     this.active = active;
   }
 
-  /**
-   * Returns whether flashes are switched on.
-   *
-   * @return {@code true} during a thunderstorm
-   */
-  public boolean isActive() {
-    return active;
-  }
-
   /** Starts the planned flash right now, whatever the timing and whether or not it is ready. */
   public void strikeNow() {
     strike(upcoming, upcomingSeed);

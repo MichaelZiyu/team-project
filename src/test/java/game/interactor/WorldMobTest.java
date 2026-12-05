@@ -17,7 +17,7 @@ import game.settings.GameSettings;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class WorldMobTest {

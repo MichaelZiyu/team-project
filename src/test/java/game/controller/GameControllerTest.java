@@ -9,7 +9,7 @@ import game.settings.GameSettings;
 import menu.GameAudio;
 import menu.GamePanel;
 import menu.GameView;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.*;

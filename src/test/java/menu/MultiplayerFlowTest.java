@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.GameStorage;
 import game.serverAccess.ServerInputBoundary;
-import game.serverAccess.ServerSenderData;
 import java.awt.Component;
 import java.awt.Container;
 import java.util.List;
@@ -37,7 +36,7 @@ class MultiplayerFlowTest {
     volatile boolean closed;
 
     @Override
-    public void sendMessage(ServerSenderData data) {}
+    public void sendMessage(game.serverAccess.ServerSenderData data) {}
 
     @Override
     public void sendText(String text) {
@@ -245,7 +244,7 @@ class MultiplayerFlowTest {
     assertEquals(ScreenId.SAVES, nextScreen(ScreenId.SAVES));
     game.interactor.World saved = new game.interactor.World(testSaves.storage,
         new game.data.TextureFactory());
-    saved.initialize(new menu.inputData.InitializeGameData(true, "fakeworld", 0L, null));
+    saved.initialize(new common.InitializeGameData(true, "fakeworld", 0L, null));
     assertFalse(saved.getWorldState().getState().containsKey("p2"));
   }
 }

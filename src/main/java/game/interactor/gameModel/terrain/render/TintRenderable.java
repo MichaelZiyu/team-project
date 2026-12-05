@@ -2,7 +2,6 @@ package game.interactor.gameModel.terrain.render;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
 import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**
@@ -55,7 +54,6 @@ public final class TintRenderable implements TerrainPiece {
    *
    * @param blockX the x coordinate of the tile the face belongs to, in blocks
    * @param blockY the y coordinate of the tile the face belongs to, in blocks
-   * @param level which step it covers, matching {@link FaceRenderable#getLevel()}
    * @param amount how dark it is, from 0 (not at all) to 1 (black)
    * @return the darkening
    * @throws IllegalArgumentException if {@code amount} is out of range
@@ -66,15 +64,6 @@ public final class TintRenderable implements TerrainPiece {
         TerrainCoordinates.blockToPixel(blockY) + level * TileRenderable.STEP_HEIGHT_PX,
         TileRenderable.STEP_HEIGHT_PX,
         withOpacity(DARK_COLOUR, amount));
-  }
-
-  /**
-   * Returns the colour laid over the tile.
-   *
-   * @return a see-through colour
-   */
-  public Color getColour() {
-    return colour;
   }
 
   /** Returns {@code null}: a tint is a plain fill, not an image file. */

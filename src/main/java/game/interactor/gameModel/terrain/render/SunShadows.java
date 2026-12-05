@@ -34,15 +34,6 @@ import game.interactor.gameModel.terrain.Trees;
  */
 public final class SunShadows {
 
-  /**
-   * How far left one level of height throws its shadow under {@link TerrainLight#DEFAULT}, in
-   * pixels. Equal to a terrace step's height, which is a sun 45 degrees above the horizon.
-   */
-  static final int LEFT_PER_LEVEL_PX = TileRenderable.STEP_HEIGHT_PX;
-
-  /** How far south one level of height throws its shadow under the default sun, in pixels. */
-  static final int SOUTH_PER_LEVEL_PX = TileRenderable.STEP_HEIGHT_PX / 2;
-
   /** How many tiles toward the sun to look for something tall enough to shade a tile. */
   static final int MAX_CASTER_DISTANCE = 8;
 
