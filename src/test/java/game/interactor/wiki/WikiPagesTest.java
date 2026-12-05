@@ -9,6 +9,7 @@ import game.data.TextureFactory;
 import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entities.Player;
+import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.items.weapons.Weapon;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
@@ -59,6 +60,39 @@ class WikiPagesTest {
       assertNotNull(page.picture().getImage(), page.title());
       assertFalse(page.sections().isEmpty(), page.title());
     }
+  }
+
+  @Test
+  void everyStatusWithAnEffectHasAPageWithItsEffectAndWhereItComesFrom() {
+    List<WikiPage> pages = new StatusPages(textures).pages();
+    assertEquals(Arrays.stream(StatusType.values())
+        .filter(type -> type.create().getTexturePath() != null).count(), pages.size());
+    for (WikiPage page : pages) {
+      assertNotNull(page.picture().getImage(), page.title());
+      assertEquals(List.of("Kind", "Usual duration", "Can move", "Can act", "Can raise shield",
+              "Speed", "HP loss", "Damage taken"),
+          page.stats().stream().map(Stat::label).toList(), page.title());
+      assertTrue(page.sections().stream()
+          .anyMatch(section -> section.heading().equals("Where it comes from")), page.title());
+    }
+  }
+
+  @Test
+  void statusFiguresComeFromTheStatusesAndTheSettings() {
+    StatusPages statuses = new StatusPages(textures);
+    WikiPage burn = statuses.page(StatusType.BURN);
+    assertEquals("Negative", stat(burn, "Kind"));
+    assertEquals("No", stat(burn, "Can act"));
+    assertEquals(String.format(java.util.Locale.ROOT, "+%.0f%%",
+        GameSettings.BURN_SPEED_BONUS * 100), stat(burn, "Speed"));
+    assertEquals(String.format(java.util.Locale.ROOT, "1 every %.2f s",
+        GameSettings.BURN_TICKS_PER_HP / (double) GameSettings.FPS), stat(burn, "HP loss"));
+    WikiPage invincible = statuses.page(StatusType.INVINCIBLE);
+    assertEquals("Positive", stat(invincible, "Kind"));
+    assertEquals("None", stat(invincible, "Damage taken"));
+    assertTrue(text(statuses.page(StatusType.BIND))
+        .contains(String.format(java.util.Locale.ROOT, "%.2f s",
+            GameSettings.BAT_WEB_STATUS_TICKS / (double) GameSettings.FPS)));
   }
 
   @Test

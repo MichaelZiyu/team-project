@@ -24,8 +24,10 @@ import java.util.function.Supplier;
 public class StatusEffects extends Scene {
     private static final long serialVersionUID = 1L;
 
-    private static final int WIDTH = 96;
-    private static final int HEIGHT = 128;
+    /** How wide an effect's images are drawn, in pixels. */
+    public static final int WIDTH = 96;
+    /** How tall an effect's images are drawn, in pixels. */
+    public static final int HEIGHT = 128;
 
     /** How much of an effect is under the entity's feet, in pixels. */
     private static final int UNDER_FEET = 16;
