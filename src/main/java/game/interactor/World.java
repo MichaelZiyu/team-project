@@ -18,7 +18,7 @@ import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
 import game.settings.GameSettings;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -567,16 +567,6 @@ public double getPlayerElevation() {
     public boolean isPlayerDead() {
         return player.getStats().getHp() == 0;
     }
-
-    @Override
-    public void setTextureLoader(LoadTextureBoundary loader) {
-        this.textureLoader = loader;
-    }
-    @Override
-    public void setGameLoader(GamePersistenceBoundary loader) {
-        this.gameLoader = loader;
-    }
-
     @Override
     public WorldState getWorldState() {
         WorldState state = new WorldState();

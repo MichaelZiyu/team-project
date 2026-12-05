@@ -38,12 +38,10 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
     /** How many ticks are left until the next step is heard. */
     private transient int stepTicks;
 
-    private LoadTextureBoundary textureLoader;
 
     public Entity(EntityStats stats, String id, LoadTextureBoundary textureLoader) {
         this.stats = stats;
         this.id = id;
-        this.textureLoader = textureLoader;
         this.stateManager = new EntityStateMachine(textureLoader);
         startInteracting();
     }
@@ -279,7 +277,6 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
 
 
     public void setTextureLoader(LoadTextureBoundary loader) {
-        this.textureLoader = loader;
         this.stateManager.setTextureLoader(loader);
     }
 

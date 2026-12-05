@@ -25,28 +25,6 @@ final class TilePieces {
   private final boolean waterSurfaces;
 
   /**
-   * Creates a piece builder whose water tiles include their surface.
-   *
-   * @param terrain the terrain the tiles come from
-   * @param factory creates each piece
-   */
-  TilePieces(Terrain terrain, TileFactory factory) {
-    this(terrain, factory, true);
-  }
-
-  /**
-   * Creates a piece builder.
-   *
-   * @param terrain the terrain the tiles come from
-   * @param factory creates each piece
-   * @param waterSurfaces whether water tiles include their surface; leave it out when the water
-   *     is drawn as a layer of its own, underneath (as {@link ChunkPainter} does)
-   */
-  TilePieces(Terrain terrain, TileFactory factory, boolean waterSurfaces) {
-    this(terrain, factory, waterSurfaces, null);
-  }
-
-  /**
    * Creates a piece builder whose shadows include those of trees.
    *
    * @param terrain the terrain the tiles come from

@@ -11,7 +11,7 @@ import game.interactor.outputData.RenderableData;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

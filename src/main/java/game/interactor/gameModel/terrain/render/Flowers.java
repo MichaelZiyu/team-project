@@ -23,15 +23,6 @@ final class Flowers {
   private Flowers() {}
 
   /**
-   * Returns the flowers there are to choose from.
-   *
-   * @return each flower's name (its image folder's name), in alphabetical order
-   */
-  static List<String> names() {
-    return NAMES;
-  }
-
-  /**
    * Returns the flower growing on a grass tile, if any.
    *
    * @param blockX the tile's x coordinate, in blocks

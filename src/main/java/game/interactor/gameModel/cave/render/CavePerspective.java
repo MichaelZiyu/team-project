@@ -5,7 +5,6 @@ import game.interactor.gameModel.cave.CaveMover;
 import game.interactor.gameModel.terrain.TerrainCoordinates;
 import game.interactor.outputData.RenderableData.RenderableItem;
 import java.awt.AlphaComposite;
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.TexturePaint;

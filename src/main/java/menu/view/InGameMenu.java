@@ -47,7 +47,6 @@ public final class InGameMenu extends JPanel {
   static final Color CONNECTED_DOT = new Color(76, 200, 96);
   static final Color OFF_DOT = new Color(214, 64, 64);
 
-  private final Consumer<Boolean> onMultiplayerToggled;
   private final JCheckBox toggle = new JCheckBox("Activate multiplayer");
   private final JCheckBox debugToggle = new JCheckBox("Debug menu (weather + lighting)");
   private final JLabel status = new JLabel("", SwingConstants.LEFT);
@@ -91,7 +90,6 @@ public final class InGameMenu extends JPanel {
       Consumer<Boolean> onDebugToggled,
       Runnable onClose,
       Runnable onSaveAndQuit) {
-    this.onMultiplayerToggled = Objects.requireNonNull(onMultiplayerToggled);
     Objects.requireNonNull(onDebugToggled);
     Objects.requireNonNull(onClose);
     setLayout(new BorderLayout(0, 14));

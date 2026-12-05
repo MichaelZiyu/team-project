@@ -15,12 +15,10 @@ import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData.Layer;
 import game.serverAccess.MultiplayerSession;
 import game.serverAccess.ServerInputBoundary;
-import game.serverAccess.ServerSenderData;
-import game.settings.GameSettings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class GameControllerMultiplayerTest {
@@ -29,9 +27,6 @@ class GameControllerMultiplayerTest {
   private static final class FakeWire implements ServerInputBoundary {
     final List<String> sent = new ArrayList<>();
     Consumer<String> listener;
-
-    @Override
-    public void sendMessage(ServerSenderData data) {}
 
     @Override
     public void sendText(String text) {

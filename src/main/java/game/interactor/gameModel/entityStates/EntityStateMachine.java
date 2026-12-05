@@ -328,13 +328,6 @@ public class EntityStateMachine implements Serializable {
     }
 
     /**
-     * Checks whether the entity has no requested movement.
-     */
-    public boolean isResting() {
-        return movement.isResting();
-    }
-
-    /**
      * Returns whether running is currently requested.
      */
     public boolean isRunning() {

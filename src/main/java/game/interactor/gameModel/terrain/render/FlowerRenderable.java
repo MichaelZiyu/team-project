@@ -30,15 +30,6 @@ public final class FlowerRenderable implements TerrainPiece {
     this.name = name;
   }
 
-  /**
-   * Returns which flower this is.
-   *
-   * @return its name
-   */
-  public String getName() {
-    return name;
-  }
-
   @Override
   public String imageFolder() {
     return Flowers.TEXTURE_FOLDER + name;

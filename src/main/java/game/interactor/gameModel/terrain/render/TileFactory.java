@@ -1,17 +1,9 @@
 package game.interactor.gameModel.terrain.render;
 
-import game.interactor.gameModel.terrain.BlockPos;
 import game.interactor.gameModel.terrain.BlockType;
 import game.interactor.gameModel.terrain.CaveEntrance;
-import game.interactor.gameModel.terrain.Terrain;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
 import java.awt.geom.Area;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /** Creates the drawable pieces of the terrain; lets tests avoid loading images. */
 public interface TileFactory {

@@ -11,7 +11,7 @@ import java.awt.event.KeyEvent;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.SwingUtilities;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class MenuKeyTest {

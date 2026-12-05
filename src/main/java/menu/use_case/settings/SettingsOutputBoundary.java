@@ -4,7 +4,4 @@ package menu.use_case.settings;
 @FunctionalInterface
 public interface SettingsOutputBoundary {
     void onSettingsResult(SettingsResult result);
-
-    default void onQuit() {
-    }
 }

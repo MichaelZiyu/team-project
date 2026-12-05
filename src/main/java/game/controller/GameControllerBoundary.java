@@ -1,7 +1,8 @@
 
 package game.controller;
 
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
+import game.serverAccess.MultiplayerSession;
 
 /**
  * Entry point for controlling the game lifecycle.
@@ -34,4 +35,14 @@ public interface GameControllerBoundary {
      * for as long as it is shared. Safe to call from any thread.
      */
     void setPaused(boolean paused);
+
+    /**
+     * Shares this game through a multiplayer session from now on, or stops
+     * sharing it. Called from the menus, at any time during the game.
+     *
+     * @param session the session, or null to stop
+     * @param host true if this game hosts the world: it then sets the
+     *             world's time, weather and lightning for its visitors
+     */
+    void setMultiplayer(MultiplayerSession session, boolean host);
 }

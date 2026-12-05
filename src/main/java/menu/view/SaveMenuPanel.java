@@ -17,14 +17,11 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-import common.file.FileManager;
 import menu.interface_adapter.save_list.SaveListViewModel;
 import menu.interface_adapter.save_list.SaveListViewModel.Option;
 
 /**
  * Displays the save catalog's options and forwards the selected key to the Load callback.
- * The catalog lists local {@code .dat} files in {@code src/main/resources/saves},
- * relative to the application's working directory. See {@link FileManager#SAVE_DIRECTORY}.
  */
 public final class SaveMenuPanel extends BackgroundMenuPanel {
     private static final String BACKGROUND_PATH = "/textures/menu/save-background.png";

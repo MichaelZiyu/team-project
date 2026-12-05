@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 
 /** A player: the one played on this computer, or another. */
-public class Player extends Entity implements PlayerActions {
+public class Player extends Entity {
     private static final long serialVersionUID = 1L;
 
     /** Names the animation of gaining a level. */
@@ -97,14 +97,14 @@ public class Player extends Entity implements PlayerActions {
         }
     }
 
-    @Override
+    /** Takes the item in a hotbar slot in hand. */
     public void selectSlot(int slot) {
         stateManager.cancelCharge();
         getInventory().selectSlot(slot);
         holdSelectedItem();
     }
 
-    @Override
+    /** Uses the item in hand, such as attacking with a weapon. */
     public void attack() {
         boolean repeated = attackHeld;
         attackHeld = true;
@@ -114,18 +114,17 @@ public class Player extends Entity implements PlayerActions {
         }
     }
 
-    @Override
+    /** Lets go of the item in hand, such as releasing a charged staff. */
     public void stopAttacking() {
         attackHeld = false;
         heldItem.release(this);
     }
 
-    @Override
+    /** Changes the item in hand, such as a charged staff to keep its charge. */
     public void transformItem() {
         heldItem.transform(this);
     }
 
-    @Override
     public void raiseShield() {
         if (!shieldHeld && shield.raise()) {
             makeSound(Sound.SHIELD);
@@ -134,7 +133,6 @@ public class Player extends Entity implements PlayerActions {
         shieldHeld = true;
     }
 
-    @Override
     public void lowerShield() {
         shieldHeld = false;
         shield.lower();
@@ -194,52 +192,42 @@ public class Player extends Entity implements PlayerActions {
         return GameSettings.PLAYER_HEIGHT;
     }
 
-    @Override
     public void startMovingForward() {
         stateManager.startMovingForward();
     }
 
-    @Override
     public void stopMovingForward() {
         stateManager.stopMovingForward();
     }
 
-    @Override
     public void startMovingBackward() {
         stateManager.startMovingBackward();
     }
 
-    @Override
     public void stopMovingBackward() {
         stateManager.stopMovingBackward();
     }
 
-    @Override
     public void startMovingLeft() {
         stateManager.startMovingLeft();
     }
 
-    @Override
     public void stopMovingLeft() {
         stateManager.stopMovingLeft();
     }
 
-    @Override
     public void startMovingRight() {
         stateManager.startMovingRight();
     }
 
-    @Override
     public void stopMovingRight() {
         stateManager.stopMovingRight();
     }
 
-    @Override
     public void startRunning() {
         stateManager.startRunning();
     }
 
-    @Override
     public void stopRunning() {
         stateManager.stopRunning();
     }

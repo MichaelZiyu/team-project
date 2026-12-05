@@ -9,7 +9,7 @@ import game.interactor.gameModel.weather.Ground;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.outputData.RenderableData;
 import java.nio.file.Path;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

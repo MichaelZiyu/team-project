@@ -9,7 +9,7 @@ import game.interactor.gameModel.entities.Player;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
 import java.util.Map;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class WorldAttackTest {

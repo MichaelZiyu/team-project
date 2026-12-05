@@ -66,12 +66,6 @@ public final class LiveWeatherController {
     start(LiveWeatherInputData.nearby());
   }
 
-  /** Stops live weather for good, when the game closes. */
-  public synchronized void shutdown() {
-    stopRefreshing();
-    background.shutdownNow();
-  }
-
   private void start(LiveWeatherInputData choice) {
     stopRefreshing();
     background.execute(() -> liveWeather.changeLiveWeather(choice));

@@ -11,7 +11,7 @@ import game.interactor.outputData.commands.SystemCommand;
 import game.serverAccess.MultiplayerSession;
 import game.gameOutput.GameRendererBoundary;
 import game.settings.GameSettings;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 
 import javax.swing.SwingUtilities;
 import java.awt.AWTEvent;
@@ -195,14 +195,7 @@ public class GameController implements GameControllerBoundary {
         world.synchronize(new WorldState());
     }
 
-    /**
-     * Shares this game through a multiplayer session from now on, or stops
-     * sharing it. Called from the menus, at any time during the game.
-     *
-     * @param session the session, or null to stop
-     * @param host true if this game hosts the world: it then sets the
-     *             world's time, weather and lightning for its visitors
-     */
+    @Override
     public void setMultiplayer(MultiplayerSession session, boolean host) {
         this.hosting = host;
         this.multiplayer = session;

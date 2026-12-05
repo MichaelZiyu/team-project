@@ -151,15 +151,6 @@ public final class RainField implements Serializable {
   }
 
   /**
-   * Returns how heavily rain is falling.
-   *
-   * @return the current style
-   */
-  public RainStyle getStyle() {
-    return style;
-  }
-
-  /**
    * Moves time forward: drops fall and drift, landed ones splash, and new ones start as needed.
    *
    * @param seconds how much time passed, in seconds

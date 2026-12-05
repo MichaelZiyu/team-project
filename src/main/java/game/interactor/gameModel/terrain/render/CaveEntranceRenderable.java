@@ -47,15 +47,6 @@ public final class CaveEntranceRenderable implements TerrainPiece {
     this.surface = surface;
   }
 
-  /**
-   * Returns the entrance this is part of.
-   *
-   * @return the entrance
-   */
-  public CaveEntrance getEntrance() {
-    return entrance;
-  }
-
   /** Returns {@code null}: the opening is painted, not loaded from an image file. */
   @Override
   public String imageFolder() {

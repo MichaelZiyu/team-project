@@ -2,13 +2,14 @@ package menu;
 
 import common.InputBuffer;
 import game.controller.GameController;
+import game.controller.GameControllerBoundary;
 import game.data.GamePersistenceBoundary;
 import game.data.TextureFactory;
 import game.gameOutput.GameRenderer;
 import game.interactor.World;
 import game.interactor.gameModel.Sound;
 import game.settings.GameSettings;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 
 import game.data.GameStorage;
 import game.serverAccess.MultiplayerSession;
@@ -22,8 +23,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.*;
 
-import common.file.FileManager;
-import common.file.LocalSaveStorage;
+import menu.data_access.LocalSaveStorage;
 import game.interactor.inputData.WorldState;
 import menu.interface_adapter.delete_world.DeleteWorldController;
 import menu.interface_adapter.delete_world.DeleteWorldPresenter;
@@ -60,7 +60,6 @@ public class PanelManager {
     private final SaveMenuPanel loadMenuPanel;
     private final NewWorldPanel newWorldPanel;
     private final NewWorldViewModel newWorldModel = new NewWorldViewModel();
-    private final SaveListViewModel saveList;
     private final GamePersistenceBoundary saveStorage;
     private final SaveWorldController saveWorld;
 
@@ -93,7 +92,7 @@ public class PanelManager {
     private HeldKeys heldKeys;
     private InGameMenu inGameMenu;
     private DeathMenu deathMenu;
-    private GameController playingController;
+    private GameControllerBoundary playingController;
     private World playingWorld;
     private String playingName;
     private WeatherLightingDebug.Handle debugMenu;
@@ -126,8 +125,8 @@ public class PanelManager {
             SaveListViewModel saveList, GamePersistenceBoundary saveStorage, NavigationViewModel navigation,
             Supplier<ServerInputBoundary> connectToServer) {
         this(startMenuPanel, settingsMenuPanel, saveList, saveStorage, navigation, connectToServer,
-                new LocalSaveStorage(FileManager.SAVE_DIRECTORY),
-                new LocalSaveStorage(FileManager.SAVE_DIRECTORY));
+                new LocalSaveStorage(LocalSaveStorage.SAVE_DIRECTORY),
+                new LocalSaveStorage(LocalSaveStorage.SAVE_DIRECTORY));
     }
 
     /**
@@ -142,7 +141,6 @@ public class PanelManager {
             StartMenuPanel startMenuPanel, SettingsMenuPanel settingsMenuPanel,
             SaveListViewModel saveList, GamePersistenceBoundary saveStorage, NavigationViewModel navigation,
             Supplier<ServerInputBoundary> connectToServer, SaveCatalog catalog, SaveDeleter deleter) {
-        this.saveList = saveList;
         this.saveStorage = saveStorage;
         this.saveWorld = new SaveWorldController(
                 new SaveWorldInteractor(saveStorage, catalog, new SaveWorldPresenter(saveList)));
@@ -527,7 +525,7 @@ public class PanelManager {
         InGameMenu menu = new InGameMenu(this::setMultiplayer, this::setDebugMenuVisible,
                 this::closeInGameMenu, this::saveAndQuit);
         DeathMenu death = new DeathMenu(this::respawn, this::saveAndQuit);
-        GameController controller = new GameController(world, renderer, input,
+        GameControllerBoundary controller = new GameController(world, renderer, input,
                 () -> gameEnded(renderer), this::toggleInGameMenu, this::openDeathMenu);
 
         new SwingWorker<Void, Void>() {

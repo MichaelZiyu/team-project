@@ -1,4 +1,4 @@
-package menu.inputData;
+package common;
 
 /**
  * Contains the data required to initialize a game world.

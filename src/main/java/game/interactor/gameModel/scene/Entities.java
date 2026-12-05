@@ -5,9 +5,7 @@ import game.interactor.World;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.weather.Ground;
-import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
-import game.serverAccess.ServerSenderData;
 
 import java.util.ArrayList;
 import java.util.HashSet;

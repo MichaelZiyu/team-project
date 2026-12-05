@@ -1,6 +1,6 @@
 package menu;
 
-import common.file.LocalSaveStorage;
+import menu.data_access.LocalSaveStorage;
 import game.data.GameStorage;
 import java.io.IOException;
 import java.nio.file.Files;

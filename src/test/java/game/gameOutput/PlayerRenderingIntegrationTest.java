@@ -10,7 +10,7 @@ import game.settings.GameSettings;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import javax.imageio.ImageIO;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 /** Draws a real game world, to check how its player is seen. */

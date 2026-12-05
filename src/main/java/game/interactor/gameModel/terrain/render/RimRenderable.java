@@ -4,7 +4,6 @@ import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
 import java.util.Locale;
 import game.interactor.gameModel.terrain.BlockType;
 import game.interactor.gameModel.terrain.TerrainCoordinates;
@@ -98,37 +97,10 @@ public final class RimRenderable implements TerrainPiece {
     this.litImageFolder = LIT_TEXTURE_FOLDER + path;
   }
 
-  /**
-   * Returns which edge this rim runs along.
-   *
-   * @return the rim's side
-   */
-  public Edge getSide() {
-    return side;
-  }
-
-  /**
-   * Returns how much sunlight this rim catches.
-   *
-   * @return from 0 (fully dark) to 1 (fully bright)
-   */
-  public double getLight() {
-    return light;
-  }
-
   /** Returns the folder of the dark image, which the bright one is blended over. */
   @Override
   public String imageFolder() {
     return imageFolder;
-  }
-
-  /**
-   * Returns how strongly golden hour gilds this rim.
-   *
-   * @return from 0 (not at all) to 1 (fully {@link #GOLDEN})
-   */
-  public double getGlow() {
-    return glow;
   }
 
   /**

@@ -152,15 +152,6 @@ public final class SnowField implements Serializable {
   }
 
   /**
-   * Returns how heavily snow is falling.
-   *
-   * @return the current style
-   */
-  public SnowStyle getStyle() {
-    return style;
-  }
-
-  /**
    * Gives the ground to land on, so things land on raised tile tops, and ones hidden behind taller
    * tiles are left out.
    *
