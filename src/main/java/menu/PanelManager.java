@@ -11,6 +11,7 @@ import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.Texture;
 import game.interactor.wiki.MobPages;
+import game.interactor.wiki.OperationPages;
 import game.interactor.wiki.StatusPages;
 import game.interactor.wiki.WeaponPages;
 import game.interactor.wiki.WikiPage;
@@ -274,11 +275,13 @@ public class PanelManager {
      */
     private void openWikiMenu() {
         inGameMenu.setVisible(false);
+        List<WikiMenu.Entry> operations = new OperationPages(new TextureFactory())
+                .pages(playingWorld.getPlayerSkin()).stream().map(PanelManager::wikiEntry).toList();
         List<WikiMenu.Entry> weapons = new WeaponPages(new TextureFactory())
                 .pages(playingWorld.getPlayerSkin()).stream().map(PanelManager::wikiEntry).toList();
         List<WikiMenu.Entry> statuses = new StatusPages(new TextureFactory())
                 .pages().stream().map(PanelManager::wikiEntry).toList();
-        wikiMenu.show(List.of(
+        wikiMenu.show(new WikiMenu.Category("Operations", operations), List.of(
                 new WikiMenu.Category("Weapons", weapons),
                 new WikiMenu.Category("Mobs", mobPages),
                 new WikiMenu.Category("Statuses", statuses)));

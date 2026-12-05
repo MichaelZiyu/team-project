@@ -30,7 +30,7 @@ class WorldHotbarTest {
   }
 
   private static void press(World world, String... keys) {
-    for (String key : keys) {g
+    for (String key : keys) {
       world.handlePlayerCommand(PlayerCommand.getCommand(key));
     }
   }

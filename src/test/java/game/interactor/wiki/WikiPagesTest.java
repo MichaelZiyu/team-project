@@ -63,6 +63,29 @@ class WikiPagesTest {
   }
 
   @Test
+  void theManualSaysWhatEveryKeyDoesWithTheSettingsFigures() {
+    List<WikiPage> pages = new OperationPages(textures).pages(Skin.DEFAULT);
+    assertEquals(List.of("Moving", "Jumping", "Attacking", "Switching Weapons", "Using Items",
+            "Shield and Parry", "Hammer Bounce", "Menu"),
+        pages.stream().map(WikiPage::title).toList());
+    StringBuilder all = new StringBuilder();
+    for (WikiPage page : pages) {
+      assertNotNull(page.picture().getImage(), page.title());
+      assertFalse(page.stats().isEmpty(), page.title());
+      assertFalse(page.sections().isEmpty(), page.title());
+      page.stats().forEach(stat -> all.append(stat.value()).append('\n'));
+    }
+    for (String key : List.of("W A S D", "Hold Shift", "Space", "J", "Z", "Hold K", "E", "Q",
+        "1-9", "Esc or M")) {
+      assertTrue(all.toString().contains(key), key);
+    }
+    WikiPage bounce = pages.get(6);
+    assertEquals(String.valueOf(GameSettings.HAMMER_JUMP_DAMAGE), stat(bounce, "Smash damage"));
+    assertTrue(text(bounce).contains("invincible"));
+    assertEquals(GameSettings.POTION_HEALING + " hp", stat(pages.get(4), "Potion heals"));
+  }
+
+  @Test
   void everyStatusWithAnEffectHasAPageWithItsEffectAndWhereItComesFrom() {
     List<WikiPage> pages = new StatusPages(textures).pages();
     assertEquals(Arrays.stream(StatusType.values())

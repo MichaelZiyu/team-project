@@ -40,17 +40,19 @@ class WikiMenuTest {
     WikiMenu wiki = new WikiMenu(60, () -> back[0] = true);
     WikiMenu.Entry sword = entry("Sword");
     WikiMenu.Category weapons = new WikiMenu.Category("Weapons", List.of(sword, entry("Hammer")));
-    wiki.show(List.of(weapons, new WikiMenu.Category("Mobs", List.of(entry("Zombie")))));
-    assertEquals(2, wiki.categories().size());
-    assertFalse(wiki.showsEntries(), "nothing listed before a category is chosen");
-    assertNull(wiki.shownEntry());
+    WikiMenu.Category manual = new WikiMenu.Category("Operations", List.of(entry("Moving")));
+    wiki.show(manual, List.of(weapons, new WikiMenu.Category("Mobs", List.of(entry("Zombie")))));
+    assertEquals(3, wiki.categories().size());
+    assertSame(manual, wiki.categories().getFirst(), "the manual always comes first");
+    assertTrue(wiki.showsEntries(), "and is opened at once");
+    assertNull(wiki.shownEntry(), "with no page shown yet");
 
     wiki.openCategory(weapons);
     assertTrue(wiki.showsEntries());
     wiki.openEntry(sword);
     assertSame(sword, wiki.shownEntry());
 
-    wiki.show(List.of(weapons));
+    wiki.show(manual, List.of(weapons));
     assertNull(wiki.shownEntry(), "filled again, it starts over");
     assertFalse(back[0]);
   }

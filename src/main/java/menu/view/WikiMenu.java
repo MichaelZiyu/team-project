@@ -17,6 +17,7 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import javax.swing.AbstractAction;
@@ -174,24 +175,31 @@ public final class WikiMenu extends JPanel {
   }
 
   /**
-   * Fills the wiki, showing its categories and no page yet.
+   * Fills the wiki: its manual, always the first category and opened at once, then the others.
+   * No page is shown yet.
    *
-   * @param categories what is in it
+   * @param manual how to play: the keys and what they do
+   * @param categories what else is in it, in order
    */
-  public void show(List<Category> categories) {
-    this.categories = List.copyOf(categories);
+  public void show(Category manual, List<Category> categories) {
+    List<Category> all = new ArrayList<>();
+    all.add(Objects.requireNonNull(manual));
+    all.addAll(categories);
+    this.categories = List.copyOf(all);
     categoryColumn.removeAll();
     ButtonGroup group = new ButtonGroup();
+    JToggleButton first = null;
     for (Category category : this.categories) {
       JToggleButton button = option(category.name(), () -> openCategory(category));
       group.add(button);
       categoryColumn.add(button);
       categoryColumn.add(Box.createVerticalStrut(6));
+      if (first == null) {
+        first = button;
+      }
     }
-    entryScroll.setVisible(false);
-    showNothing();
-    revalidate();
-    repaint();
+    first.setSelected(true);
+    openCategory(manual);
   }
 
   /** Opens a category: lists its pages beside the categories. */
