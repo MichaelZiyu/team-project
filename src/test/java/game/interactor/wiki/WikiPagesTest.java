@@ -50,14 +50,27 @@ class WikiPagesTest {
   @Test
   void everyWeaponHasAPageWithItsWholePanelAndHowToUseIt() {
     List<WikiPage> pages = weapons.pages(Skin.DEFAULT);
-    assertEquals(InventorySystem.getWeapons().size(), pages.size());
-    for (WikiPage page : pages) {
+    assertEquals(InventorySystem.getWeapons().size() + 1, pages.size(), "and the shield");
+    assertEquals("Shield", pages.getLast().title());
+    for (WikiPage page : pages.subList(0, pages.size() - 1)) {
       assertEquals(List.of("Type", "Attack", "Damage type", "Damage", "Range", "Knockback",
               "Attack interval", "DPS (one target)"),
           page.stats().stream().map(Stat::label).toList(), page.title());
       assertNotNull(page.picture().getImage(), page.title());
       assertFalse(page.sections().isEmpty(), page.title());
     }
+  }
+
+  @Test
+  void theShieldsPageSaysHowToBlockAndParryWithTheSettingsFigures() {
+    WikiPage shield = weapons.shieldPage(Skin.DEFAULT);
+    assertNotNull(shield.picture().getImage());
+    assertEquals(String.format(java.util.Locale.ROOT, "%.2f s",
+        GameSettings.PARRY_TICKS / (double) GameSettings.FPS), stat(shield, "Parry window"));
+    assertEquals(String.format(java.util.Locale.ROOT, "%.0f%%",
+        (1 - GameSettings.SHIELD_DAMAGE_SHARE) * 100), stat(shield, "Damage blocked"));
+    assertTrue(text(shield).contains("Hold K"));
+    assertTrue(shield.sections().stream().anyMatch(section -> section.heading().equals("Parry")));
   }
 
   @Test

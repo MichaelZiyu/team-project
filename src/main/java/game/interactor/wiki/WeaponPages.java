@@ -10,6 +10,7 @@ import static game.interactor.wiki.Units.seconds;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.DamageType;
 import game.interactor.gameModel.Skin;
+import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.items.weapons.ChargedWeapon;
 import game.interactor.gameModel.items.weapons.Hammer;
 import game.interactor.gameModel.items.weapons.MoonLightSword;
@@ -24,15 +25,19 @@ import game.interactor.wiki.WikiPage.Section;
 import game.interactor.wiki.WikiPage.Stat;
 import game.settings.GameSettings;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
- * The wiki's pages about weapons, one for each, with their figures as the game has them. How long
- * an attack takes depends on the animations of the skin the player wears.
+ * The wiki's pages about weapons, one for each, then one about the shield every player carries,
+ * with their figures as the game has them. How long an attack takes depends on the animations of
+ * the skin the player wears.
  */
 public final class WeaponPages {
 
     /** How many times bigger than in the hotbar a weapon's picture is drawn. */
     private static final int PICTURE_SCALE = 4;
+    /** How many times bigger than in the game the player holding up the shield is drawn. */
+    private static final int SHIELD_PICTURE_SCALE = 2;
 
     private final LoadTextureBoundary loader;
 
@@ -46,13 +51,71 @@ public final class WeaponPages {
     }
 
     /**
-     * Makes a page about every weapon.
+     * Makes a page about every weapon, and one about the shield.
      *
      * @param skin the skin the player wears, whose animations set how long attacks take
-     * @return the pages, in the order of the weapon racks
+     * @return the weapons' pages, in the order of the weapon racks, then the shield's
      */
     public List<WikiPage> pages(Skin skin) {
-        return InventorySystem.getWeapons().stream().map(weapon -> page(weapon, skin)).toList();
+        return Stream.concat(
+                InventorySystem.getWeapons().stream().map(weapon -> page(weapon, skin)),
+                Stream.of(shieldPage(skin))).toList();
+    }
+
+    /**
+     * Makes the page about the shield, which every player carries besides their weapons: how to
+     * block with it and how to parry.
+     *
+     * @param skin the skin the player wears, shown holding the shield up
+     */
+    WikiPage shieldPage(Skin skin) {
+        List<Stat> stats = List.of(
+                new Stat("Type", "Shield"),
+                new Stat("Key", "Hold K"),
+                new Stat("Parry window", seconds(GameSettings.PARRY_TICKS)),
+                new Stat("Damage blocked", percent(1 - GameSettings.SHIELD_DAMAGE_SHARE)),
+                new Stat("Hold time", seconds(GameSettings.SHIELD_TICKS)),
+                new Stat("Cooldown", seconds(GameSettings.SHIELD_COOLDOWN)),
+                new Stat("Attacker stunned", seconds(GameSettings.STUN_TICKS)),
+                new Stat("Parry reward", seconds(GameSettings.PARRY_REWARD_TICKS)));
+        List<Section> sections = List.of(
+                new Section("How to use",
+                        "Hold K to raise the shield and let go to lower it. You can raise it "
+                                + "at any time, even in the middle of an attack, which it "
+                                + "ends. While it is up you stand still: you cannot walk "
+                                + "or jump."),
+                new Section("Parry",
+                        "For the first " + seconds(GameSettings.PARRY_TICKS)
+                                + " after you raise it, the shield turns every attack back: "
+                                + "you take no damage, and whoever made the attack, even "
+                                + "with a bullet, is stunned for "
+                                + seconds(GameSettings.STUN_TICKS)
+                                + ". So press K just before a blow or a bullet lands."),
+                new Section("Parry reward",
+                        "A parry makes you invincible and purified for "
+                                + seconds(GameSettings.PARRY_REWARD_TICKS)
+                                + ": nothing hurts you, and harmful statuses such as being "
+                                + "stunned, bound or set on fire are taken away and kept "
+                                + "off. The shield comes down at once, ready to raise again "
+                                + "with no cooldown, to parry the next blow."),
+                new Section("Blocking",
+                        "After the parry window, the raised shield only blocks: "
+                                + percent(1 - GameSettings.SHIELD_DAMAGE_SHARE)
+                                + " of the damage does not get through, and the blow puts "
+                                + "no status on you. You can hold it up for "
+                                + seconds(GameSettings.SHIELD_TICKS)
+                                + " more, then it gets too heavy and comes down."),
+                new Section("Cooldown",
+                        "Once it comes down without a parry, whether you let go of K or "
+                                + "held it too long, it cannot be raised again for "
+                                + seconds(GameSettings.SHIELD_COOLDOWN) + "."),
+                new Section("Limits",
+                        "You cannot raise the shield, nor parry with it, while you are "
+                                + "bound, set on fire, or stunned."));
+        Texture picture = loader.loadTexture(skin.getTexturePath() + "/shielddown",
+                GameSettings.PLAYER_WIDTH * SHIELD_PICTURE_SCALE,
+                GameSettings.PLAYER_HEIGHT * SHIELD_PICTURE_SCALE);
+        return new WikiPage("Shield", picture, stats, sections);
     }
 
     /** Makes a weapon's page. */
