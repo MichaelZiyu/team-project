@@ -73,6 +73,9 @@ public class EntityStatsBars extends Scene {
     ) {
         List<RenderableData.RenderableItem> bars = new ArrayList<>();
         for (Entity entity : entities.get()) {
+            if (entity.isConcealed()) {
+                continue;
+            }
             EntityStats stats = entity.getStats();
             int gap = GAP;
             if (entity instanceof Player) {

@@ -7,7 +7,8 @@ import game.settings.GameSettings;
 
 /**
  * The skill of holding up a shield: it turns attacks back at first, then only takes some of their
- * damage, until it is lowered or gets too heavy. Then it cannot be raised for a while.
+ * damage, until it is lowered or gets too heavy. Then it cannot be raised for a while. It can be
+ * raised at any time otherwise, even in the middle of an attack.
  */
 final class ShieldSkill {
 
@@ -26,12 +27,13 @@ final class ShieldSkill {
     }
 
     /**
-     * Raises the shield, if the user can act and is not still resting from the last time.
+     * Raises the shield, ending any attack, unless something keeps the user from acting or it is
+     * still resting from the last time.
      *
      * @return whether it was raised
      */
     boolean raise() {
-        if (shield != null || cooldown > 0 || !user.startPose(POSE)) {
+        if (shield != null || cooldown > 0 || !user.canUseShield() || !user.takePose(POSE)) {
             return false;
         }
         shield = new ShieldState();
@@ -50,6 +52,12 @@ final class ShieldSkill {
             shield = null;
             cooldown = GameSettings.SHIELD_COOLDOWN;
         }
+    }
+
+    /** Lowers the shield after a parry, ready to raise again at once. */
+    void endParried() {
+        lower();
+        cooldown = 0;
     }
 
     void tick() {

@@ -5,8 +5,12 @@ import game.interactor.World;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.Player;
+import game.interactor.gameModel.items.weapons.WeaponKind;
+import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
+import game.interactor.gameModel.systems.inventorysystem.Wielding;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.outputData.RenderableData;
+import game.settings.GameSettings;
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -16,16 +20,20 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Shows the item each player holds, floating beside them until they use it. While they charge it,
- * an arrow in front of them shows the way they aim, and a frame the enemy they aim at. Only their
- * own computer knows about that.
+ * Shows the weapons each player carries at hand floating beside them: the ranged one on their
+ * left and the melee one on their right, the one in hand higher up and bobbing, until they use
+ * it. While they charge it, an arrow in front of them shows the way they aim, and a frame the
+ * enemy they aim at. Only their own computer knows about that.
  */
 public class HeldItems extends Scene {
     private static final long serialVersionUID = 1L;
 
-    /** Where an item floats, from the middle of the player, in pixels. */
-    private static final int ITEM_RIGHT = 40;
+    /** Where an item of the usual size floats, from the middle of the player, in pixels. */
+    private static final int ITEM_SIDE = 40;
     private static final int ITEM_UP = 9;
+
+    /** How much higher the weapon in hand floats than the other, in pixels. */
+    private static final int IN_HAND_UP = 8;
 
     /** How far up and down an item bobs, in pixels, and how many ticks that takes. */
     private static final double BOB_HEIGHT = 3;
@@ -80,6 +88,10 @@ public class HeldItems extends Scene {
         for (Entity entity : entities.get()) {
             if (entity instanceof Player player) {
                 double[] aim = player.getStateMachine().getAim();
+                boolean inUse = aim != null || player.getStateMachine().isBusy();
+                for (WeaponKind kind : WeaponKind.values()) {
+                    floatWeapon(items, player, kind, inUse);
+                }
                 if (aim != null) {
                     items.add(near(player, pointing(aim),
                             aim[0] * ARROW_DISTANCE, aim[1] * ARROW_DISTANCE));
@@ -87,14 +99,33 @@ public class HeldItems extends Scene {
                     if (target != null) {
                         items.add(near(target, frame.still(), 0, 0));
                     }
-                } else if (!player.getStateMachine().isBusy()) {
-                    double bob = BOB_HEIGHT * Math.sin(2 * Math.PI * ticks / BOB_TICKS);
-                    items.add(near(player, player.getHeldItem().getTexture(player).still(),
-                            ITEM_RIGHT, ITEM_UP + bob));
                 }
             }
         }
         return List.of(RenderableData.Layer.inWorld(items));
+    }
+
+    /**
+     * Shows a player's weapon of a kind floating on its side of them, unless they carry none or
+     * it is in their hand and in use.
+     */
+    private void floatWeapon(List<RenderableData.RenderableItem> items, Player player,
+            WeaponKind kind, boolean inUse) {
+        Wielding wielding = player.getWielding();
+        String name = wielding.of(kind);
+        boolean inHand = kind == wielding.inHand();
+        if (name.equals(InventorySystem.EMPTY_HANDS) || inHand && inUse) {
+            return;
+        }
+        Texture item = InventorySystem.getWeapon(name).getFloatingTexture(player).still();
+        // A bigger one floats further out, so that it does not cover the player.
+        double out = ITEM_SIDE + (item.getWidth() - GameSettings.ITEM_SIZE) / 2.0;
+        double right = kind == WeaponKind.MELEE ? out : -out;
+        double up = ITEM_UP;
+        if (inHand) {
+            up += IN_HAND_UP + BOB_HEIGHT * Math.sin(2 * Math.PI * ticks / BOB_TICKS);
+        }
+        items.add(near(player, item, right, up));
     }
 
     /** Places the middle of a picture to the right of and above the middle of a body. */

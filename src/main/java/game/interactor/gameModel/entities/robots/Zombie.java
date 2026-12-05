@@ -5,26 +5,14 @@ import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.systems.InteractiveSystem;
-import game.interactor.interactions.Attack;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.interactor.interactions.SweepAttack;
 import game.settings.GameSettings;
 
 /**
  * A mob that follows the player it sees, jumping onto terraces in its way, and attacks them from
  * close by.
  */
-public class Zombie extends Mob {
+public class Zombie extends Brawler {
     private static final long serialVersionUID = 1L;
-
-    private enum Command {
-        RELAX,
-        TRACK,
-        JUMP,
-        ATTACK
-    }
-
-    private Command command = Command.RELAX;
 
     public Zombie(String id, LoadTextureBoundary textureLoader) {
         super(new EntityStats(
@@ -50,61 +38,23 @@ public class Zombie extends Mob {
     }
 
     @Override
-    public void act(InteractiveEntity player) {
-        switch (command) {
-            case RELAX -> relax(player);
-            case TRACK -> track(player);
-            case JUMP -> jump(player);
-            case ATTACK -> attack(player);
-        }
+    protected int getSightRange() {
+        return GameSettings.ZOMBIE_SIGHT_RANGE;
     }
 
-    private void relax(InteractiveEntity player) {
-        if (isNear(player, GameSettings.ZOMBIE_SIGHT_RANGE)) {
-            command = Command.TRACK;
-        } else {
-            wander();
-        }
+    @Override
+    protected int getReach() {
+        return GameSettings.ZOMBIE_ATTACK_RANGE;
     }
 
-    private void track(InteractiveEntity player) {
-        if (!isNear(player, GameSettings.ZOMBIE_SIGHT_RANGE)) {
-            command = Command.RELAX;
-        } else if (!isNear(player, GameSettings.ZOMBIE_ATTACK_RANGE)) {
-            pursue(player);
-            if (!isOnGround()) {
-                command = Command.JUMP;
-            }
-        } else if (canAttack()) {
-            command = Command.ATTACK;
-        } else {
-            stand();
-        }
-    }
-
-    /** Keeps walking until it lands: stopping in the air would drop it back down. */
-    private void jump(InteractiveEntity player) {
-        walkTowards(player);
-        if (isOnGround()) {
-            command = Command.TRACK;
-        }
-    }
-
-    private void attack(InteractiveEntity player) {
-        walkTowards(player); // Only to face them: attacking stops it.
-        attack();
-        command = Command.TRACK;
+    @Override
+    protected double getKnockback() {
+        return GameSettings.ZOMBIE_KNOCKBACK;
     }
 
     @Override
     protected int getAttackCooldown() {
         return GameSettings.ZOMBIE_ATTACK_COOLDOWN;
-    }
-
-    @Override
-    protected Attack getAttack() {
-        return new SweepAttack(
-                stats.getAttack(), GameSettings.ZOMBIE_ATTACK_RANGE, GameSettings.ZOMBIE_KNOCKBACK);
     }
 
     @Override
@@ -120,5 +70,15 @@ public class Zombie extends Mob {
     @Override
     public void loadTexture() {
         stateManager.loadTexture("textures/mobs/zombie", getWidth(), getHeight());
+    }
+
+    @Override
+    public int getDefense() {
+        return GameSettings.ZOMBIE_DEFENSE;
+    }
+
+    @Override
+    public int getMagicResist() {
+        return GameSettings.ZOMBIE_MAGIC_RESIST;
     }
 }

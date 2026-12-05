@@ -18,6 +18,14 @@ public abstract class Scene implements Serializable {
     public abstract void tick(World world);
 
     /**
+     * Carries out at once what was asked of this scene from another thread, without time
+     * passing. The world does so before every tick, and also while it stands still, so what is
+     * asked shows even then. Most scenes are asked nothing.
+     */
+    public void applyRequests() {
+    }
+
+    /**
      * Returns this scene's renderable layers in back-to-front order.
      *
      * @param cameraX the camera's world x coordinate

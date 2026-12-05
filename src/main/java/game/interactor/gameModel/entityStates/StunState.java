@@ -7,7 +7,16 @@ public final class StunState extends StatusState {
     private static final long serialVersionUID = 1L;
 
     public StunState() {
-        super(GameSettings.STUN_TICKS);
+        this(GameSettings.STUN_TICKS);
+    }
+
+    public StunState(int durationTicks) {
+        super(durationTicks);
+    }
+
+    @Override
+    public boolean isHarmful() {
+        return true;
     }
 
     @Override

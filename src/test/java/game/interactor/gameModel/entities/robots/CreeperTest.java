@@ -1,5 +1,6 @@
 package game.interactor.gameModel.entities.robots;
 
+import game.interactor.gameModel.DamageType;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -74,7 +75,8 @@ class CreeperTest {
 
     runUntilExplosion();
     run(2, player, creeper);
-    assertEquals(GameSettings.PLAYER_HP - GameSettings.CREEPER_DAMAGE, player.getStats().getHp());
+    assertEquals(GameSettings.PLAYER_HP - (GameSettings.CREEPER_DAMAGE - GameSettings.PLAYER_DEFENSE),
+        player.getStats().getHp());
     assertTrue(creeper.getStats().getHp() > 0, "still exploding");
     run(60, player, creeper);
     assertEquals(0, creeper.getStats().getHp());
@@ -127,7 +129,8 @@ class CreeperTest {
       player.setLocation(touching + (i + 0.5) * step, 0);
       creeper.strike();
       run(2);
-      assertEquals(GameSettings.PLAYER_HP - expected[i], player.getStats().getHp(), "step " + i);
+      int taken = DamageType.PHYSICAL.against(expected[i], GameSettings.PLAYER_DEFENSE, 0);
+      assertEquals(GameSettings.PLAYER_HP - taken, player.getStats().getHp(), "step " + i);
     }
 
     Creeper other = new Creeper("other", new TextureFactory());

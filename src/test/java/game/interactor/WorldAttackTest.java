@@ -15,13 +15,12 @@ import org.junit.jupiter.api.Test;
 
 class WorldAttackTest {
 
-  /** How long the player's attack animations are, in their file names. */
+  /** How long the player's sword attack animations are, in their file names. */
   private static final int ATTACK_TICKS = 15;
 
   private static World newWorld() {
     World world = new World(new GameStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
-    press(world, "+9"); // An empty slot.
     return world;
   }
 
@@ -35,7 +34,7 @@ class WorldAttackTest {
 
   @Test
   void thePlayerAttacksTheWayTheyFace() {
-    Map.of("w", "attackup-empty", "s", "attackdown-empty", "a", "attackleft-empty", "d", "attackright-empty")
+    Map.of("w", "attackup-sword", "s", "attackdown-sword", "a", "attackleft-sword", "d", "attackright-sword")
         .forEach(
             (key, animation) -> {
               World world = newWorld();
@@ -60,7 +59,7 @@ class WorldAttackTest {
       world.tick();
       press(world, "+j"); // Attacking again has to wait.
       assertEquals(
-          new WorldState.EntityState(start.x(), start.y(), "attackright-empty", start.hp(), start.type(), null, "empty", 0, 0, Skin.DEFAULT), me(world));
+          new WorldState.EntityState(start.x(), start.y(), "attackright-sword", start.hp(), start.type(), null, start.wielding(), 0, 0, Skin.DEFAULT), me(world));
     }
     world.tick();
     assertEquals("moveright", me(world).animation());
@@ -75,7 +74,7 @@ class WorldAttackTest {
     press(world, "+j");
     press(world, "-d");
     press(world, "+a");
-    assertEquals("attackright-empty", me(world).animation());
+    assertEquals("attackright-sword", me(world).animation());
     for (int i = 0; i <= ATTACK_TICKS; i++) {
       world.tick();
     }
@@ -86,11 +85,11 @@ class WorldAttackTest {
   void anotherPlayersAttackIsShownUntilTheirComputerSaysItIsOver() {
     Player friend = new Player("friend", new TextureFactory());
     friend.loadTexture();
-    friend.show("attackup-empty");
+    friend.show("attackup-sword");
     for (int i = 0; i < ATTACK_TICKS * 3; i++) {
       friend.tick();
     }
-    assertEquals("attackup-empty", friend.getStateMachine().getAnimationName());
+    assertEquals("attackup-sword", friend.getStateMachine().getAnimationName());
     friend.show("moveleft");
     assertEquals("moveleft", friend.getStateMachine().getAnimationName());
   }

@@ -6,8 +6,14 @@ import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.InteractiveSystem;
+import game.interactor.gameModel.items.UsableItem;
+import game.interactor.gameModel.items.weapons.Weapon;
+import game.interactor.gameModel.items.weapons.WeaponKind;
+import game.interactor.gameModel.systems.inventorysystem.Arsenal;
+import game.interactor.gameModel.systems.inventorysystem.Inventory;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
-import game.interactor.gameModel.systems.inventorysystem.items.Item;
+import game.interactor.gameModel.systems.inventorysystem.Wielding;
+import game.interactor.gameModel.systems.systemBoundaries.Altitude;
 import game.interactor.gameModel.systems.systemBoundaries.Team;
 import game.interactor.outputData.commands.StatusCommand;
 import game.settings.GameSettings;
@@ -16,7 +22,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 
 /** A player: the one played on this computer, or another. */
-public class Player extends Entity {
+public class Player extends Entity implements SkinWearer {
     private static final long serialVersionUID = 1L;
 
     /** Names the animation of gaining a level. */
@@ -24,8 +30,11 @@ public class Player extends Entity {
 
     private Skin skin = Skin.DEFAULT;
 
-    /** The item in hand. */
-    private transient Item heldItem;
+    /** This computer's player's weapons; another's are known only by what they carry. */
+    private Arsenal arsenal = new Arsenal();
+
+    /** What the player carries at hand, as everyone sees it. */
+    private transient Wielding wielding = Wielding.BARE_HANDS;
 
     private transient ShieldSkill shield;
 
@@ -51,19 +60,23 @@ public class Player extends Entity {
         if (skin == null) {
             skin = Skin.DEFAULT; // Saved before there were skins.
         }
+        if (arsenal == null) {
+            arsenal = new Arsenal(); // Saved before weapons were kept apart; its own come in.
+        }
+        wielding = Wielding.BARE_HANDS;
         prepare();
     }
 
     /** Sets up everything that is not saved. */
     private void prepare() {
         shield = new ShieldSkill(stateManager);
-        holdSelectedItem();
+        takeUpFromArsenal();
     }
 
     /** Takes what every player starts with, unless they already have something. */
     public void takeStartingItems() {
-        InventorySystem.giveStartingItems(getInventory());
-        holdSelectedItem();
+        InventorySystem.giveStartingItems(getInventory(), arsenal);
+        takeUpFromArsenal();
     }
 
     /** Comes back to life at the world's origin, with full hp and under no status. */
@@ -77,58 +90,127 @@ public class Player extends Entity {
         applyMovementState();
     }
 
-    private void holdSelectedItem() {
-        hold(getInventory().getSelectedItem());
+    /** Returns this computer's player's weapons. */
+    public Arsenal getArsenal() {
+        return arsenal;
+    }
+
+    /** Carries what the arsenal has at hand; a charge stops if the weapon in hand changes. */
+    private void takeUpFromArsenal() {
+        Wielding next = arsenal.getWielding();
+        if (!next.held().equals(wielding.held())) {
+            stateManager.cancelCharge();
+        }
+        wield(next);
     }
 
     /**
-     * Takes an item in hand, such as the one another player's computer reports.
+     * Carries weapons at hand, such as what another player's computer reports.
      *
-     * @param item the item's name
+     * @param wielding the weapons, and which is in hand
      */
-    public void hold(String item) {
-        heldItem = InventorySystem.getItem(item);
+    public void wield(Wielding wielding) {
+        this.wielding = wielding;
     }
 
-    public Item getHeldItem() {
-        return heldItem;
+    /** Returns what the player carries at hand. */
+    public Wielding getWielding() {
+        return wielding;
+    }
+
+    /** Returns the weapon in hand, or bare hands. */
+    public Weapon getHeldItem() {
+        return InventorySystem.getWeapon(wielding.held());
+    }
+
+    /**
+     * Takes the weapon of a kind carried at hand in hand, such as the ranged one; with that kind
+     * in hand already, the next of that kind.
+     */
+    public void takeUp(WeaponKind kind) {
+        arsenal.takeUp(kind);
+        takeUpFromArsenal();
+    }
+
+    /**
+     * Carries another weapon of a kind at hand and takes it in hand. With no weapon there, it
+     * takes the one of that kind it carries in hand anyway.
+     *
+     * @param index which of the weapons of that kind, from 0
+     */
+    public void takeUp(WeaponKind kind, int index) {
+        arsenal.takeUp(kind, index);
+        takeUpFromArsenal();
+    }
+
+    /**
+     * Uses the item in a hotbar slot straight away, such as drinking a potion, leaving the weapon
+     * in hand. An empty slot, or an item that cannot be used so, does nothing.
+     *
+     * @param slot the slot, from 0 (leftmost)
+     */
+    public void useSlot(int slot) {
+        Inventory inventory = getInventory();
+        if (InventorySystem.getItem(inventory.getStack(slot).item()) instanceof UsableItem item
+                && item.useBy(this)) {
+            inventory.remove(slot, 1);
+        }
     }
 
     @Override
     public void tick() {
         super.tick();
         shield.tick();
-        if (isLocal()) {
-            holdSelectedItem();
-        }
     }
 
-    /** Takes the item in a hotbar slot in hand. */
-    public void selectSlot(int slot) {
-        stateManager.cancelCharge();
-        getInventory().selectSlot(slot);
-        holdSelectedItem();
-    }
-
-    /** Uses the item in hand, such as attacking with a weapon. */
+    /**
+     * Uses the weapon in hand. Thrown up by a hammer, the player may cut its attack short to use
+     * another weapon at once; the weapon itself refuses to be used in the air if it cannot be.
+     */
     public void attack() {
         boolean repeated = attackHeld;
         attackHeld = true;
-        if (stateManager.canAct() && (!repeated || heldItem.isUsedRepeatedly())) {
+        if (stateManager.canStartUsing(isBouncing())
+                && (!repeated || getHeldItem().isUsedRepeatedly())) {
             shield.lower();
-            heldItem.use(this);
+            getHeldItem().use(this);
         }
     }
 
     /** Lets go of the item in hand, such as releasing a charged staff. */
     public void stopAttacking() {
         attackHeld = false;
-        heldItem.release(this);
+        getHeldItem().release(this);
     }
 
     /** Changes the item in hand, such as a charged staff to keep its charge. */
     public void transformItem() {
-        heldItem.transform(this);
+        getHeldItem().transform(this);
+    }
+
+    /**
+     * Rewards a parry: first nothing can hurt the player and every harmful status is purified,
+     * for a moment; then the parry ends at once, and the shield is ready to raise again.
+     */
+    @Override
+    public void parried() {
+        for (StatusType reward : new StatusType[]{StatusType.INVINCIBLE, StatusType.PURIFY}) {
+            // At once here, as it takes a while until every computer is told.
+            addStatus(reward.create(GameSettings.PARRY_REWARD_TICKS));
+            InteractiveSystem.announce(
+                    new StatusCommand(reward, getId(), GameSettings.PARRY_REWARD_TICKS));
+        }
+        shield.endParried();
+        applyMovementState();
+    }
+
+    /**
+     * A player in the air, such as jumping, is out of reach of every blow from the ground: only
+     * bullets hit them there, and they pass over whoever is on it.
+     */
+    @Override
+    public Altitude getAltitude() {
+        return isOnGround() ? Altitude.GROUND : Altitude.AIR;
     }
 
     public void raiseShield() {
@@ -244,6 +326,7 @@ public class Player extends Entity {
     }
 
     /** Changes the player's skin. Only the new skin's images are loaded, as they are needed. */
+    @Override
     public void setSkin(Skin skin) {
         if (this.skin != skin) {
             this.skin = skin;
@@ -259,4 +342,13 @@ public class Player extends Entity {
         );
     }
 
+    @Override
+    public int getDefense() {
+        return GameSettings.PLAYER_DEFENSE;
+    }
+
+    @Override
+    public int getMagicResist() {
+        return GameSettings.PLAYER_MAGIC_RESIST;
+    }
 }

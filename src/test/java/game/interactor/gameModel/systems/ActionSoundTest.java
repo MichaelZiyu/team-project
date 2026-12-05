@@ -9,6 +9,7 @@ import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.entities.robots.Creeper;
+import game.interactor.gameModel.items.weapons.WeaponKind;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.RenderableData.SoundEvent;
 import game.interactor.outputData.commands.HitCommand;
@@ -74,18 +75,20 @@ class ActionSoundTest {
 
   @Test
   void everyItemSoundsWhenUsed() {
-    Sound[] expected = {Sound.SWORD, Sound.HAMMER, null, Sound.POTION, Sound.PUNCH};
-    for (int slot : new int[] {0, 1, 3, 4}) {
-      player.selectSlot(slot);
+    Sound[] melee = {Sound.SWORD, Sound.HAMMER, Sound.MOONLIGHT_SWORD};
+    for (int index = 0; index < melee.length; index++) {
+      player.takeUp(WeaponKind.MELEE, index);
       player.attack();
       player.stopAttacking();
-      assertEquals(files(expected[slot]), listen(60));
+      assertEquals(files(melee[index]), listen(60));
     }
+    player.useSlot(0);
+    assertEquals(files(Sound.POTION), listen(60));
   }
 
   @Test
   void aHammerAlsoBreaksTheGroundWhenUsedInTheAir() {
-    player.selectSlot(1);
+    player.takeUp(WeaponKind.MELEE, 1);
     player.jump();
     player.attack();
     assertEquals(files(Sound.JUMP, Sound.HAMMER, Sound.HAMMER_SMASH), listen(5));
@@ -94,7 +97,7 @@ class ActionSoundTest {
   @Test
   void aSkinsHammerBreaksTheGroundOnlyInTheAirToo() {
     player.setSkin(Skin.CLAUDE);
-    player.selectSlot(1);
+    player.takeUp(WeaponKind.MELEE, 1);
     player.attack();
     player.stopAttacking();
     assertEquals(List.of(Sound.HAMMER.getFile(Skin.CLAUDE)), listen(60));
@@ -108,7 +111,7 @@ class ActionSoundTest {
 
   @Test
   void aStaffSoundsAsItChargesIsChargedAndFires() {
-    player.selectSlot(2);
+    player.takeUp(WeaponKind.RANGED, 1);
     player.attack();
     assertEquals(files(Sound.STAFF_CHARGE), listen(GameSettings.STAFF_CHARGE_TICKS - 1));
     assertEquals(files(Sound.STAFF_CHARGED), listen(60));
@@ -125,7 +128,10 @@ class ActionSoundTest {
     player.raiseShield();
     assertEquals(files(Sound.SHIELD), listen(5));
     hitPlayer();
-    assertEquals(files(Sound.PARRY), listen(GameSettings.PARRY_TICKS));
+    assertEquals(files(Sound.PARRY), listen(GameSettings.PARRY_REWARD_TICKS + 1));
+    player.lowerShield();
+    player.raiseShield();
+    assertEquals(files(Sound.SHIELD), listen(GameSettings.PARRY_TICKS + 1));
     hitPlayer();
     assertEquals(files(Sound.BLOCK), listen(5));
   }
@@ -154,7 +160,8 @@ class ActionSoundTest {
       sounds.addAll(listen(1));
     }
     sounds.remove(Sound.HURT.getFile());
-    sounds.removeIf(sound -> sound.startsWith("actions/step"));
+    // Its steps, in whichever player's skin it wears.
+    sounds.removeIf(sound -> sound.matches("actions/([a-z]+/)?step-[0-9]"));
     assertEquals(files(Sound.CREEPER_IGNITE, Sound.CREEPER_EXPLODE), sounds);
   }
 

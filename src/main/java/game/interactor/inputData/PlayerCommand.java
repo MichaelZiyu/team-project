@@ -20,7 +20,10 @@ public class PlayerCommand {
         CANCEL_RUN,
     }
 
-    /** Hotbar slot choices, made with the number keys 1 to 9. */
+    /**
+     * The number keys 1 to 9: alone, each uses the item in its hotbar slot; with a weapon key
+     * held, each takes up that kind's weapon of its number.
+     */
     public enum SlotCommandType implements CommandType {
         SELECT_SLOT_1,
         SELECT_SLOT_2,
@@ -32,9 +35,27 @@ public class PlayerCommand {
         SELECT_SLOT_8,
         SELECT_SLOT_9;
 
-        /** Returns the slot this selects, from 0 (leftmost) to 8. */
+        /** Returns the slot, or the weapon, of this number, from 0 (the first). */
         public int slot() {
             return ordinal();
+        }
+    }
+
+    /** The weapon keys, pressed and let go of: Q for the ranged weapon, E for the melee one. */
+    public enum WeaponKeyCommandType implements CommandType {
+        RANGED,
+        CANCEL_RANGED,
+        MELEE,
+        CANCEL_MELEE;
+
+        /** Returns whether the key is pressed, rather than let go of. */
+        public boolean pressed() {
+            return this == RANGED || this == MELEE;
+        }
+
+        /** Returns whether the key is the ranged weapon's. */
+        public boolean ranged() {
+            return this == RANGED || this == CANCEL_RANGED;
         }
     }
 
@@ -89,7 +110,11 @@ public class PlayerCommand {
             Map.entry("+6", SlotCommandType.SELECT_SLOT_6),
             Map.entry("+7", SlotCommandType.SELECT_SLOT_7),
             Map.entry("+8", SlotCommandType.SELECT_SLOT_8),
-            Map.entry("+9", SlotCommandType.SELECT_SLOT_9)
+            Map.entry("+9", SlotCommandType.SELECT_SLOT_9),
+            Map.entry("+q", WeaponKeyCommandType.RANGED),
+            Map.entry("-q", WeaponKeyCommandType.CANCEL_RANGED),
+            Map.entry("+e", WeaponKeyCommandType.MELEE),
+            Map.entry("-e", WeaponKeyCommandType.CANCEL_MELEE)
     );
 
     /** Looks up an exact signed key name such as +w. Unmapped names return OtherCommandType.NULL. */

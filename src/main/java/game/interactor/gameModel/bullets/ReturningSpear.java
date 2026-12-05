@@ -1,0 +1,100 @@
+package game.interactor.gameModel.bullets;
+
+import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.entityStates.StatusType;
+import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.settings.GameSettings;
+import java.awt.geom.Point2D;
+
+/**
+ * A fire spear called back: it flies back into its thrower's hand half as fast again as it was
+ * thrown, seen only by the laser it leaves, turning after them, and on through everyone it touches
+ * on the way, striking down every enemy bullet along it.
+ */
+final class ReturningSpear extends Shot {
+    private static final long serialVersionUID = 1L;
+
+    private boolean caught;
+
+    ReturningSpear(Texture texture, InteractiveEntity owner, double x, double y,
+            double directionX, double directionY, double range) {
+        super(texture, owner, x, y, directionX, directionY, range,
+                GameSettings.RETURNING_SPEAR_SPEED);
+        homeIn(owner);
+    }
+
+    @Override
+    public BulletType getType() {
+        return BulletType.RETURNING_SPEAR;
+    }
+
+    /** Back in its thrower's hand, it is gone: caught as it flies past or into them. */
+    @Override
+    public void tick() {
+        Point2D hand = middleOf(getOwner());
+        if (hand.distance(getLocation()[0], getLocation()[1])
+                <= GameSettings.RETURNING_SPEAR_SPEED) {
+            turnTowards(hand); // Within a tick's flight: straight into the hand, not past it.
+        }
+        super.tick();
+        if (gapToSeen(getOwner()) < GameSettings.RETURNING_SPEAR_CATCH_DISTANCE) {
+            caught = true;
+            end();
+        }
+    }
+
+    @Override
+    public boolean strikesDown(Bullet other) {
+        return gapToSeen(other) <= GameSettings.SPEAR_CUT_RADIUS;
+    }
+
+    @Override
+    public boolean isSeen() {
+        return false;
+    }
+
+    @Override
+    public boolean isCaught() {
+        return caught;
+    }
+
+    @Override
+    protected double getTurnRate() {
+        return GameSettings.RETURNING_SPEAR_TURN_RATE;
+    }
+
+    @Override
+    public boolean pierces() {
+        return true;
+    }
+
+    @Override
+    protected double getRange() {
+        return GameSettings.RETURNING_SPEAR_RANGE;
+    }
+
+    @Override
+    protected double getTouchRadius() {
+        return GameSettings.SPEAR_TOUCH_RADIUS;
+    }
+
+    @Override
+    protected int getDamage() {
+        return GameSettings.RETURNING_SPEAR_DAMAGE;
+    }
+
+    @Override
+    protected double getKnockback() {
+        return GameSettings.SPEAR_KNOCKBACK;
+    }
+
+    @Override
+    protected StatusType getStatus() {
+        return null;
+    }
+
+    @Override
+    protected int getStatusTicks() {
+        return 0;
+    }
+}

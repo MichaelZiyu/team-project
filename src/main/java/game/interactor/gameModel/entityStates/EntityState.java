@@ -18,6 +18,14 @@ interface EntityState {
     boolean isBusy();
 
     /**
+     * Returns how much of its usual speed the entity walks at in this state: none while it is
+     * busy, unless the state says otherwise.
+     */
+    default double getWalkingShare() {
+        return isBusy() ? 0 : 1;
+    }
+
+    /**
      * Advances this state by one tick.
      *
      * @return the state to be in from now on: this one, or the next

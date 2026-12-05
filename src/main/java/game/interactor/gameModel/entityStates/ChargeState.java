@@ -3,8 +3,11 @@ package game.interactor.gameModel.entityStates;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 
 /**
- * Standing still to charge an item, until released. It is aimed straight at an enemy, which the
- * movement requests choose, or with them alone if there is none. The item flashes once charged.
+ * Charging an item, until released, while walking slowly. It is aimed straight at the nearest
+ * enemy, first of all ahead, for as long as that is in range; with the movement requests alone if
+ * there is none. While running is asked for, such as with shift held, the entity stands, and the
+ * movement requests choose among the enemies instead. The item flashes once charged, and then
+ * may glow until let go of.
  */
 final class ChargeState implements EntityState {
 
@@ -15,6 +18,8 @@ final class ChargeState implements EntityState {
     private final TargetLock lock;
     private final String item;
     private final Runnable onCharged;
+    private final double walkingShare;
+    private final boolean hovers;
 
     /** How many ticks are left until it is charged; negative after that. */
     private int remainingTicks;
@@ -29,14 +34,18 @@ final class ChargeState implements EntityState {
      * @param lock finds an enemy to aim at
      * @param item the item's name
      * @param chargeTicks how many ticks it takes to charge
+     * @param walkingShare how much of its usual speed the entity walks at meanwhile
+     * @param hovers whether the entity hangs in the air meanwhile
      * @param onCharged run once it is charged
      */
     ChargeState(MovementRequests movement, TargetLock lock, String item, int chargeTicks,
-            Runnable onCharged) {
+            double walkingShare, boolean hovers, Runnable onCharged) {
+        this.hovers = hovers;
         this.movement = movement;
         this.lock = lock;
         this.item = item;
         this.remainingTicks = chargeTicks;
+        this.walkingShare = walkingShare;
         this.onCharged = onCharged;
         aim(movement.getFacing().x(), movement.getFacing().y());
         movement.takeNewRequest(); // Made before charging.
@@ -45,7 +54,8 @@ final class ChargeState implements EntityState {
 
     /** Aims at the enemy, turning to face it, or one of eight ways. */
     private void aim() {
-        lock.update(movement.getFacing(), movement.takeNewRequest());
+        Direction wanted = movement.takeNewRequest();
+        lock.update(movement.getFacing(), movement.isRunning() ? wanted : null);
         if (lock.getTarget() != null) {
             double[] way = lock.getWay();
             aim(way[0], way[1]);
@@ -81,9 +91,21 @@ final class ChargeState implements EntityState {
                 : Animation.attacking(movement.getFacing(), item);
     }
 
+    /** Names the animation of the item glowing, once charged and done flashing; null before. */
+    String getGlowingAnimation() {
+        return isCharged() && remainingTicks <= -FLASH_TICKS
+                ? Animation.glowing(movement.getFacing(), item) : null;
+    }
+
     @Override
     public boolean isBusy() {
         return true;
+    }
+
+    /** It does not walk while running is asked for: the movement requests choose an enemy. */
+    @Override
+    public double getWalkingShare() {
+        return movement.isRunning() ? 0 : walkingShare;
     }
 
     @Override
@@ -94,6 +116,11 @@ final class ChargeState implements EntityState {
         }
         aim();
         return this;
+    }
+
+    /** Returns whether the entity hangs in the air while it charges. */
+    boolean hovers() {
+        return hovers;
     }
 
     boolean isCharged() {

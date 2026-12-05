@@ -17,9 +17,12 @@ final class MovementRequests {
 
     private boolean running;
 
+    /** The way the entity runs whatever is requested, as {@link StatusState#drive} says; null for none. */
+    private int[] driven;
+
     private Direction facing = Direction.DOWN;
 
-    /** The last direction requested anew; null once taken. */
+    /** The last direction requested anew, as by a key pressed; null once taken. */
     private Direction newRequest;
 
     void start(Direction direction) {
@@ -51,11 +54,25 @@ final class MovementRequests {
         return direction.isHorizontal() ? horizontal : vertical;
     }
 
-    /** Returns the direction requested since this was last asked, or null if there is none. */
+    /** Returns the direction requested anew since this was last asked, or null if there is none. */
     Direction takeNewRequest() {
         Direction taken = newRequest;
         newRequest = null;
         return taken;
+    }
+
+    /**
+     * Makes the entity run one way, whatever is requested, and face it; requests are still
+     * remembered for when it is free again.
+     *
+     * @param way how much across, 1 for right, and up or down, -1 for up; null to free it
+     */
+    void drive(int[] way) {
+        if (way == null && driven == null) {
+            return; // Left facing whichever way it was made to.
+        }
+        driven = way;
+        turn();
     }
 
     /** Faces a direction, whatever is requested, until the next {@link #turn}. */
@@ -75,11 +92,11 @@ final class MovementRequests {
     }
 
     int getHorizontalDirection() {
-        return horizontal.getDirection();
+        return driven != null ? driven[0] : horizontal.getDirection();
     }
 
     int getVerticalDirection() {
-        return vertical.getDirection();
+        return driven != null ? driven[1] : vertical.getDirection();
     }
 
     boolean isResting() {
@@ -87,7 +104,7 @@ final class MovementRequests {
     }
 
     boolean isRunning() {
-        return running;
+        return running || driven != null;
     }
 
     /** Returns the way the entity goes, or went last. */

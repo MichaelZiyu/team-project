@@ -7,7 +7,11 @@ public final class ParryState extends StatusState {
     private static final long serialVersionUID = 1L;
 
     public ParryState() {
-        super(GameSettings.PARRY_TICKS);
+        this(GameSettings.PARRY_TICKS);
+    }
+
+    public ParryState(int durationTicks) {
+        super(durationTicks);
     }
 
     @Override

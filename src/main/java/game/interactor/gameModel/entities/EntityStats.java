@@ -44,10 +44,11 @@ public class EntityStats implements Serializable {
 
     /** Takes away hp, down to 0. Fractions are kept until they add up to a whole hp. */
     public void takeDamage(double damage) {
-        // Rounded, so that sums such as five times 0.6 are exact.
-        double total = Math.round((partialDamage + damage) * 1000) / 1000.0;
-        int whole = (int) total;
-        partialDamage = total - whole;
+        double total = partialDamage + damage;
+        // Within a hair of a whole hp is a whole hp, so that sums such as five times 0.6, or
+        // thirty times 1/30, add up as they should.
+        int whole = (int) Math.floor(total + 1e-9);
+        partialDamage = Math.max(0, total - whole);
         setHp(hp - whole);
     }
 

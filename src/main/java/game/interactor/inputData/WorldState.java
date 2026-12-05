@@ -3,15 +3,19 @@ package game.interactor.inputData;
 import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.EntityType;
-import game.interactor.gameModel.entities.robots.Mob;
+import game.interactor.gameModel.entities.Mark;
 import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
+import game.interactor.gameModel.entities.SkinWearer;
+import game.interactor.gameModel.entities.robots.Mob;
+import game.interactor.gameModel.items.weapons.WeaponKind;
+import game.interactor.gameModel.systems.inventorysystem.Wielding;
 import game.interactor.outputData.commands.SystemCommand;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -33,12 +37,26 @@ public class WorldState {
      * @param item the name of the item in its hand
      * @param level its level; 0 unless it is a player
      * @param exp its experience since then
-     * @param skin its skin; the default one unless it is a player with another
+     * @param skin its skin; the default one unless it wears another, as players and creepers may
+     * @param mark the place it marks, which a mob may; null for none
      */
     public record EntityState(
             double x, double y, String animation, Integer hp, EntityType type,
-            Double elevation, String item, int level, int exp,
-            Skin skin) {}
+            Double elevation, Wielding wielding, int level, int exp,
+            Skin skin, Mark mark) {
+
+        /** A state that marks nothing. */
+        public EntityState(
+                double x, double y, String animation, Integer hp, EntityType type,
+                Double elevation, Wielding wielding, int level, int exp, Skin skin) {
+            this(x, y, animation, hp, type, elevation, wielding, level, exp, skin, null);
+        }
+    }
+
+    /** Every kind of mark, as alternatives. */
+    private static final String MARKS = Arrays.stream(Mark.Kind.values())
+            .map(Mark.Kind::name)
+            .collect(Collectors.joining("|"));
 
     /** A number as Double.toString writes it, possibly negative or in E notation. */
     private static final String NUMBER = "-?\\d+(?:\\.\\d+)?(?:E-?\\d+)?";
@@ -49,14 +67,17 @@ public class WorldState {
             .collect(Collectors.joining("|"));
 
     /**
-     * x, y, animation, then hp, kind, elevation, item, level and experience, and skin if sent: the
-     * y's own minus sign follows the separating one.
+     * x, y, animation, then hp, kind, elevation, weapons, level and experience, skin and mark if sent:
+     * the y's own minus sign follows the separating one.
      */
     private static final Pattern STATE =
             Pattern.compile("(" + NUMBER + ")-(" + NUMBER + "),([A-Za-z]+(?:-[a-z]+)?)"
                     + "(?:,(\\d{1,9}))?(?:,(" + TYPES + ")(?:,(" + NUMBER + "))?"
-                    + "(?:,holding-([a-z]+))?(?:,level-(\\d{1,9})-(\\d{1,9}))?"
-                    + "(?:,skin-([a-z0-9]+))?)?");
+                    + "(?:,holding-([a-z]+)-([a-z]+)-(ranged|melee))?"
+                    + "(?:,level-(\\d{1,9})-(\\d{1,9}))?"
+                    + "(?:,skin-([a-z0-9]+))?"
+                    + "(?:,mark-(" + MARKS + ")-(" + NUMBER + "):(" + NUMBER + "):(" + NUMBER
+                    + "):(" + NUMBER + "))?)?");
 
     /**
      * data map that store data to be synchornized, formatted as:
@@ -85,8 +106,9 @@ public class WorldState {
 
     /**
      * Adds an entity's state: its position, the animation it shows, its hp and its kind, and how
-     * high it is if it is a mob in the air, or what it holds, its progress and its skin if it is a player.
-     * Players' jumps are not shared.
+     * high it is if it is a mob in the air, what it holds and its progress if it is a player, its
+     * skin if it wears one, and what it marks if it is a mob that does. Players' jumps are not
+     * shared.
      *
      * @param entity the entity, named by its ID
      */
@@ -102,14 +124,20 @@ public class WorldState {
             state += "," + entity.getElevation();
         }
         if (entity instanceof Player player) {
-            String item = player.getHeldItem().getName();
-            if (!item.equals(InventorySystem.EMPTY_HANDS)) {
-                state += ",holding-" + item;
+            Wielding wielding = player.getWielding();
+            if (!wielding.equals(Wielding.BARE_HANDS)) {
+                state += ",holding-" + wielding.ranged() + "-" + wielding.melee() + "-"
+                        + wielding.inHand().name().toLowerCase(Locale.ROOT);
             }
             state += ",level-" + entity.getStats().getLevel() + "-" + entity.getStats().getExp();
-            if (player.getSkin() != Skin.DEFAULT) {
-                state += ",skin-" + player.getSkin().getId();
-            }
+        }
+        if (entity instanceof SkinWearer wearer && wearer.getSkin() != Skin.DEFAULT) {
+            state += ",skin-" + wearer.getSkin().getId();
+        }
+        if (entity instanceof Mob mob && mob.getMark() != null) {
+            Mark mark = mob.getMark();
+            state += ",mark-" + mark.kind().name() + "-" + mark.x() + ":" + mark.y()
+                    + ":" + mark.height() + ":" + mark.width();
         }
         dataMap.put(entity.getId(), state);
     }
@@ -157,8 +185,8 @@ public class WorldState {
         String hp = matcher.group(4);
         String type = matcher.group(5);
         String elevation = matcher.group(6);
-        String item = matcher.group(7);
-        String level = matcher.group(8);
+        String ranged = matcher.group(7);
+        String level = matcher.group(10);
         return new EntityState(
                 Double.parseDouble(matcher.group(1)),
                 Double.parseDouble(matcher.group(2)),
@@ -166,9 +194,18 @@ public class WorldState {
                 hp == null ? null : Integer.valueOf(hp),
                 type == null ? EntityType.PLAYER : EntityType.valueOf(type),
                 elevation == null ? null : Double.valueOf(elevation),
-                item == null ? InventorySystem.EMPTY_HANDS : item,
+                ranged == null ? Wielding.BARE_HANDS : new Wielding(ranged, matcher.group(8),
+                        WeaponKind.valueOf(matcher.group(9).toUpperCase(Locale.ROOT))),
                 level == null ? 0 : Integer.parseInt(level),
-                level == null ? 0 : Integer.parseInt(matcher.group(9)),
-                Skin.of(matcher.group(10)));
+                level == null ? 0 : Integer.parseInt(matcher.group(11)),
+                Skin.of(matcher.group(12)),
+                readMark(matcher.group(13), matcher.group(14), matcher.group(15),
+                        matcher.group(16), matcher.group(17)));
+    }
+
+    private static Mark readMark(String kind, String x, String y, String height, String width) {
+        return kind == null ? null : new Mark(Mark.Kind.valueOf(kind),
+                Double.parseDouble(x), Double.parseDouble(y), Double.parseDouble(height),
+                Double.parseDouble(width));
     }
 }

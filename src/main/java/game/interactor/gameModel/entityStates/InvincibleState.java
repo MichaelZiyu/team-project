@@ -7,7 +7,11 @@ public final class InvincibleState extends StatusState {
     private static final long serialVersionUID = 1L;
 
     public InvincibleState() {
-        super(GameSettings.INVINCIBLE_TICKS);
+        this(GameSettings.INVINCIBLE_TICKS);
+    }
+
+    public InvincibleState(int durationTicks) {
+        super(durationTicks);
     }
 
     @Override

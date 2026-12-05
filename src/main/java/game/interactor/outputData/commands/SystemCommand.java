@@ -1,5 +1,6 @@
 package game.interactor.outputData.commands;
 
+import game.interactor.gameModel.DamageType;
 import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.bullets.BulletType;
@@ -10,7 +11,7 @@ import game.interactor.gameModel.entityStates.StatusType;
  * and each carries out what it decides about.
  */
 public sealed interface SystemCommand
-        permits HitCommand, KillCommand, StatusCommand, SummonCommand, SoundCommand {
+        permits HitCommand, KillCommand, StatusCommand, SummonCommand, CutCommand, SoundCommand {
 
     /** Writes the command as text for the server, such as "status,STUN,p2". */
     String format();
@@ -37,16 +38,27 @@ public sealed interface SystemCommand
                         Integer.parseInt(parts[3]),
                         Double.parseDouble(parts[4]),
                         Double.parseDouble(parts[5]),
-                        Boolean.parseBoolean(parts[6]));
+                        Boolean.parseBoolean(parts[6]),
+                        parts.length > 8 && !parts[7].equals("NONE")
+                                ? StatusType.valueOf(parts[7]) : null,
+                        parts.length > 8 ? Integer.parseInt(parts[8]) : 0,
+                        parts.length > 9 ? DamageType.valueOf(parts[9]) : DamageType.PHYSICAL);
                 case "kill" -> new KillCommand(parts[1], Integer.parseInt(parts[2]));
-                case "status" -> new StatusCommand(StatusType.valueOf(parts[1]), parts[2]);
+                case "status" -> parts.length > 3
+                        ? new StatusCommand(
+                                StatusType.valueOf(parts[1]), parts[2], Integer.parseInt(parts[3]))
+                        : new StatusCommand(StatusType.valueOf(parts[1]), parts[2]);
                 case "summon" -> new SummonCommand(
                         BulletType.valueOf(parts[1]),
                         parts[2],
                         Double.parseDouble(parts[3]),
                         Double.parseDouble(parts[4]),
                         Double.parseDouble(parts[5]),
-                        Double.parseDouble(parts[6]));
+                        Double.parseDouble(parts[6]),
+                        parts.length > 7 ? Double.parseDouble(parts[7]) : 0,
+                        parts.length > 8 ? parts[8] : null);
+                case "cut" -> new CutCommand(
+                        parts[1], Double.parseDouble(parts[2]), Double.parseDouble(parts[3]));
                 case "sound" -> new SoundCommand(
                         Sound.valueOf(parts[1]),
                         parts.length > 4 ? Skin.of(parts[4]) : Skin.DEFAULT,

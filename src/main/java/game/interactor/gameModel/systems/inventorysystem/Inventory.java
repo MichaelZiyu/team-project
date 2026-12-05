@@ -6,16 +6,15 @@ import java.io.Serializable;
 import java.util.Arrays;
 
 /**
- * An entity's items, in the hotbar's slots, and which slot is selected. It knows items by their
- * names; {@link InventorySystem} has the items themselves.
+ * The items an entity keeps in the hotbar's slots, such as potions, used with the slots' keys.
+ * It knows items by their names; {@link InventorySystem} has the items themselves. Weapons are
+ * kept apart, in an {@link Arsenal}.
  */
 public class Inventory implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** How many slots the hotbar has. */
     public static final int HOTBAR_SIZE = 9;
-
-    private int selectedSlot;
 
     private ItemStack[] slots = emptySlots();
 
@@ -33,34 +32,9 @@ public class Inventory implements Serializable {
         }
     }
 
-    /**
-     * Returns the selected hotbar slot.
-     *
-     * @return the slot, from 0 (leftmost) to {@code HOTBAR_SIZE - 1}
-     */
-    public int getSelectedSlot() {
-        return selectedSlot;
-    }
-
-    /**
-     * Selects a hotbar slot. A slot outside the hotbar is ignored.
-     *
-     * @param slot the slot, from 0 (leftmost) to {@code HOTBAR_SIZE - 1}
-     */
-    public void selectSlot(int slot) {
-        if (slot >= 0 && slot < HOTBAR_SIZE) {
-            selectedSlot = slot;
-        }
-    }
-
-    /** Returns what is in a slot. */
+    /** Returns what is in a slot, or nothing for a slot outside the hotbar. */
     public ItemStack getStack(int slot) {
-        return slots[slot];
-    }
-
-    /** Returns the name of the item in the selected slot. */
-    public String getSelectedItem() {
-        return slots[selectedSlot].item();
+        return slot >= 0 && slot < HOTBAR_SIZE ? slots[slot] : ItemStack.EMPTY;
     }
 
     /** Puts items in a slot, in place of whatever was there. */
@@ -92,6 +66,20 @@ public class Inventory implements Serializable {
     /** Takes items out of a slot, or all of them if there are fewer. */
     public void remove(int slot, int count) {
         put(slot, slots[slot].item(), slots[slot].count() - count);
+    }
+
+    /** Moves the items to the first slots, keeping their order. */
+    public void pack() {
+        ItemStack[] packed = Arrays.stream(slots)
+                .filter(stack -> !stack.isEmpty())
+                .toArray(ItemStack[]::new);
+        slots = emptySlots();
+        System.arraycopy(packed, 0, slots, 0, packed.length);
+    }
+
+    /** Returns whether any slot has an item. */
+    public boolean contains(String item) {
+        return Arrays.stream(slots).anyMatch(stack -> !stack.isEmpty() && stack.item().equals(item));
     }
 
     public boolean isEmpty() {

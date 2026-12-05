@@ -9,6 +9,8 @@ import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.robots.Mob;
 import game.interactor.gameModel.entities.robots.MobGenerator;
 import game.interactor.gameModel.entities.Player;
+import game.interactor.gameModel.entities.SkinWearer;
+import game.interactor.gameModel.weather.Ground;
 import game.interactor.gameModel.weather.Weather;
 import game.interactor.gameModel.weather.WeatherLayer;
 import game.interactor.gameModel.scene.*;
@@ -27,6 +29,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Represents the local game world and manages its lifecycle.
@@ -50,6 +53,24 @@ public class World implements GameWorldBoundary, Serializable {
 
     private long seed;
 
+    /** Generates the world's mobs and lets go of strays; see {@link #mobGenerator}. */
+    private transient MobGenerator mobGenerator;
+
+    /** How much of the way to the height it should be at the camera moves each tick. */
+    private static final double CAMERA_EASE = 0.12;
+
+    /**
+     * How high the camera is lifted, in pixels: to the ground the player last stood on, so that
+     * their jumps are seen, and easing to new heights. NaN until it has followed them.
+     */
+    private transient double cameraLift = Double.NaN;
+
+    /** How high the player's feet were when they last stood on the ground, in pixels. */
+    private transient double standingElevation;
+
+    /** Where the player's feet were at the last tick, to see them sent somewhere else. */
+    private transient double[] lastFeet;
+
     /** Whether this is someone else's world, whose host decides about its mobs. */
     private transient volatile boolean visiting;
 
@@ -65,6 +86,9 @@ public class World implements GameWorldBoundary, Serializable {
      * allowing the player instance to be replaced when a world is loaded.
      */
     private transient Map<PlayerCommand.MovementCommandType, Runnable> movementCommands;
+
+    /** Which weapon key is held, to read the number keys by. */
+    private transient ItemKeys itemKeys;
 
     private GamePersistenceBoundary gameLoader;
     private LoadTextureBoundary textureLoader;
@@ -82,18 +106,57 @@ public class World implements GameWorldBoundary, Serializable {
      */
     @Override
     public void tick() {
+        applyRequests();
         for (Scene scene : sceneList) {
             scene.tick(this);
         }
         InteractiveSystem.tick();
         updateEntities();
+        followGround();
     }
 
-    /** Removes entities that died, and adds newly generated mobs, unless the host does. */
+    /**
+     * Moves the camera's height towards the ground the player last stood on, or lower while they
+     * fall below it: up a cliff they jumped onto, or down one they jumped from.
+     */
+    private void followGround() {
+        if (player == null) {
+            return;
+        }
+        if (player.isOnGround()) {
+            standingElevation = player.getElevation();
+        }
+        double wanted = Math.min(standingElevation, player.getElevation());
+        double[] feet = player.getLocation().clone();
+        // Sent elsewhere, such as into a cave or back to where they respawn: straight there.
+        boolean moved = lastFeet != null
+                && Math.hypot(feet[0] - lastFeet[0], feet[1] - lastFeet[1]) > Ground.BLOCK_PX;
+        lastFeet = feet;
+        cameraLift = Double.isNaN(cameraLift) || moved
+                ? wanted
+                : cameraLift + (wanted - cameraLift) * CAMERA_EASE;
+    }
+
+    /** Carries out what was asked of the scenes from other threads, without time passing. */
+    @Override
+    public void applyRequests() {
+        for (Scene scene : sceneList) {
+            scene.applyRequests();
+        }
+    }
+
+    /**
+     * Removes entities that died, and adds the mobs others brought into the world and newly
+     * generated ones, unless the host does.
+     */
     private void updateEntities() {
         Entities characters = entities();
+        List<Mob.Offspring> born = new ArrayList<>();
         for (Entity entity : characters.getEntities()) {
             entity.updateDead();
+            if (entity instanceof Mob mob) {
+                born.addAll(mob.takeOffspring());
+            }
             // Dead players stay, until they choose to respawn.
             if (entity.isDead() && !(entity instanceof Player)) {
                 characters.removeEntity(entity);
@@ -102,10 +165,29 @@ public class World implements GameWorldBoundary, Serializable {
         if (visiting) {
             return;
         }
-        for (Mob mob : MobGenerator.tick(characters.getEntities(), isNight(), textureLoader)) {
+        for (Mob.Offspring child : born) {
+            Entity mob = child.type().create("mob-" + UUID.randomUUID(), textureLoader);
+            mob.setLocation(child.x(), child.y());
+            mob.knockBack(child.knockbackX(), child.knockbackY());
             mob.loadTexture();
             characters.addEntity(mob);
         }
+        for (Mob stray : mobGenerator().strays(characters.getEntities())) {
+            characters.removeEntity(stray);
+        }
+        for (Mob mob : mobGenerator().tick(
+                characters.getEntities(), isNight(), getMap().terrain(), textureLoader)) {
+            mob.loadTexture();
+            characters.addEntity(mob);
+        }
+    }
+
+    /** Returns the world's mob generator, made anew for a world loaded from a save. */
+    private MobGenerator mobGenerator() {
+        if (mobGenerator == null) {
+            mobGenerator = new MobGenerator();
+        }
+        return mobGenerator;
     }
 
     /** Returns whether the sun is below the horizon. */
@@ -154,14 +236,17 @@ public class World implements GameWorldBoundary, Serializable {
             } else if (entity.isLocal()) {
                 return;
             }
-            if (entity instanceof Player other) {
-                other.setSkin(read.skin());
+            if (entity instanceof SkinWearer wearer) {
+                wearer.setSkin(read.skin());
+            }
+            if (entity instanceof Mob mob) {
+                mob.showMark(read.mark());
             }
             entity.follow(read.x(), read.y());
             entity.followElevation(read.elevation());
             entity.show(read.animation());
             if (entity instanceof Player other) {
-                other.hold(read.item());
+                other.wield(read.wielding());
                 other.getStats().setProgress(read.level(), read.exp());
             }
             if (read.hp() != null) {
@@ -296,6 +381,11 @@ public Inventory getPlayerInventory() {
     return player.getInventory();
 }
 
+/** Returns this computer's player. */
+Player getLocalPlayer() {
+    return player;
+}
+
 /** Returns the hotbar scene, or null before initialization. */
 public Hotbar getHotbar() {
     return sceneOf(Hotbar.class);
@@ -346,8 +436,10 @@ public double getPlayerElevation() {
     public void handlePlayerCommand(CommandType command) {
         if (command instanceof PlayerCommand.MovementCommandType movement) {
             movementCommands.get(movement).run();
-        } else if (command instanceof PlayerCommand.SlotCommandType slot) {
-            player.selectSlot(slot.slot());
+        } else if (command instanceof PlayerCommand.SlotCommandType number) {
+            itemKeys.numberKey(number.slot(), player);
+        } else if (command instanceof PlayerCommand.WeaponKeyCommandType key) {
+            itemKeys.weaponKey(key, player);
         } else if (command instanceof SkinCommand change) {
             player.setSkin(change.skin());
         } else if (command instanceof PlayerCommand.OtherCommandType other) {
@@ -386,6 +478,7 @@ public double getPlayerElevation() {
             World world = gameLoader.loadGame(data.filename());
 
             this.player = world.player;
+            cameraLift = Double.NaN; // Straight to where they are.
             this.sceneList = world.sceneList;
             this.seed = world.seed;
 
@@ -429,11 +522,12 @@ public double getPlayerElevation() {
 
             this.sceneList = arrangeScenes(filter, characters, map);
             this.player = addPlayer(data.playerId());
+            cameraLift = Double.NaN; // Straight to where they are.
         }
         player.takeStartingItems();
         this.end = false;
 
-        initializeMovementCommands();
+        initializeInput();
         loadTexture();
     }
 
@@ -451,13 +545,15 @@ public double getPlayerElevation() {
                         GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT),
                 filter,
                 new HeldItems(this::entitiesInView, textureLoader),
+                new Marks(this::entitiesInView, textureLoader),
                 new Effects(),
                 characters,
                 map
         );
     }
 
-    private void initializeMovementCommands() {
+    private void initializeInput() {
+        itemKeys = new ItemKeys();
         movementCommands = Map.of(
                 PlayerCommand.MovementCommandType.MOVE_FORWARD,
                 () -> player.startMovingForward(),
@@ -525,9 +621,10 @@ public double getPlayerElevation() {
      */
     @Override
     public RenderableData getSnapshot() {
-        // The camera follows the player as drawn: lifted by the ground and their jumps.
+        // The camera follows the player, lifted by the ground they stand on, not by their jumps.
         double[] feet = player.getLocation();
-        double[] location = {feet[0], feet[1] + player.getElevation()};
+        double lift = Double.isNaN(cameraLift) ? player.getElevation() : cameraLift;
+        double[] location = {feet[0], feet[1] + lift};
 
         List<RenderableData.Layer> layers = new ArrayList<>();
         List<RenderableData.RenderableItem> characters = new ArrayList<>();

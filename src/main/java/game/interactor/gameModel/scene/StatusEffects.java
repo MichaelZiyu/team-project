@@ -65,6 +65,9 @@ public class StatusEffects extends Scene {
     ) {
         List<RenderableData.RenderableItem> items = new ArrayList<>();
         for (Entity entity : entities.get()) {
+            if (entity.isConcealed()) {
+                continue;
+            }
             for (StatusState status : entity.getStateMachine().getStatuses()) {
                 if (status.getTexturePath() != null) {
                     items.add(over(entity, status.getTexturePath()));
