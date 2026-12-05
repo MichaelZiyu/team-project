@@ -1,5 +1,6 @@
 package game.interactor.inputData;
 
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entities.robots.Mob;
@@ -21,7 +22,7 @@ public class WorldState {
 
     /**
      * One entity's state, read back: where it is, the animation it shows, its hp, its kind,
-     * how high it is in the air, the item in its hand and its progress.
+     * how high it is in the air, the item in its hand, its progress and its skin.
      *
      * @param x the middle of its feet, in world pixels
      * @param y the bottom of its feet, in world pixels
@@ -32,10 +33,12 @@ public class WorldState {
      * @param item the name of the item in its hand
      * @param level its level; 0 unless it is a player
      * @param exp its experience since then
+     * @param skin its skin; the default one unless it is a player with another
      */
     public record EntityState(
             double x, double y, String animation, Integer hp, EntityType type,
-            Double elevation, String item, int level, int exp) {}
+            Double elevation, String item, int level, int exp,
+            Skin skin) {}
 
     /** A number as Double.toString writes it, possibly negative or in E notation. */
     private static final String NUMBER = "-?\\d+(?:\\.\\d+)?(?:E-?\\d+)?";
@@ -46,13 +49,14 @@ public class WorldState {
             .collect(Collectors.joining("|"));
 
     /**
-     * x, y, animation, then hp, kind, elevation, item, level and experience if sent: the y's own minus sign follows the
-     * separating one.
+     * x, y, animation, then hp, kind, elevation, item, level and experience, and skin if sent: the
+     * y's own minus sign follows the separating one.
      */
     private static final Pattern STATE =
             Pattern.compile("(" + NUMBER + ")-(" + NUMBER + "),([A-Za-z]+(?:-[a-z]+)?)"
                     + "(?:,(\\d{1,9}))?(?:,(" + TYPES + ")(?:,(" + NUMBER + "))?"
-                    + "(?:,holding-([a-z]+))?(?:,level-(\\d{1,9})-(\\d{1,9}))?)?");
+                    + "(?:,holding-([a-z]+))?(?:,level-(\\d{1,9})-(\\d{1,9}))?"
+                    + "(?:,skin-([a-z0-9]+))?)?");
 
     /**
      * data map that store data to be synchornized, formatted as:
@@ -81,7 +85,7 @@ public class WorldState {
 
     /**
      * Adds an entity's state: its position, the animation it shows, its hp and its kind, and how
-     * high it is if it is a mob in the air, or what it holds and its progress if it is a player.
+     * high it is if it is a mob in the air, or what it holds, its progress and its skin if it is a player.
      * Players' jumps are not shared.
      *
      * @param entity the entity, named by its ID
@@ -103,6 +107,9 @@ public class WorldState {
                 state += ",holding-" + item;
             }
             state += ",level-" + entity.getStats().getLevel() + "-" + entity.getStats().getExp();
+            if (player.getSkin() != Skin.DEFAULT) {
+                state += ",skin-" + player.getSkin().getId();
+            }
         }
         dataMap.put(entity.getId(), state);
     }
@@ -161,6 +168,7 @@ public class WorldState {
                 elevation == null ? null : Double.valueOf(elevation),
                 item == null ? InventorySystem.EMPTY_HANDS : item,
                 level == null ? 0 : Integer.parseInt(level),
-                level == null ? 0 : Integer.parseInt(matcher.group(9)));
+                level == null ? 0 : Integer.parseInt(matcher.group(9)),
+                Skin.of(matcher.group(10)));
     }
 }

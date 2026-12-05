@@ -75,16 +75,6 @@ public GameMap(
   initialize(seed, textures, light, lightning, viewWidthPx, viewHeightPx);
 }
 
-/** Restores runtime resources for a map without lightning. */
-public void initialize(
-    long seed,
-    LoadTextureBoundary textures,
-    Supplier<TerrainLight> light,
-    int viewWidthPx,
-    int viewHeightPx) {
-  initialize(seed, textures, light, null, viewWidthPx, viewHeightPx);
-}
-
 /**
  * Rebuilds terrain and rendering resources after construction or loading.
  * Preserves the saved tick count.

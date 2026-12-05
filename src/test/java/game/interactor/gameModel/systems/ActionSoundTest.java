@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.entities.robots.Creeper;
@@ -88,6 +89,21 @@ class ActionSoundTest {
     player.jump();
     player.attack();
     assertEquals(files(Sound.JUMP, Sound.HAMMER, Sound.HAMMER_SMASH), listen(5));
+  }
+
+  @Test
+  void aSkinsHammerBreaksTheGroundOnlyInTheAirToo() {
+    player.setSkin(Skin.CLAUDE);
+    player.selectSlot(1);
+    player.attack();
+    player.stopAttacking();
+    assertEquals(List.of(Sound.HAMMER.getFile(Skin.CLAUDE)), listen(60));
+    player.jump();
+    player.attack();
+    assertEquals(
+        List.of(Sound.JUMP, Sound.HAMMER, Sound.HAMMER_SMASH).stream()
+            .map(sound -> sound.getFile(Skin.CLAUDE)).toList(),
+        listen(5));
   }
 
   @Test

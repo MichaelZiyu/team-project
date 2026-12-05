@@ -13,6 +13,7 @@ final class Animation {
     private static final String ATTACK = "attack";
     private static final String MOVE = "move";
     private static final String CHARGED = "charged";
+    private static final String JUMP = "jump";
 
     private Animation() {
     }
@@ -29,6 +30,14 @@ final class Animation {
     /** Names the animation of attacking with an item, or of using it. */
     static String attacking(Direction direction, String item) {
         return ATTACK + suffix(direction) + "-" + item;
+    }
+
+    /**
+     * Names the animation of being in the air, such as jumping. Entities need not have one: those
+     * without go on walking or standing.
+     */
+    static String jumping(Direction direction) {
+        return JUMP + suffix(direction);
     }
 
     /** Names the animation of an item flashing, now that it is charged. */

@@ -1,6 +1,7 @@
 package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.entityStates.StatusType;
@@ -15,11 +16,13 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 
 /** A player: the one played on this computer, or another. */
-public class Player extends Entity implements PlayerActions {
+public class Player extends Entity {
     private static final long serialVersionUID = 1L;
 
     /** Names the animation of gaining a level. */
     private static final String LEVEL_UP = "levelup";
+
+    private Skin skin = Skin.DEFAULT;
 
     /** The item in hand. */
     private transient Item heldItem;
@@ -45,6 +48,9 @@ public class Player extends Entity implements PlayerActions {
 
     private void readObject(ObjectInputStream input) throws IOException, ClassNotFoundException {
         input.defaultReadObject();
+        if (skin == null) {
+            skin = Skin.DEFAULT; // Saved before there were skins.
+        }
         prepare();
     }
 
@@ -97,14 +103,14 @@ public class Player extends Entity implements PlayerActions {
         }
     }
 
-    @Override
+    /** Takes the item in a hotbar slot in hand. */
     public void selectSlot(int slot) {
         stateManager.cancelCharge();
         getInventory().selectSlot(slot);
         holdSelectedItem();
     }
 
-    @Override
+    /** Uses the item in hand, such as attacking with a weapon. */
     public void attack() {
         boolean repeated = attackHeld;
         attackHeld = true;
@@ -114,18 +120,17 @@ public class Player extends Entity implements PlayerActions {
         }
     }
 
-    @Override
+    /** Lets go of the item in hand, such as releasing a charged staff. */
     public void stopAttacking() {
         attackHeld = false;
         heldItem.release(this);
     }
 
-    @Override
+    /** Changes the item in hand, such as a charged staff to keep its charge. */
     public void transformItem() {
         heldItem.transform(this);
     }
 
-    @Override
     public void raiseShield() {
         if (!shieldHeld && shield.raise()) {
             makeSound(Sound.SHIELD);
@@ -134,7 +139,6 @@ public class Player extends Entity implements PlayerActions {
         shieldHeld = true;
     }
 
-    @Override
     public void lowerShield() {
         shieldHeld = false;
         shield.lower();
@@ -194,61 +198,64 @@ public class Player extends Entity implements PlayerActions {
         return GameSettings.PLAYER_HEIGHT;
     }
 
-    @Override
     public void startMovingForward() {
         stateManager.startMovingForward();
     }
 
-    @Override
     public void stopMovingForward() {
         stateManager.stopMovingForward();
     }
 
-    @Override
     public void startMovingBackward() {
         stateManager.startMovingBackward();
     }
 
-    @Override
     public void stopMovingBackward() {
         stateManager.stopMovingBackward();
     }
 
-    @Override
     public void startMovingLeft() {
         stateManager.startMovingLeft();
     }
 
-    @Override
     public void stopMovingLeft() {
         stateManager.stopMovingLeft();
     }
 
-    @Override
     public void startMovingRight() {
         stateManager.startMovingRight();
     }
 
-    @Override
     public void stopMovingRight() {
         stateManager.stopMovingRight();
     }
 
-    @Override
     public void startRunning() {
         stateManager.startRunning();
     }
 
-    @Override
     public void stopRunning() {
         stateManager.stopRunning();
+    }
+
+    @Override
+    public Skin getSkin() {
+        return skin;
+    }
+
+    /** Changes the player's skin. Only the new skin's images are loaded, as they are needed. */
+    public void setSkin(Skin skin) {
+        if (this.skin != skin) {
+            this.skin = skin;
+            loadTexture();
+        }
     }
 
     @Override
     /** Player texture-loading hook. */
     public void loadTexture() {
         stateManager.loadTexture(
-                "textures/player", getWidth(), getHeight()
+                skin.getTexturePath(), getWidth(), getHeight()
         );
     }
 

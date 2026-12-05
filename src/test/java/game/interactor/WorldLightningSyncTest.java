@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import game.data.GameStorage;
 import game.data.TextureFactory;
 import game.interactor.gameModel.weather.WeatherLayer.LightningState;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class WorldLightningSyncTest {

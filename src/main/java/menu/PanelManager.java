@@ -2,13 +2,16 @@ package menu;
 
 import common.InputBuffer;
 import game.controller.GameController;
+import game.controller.GameControllerBoundary;
 import game.data.GamePersistenceBoundary;
 import game.data.TextureFactory;
 import game.gameOutput.GameRenderer;
 import game.interactor.World;
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
+import game.interactor.gameModel.Texture;
 import game.settings.GameSettings;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 
 import game.data.GameStorage;
 import game.serverAccess.MultiplayerSession;
@@ -16,14 +19,14 @@ import game.serverAccess.ServerInputBoundary;
 import menu.interface_adapter.navigation.NavigationViewModel;
 import menu.interface_adapter.navigation.ScreenId;
 import menu.interface_adapter.save_list.SaveListViewModel;
+import java.util.Arrays;
 import java.util.concurrent.ExecutionException;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.*;
 
-import common.file.FileManager;
-import common.file.LocalSaveStorage;
+import menu.data_access.LocalSaveStorage;
 import game.interactor.inputData.WorldState;
 import menu.interface_adapter.delete_world.DeleteWorldController;
 import menu.interface_adapter.delete_world.DeleteWorldPresenter;
@@ -44,6 +47,7 @@ import menu.view.NewWorldPanel;
 import menu.view.MultiplayerMenuPanel;
 import menu.view.SaveMenuPanel;
 import menu.view.SettingsMenuPanel;
+import menu.view.SkinMenu;
 import menu.view.StartMenuPanel;
 
 /**
@@ -60,7 +64,6 @@ public class PanelManager {
     private final SaveMenuPanel loadMenuPanel;
     private final NewWorldPanel newWorldPanel;
     private final NewWorldViewModel newWorldModel = new NewWorldViewModel();
-    private final SaveListViewModel saveList;
     private final GamePersistenceBoundary saveStorage;
     private final SaveWorldController saveWorld;
 
@@ -92,8 +95,9 @@ public class PanelManager {
     private InputBuffer playingInput;
     private HeldKeys heldKeys;
     private InGameMenu inGameMenu;
+    private SkinMenu skinMenu;
     private DeathMenu deathMenu;
-    private GameController playingController;
+    private GameControllerBoundary playingController;
     private World playingWorld;
     private String playingName;
     private WeatherLightingDebug.Handle debugMenu;
@@ -126,8 +130,8 @@ public class PanelManager {
             SaveListViewModel saveList, GamePersistenceBoundary saveStorage, NavigationViewModel navigation,
             Supplier<ServerInputBoundary> connectToServer) {
         this(startMenuPanel, settingsMenuPanel, saveList, saveStorage, navigation, connectToServer,
-                new LocalSaveStorage(FileManager.SAVE_DIRECTORY),
-                new LocalSaveStorage(FileManager.SAVE_DIRECTORY));
+                new LocalSaveStorage(LocalSaveStorage.SAVE_DIRECTORY),
+                new LocalSaveStorage(LocalSaveStorage.SAVE_DIRECTORY));
     }
 
     /**
@@ -142,7 +146,6 @@ public class PanelManager {
             StartMenuPanel startMenuPanel, SettingsMenuPanel settingsMenuPanel,
             SaveListViewModel saveList, GamePersistenceBoundary saveStorage, NavigationViewModel navigation,
             Supplier<ServerInputBoundary> connectToServer, SaveCatalog catalog, SaveDeleter deleter) {
-        this.saveList = saveList;
         this.saveStorage = saveStorage;
         this.saveWorld = new SaveWorldController(
                 new SaveWorldInteractor(saveStorage, catalog, new SaveWorldPresenter(saveList)));
@@ -183,7 +186,9 @@ public class PanelManager {
         if (inGameMenu == null || deathMenu.isVisible()) {
             return;
         }
-        if (inGameMenu.isVisible()) {
+        if (skinMenu.isVisible()) {
+            closeSkinMenu();
+        } else if (inGameMenu.isVisible()) {
             closeInGameMenu();
         } else {
             openInGameMenu();
@@ -214,6 +219,7 @@ public class PanelManager {
             return;
         }
         inGameMenu.setVisible(false);
+        skinMenu.setVisible(false);
         playingController.setPaused(false);
         openOverGame(deathMenu);
     }
@@ -236,6 +242,38 @@ public class PanelManager {
         inGameMenu.setVisible(false);
         playingController.setPaused(false);
         playingPanel.requestFocusInWindow();
+    }
+
+    /** The in-game menu's Skin: shows the skins in its place, the game staying as it is. */
+    private void openSkinMenu() {
+        inGameMenu.setVisible(false);
+        skinMenu.showWorn(playingWorld.getPlayerSkin().getId());
+        openOverGame(skinMenu);
+    }
+
+    /** The skin menu's Cancel: back to the in-game menu. */
+    private void closeSkinMenu() {
+        skinMenu.setVisible(false);
+        openInGameMenu();
+    }
+
+    /** The skin menu's Apply: puts the skin on, and goes back to the game to see it. */
+    private void applySkin(String id) {
+        playingController.requestSkin(Skin.of(id));
+        skinMenu.setVisible(false);
+        closeInGameMenu();
+    }
+
+    /** Makes the skin menu, with a picture of the player standing in each skin. */
+    private SkinMenu createSkinMenu() {
+        TextureFactory textures = new TextureFactory();
+        List<SkinMenu.Option> options = Arrays.stream(Skin.values()).map(skin -> {
+            Texture standing = textures.loadTexture(skin.getTexturePath() + "/rest",
+                    2 * GameSettings.PLAYER_WIDTH, 2 * GameSettings.PLAYER_HEIGHT);
+            return new SkinMenu.Option(skin.getId(), standing.getImage(),
+                    standing.getWidth(), standing.getHeight());
+        }).toList();
+        return new SkinMenu(options, this::applySkin, this::closeSkinMenu);
     }
 
     /**
@@ -525,9 +563,10 @@ public class PanelManager {
         GameRenderer renderer = new GameRenderer(new GameView(panel, audio),
                 GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
         InGameMenu menu = new InGameMenu(this::setMultiplayer, this::setDebugMenuVisible,
-                this::closeInGameMenu, this::saveAndQuit);
+                this::closeInGameMenu, this::saveAndQuit, this::openSkinMenu);
+        SkinMenu skins = createSkinMenu();
         DeathMenu death = new DeathMenu(this::respawn, this::saveAndQuit);
-        GameController controller = new GameController(world, renderer, input,
+        GameControllerBoundary controller = new GameController(world, renderer, input,
                 () -> gameEnded(renderer), this::toggleInGameMenu, this::openDeathMenu);
 
         new SwingWorker<Void, Void>() {
@@ -555,6 +594,7 @@ public class PanelManager {
                     playingInput = input;
                     heldKeys = held;
                     inGameMenu = menu;
+                    skinMenu = skins;
                     deathMenu = death;
                     playingController = controller;
                     playingWorld = world;
@@ -568,7 +608,7 @@ public class PanelManager {
                         controller.setMultiplayer(visit, false);
                         menu.showConnection(InGameMenu.Connection.CONNECTED);
                     }
-                    gameScreen = new GameScreen(panel, menu, death);
+                    gameScreen = new GameScreen(panel, menu, skins, death);
                     navigation.requestScreen(ScreenId.GAME);
                     renderer.start();
                     // Before the game starts: a player who is dead already gets the death menu,
@@ -612,6 +652,7 @@ public class PanelManager {
         }
         boolean wasVisit = visiting;
         inGameMenu = null;
+        skinMenu = null;
         deathMenu = null;
         playingPanel = null;
         playingInput = null;

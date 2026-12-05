@@ -84,4 +84,13 @@ class InGameMenuTest {
     withQuit.setVisiting(false);
     Components.button(withQuit, "Save and Quit");
   }
+
+  @Test
+  void skinOpensTheSkinList() {
+    int[] opened = {0};
+    InGameMenu withSkin =
+        new InGameMenu(toggled::add, debug -> {}, () -> closed++, () -> {}, () -> opened[0]++);
+    Components.button(withSkin, "Skin").doClick();
+    assertEquals(1, opened[0]);
+  }
 }

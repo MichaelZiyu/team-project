@@ -12,7 +12,7 @@ import game.interactor.gameModel.weather.WeatherSound;
 import game.interactor.outputData.RenderableData;
 import game.settings.GameSettings;
 import java.util.List;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class WorldSoundTest {

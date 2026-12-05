@@ -44,15 +44,6 @@ public final class CornerOcclusionRenderable implements TerrainPiece {
     this.imageFolder = TEXTURE_FOLDER + corner.name().toLowerCase(Locale.ROOT).replace("_", "");
   }
 
-  /**
-   * Returns which corner of the tile this shadow sits in.
-   *
-   * @return the corner touching the higher tile
-   */
-  public Corner getCorner() {
-    return corner;
-  }
-
   @Override
   public String imageFolder() {
     return imageFolder;

@@ -49,15 +49,6 @@ public final class OcclusionRenderable implements TerrainPiece {
     this.imageFolder = TEXTURE_FOLDER + edge.name().toLowerCase(Locale.ROOT);
   }
 
-  /**
-   * Returns which edge of the tile this gradient runs along.
-   *
-   * @return the edge against the higher ground
-   */
-  public Edge getEdge() {
-    return edge;
-  }
-
   @Override
   public String imageFolder() {
     return imageFolder;

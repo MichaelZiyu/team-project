@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.bullets.BulletType;
 import game.interactor.gameModel.entityStates.StatusType;
@@ -402,7 +403,7 @@ class CombatTest {
   void aChargedStaffHasItsAnimationsEveryWay() {
     for (String way : List.of("up", "down", "left", "right")) {
       assertEquals(15, new TextureFactory()
-          .loadTexture("textures/player/attack" + way + "-chargedstaff", 1, 1).getDurationTicks());
+          .loadTexture("textures/player/default/attack" + way + "-chargedstaff", 1, 1).getDurationTicks());
     }
   }
 
@@ -527,7 +528,7 @@ class CombatTest {
       assertEquals(command, SystemCommand.parse(command.format()));
       assertTrue(command.rename("me", "p2").format().contains(",p2"));
     }
-    SoundCommand sound = new SoundCommand(Sound.STAFF_FIRE, -12.5, 640);
+    SoundCommand sound = new SoundCommand(Sound.STAFF_FIRE, Skin.DEFAULT, -12.5, 640);
     assertEquals(sound, SystemCommand.parse(sound.format()));
     assertNull(SystemCommand.parse("sound,MOO,0,0"));
     assertNull(SystemCommand.parse("hello"));

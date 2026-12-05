@@ -1,5 +1,6 @@
 package game.interactor.gameModel.systems;
 
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.outputData.RenderableData;
@@ -32,37 +33,40 @@ final class SoundSystem {
     private static final class Noise {
         private final long number = RenderableData.nextSoundEventNumber();
         private final Sound sound;
+        private final Skin skin;
         private final String file;
         private final List<Place> places = new ArrayList<>();
         private int remainingTicks = EVENT_TICKS;
 
-        Noise(Sound sound) {
+        Noise(Sound sound, Skin skin) {
             this.sound = sound;
-            this.file = sound.getFile();
+            this.skin = skin;
+            this.file = sound.getFile(skin);
         }
     }
 
     private final List<Noise> noises = new ArrayList<>();
 
-    /** Makes a sound where a body is. */
-    void play(Sound sound, Collidable source) {
+    /** Makes a sound where a body is, as made with a skin. */
+    void play(Sound sound, Skin skin, Collidable source) {
         double[] location = source.getLocation();
-        play(sound, new Place(location[0], location[1], !source.isCollidable()));
+        play(sound, skin, new Place(location[0], location[1], !source.isCollidable()));
     }
 
-    /** Makes a sound at a place outside caves. */
-    void play(Sound sound, double x, double y) {
-        play(sound, new Place(x, y, false));
+    /** Makes a sound at a place outside caves, as made with a skin. */
+    void play(Sound sound, Skin skin, double x, double y) {
+        play(sound, skin, new Place(x, y, false));
     }
 
-    private void play(Sound sound, Place place) {
+    private void play(Sound sound, Skin skin, Place place) {
         for (Noise noise : noises) {
-            if (noise.sound == sound && noise.remainingTicks == EVENT_TICKS) {
+            if (noise.sound == sound && noise.skin == skin
+                    && noise.remainingTicks == EVENT_TICKS) {
                 noise.places.add(place);
                 return;
             }
         }
-        Noise noise = new Noise(sound);
+        Noise noise = new Noise(sound, skin);
         noise.places.add(place);
         noises.add(noise);
     }

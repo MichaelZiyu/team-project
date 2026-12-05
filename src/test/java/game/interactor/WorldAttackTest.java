@@ -5,11 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.GameStorage;
 import game.data.TextureFactory;
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.WorldState;
 import java.util.Map;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class WorldAttackTest {
@@ -59,7 +60,7 @@ class WorldAttackTest {
       world.tick();
       press(world, "+j"); // Attacking again has to wait.
       assertEquals(
-          new WorldState.EntityState(start.x(), start.y(), "attackright-empty", start.hp(), start.type(), null, "empty", 0, 0), me(world));
+          new WorldState.EntityState(start.x(), start.y(), "attackright-empty", start.hp(), start.type(), null, "empty", 0, 0, Skin.DEFAULT), me(world));
     }
     world.tick();
     assertEquals("moveright", me(world).animation());

@@ -21,7 +21,7 @@ import java.util.stream.Stream;
 import javax.swing.JButton;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import menu.interface_adapter.navigation.NavigationViewModel;
 import menu.interface_adapter.navigation.ScreenId;
 import menu.interface_adapter.save_list.SaveListViewModel;

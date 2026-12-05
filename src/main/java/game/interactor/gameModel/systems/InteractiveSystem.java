@@ -2,6 +2,7 @@ package game.interactor.gameModel.systems;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Effect;
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.bullets.Bullet;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
@@ -97,7 +98,12 @@ public final class InteractiveSystem {
      * computer has to be told about.
      */
     public static void play(Sound sound, Collidable source) {
-        SOUNDS.play(sound, source);
+        play(sound, Skin.DEFAULT, source);
+    }
+
+    /** Makes a sound where a body is, as made with a skin, on this computer only. */
+    public static void play(Sound sound, Skin skin, Collidable source) {
+        SOUNDS.play(sound, skin, source);
     }
 
     /** Returns the sounds of the last moment that a listener can hear. */

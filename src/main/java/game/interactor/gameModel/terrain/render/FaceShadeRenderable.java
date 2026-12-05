@@ -26,7 +26,6 @@ public final class FaceShadeRenderable implements TerrainPiece {
    *
    * @param blockX the x coordinate of the tile the face belongs to, in blocks
    * @param blockY the y coordinate of the tile the face belongs to, in blocks
-   * @param level which step the overlay covers, matching {@link FaceRenderable#getLevel()}
    */
   public FaceShadeRenderable(int blockX, int blockY, int level) {
     this.blockX = blockX;

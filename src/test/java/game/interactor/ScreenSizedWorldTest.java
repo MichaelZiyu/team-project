@@ -7,7 +7,7 @@ import game.data.GameStorage;
 import game.data.TextureFactory;
 import game.interactor.outputData.RenderableData;
 import game.settings.GameSettings;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class ScreenSizedWorldTest {

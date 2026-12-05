@@ -1,6 +1,7 @@
 package game.interactor.gameModel.cave.render;
 
 import game.data.LoadTextureBoundary;
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.cave.CaveMover;
 import game.interactor.outputData.RenderableData.RenderableItem;
@@ -15,12 +16,11 @@ import game.settings.GameSettings;
  */
 public final class CavePlayerSprite {
 
-  /** Where the player's sprite folders are among the game's textures. */
-  static final String FOLDER = "textures/player/";
-
-  private final Texture left;
-  private final Texture right;
-  private final Texture forward;
+  private final LoadTextureBoundary textures;
+  private Skin skin;
+  private Texture left;
+  private Texture right;
+  private Texture forward;
   private Texture current;
   private RenderableItem item;
 
@@ -28,13 +28,29 @@ public final class CavePlayerSprite {
    * Creates the sprite, loading the player's images.
    *
    * @param textures loads the player's sprite folders
+   * @param skin the player's skin
    */
-  public CavePlayerSprite(LoadTextureBoundary textures) {
+  public CavePlayerSprite(LoadTextureBoundary textures, Skin skin) {
+    this.textures = textures;
+    setSkin(skin);
+  }
+
+  /**
+   * Shows the player with a skin from now on, loading its images if it is another one.
+   *
+   * @param skin the player's skin
+   */
+  public void setSkin(Skin skin) {
+    if (this.skin == skin) {
+      return;
+    }
+    this.skin = skin;
+    String folder = skin.getTexturePath() + "/";
     int width = GameSettings.PLAYER_WIDTH;
     int height = GameSettings.PLAYER_HEIGHT;
-    this.left = textures.loadTexture(FOLDER + "moveleft", width, height);
-    this.right = textures.loadTexture(FOLDER + "moveright", width, height);
-    this.forward = textures.loadTexture(FOLDER + "rest", width, height);
+    this.left = textures.loadTexture(folder + "moveleft", width, height);
+    this.right = textures.loadTexture(folder + "moveright", width, height);
+    this.forward = textures.loadTexture(folder + "rest", width, height);
     this.current = forward;
   }
 

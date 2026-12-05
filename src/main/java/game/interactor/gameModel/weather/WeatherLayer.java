@@ -319,15 +319,6 @@ public final class WeatherLayer {
   }
 
   /**
-   * Returns how strongly the sun lights the rain.
-   *
-   * @return from 0 (night) to 1 (full daylight)
-   */
-  public double getSunlight() {
-    return sunlight;
-  }
-
-  /**
    * Gives the rain and snow the ground to land on, so splashes sit on raised tile tops instead of
    * the faces of blocks.
    *

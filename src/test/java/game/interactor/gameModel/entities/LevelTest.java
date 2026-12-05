@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
+import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.entities.robots.Zombie;
 import game.interactor.gameModel.systems.InteractiveSystem;
@@ -91,7 +92,7 @@ class LevelTest {
     player.gainExp(GameSettings.MAX_EXP);
     assertEquals("levelup", player.getStateMachine().getAnimationName());
     InteractiveSystem.tick();
-    assertTrue(InteractiveSystem.getCommands().contains(new SoundCommand(Sound.LEVEL_UP, 0, 0)));
+    assertTrue(InteractiveSystem.getCommands().contains(new SoundCommand(Sound.LEVEL_UP, Skin.DEFAULT, 0, 0)));
     int held = 0;
     while (player.getStateMachine().isBusy()) {
       hit("me", "zombie", 9);

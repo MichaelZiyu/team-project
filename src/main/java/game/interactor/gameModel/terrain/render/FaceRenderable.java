@@ -31,7 +31,6 @@ public final class FaceRenderable implements TerrainPiece {
   private final int blockX;
   private final int blockY;
   private final int level;
-  private final boolean topStep;
 
   private final String imageFolder;
 
@@ -48,7 +47,6 @@ public final class FaceRenderable implements TerrainPiece {
     this.blockX = blockX;
     this.blockY = blockY;
     this.level = level;
-    this.topStep = topStep;
     this.imageFolder =
         topStep ? TOP_STEP_TEXTURE_FOLDER + tileType.getLabel() : lowerStepFolder(tileType);
   }
@@ -69,24 +67,6 @@ public final class FaceRenderable implements TerrainPiece {
               ? own
               : TEXTURE_FOLDER;
         });
-  }
-
-  /**
-   * Returns which step of the face this is.
-   *
-   * @return the height level where this strip starts
-   */
-  public int getLevel() {
-    return level;
-  }
-
-  /**
-   * Returns whether this is the highest step, directly under the tile.
-   *
-   * @return true for the top step
-   */
-  public boolean isTopStep() {
-    return topStep;
   }
 
   @Override

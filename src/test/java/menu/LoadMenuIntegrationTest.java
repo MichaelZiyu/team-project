@@ -10,7 +10,6 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
-import java.awt.event.KeyEvent;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -72,7 +71,7 @@ class LoadMenuIntegrationTest {
     void restoresSavedWorldWithCavesAndCanTick() throws Exception {
         game.interactor.World original = new game.interactor.World(
                 new GameStorage(), new game.data.TextureFactory());
-        original.initialize(new menu.inputData.InitializeGameData(false, "", 100L, "load-test"));
+        original.initialize(new common.InitializeGameData(false, "", 100L, "load-test"));
         java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
         try (var output = new java.io.ObjectOutputStream(bytes)) {
             output.writeObject(original);
@@ -89,7 +88,7 @@ class LoadMenuIntegrationTest {
             }
         };
         game.interactor.World loaded = new game.interactor.World(storage, new game.data.TextureFactory());
-        loaded.initialize(new menu.inputData.InitializeGameData(true, "test", 0L, null));
+        loaded.initialize(new common.InitializeGameData(true, "test", 0L, null));
         loaded.tick();
         assertNotNull(loaded.getSnapshot());
     }

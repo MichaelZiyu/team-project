@@ -3,7 +3,7 @@ package game;
 import game.data.GameStorage;
 import game.data.TextureFactory;
 import game.interactor.World;
-import menu.inputData.InitializeGameData;
+import common.InitializeGameData;
 
 /**
  * Generates a sample world and saves it for testing.
