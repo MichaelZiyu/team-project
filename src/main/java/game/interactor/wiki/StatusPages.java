@@ -73,6 +73,7 @@ public final class StatusPages {
             case BIND -> "Bound";
             case DRAIN -> "Drained";
             case BURN -> "Burning";
+            case SHOCK -> "Shocked";
             default -> type.name();
         };
     }
@@ -153,6 +154,15 @@ public final class StatusPages {
                     new Section("Where it comes from",
                             "The fire spear sets everyone it passes through on fire for "
                                     + seconds(GameSettings.SPEAR_BURN_TICKS) + "."));
+            case SHOCK -> List.of(
+                    new Section("What it does",
+                            "Sparks crackle over you: you move "
+                                    + percent(GameSettings.SHOCK_SLOWDOWN)
+                                    + " slower, but can do everything else as usual."),
+                    new Section("Where it comes from",
+                            "The blast of an electromagnetic arrow shocks everyone within "
+                                    + Units.blocks(GameSettings.ELECTRO_BLAST_RADIUS) + " for "
+                                    + seconds(GameSettings.SHOCK_TICKS) + "."));
             default -> List.of();
         };
     }

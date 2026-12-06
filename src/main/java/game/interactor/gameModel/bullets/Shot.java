@@ -36,21 +36,31 @@ abstract class Shot extends Bullet {
     /** Returns how long that status lasts, in ticks. */
     protected abstract int getStatusTicks();
 
+    /**
+     * Returns which way it knocks someone it hits, for a length of 1: by default, the way it
+     * flies.
+     */
+    protected double[] knockbackWay(InteractiveEntity target) {
+        return getHeading();
+    }
+
     @Override
     public List<HitCommand> explode(List<InteractiveEntity> targets) {
-        double[] heading = getHeading();
         return targets.stream()
                 .filter(this::touches)
-                .map(target -> new HitCommand(
-                        target.getId(),
-                        getOwner().getId(),
-                        getDamage(),
-                        heading[0] * getKnockback(),
-                        heading[1] * getKnockback(),
-                        false,
-                        getStatus(),
-                        getStatusTicks(),
-                        getDamageType()))
+                .map(target -> {
+                    double[] way = knockbackWay(target);
+                    return new HitCommand(
+                            target.getId(),
+                            getOwner().getId(),
+                            getDamage(),
+                            way[0] * getKnockback(),
+                            way[1] * getKnockback(),
+                            false,
+                            getStatus(),
+                            getStatusTicks(),
+                            getDamageType());
+                })
                 .toList();
     }
 }

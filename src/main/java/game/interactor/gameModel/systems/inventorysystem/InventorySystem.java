@@ -3,6 +3,7 @@ package game.interactor.gameModel.systems.inventorysystem;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.items.weapons.MoonLightSword;
 import game.interactor.gameModel.items.weapons.Hammer;
+import game.interactor.gameModel.items.weapons.ElectroBow;
 import game.interactor.gameModel.items.Empty;
 import game.interactor.gameModel.items.Item;
 import game.interactor.gameModel.items.Potion;
@@ -30,13 +31,14 @@ public final class InventorySystem {
     private static final Weapon STAFF = new Staff();
     private static final Weapon MOONLIGHT_SWORD = new MoonLightSword();
     private static final Weapon SPEAR = new Spear();
+    private static final Weapon ELECTRO_BOW = new ElectroBow();
     private static final Item POTION = new Potion();
 
     /** The name of the item that stands for holding nothing. */
     public static final String EMPTY_HANDS = NOTHING.getName();
 
     private static final Map<String, Item> ITEMS =
-            Stream.of(NOTHING, SWORD, HAMMER, STAFF, POTION, MOONLIGHT_SWORD, SPEAR)
+            Stream.of(NOTHING, SWORD, HAMMER, STAFF, POTION, MOONLIGHT_SWORD, SPEAR, ELECTRO_BOW)
                     .collect(Collectors.toUnmodifiableMap(Item::getName, Function.identity()));
 
     private InventorySystem() {
@@ -64,7 +66,7 @@ public final class InventorySystem {
 
     /** The weapons a player starts with, each kind in the order of its rack. */
     private static final List<Weapon> STARTING_WEAPONS =
-            List.of(SWORD, HAMMER, MOONLIGHT_SWORD, SPEAR, STAFF);
+            List.of(SWORD, HAMMER, MOONLIGHT_SWORD, SPEAR, STAFF, ELECTRO_BOW);
 
     /** Returns every weapon of the game, bare hands aside, each kind in the order of its rack. */
     public static List<Weapon> getWeapons() {

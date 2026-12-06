@@ -114,12 +114,13 @@ public final class OperationPages {
                                 + "movement keys. Each weapon then waits its attack interval "
                                 + "before it can be used again: see its page under Weapons."),
                 new Section("Charging",
-                        "The staff, the fire spear and the moonlight sword charge: hold J "
-                                + "to charge, walking slowly meanwhile, and let go to "
-                                + "release. Let go too early and the staff and spear do "
-                                + "nothing, while the moonlight sword slashes at once."),
+                        "The staff, the fire spear, the electromagnetic bow, the moonlight "
+                                + "sword and the hammer charge: hold J to charge, walking "
+                                + "slowly meanwhile, and let go to release. Let go too early "
+                                + "and the staff, spear and bow do nothing, while the "
+                                + "moonlight sword slashes and the hammer smashes at once."),
                 new Section("Targets",
-                        "A charging staff or spear locks onto the nearest enemy in range, "
+                        "A charging staff, spear or bow locks onto the nearest enemy in range, "
                                 + "flying ones first. Hold Shift and press a movement key to "
                                 + "switch to the next enemy that way; you stand still "
                                 + "meanwhile."),
@@ -225,6 +226,13 @@ public final class OperationPages {
                                 + "short. You hang in the air as long as you charge, and you "
                                 + "are invincible, golden light and all, until the charge is "
                                 + "over. Let go of J to fire, then fall."),
+                new Section("Charged smash",
+                        "Charge the hammer in full on the ground first (hold J for "
+                                + seconds(GameSettings.HAMMER_CHARGE_TICKS)
+                                + "), and your next jump smash uses the charge up: "
+                                + GameSettings.CHARGED_HAMMER_DAMAGE
+                                + " damage, stunning everyone it hits for "
+                                + seconds(GameSettings.CHARGED_HAMMER_STUN_TICKS) + "."),
                 new Section("Why",
                         "It lifts you out of reach of every blow from the ground and makes "
                                 + "you safe from bullets while you aim: the safest way to "

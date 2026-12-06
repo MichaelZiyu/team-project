@@ -170,6 +170,20 @@ public abstract class PhysicsBody implements Serializable, Collidable {
         }
     }
 
+    /**
+     * Throws the body up from where it is, on the ground or in the air, as high again as asked.
+     * Unlike a {@link #bounce}, it does not count as bounced. A flying body does not.
+     *
+     * @param height how high above where it is it rises, in pixels
+     */
+    public void leap(double height) {
+        if (ignoresGround() || isFlying() || height <= 0) {
+            return;
+        }
+        // The half tick of gravity makes up for moving in whole ticks, as a jump's does.
+        verticalSpeed = Math.sqrt(2 * GameSettings.GRAVITY * height) + GameSettings.GRAVITY / 2;
+    }
+
     /** Returns whether something keeps the body where it is in the air, instead of falling. */
     protected boolean isHeldInAir() {
         return false;

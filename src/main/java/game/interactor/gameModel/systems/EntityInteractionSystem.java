@@ -165,6 +165,18 @@ final class EntityInteractionSystem {
             showCatch(bullet);
             return;
         }
+        // Bullets fly: they reach those in the air too, but not those under the ground.
+        List<InteractiveEntity> targets = entities.stream()
+                .filter(target -> target.getAltitude() != Altitude.UNDERGROUND)
+                .filter(target -> canHurt(bullet.getOwner(), target))
+                .toList();
+        if (bullet.explodesNow()) {
+            burst(bullet);
+            if (bullet.getOwner().isLocal()) {
+                commands.addAll(bullet.explode(targets));
+            }
+            return;
+        }
         // Every computer sees the same bullets fly, so each strikes them down for itself.
         bullets.stream()
                 .filter(other -> other != bullet && !other.isOver()
@@ -172,13 +184,25 @@ final class EntityInteractionSystem {
                         && bullet.strikesDown(other))
                 .toList()
                 .forEach(this::burst);
-        // Bullets fly: they reach those in the air too, but not those under the ground.
-        List<InteractiveEntity> targets = entities.stream()
-                .filter(target -> target.getAltitude() != Altitude.UNDERGROUND)
-                .filter(target -> canHurt(bullet.getOwner(), target))
-                .toList();
         List<InteractiveEntity> touched = targets.stream().filter(bullet::touches).toList();
         if (touched.isEmpty()) {
+            return;
+        }
+        if (bullet.sticks()) {
+            // Into the first it reached on its way, on every computer.
+            double[] from = bullet.getLastLocation();
+            InteractiveEntity hit = touched.stream()
+                    .min(Comparator.comparingDouble(target -> {
+                        Rectangle2D body = target.getSeenBox();
+                        return Math.hypot(body.getCenterX() - from[0],
+                                body.getCenterY() - from[1]);
+                    }))
+                    .orElseThrow();
+            List<HitCommand> hits = bullet.stickInto(hit);
+            sounds.play(bullet.getHitSound(), Skin.DEFAULT, bullet);
+            if (bullet.getOwner().isLocal()) {
+                commands.addAll(hits);
+            }
             return;
         }
         if (bullet.pierces()) {

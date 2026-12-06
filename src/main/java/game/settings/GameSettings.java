@@ -99,6 +99,10 @@ public class GameSettings {
     public static final double RETURNING_SPEAR_TURN_RATE = 0.45;
     public static final int RETURNING_SPEAR_RANGE = 60 * 64;
     public static final int RETURNING_SPEAR_CATCH_DISTANCE = 12;
+    /** How near its way a spear called back hits someone, in pixels: a block. */
+    public static final int RETURNING_SPEAR_HIT_RADIUS = 64;
+    /** How far a spear called back pulls a mob it hits towards its thrower, in pixels. */
+    public static final double RETURNING_SPEAR_KNOCKBACK = 500;
 
     /** A charged moonlight sword's wave. */
     public static final int SWORD_WAVE_DAMAGE = 15;
@@ -132,6 +136,36 @@ public class GameSettings {
      * jump.
      */
     public static final double HAMMER_BOUNCE_HEIGHT = 5.25 * 32;
+    /** How long the key is held to charge a hammer in full: three seconds. */
+    public static final int HAMMER_CHARGE_TICKS = 3 * FPS;
+    public static final double HAMMER_CHARGE_WALKING_SHARE = 0.5;
+    /** A charged hammer's smash from the air: three times as hard, stunning whom it hits. */
+    public static final int CHARGED_HAMMER_DAMAGE = 3 * HAMMER_JUMP_DAMAGE;
+    public static final int CHARGED_HAMMER_STUN_TICKS = 3 * FPS;
+
+    /** An electromagnetic bow, charged for half a second, and its arrow. */
+    public static final int ELECTRO_BOW_CHARGE_TICKS = (int) Math.round(0.5 * FPS);
+    public static final double ELECTRO_BOW_CHARGE_WALKING_SHARE = 0.5;
+    /** How far away a bow being charged turns to an enemy by itself: as far as the others. */
+    public static final int ELECTRO_BOW_LOCK_RANGE = 15 * 64;
+    /** A bow can be charged again as soon as its shot is over. */
+    public static final int ELECTRO_BOW_ATTACK_INTERVAL = 0;
+    /** How far a shot kicks its archer back, the other way from it, in pixels. */
+    public static final double ELECTRO_BOW_RECOIL = 500;
+    /** How high a shot throws its archer up from where they are, in pixels: two blocks. */
+    public static final double ELECTRO_BOW_LEAP_HEIGHT = 2 * 64;
+    public static final int ELECTRO_ARROW_DAMAGE = 8;
+    public static final double ELECTRO_ARROW_KNOCKBACK = 80;
+    /** How far an arrow flies before it sticks in the ground, in pixels: twelve blocks. */
+    public static final int ELECTRO_ARROW_RANGE = 12 * 64;
+    public static final double ELECTRO_ARROW_SPEED = 40;
+    public static final int ELECTRO_ARROW_SIZE = 64;
+    public static final int ELECTRO_ARROW_TOUCH_RADIUS = 14;
+    /** How long after an arrow sticks, in someone or the ground, before it bursts: 0.7 seconds. */
+    public static final int ELECTRO_ARROW_FUSE_TICKS = (int) Math.round(0.7 * FPS);
+    /** How far around an arrow its blast reaches, in pixels: two blocks. */
+    public static final int ELECTRO_BLAST_RADIUS = 2 * 64;
+    public static final int ELECTRO_BLAST_DAMAGE = 5;
 
     /** Staff charge time: 70% of the original 90 ticks, or 1.05 seconds at 60 FPS. */
     public static final int STAFF_CHARGE_TICKS = 63;
@@ -214,6 +248,10 @@ public class GameSettings {
     public static final double IN_WATER_SLOWDOWN = 0.3;
     /** About how many ticks a burning entity runs one way before it chooses again. */
     public static final int BURN_CHOOSING_TICKS = 30;
+    /** How long being shocked by an electromagnetic blast lasts: five seconds. */
+    public static final int SHOCK_TICKS = 5 * FPS;
+    /** How much slower a shocked entity moves, as a share of its usual speed. */
+    public static final double SHOCK_SLOWDOWN = 0.8;
 
     /**
      * How fast two bodies are pushed apart when one covers the other

@@ -34,7 +34,14 @@ public enum BulletType {
     SPEAR("spear", GameSettings.SPEAR_SIZE, GameSettings.SPEAR_HIT_RADIUS,
             Sound.BURN, Spear::new, Look.EIGHT_WAYS, Look.TRAIL, Look.STUCK),
     RETURNING_SPEAR("spear", GameSettings.SPEAR_SIZE, GameSettings.SPEAR_HIT_RADIUS,
-            Sound.SPEAR_HIT, ReturningSpear::new, Look.EIGHT_WAYS, Look.TRAIL, Look.CATCH);
+            Sound.SPEAR_HIT, ReturningSpear::new, Look.EIGHT_WAYS, Look.TRAIL, Look.CATCH),
+    /**
+     * An electromagnetic arrow: drawn each of eight ways, leaving a trail of light, and
+     * crackling once it sticks. Its explosion is its blast.
+     */
+    ELECTRO_ARROW("electroarrow", GameSettings.ELECTRO_ARROW_SIZE,
+            GameSettings.ELECTRO_BLAST_RADIUS, Sound.ELECTRO_BLAST, ElectroArrow::new,
+            Look.EIGHT_WAYS, Look.TRAIL, Look.STUCK);
 
     /** What, besides the bullet and its explosion, a kind of bullet is drawn with. */
     private enum Look {

@@ -12,6 +12,7 @@ import game.interactor.gameModel.DamageType;
 import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.items.weapons.ChargedWeapon;
+import game.interactor.gameModel.items.weapons.ElectroBow;
 import game.interactor.gameModel.items.weapons.Hammer;
 import game.interactor.gameModel.items.weapons.MoonLightSword;
 import game.interactor.gameModel.items.weapons.Spear;
@@ -177,6 +178,7 @@ public final class WeaponPages {
             case MoonLightSword moonlight -> moonlightSword(moonlight);
             case Staff staff -> staff(staff);
             case Spear spear -> spear(spear);
+            case ElectroBow bow -> electroBow(bow);
             default -> new Profile(weapon.getName(), "Single target", weapon.getDamage(),
                     weapon.getRange(), weapon.getKnockback(), List.of());
         };
@@ -206,15 +208,33 @@ public final class WeaponPages {
 
     private static Profile hammer(Hammer hammer) {
         double reach = hammer.getRange();
-        return new Profile("Hammer", "Area", hammer.getDamage(),
+        return new Profile("Hammer", "Area · Chargeable", hammer.getDamage(),
                 reach + GameSettings.HAMMER_SPLASH_RADIUS, hammer.getKnockback(), List.of(
                 new Section("How to use",
-                        "Press J to smash the ground " + blocks(reach)
+                        "An old stone hammer, cracked all over. Press and let go of J to "
+                                + "smash the ground " + blocks(reach)
                                 + " ahead of you. Everyone within "
                                 + blocks(GameSettings.HAMMER_SPLASH_RADIUS)
                                 + " of where it lands takes " + hammer.getDamage()
                                 + " damage, is knocked back " + blocks(hammer.getKnockback())
                                 + " and thrown up into the air."),
+                new Section("Charging",
+                        "Hold J on the ground to charge it, walking at "
+                                + percent(GameSettings.HAMMER_CHARGE_WALKING_SHARE)
+                                + " of your speed: gold runs from the grip up the handle and "
+                                + "into the cracks of its head. Let go before it is full and "
+                                + "it smashes as usual. After "
+                                + seconds(GameSettings.HAMMER_CHARGE_TICKS)
+                                + " its cracks are filled with gold, and it keeps the charge, "
+                                + "even when you take up another weapon, until your next "
+                                + "jump smash."),
+                new Section("Charged jump smash",
+                        "A jump smash with the hammer charged uses up the charge: it does "
+                                + GameSettings.CHARGED_HAMMER_DAMAGE + " damage, three times "
+                                + "a jump smash's, to everyone within "
+                                + blocks(GameSettings.HAMMER_JUMP_SPLASH_RADIUS)
+                                + ", and stuns each of them for "
+                                + seconds(GameSettings.CHARGED_HAMMER_STUN_TICKS) + "."),
                 new Section("Jump smash",
                         "Jump (Space), then press J in the air to smash down harder: "
                                 + GameSettings.HAMMER_JUMP_DAMAGE + " damage to everyone within "
@@ -309,6 +329,50 @@ public final class WeaponPages {
                                 + "nothing can hurt you until the charge is over.")));
     }
 
+    private static Profile electroBow(ElectroBow bow) {
+        return new Profile("Electromagnetic Bow", "Charged · Area", bow.getDamage(),
+                bow.getRange(), bow.getKnockback(), List.of(
+                new Section("How to use",
+                        "A cyberpunk bow of neon and gunmetal. Hold J for "
+                                + seconds(bow.getChargeTicks()) + " to draw it, walking at "
+                                + percent(GameSettings.ELECTRO_BOW_CHARGE_WALKING_SHARE)
+                                + " of your speed, then let go to shoot. It aims like the "
+                                + "staff, at the nearest enemy within "
+                                + blocks(GameSettings.ELECTRO_BOW_LOCK_RANGE)
+                                + ", flying ones first; Shift and a movement key switch to "
+                                + "the next. Let go earlier and nothing happens."),
+                new Section("Electromagnetic arrow",
+                        "The arrow flies "
+                                + blocksPerSecond(GameSettings.ELECTRO_ARROW_SPEED)
+                                + " straight on. The first it hits takes "
+                                + GameSettings.ELECTRO_ARROW_DAMAGE + " damage and is knocked "
+                                + "back " + blocks(GameSettings.ELECTRO_ARROW_KNOCKBACK)
+                                + ", and the arrow sticks in them, going wherever they go. "
+                                + "Hitting no one, it sticks in the ground "
+                                + blocks(GameSettings.ELECTRO_ARROW_RANGE) + " away."),
+                new Section("Electromagnetic blast",
+                        "Stuck in someone or in the ground, the arrow bursts "
+                                + seconds(GameSettings.ELECTRO_ARROW_FUSE_TICKS)
+                                + " later: everyone within "
+                                + blocks(GameSettings.ELECTRO_BLAST_RADIUS) + " takes "
+                                + GameSettings.ELECTRO_BLAST_DAMAGE + " damage and is shocked "
+                                + "for " + seconds(GameSettings.SHOCK_TICKS) + ", moving "
+                                + percent(GameSettings.SHOCK_SLOWDOWN) + " slower, with "
+                                + "sparks crackling over them. The blast knocks no one "
+                                + "away."),
+                new Section("Recoil",
+                        "Each shot kicks you back "
+                                + blocks(GameSettings.ELECTRO_BOW_RECOIL)
+                                + ", the other way from where it flies, and throws you up "
+                                + blocks(GameSettings.ELECTRO_BOW_LEAP_HEIGHT)
+                                + " from where you are, on the ground or in the air."),
+                new Section("In the air",
+                        "A ranged weapon: usable in the air while a hammer's smash throws "
+                                + "you up, where you hang while drawing it and nothing can "
+                                + "hurt you until the shot. Each shot throws you higher "
+                                + "still.")));
+    }
+
     private static Profile spear(Spear spear) {
         return new Profile("Fire Spear", "Charged · Piercing", spear.getDamage(),
                 spear.getRange(), spear.getKnockback(), List.of(
@@ -341,10 +405,14 @@ public final class WeaponPages {
                         "Press J while it is out to call it back from wherever it is. It "
                                 + "flies back to your hand "
                                 + blocksPerSecond(GameSettings.RETURNING_SPEAR_SPEED)
-                                + ", through everyone on the way, doing "
-                                + GameSettings.RETURNING_SPEAR_DAMAGE
-                                + " damage each without setting them on fire, and striking "
-                                + "down enemy bullets. Once it is back, you wait "
+                                + ", hitting everyone within "
+                                + blocks(GameSettings.RETURNING_SPEAR_HIT_RADIUS)
+                                + " of its way for " + GameSettings.RETURNING_SPEAR_DAMAGE
+                                + " damage each, without setting them on fire. It pulls "
+                                + "every mob it hits towards you, "
+                                + blocks(GameSettings.RETURNING_SPEAR_KNOCKBACK)
+                                + "; players it only hurts. It strikes down enemy bullets "
+                                + "on the way. Once it is back, you wait "
                                 + seconds(spear.getAttackInterval())
                                 + " before you can throw it again."),
                 new Section("In the air",

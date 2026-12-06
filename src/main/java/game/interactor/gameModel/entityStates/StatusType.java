@@ -12,7 +12,8 @@ public enum StatusType {
     PURIFY(PurifyState::new, GameSettings.PARRY_REWARD_TICKS),
     BIND(BindState::new, GameSettings.BIND_TICKS),
     DRAIN(DrainState::new, GameSettings.DRAIN_TICKS),
-    BURN(BurnState::new, GameSettings.BURN_TICKS);
+    BURN(BurnState::new, GameSettings.BURN_TICKS),
+    SHOCK(ShockState::new, GameSettings.SHOCK_TICKS);
 
     private final IntFunction<StatusState> constructor;
     private final int defaultTicks;

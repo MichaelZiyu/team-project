@@ -83,7 +83,19 @@ public enum Sound {
     SPEAR_THROW,
     SPEAR_HIT,
     SPEAR_RECALL,
-    SPEAR_CATCH;
+    SPEAR_CATCH,
+    /** A hammer starting to charge, and its charge being full. */
+    HAMMER_CHARGE,
+    HAMMER_CHARGED,
+    /**
+     * An electromagnetic bow charging, being ready, and shooting; its arrow sticking in someone,
+     * and bursting.
+     */
+    ELECTRO_BOW_CHARGE,
+    ELECTRO_BOW_CHARGED,
+    ELECTRO_BOW_FIRE,
+    ELECTRO_ARROW_HIT,
+    ELECTRO_BLAST;
 
     private static final String FOLDER = "actions/";
 
