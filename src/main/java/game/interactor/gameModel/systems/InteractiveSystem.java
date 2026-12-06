@@ -34,8 +34,10 @@ public final class InteractiveSystem {
 
     private static final SoundSystem SOUNDS = new SoundSystem();
 
+    private static final BulletSystem BULLETS = new BulletSystem(SOUNDS);
+
     private static final EntityInteractionSystem ENTITY_INTERACTIONS =
-            new EntityInteractionSystem(PHYSICS, SOUNDS);
+            new EntityInteractionSystem(PHYSICS, SOUNDS, BULLETS);
 
     private static final RobotInteractionSystem ROBOTS = new RobotInteractionSystem();
 
@@ -49,6 +51,7 @@ public final class InteractiveSystem {
     public static void reset() {
         ENTITIES.clear();
         ENTITY_INTERACTIONS.clear();
+        BULLETS.clear();
         PHYSICS.clear();
         SOUNDS.clear();
         EFFECTS.clear();
@@ -57,7 +60,7 @@ public final class InteractiveSystem {
     /** Loads the images of every item and bullet. */
     public static void loadTexture(LoadTextureBoundary loader) {
         InventorySystem.loadTexture(loader);
-        ENTITY_INTERACTIONS.loadTexture(loader);
+        BULLETS.loadTexture(loader);
     }
 
     /** Lets an entity interact with others. Registering it again changes nothing. */
@@ -112,12 +115,14 @@ public final class InteractiveSystem {
     }
 
     public static List<Bullet> getBullets() {
-        return ENTITY_INTERACTIONS.getBullets();
+        return BULLETS.getBullets();
     }
 
     /** Returns what happened in the last tick, for every computer to be told. */
     public static List<SystemCommand> getCommands() {
-        return ENTITY_INTERACTIONS.getCommands();
+        List<SystemCommand> commands = new ArrayList<>(ENTITY_INTERACTIONS.getCommands());
+        commands.addAll(BULLETS.getCommands());
+        return commands;
     }
 
     /** Carries out what this computer was told. */
@@ -129,6 +134,7 @@ public final class InteractiveSystem {
     public static void tick() {
         ROBOTS.tick(ENTITIES);
         ENTITY_INTERACTIONS.tick(ENTITIES);
+        BULLETS.tick(ENTITIES);
         PHYSICS.tick(ENTITIES);
         InventorySystem.tick();
         EFFECTS.forEach(Effect::tick);
