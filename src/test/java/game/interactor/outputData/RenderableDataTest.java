@@ -1,12 +1,12 @@
-package game.interactor.outputData;
+package game.interactor.outputdata;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.outputData.RenderableData.Layer;
-import game.interactor.outputData.RenderableData.LoopingSound;
-import game.interactor.outputData.RenderableData.SoundEvent;
+import game.interactor.outputdata.RenderableData.Layer;
+import game.interactor.outputdata.RenderableData.LoopingSound;
+import game.interactor.outputdata.RenderableData.SoundEvent;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -14,14 +14,14 @@ import org.junit.jupiter.api.Test;
 class RenderableDataTest {
 
   @Test
-  void aPictureOnlyFrameIsSilent() {
+  void pictureOnlyFrameIsSilent() {
     RenderableData frame = new RenderableData(0, 0, List.of());
     assertTrue(frame.loopingSounds().isEmpty());
     assertTrue(frame.soundEvents().isEmpty());
   }
 
   @Test
-  void aFrameCarriesLoopingSoundsAndSoundEvents() {
+  void frameCarriesLoopingSoundsAndSoundEvents() {
     RenderableData frame =
         new RenderableData(
             10,
@@ -35,11 +35,11 @@ class RenderableDataTest {
   }
 
   @Test
-  void aFrameDoesNotChangeWhenTheListsItWasMadeFromDo() {
+  void frameDoesNotChangeWhenTheListsItWasMadeFromDo() {
     List<Layer> layers = new ArrayList<>();
     List<LoopingSound> looping = new ArrayList<>(List.of(new LoopingSound("a", 1)));
     List<SoundEvent> events = new ArrayList<>(List.of(new SoundEvent(1, "b", 1)));
-    RenderableData frame = new RenderableData(0, 0, layers, looping, events);
+    final RenderableData frame = new RenderableData(0, 0, layers, looping, events);
     layers.add(Layer.inWorld(List.of()));
     looping.clear();
     events.clear();
@@ -72,7 +72,7 @@ class RenderableDataTest {
   }
 
   @Test
-  void soundsNeedANameAndAVolumeFromZeroToOne() {
+  void soundsNeedNameAndVolumeFromZeroToOne() {
     assertThrows(IllegalArgumentException.class, () -> new LoopingSound("", 1));
     assertThrows(IllegalArgumentException.class, () -> new LoopingSound(null, 1));
     assertThrows(IllegalArgumentException.class, () -> new LoopingSound("rain", 1.5));

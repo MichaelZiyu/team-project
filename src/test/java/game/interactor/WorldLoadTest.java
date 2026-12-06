@@ -3,10 +3,10 @@ package game.interactor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import common.InitializeGameData;
 import game.TestStorage;
 import game.data.TextureFactory;
-import game.interactor.outputData.RenderableData;
-import common.InitializeGameData;
+import game.interactor.outputdata.RenderableData;
 import org.junit.jupiter.api.Test;
 
 class WorldLoadTest {
@@ -27,7 +27,7 @@ class WorldLoadTest {
   }
 
   @Test
-  void aLoadedWorldStillHasItsTrees() {
+  void loadedWorldStillHasItsTrees() {
     TestStorage saves = new TestStorage();
     World played = new World(saves, new TextureFactory());
     played.initialize(new InitializeGameData(false, null, TREES_NEAR_START, "p"));

@@ -1,12 +1,11 @@
 package game.interactor.interactions;
 
-import game.interactor.gameModel.entityStates.Direction;
-import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.systems.systemBoundaries.Collidable;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.interactor.gameModel.systems.systemBoundaries.Team;
-import game.interactor.outputData.commands.HitCommand;
-
+import game.interactor.gamemodel.entitystates.Direction;
+import game.interactor.gamemodel.entitystates.StatusType;
+import game.interactor.gamemodel.systems.systemboundaries.Collidable;
+import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
+import game.interactor.gamemodel.systems.systemboundaries.Team;
+import game.interactor.outputdata.commands.HitCommand;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,33 +21,33 @@ import java.util.List;
  * @param inflictTicks how long that status lasts
  */
 public record SplashAttack(int damage, int range, int radius, double knockback,
-        StatusType inflicts, int inflictTicks) implements Attack {
+    StatusType inflicts, int inflictTicks) implements Attack {
 
-    /** A splash that puts no one under a status. */
-    public SplashAttack(int damage, int range, int radius, double knockback) {
-        this(damage, range, radius, knockback, null, 0);
-    }
+  /** A splash that puts no one under a status. */
+  public SplashAttack(int damage, int range, int radius, double knockback) {
+    this(damage, range, radius, knockback, null, 0);
+  }
 
-    /** Returns where the attack lands, in world pixels. */
-    public double[] landingPlace(Collidable attacker, Direction direction) {
-        double[] feet = attacker.getLocation();
-        return new double[]{feet[0] + direction.x() * range, feet[1] + direction.y() * range};
-    }
+  /** Returns where the attack lands, in world pixels. */
+  public double[] landingPlace(Collidable attacker, Direction direction) {
+    double[] feet = attacker.getLocation();
+    return new double[] {feet[0] + direction.dx() * range, feet[1] + direction.dy() * range};
+  }
 
-    @Override
-    public List<HitCommand> hit(
-            InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
-        double[] landing = landingPlace(attacker, direction);
-        List<HitCommand> hits = new ArrayList<>();
-        for (InteractiveEntity target : targets) {
-            double[] feet = target.getLocation();
-            if (Math.hypot(feet[0] - landing[0], feet[1] - landing[1]) <= radius) {
-                double[] away = attacker.directionTo(target);
-                hits.add(new HitCommand(target.getId(), attacker.getId(), damage,
-                        away[0] * knockback, away[1] * knockback,
-                        target.getTeam() == Team.MOBS, inflicts, inflictTicks));
-            }
-        }
-        return hits;
+  @Override
+  public List<HitCommand> hit(
+      InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
+    double[] landing = landingPlace(attacker, direction);
+    List<HitCommand> hits = new ArrayList<>();
+    for (InteractiveEntity target : targets) {
+      double[] feet = target.getLocation();
+      if (Math.hypot(feet[0] - landing[0], feet[1] - landing[1]) <= radius) {
+        double[] away = attacker.directionTo(target);
+        hits.add(new HitCommand(target.getId(), attacker.getId(), damage,
+            away[0] * knockback, away[1] * knockback,
+            target.getTeam() == Team.MOBS, inflicts, inflictTicks));
+      }
     }
+    return hits;
+  }
 }

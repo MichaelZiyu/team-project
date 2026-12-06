@@ -1,4 +1,4 @@
-package game.interactor.gameModel.entityStates;
+package game.interactor.gamemodel.entitystates;
 
 import game.settings.GameSettings;
 
@@ -7,14 +7,15 @@ import game.settings.GameSettings;
  * the entity is found in water, so it ends as soon as the entity is out.
  */
 public final class InWaterState extends SystemStatus {
-    private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    public InWaterState() {
-        super(1);
-    }
+  /** Creates the state for a single tick in water. */
+  public InWaterState() {
+    super(1);
+  }
 
-    @Override
-    public double getSpeedBonus() {
-        return -GameSettings.IN_WATER_SLOWDOWN;
-    }
+  @Override
+  public double getSpeedBonus() {
+    return -GameSettings.IN_WATER_SLOWDOWN;
+  }
 }

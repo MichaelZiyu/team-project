@@ -35,7 +35,7 @@ class WikiMenuTest {
   }
 
   @Test
-  void aCategoryListsItsEntriesAndAnEntryShowsItsPage() {
+  void categoryListsItsEntriesAndAnEntryShowsItsPage() {
     boolean[] back = {false};
     WikiMenu wiki = new WikiMenu(60, () -> back[0] = true);
     WikiMenu.Entry sword = entry("Sword");

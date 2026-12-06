@@ -1,6 +1,6 @@
-package game.interactor.inputData;
+package game.interactor.inputdata;
 
-import game.interactor.gameModel.Skin;
+import game.interactor.gamemodel.Skin;
 
 /**
  * The local player changes their skin.

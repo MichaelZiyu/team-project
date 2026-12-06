@@ -1,22 +1,22 @@
-package game.interactor.gameModel.scene;
+package game.interactor.gamemodel.scene;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.World;
-import game.interactor.gameModel.terrain.TerrainGround;
-import game.interactor.gameModel.terrain.OverworldTerrain;
-import game.interactor.gameModel.terrain.Terrain;
-import game.interactor.gameModel.terrain.Trees;
-import game.interactor.gameModel.terrain.render.LightningTerrain;
-import game.interactor.gameModel.terrain.render.RippleTiles;
-import game.interactor.gameModel.terrain.render.TerraceCover;
-import game.interactor.gameModel.terrain.render.TerrainChunks;
-import game.interactor.gameModel.terrain.render.TerrainImages;
-import game.interactor.gameModel.terrain.render.TerrainLight;
-import game.interactor.gameModel.terrain.render.TreePainter;
-import game.interactor.gameModel.terrain.render.TreeSprites;
-import game.interactor.gameModel.weather.Ground;
-import game.interactor.outputData.RenderableData;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.terrain.OverworldTerrain;
+import game.interactor.gamemodel.terrain.Terrain;
+import game.interactor.gamemodel.terrain.TerrainGround;
+import game.interactor.gamemodel.terrain.Trees;
+import game.interactor.gamemodel.terrain.render.LightningTerrain;
+import game.interactor.gamemodel.terrain.render.RippleTiles;
+import game.interactor.gamemodel.terrain.render.TerraceCover;
+import game.interactor.gamemodel.terrain.render.TerrainChunks;
+import game.interactor.gamemodel.terrain.render.TerrainImages;
+import game.interactor.gamemodel.terrain.render.TerrainLight;
+import game.interactor.gamemodel.terrain.render.TreePainter;
+import game.interactor.gamemodel.terrain.render.TreeSprites;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.outputdata.RenderableData;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import game.settings.GameSettings;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,64 +58,74 @@ public class GameMap extends Scene implements StandingProps {
    * @param viewHeightPx the screen height, in pixels
    */
   public GameMap(
-    long seed,
-    LoadTextureBoundary textures,
-    Supplier<TerrainLight> light,
-    int viewWidthPx,
-    int viewHeightPx) {
-  this(seed, textures, light, null, viewWidthPx, viewHeightPx);
-}
+      long seed,
+      LoadTextureBoundary textures,
+      Supplier<TerrainLight> light,
+      int viewWidthPx,
+      int viewHeightPx) {
+    this(seed, textures, light, null, viewWidthPx, viewHeightPx);
+  }
 
-public GameMap(
-    long seed,
-    LoadTextureBoundary textures,
-    Supplier<TerrainLight> light,
-    LightningSource lightning,
-    int viewWidthPx,
-    int viewHeightPx) {
-  initialize(seed, textures, light, lightning, viewWidthPx, viewHeightPx);
-}
+  /**
+   * Creates the map of a world, its terrain lit by lightning too.
+   *
+   * @param seed the world seed; the same seed always makes the same terrain
+   * @param textures loads the terrain's images
+   * @param light how the terrain is lit now, asked each frame
+   * @param lightning the lightning whose strikes light the terrain; null for none
+   * @param viewWidthPx the screen width, in pixels
+   * @param viewHeightPx the screen height, in pixels
+   */
+  public GameMap(
+      long seed,
+      LoadTextureBoundary textures,
+      Supplier<TerrainLight> light,
+      LightningSource lightning,
+      int viewWidthPx,
+      int viewHeightPx) {
+    initialize(seed, textures, light, lightning, viewWidthPx, viewHeightPx);
+  }
 
-/**
- * Rebuilds terrain and rendering resources after construction or loading.
- * Preserves the saved tick count.
- */
-public void initialize(
-    long seed,
-    LoadTextureBoundary textures,
-    Supplier<TerrainLight> light,
-    LightningSource lightning,
-    int viewWidthPx,
-    int viewHeightPx) {
+  /**
+   * Rebuilds terrain and rendering resources after construction or loading.
+   * Preserves the saved tick count.
+   */
+  public void initialize(
+      long seed,
+      LoadTextureBoundary textures,
+      Supplier<TerrainLight> light,
+      LightningSource lightning,
+      int viewWidthPx,
+      int viewHeightPx) {
 
-  this.terrain = OverworldTerrain.fromSeed(seed);
-  this.light = light;
-  this.lightning = lightning;
+    this.terrain = OverworldTerrain.fromSeed(seed);
+    this.light = light;
+    this.lightning = lightning;
 
-  Trees terrainTrees = new Trees(terrain, seed);
-  this.treesModel = terrainTrees;
-  TerrainImages images = new TerrainImages(textures);
+    Trees terrainTrees = new Trees(terrain, seed);
+    this.treesModel = terrainTrees;
+    TerrainImages images = new TerrainImages(textures);
 
-  this.chunks = TerrainChunks.create(
+    this.chunks = TerrainChunks.create(
       terrain, terrainTrees, images, viewWidthPx, viewHeightPx);
 
-  this.ripples = new RippleTiles(viewWidthPx, viewHeightPx);
+    this.ripples = new RippleTiles(viewWidthPx, viewHeightPx);
 
-  this.trees = new TreeSprites(
-      terrainTrees,
-      new TreePainter(images),
-      viewWidthPx,
-      viewHeightPx
+    this.trees = new TreeSprites(
+        terrainTrees,
+        new TreePainter(images),
+        viewWidthPx,
+        viewHeightPx
   );
 
-  if (lightning == null) {
-    this.strikes = null;
-  } else {
-    this.strikes = new LightningTerrain(
-        terrain, terrainTrees, images, viewWidthPx, viewHeightPx);
-    lightning.showStrikesOnTerrain();
+    if (lightning == null) {
+      this.strikes = null;
+    } else {
+      this.strikes = new LightningTerrain(
+          terrain, terrainTrees, images, viewWidthPx, viewHeightPx);
+      lightning.showStrikesOnTerrain();
+    }
   }
-}
 
   /**
    * Returns the terrain.
@@ -126,6 +136,11 @@ public void initialize(
     return terrain;
   }
 
+  /**
+   * Returns the terrain's trees.
+   *
+   * @return the trees
+   */
   public Trees trees() {
     return treesModel;
   }

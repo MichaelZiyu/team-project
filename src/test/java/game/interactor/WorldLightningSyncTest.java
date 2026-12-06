@@ -3,10 +3,10 @@ package game.interactor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import common.InitializeGameData;
 import game.TestStorage;
 import game.data.TextureFactory;
-import game.interactor.gameModel.weather.WeatherLayer.LightningState;
-import common.InitializeGameData;
+import game.interactor.gamemodel.weather.WeatherLayer.LightningState;
 import org.junit.jupiter.api.Test;
 
 class WorldLightningSyncTest {
@@ -34,7 +34,7 @@ class WorldLightningSyncTest {
   }
 
   @Test
-  void aVisitorStrikesWhenTheHostDoesWithTheHostsFlash() throws Exception {
+  void visitorStrikesWhenTheHostDoesWithTheHostsFlash() throws Exception {
     World host = newWorld();
     World visitor = newWorld();
     host.applySky("0.5,THUNDERSTORM");
@@ -54,7 +54,7 @@ class WorldLightningSyncTest {
   }
 
   @Test
-  void aSkyOfOnlyTimeAndWeatherStillApplies() {
+  void skyOfOnlyTimeAndWeatherStillApplies() {
     World world = newWorld();
     world.applySky("0.25,SNOW");
     assertTrue(world.getSky().startsWith("0.25,SNOW,"));

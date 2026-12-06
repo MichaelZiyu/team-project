@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 /** One edge of a tile's top, as seen from the top-down camera. */
 public enum Edge {

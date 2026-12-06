@@ -2,8 +2,8 @@ package menu;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
-import game.gameOutput.GameViewBoundary.ScreenItem;
-import game.interactor.gameModel.Texture;
+import game.gameoutput.GameViewBoundary.ScreenItem;
+import game.interactor.gamemodel.Texture;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -43,7 +43,7 @@ class GamePanelTest {
   }
 
   @Test
-  void aFramePutTogetherFirstLooksTheSameAsOneDrawnImageByImage() {
+  void framePutTogetherFirstLooksTheSameAsOneDrawnImageByImage() {
     List<ScreenItem> first = List.of(square(Color.RED, 0, 0));
     List<ScreenItem> second =
         List.of(square(Color.BLUE, 10, 5), square(new Color(0, 255, 0, 255), 30, 25));

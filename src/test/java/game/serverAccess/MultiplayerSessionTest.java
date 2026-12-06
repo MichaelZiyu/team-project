@@ -1,4 +1,4 @@
-package game.serverAccess;
+package game.serveraccess;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -122,14 +122,16 @@ class MultiplayerSessionTest {
     assertEquals("join", sent.get("type").asText());
     assertEquals("w1", sent.get("worldId").asText());
     wire.serverSays(
-        "{\"type\":\"joined\",\"worldId\":\"w1\",\"name\":\"fakeworld\",\"seed\":42,\"sky\":\"0.25,RAIN\"}");
+        "{\"type\":\"joined\",\"worldId\":\"w1\",\"name\":\"fakeworld\",\"seed\":42,"
+        + "\"sky\":\"0.25,RAIN\"}");
     assertEquals(
-        List.of("joined " + new MultiplayerSession.JoinedWorld("w1", "fakeworld", 42L, "0.25,RAIN")),
+        List.of("joined " + new MultiplayerSession.JoinedWorld("w1", "fakeworld", 42L,
+        "0.25,RAIN")),
         heard);
   }
 
   @Test
-  void aLongSeedReachesVisitorsExactly() throws Exception {
+  void longSeedReachesVisitorsExactly() throws Exception {
     for (long seed : new long[] {-4962768465676381896L, Long.MAX_VALUE, Long.MIN_VALUE}) {
       heard.clear();
       session.host("fakeworld", seed, null);
@@ -148,7 +150,8 @@ class MultiplayerSessionTest {
     wire.serverSays("{\"type\":\"welcome\",\"playerId\":\"p1\"}");
     assertTrue(session.latestEntities().isEmpty());
     wire.serverSays(
-        "{\"type\":\"world\",\"players\":{\"p1\":\"1.0-2.0,rest\",\"p2\":\"3.0-4.0,moveleft\"},\"mobs\":{\"z\":\"5.0-6.0,rest\"},\"sky\":\"0.5,CLEAR\"}");
+        "{\"type\":\"world\",\"players\":{\"p1\":\"1.0-2.0,rest\",\"p2\":\"3.0-4.0,moveleft\"},"
+        + "\"mobs\":{\"z\":\"5.0-6.0,rest\"},\"sky\":\"0.5,CLEAR\"}");
     assertEquals(Map.of("p2", "3.0-4.0,moveleft", "z", "5.0-6.0,rest"), session.latestEntities());
     assertEquals("0.5,CLEAR", session.latestSky());
   }
@@ -166,7 +169,7 @@ class MultiplayerSessionTest {
   }
 
   @Test
-  void aPlayerWithNoStateYetIsLeftOut() {
+  void playerWithNoStateYetIsLeftOut() {
     wire.serverSays("{\"type\":\"welcome\",\"playerId\":\"p1\"}");
     wire.serverSays("{\"type\":\"world\",\"players\":{\"p2\":null},\"sky\":null}");
     assertTrue(session.latestEntities().isEmpty());

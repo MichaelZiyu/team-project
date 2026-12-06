@@ -6,13 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.entities.EntityType;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.items.weapons.Weapon;
-import game.interactor.gameModel.systems.InteractiveSystem;
-import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
+import game.interactor.gamemodel.Skin;
+import game.interactor.gamemodel.entities.EntityType;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.entitystates.StatusType;
+import game.interactor.gamemodel.items.weapons.Weapon;
+import game.interactor.gamemodel.systems.InteractiveSystem;
+import game.interactor.gamemodel.systems.inventorysystem.InventorySystem;
 import game.interactor.wiki.WikiPage.Stat;
 import game.settings.GameSettings;
 import java.util.Arrays;
@@ -49,7 +49,7 @@ class WikiPagesTest {
   }
 
   @Test
-  void everyWeaponHasAPageWithItsWholePanelAndHowToUseIt() {
+  void everyWeaponHasPageWithItsWholePanelAndHowToUseIt() {
     List<WikiPage> pages = weapons.pages(Skin.DEFAULT);
     assertEquals(InventorySystem.getWeapons().size() + 1, pages.size(), "and the shield");
     assertEquals("Shield", pages.getLast().title());
@@ -86,7 +86,7 @@ class WikiPagesTest {
   }
 
   @Test
-  void everyStatusWithAnEffectHasAPageWithItsEffectAndWhereItComesFrom() {
+  void everyStatusWithAnEffectHasPageWithItsEffectAndWhereItComesFrom() {
     List<WikiPage> pages = new StatusPages(textures).pages();
     assertEquals(Arrays.stream(StatusType.values())
         .filter(type -> type.create().getTexturePath() != null).count(), pages.size());
@@ -149,7 +149,8 @@ class WikiPagesTest {
     Weapon sword = InventorySystem.getWeapon("sword");
     int swing = textures.loadTexture("textures/player/default/attackdown-sword", 45, 64)
         .getDurationTicks();
-    assertEquals(swing + GameSettings.SWORD_ATTACK_INTERVAL, weapons.cycleTicks(sword, Skin.DEFAULT));
+    assertEquals(swing + GameSettings.SWORD_ATTACK_INTERVAL,
+        weapons.cycleTicks(sword, Skin.DEFAULT));
     assertEquals(GameSettings.SWORD_DAMAGE * 60.0 / (swing + GameSettings.SWORD_ATTACK_INTERVAL),
         weapons.damagePerSecond(sword, Skin.DEFAULT), 1e-9);
 
@@ -167,7 +168,7 @@ class WikiPagesTest {
   }
 
   @Test
-  void everyMobHasAPageAndNoneIsLeftInTheWorld() {
+  void everyMobHasPageAndNoneIsLeftInTheWorld() {
     List<WikiPage> pages = new MobPages(textures).pages();
     assertEquals(EntityType.values().length - 1, pages.size());
     for (WikiPage page : pages) {
@@ -181,7 +182,7 @@ class WikiPagesTest {
   }
 
   @Test
-  void aMobsPageSaysWhatItDoesWithTheSettingsOwnNumbers() {
+  void mobsPageSaysWhatItDoesWithTheSettingsOwnNumbers() {
     MobPages mobs = new MobPages(textures);
     WikiPage mage = mobs.page(EntityType.SHADOW_MAGE);
     assertEquals("Shadow Mage", mage.title());

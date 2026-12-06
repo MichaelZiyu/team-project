@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
-import menu.interface_adapter.new_world.NewWorldViewModel;
+import menu.interfaceadapter.newworld.NewWorldViewModel;
 import org.junit.jupiter.api.Test;
 
 class NewWorldPanelTest {
@@ -34,7 +34,7 @@ class NewWorldPanelTest {
   }
 
   @Test
-  void randomizeFillsTheSeedWithANumber() {
+  void randomizeFillsTheSeedWithNumber() {
     Components.button(panel, "Randomize seed").doClick();
     String seed = field("seed").getText();
     assertFalse(seed.isEmpty());

@@ -1,12 +1,12 @@
-package game.interactor.inputBoundaries;
+package game.interactor.inputboundaries;
 
-import game.interactor.inputData.CommandType;
+import game.interactor.inputdata.CommandType;
 
 /**
- * handle command input boundary
+ * Handle command input boundary.
  */
 public interface GameCommandBoundary {
 
-    /** Applies a translated command for the locally controlled player. */
-    void handlePlayerCommand(CommandType command);
+  /** Applies a translated command for the locally controlled player. */
+  void handlePlayerCommand(CommandType command);
 }

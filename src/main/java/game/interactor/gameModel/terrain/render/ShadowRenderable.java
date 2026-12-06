@@ -1,5 +1,6 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -8,7 +9,6 @@ import java.awt.geom.Area;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**
  * A shadow lying on a tile's top, cast by taller terrain toward the sun.
@@ -111,7 +111,6 @@ public final class ShadowRenderable implements TerrainPiece {
     g.drawImage(image(), x, y, null);
   }
 
-  
   /**
    * Returns the shadow painted into a tile-sized image, painting it the first time.
    *

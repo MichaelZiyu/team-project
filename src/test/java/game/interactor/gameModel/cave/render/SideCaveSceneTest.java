@@ -1,11 +1,11 @@
-package game.interactor.gameModel.cave.render;
+package game.interactor.gamemodel.cave.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.cave.SideCave;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.cave.SideCave;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -30,7 +30,7 @@ class SideCaveSceneTest {
   }
 
   @Test
-  void aPieceShowsRockAndLeavesOpenSpaceSeeThrough() {
+  void pieceShowsRockAndLeavesOpenSpaceSeeThrough() {
     int spawnX = cave.spawnPoint().blockX();
     int spawnY = cave.spawnPoint().blockY();
     int piece = SideCaveScene.PIECE_BLOCKS;

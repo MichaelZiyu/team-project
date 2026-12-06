@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 import java.io.Serializable;
 
@@ -17,7 +17,6 @@ import java.io.Serializable;
  */
 public final class PerlinNoise implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /** Scales raw 2D Perlin output, which lies within about ±0.707, to fill [-1, 1]. */
   private static final double OUTPUT_SCALE = Math.sqrt(2);

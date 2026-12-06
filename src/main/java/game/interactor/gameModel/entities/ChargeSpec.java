@@ -1,4 +1,4 @@
-package game.interactor.gameModel.entities;
+package game.interactor.gamemodel.entities;
 
 /**
  * How an item is charged.

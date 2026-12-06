@@ -1,11 +1,11 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.terrain.Tree;
+import game.interactor.gamemodel.terrain.Tree;
 import java.awt.image.BufferedImage;
 import org.junit.jupiter.api.Test;
 

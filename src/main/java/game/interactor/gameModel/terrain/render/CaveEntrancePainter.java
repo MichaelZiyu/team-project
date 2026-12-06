@@ -1,13 +1,13 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.CaveEntrance;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.CaveEntrance;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**
  * Paints what a cave entrance looks like from above: a jagged opening in the ground, rimmed with

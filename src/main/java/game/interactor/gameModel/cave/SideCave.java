@@ -1,9 +1,9 @@
-package game.interactor.gameModel.cave;
+package game.interactor.gamemodel.cave;
 
-import game.interactor.gameModel.terrain.BlockPos;
-import game.interactor.gameModel.terrain.CaveEntrance;
-import game.interactor.gameModel.terrain.PerlinNoise;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
+import game.interactor.gamemodel.terrain.BlockPos;
+import game.interactor.gamemodel.terrain.CaveEntrance;
+import game.interactor.gamemodel.terrain.PerlinNoise;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.util.Random;
 
 /**
@@ -117,11 +117,11 @@ public final class SideCave {
    * Returns whether a body is at the way out: the far left end of the spawn ledge, where the
    * player came down from the overworld.
    *
-   * @param feetXPx the middle of the body's feet, in pixels
+   * @param feetPixelX the middle of the body's feet, in pixels
    * @return {@code true} if it stands at the ledge's left end
    */
-  public boolean isAtWayOut(double feetXPx) {
-    return feetXPx <= SPAWN_FIRST_X * BLOCK_PX + BLOCK_PX / 2.0;
+  public boolean isAtWayOut(double feetPixelX) {
+    return feetPixelX <= SPAWN_FIRST_X * BLOCK_PX + BLOCK_PX / 2.0;
   }
 
   /** Carves the main tunnel, from the spawn ledge across the whole cave. */

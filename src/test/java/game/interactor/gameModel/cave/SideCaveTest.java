@@ -1,13 +1,13 @@
-package game.interactor.gameModel.cave;
+package game.interactor.gamemodel.cave;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.interactor.gamemodel.terrain.BlockPos;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import org.junit.jupiter.api.Test;
-import game.interactor.gameModel.terrain.BlockPos;
 
 class SideCaveTest {
 

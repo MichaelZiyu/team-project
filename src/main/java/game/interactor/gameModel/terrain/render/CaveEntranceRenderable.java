@@ -1,10 +1,10 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.CaveEntrance;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.CaveEntrance;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**
  * One tile's part of a cave entrance's opening, lying on the tile's top. An entrance spans
@@ -58,7 +58,6 @@ public final class CaveEntranceRenderable implements TerrainPiece {
     g.drawImage(image(), x, y, null);
   }
 
-  
   /** Returns this tile's square of the entrance's painting. */
   private synchronized BufferedImage image() {
     if (image == null) {

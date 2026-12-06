@@ -1,349 +1,366 @@
-package game.interactor.gameModel.entities;
+package game.interactor.gamemodel.entities;
 
 import game.data.LoadTextureBoundary;
-import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.entityStates.StatusState;
-import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.items.UsableItem;
-import game.interactor.gameModel.items.weapons.Weapon;
-import game.interactor.gameModel.items.weapons.WeaponKind;
-import game.interactor.gameModel.systems.inventorysystem.Arsenal;
-import game.interactor.gameModel.systems.inventorysystem.Inventory;
-import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
-import game.interactor.gameModel.systems.inventorysystem.Wielding;
-import game.interactor.gameModel.systems.systemBoundaries.Altitude;
-import game.interactor.gameModel.systems.systemBoundaries.Team;
+import game.interactor.gamemodel.Skin;
+import game.interactor.gamemodel.Sound;
+import game.interactor.gamemodel.entitystates.StatusState;
+import game.interactor.gamemodel.entitystates.StatusType;
+import game.interactor.gamemodel.items.UsableItem;
+import game.interactor.gamemodel.items.weapons.Weapon;
+import game.interactor.gamemodel.items.weapons.WeaponKind;
+import game.interactor.gamemodel.systems.inventorysystem.Arsenal;
+import game.interactor.gamemodel.systems.inventorysystem.Inventory;
+import game.interactor.gamemodel.systems.inventorysystem.InventorySystem;
+import game.interactor.gamemodel.systems.inventorysystem.Wielding;
+import game.interactor.gamemodel.systems.systemboundaries.Altitude;
+import game.interactor.gamemodel.systems.systemboundaries.Team;
 import game.settings.GameSettings;
-
 import java.io.IOException;
 import java.io.ObjectInputStream;
 
 /** A player: the one played on this computer, or another. */
 public class Player extends Entity implements SkinWearer {
-    private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    /** Names the animation of gaining a level. */
-    private static final String LEVEL_UP = "levelup";
+  /** Names the animation of gaining a level. */
+  private static final String LEVEL_UP = "levelup";
 
-    private Skin skin = Skin.DEFAULT;
+  private Skin skin = Skin.DEFAULT;
 
-    /** This computer's player's weapons; another's are known only by what they carry. */
-    private Arsenal arsenal = new Arsenal();
+  /** This computer's player's weapons; another's are known only by what they carry. */
+  private Arsenal arsenal = new Arsenal();
 
-    /** What the player carries at hand, as everyone sees it. */
-    private transient Wielding wielding = Wielding.BARE_HANDS;
+  /** What the player carries at hand, as everyone sees it. */
+  private transient Wielding wielding = Wielding.BARE_HANDS;
 
-    private transient ShieldSkill shield;
+  private transient ShieldSkill shield;
 
-    /** Whether the keys are held down: the system repeats their presses meanwhile. */
-    private transient boolean attackHeld;
-    private transient boolean shieldHeld;
+  /** Whether the keys are held down: the system repeats their presses meanwhile. */
+  private transient boolean attackHeld;
+  private transient boolean shieldHeld;
 
-    /** What the server calls this computer's player; null while not in multiplayer. */
-    private transient String serverId;
+  /** What the server calls this computer's player; null while not in multiplayer. */
+  private transient String serverId;
 
-    public Player(String id, LoadTextureBoundary textureLoader) {
-        super(new EntityStats(
-                GameSettings.PLAYER_HP,
-                GameSettings.PLAYER_ATTACK,
-                GameSettings.PLAYER_RUN_COEFFICIENT,
-                GameSettings.PLAYER_WALKING_SPEED
-        ), id, textureLoader);
-        prepare();
+  /**
+   * Creates a player with a player's statistics.
+   *
+   * @param id the player's id
+   * @param textureLoader loads the player's images
+   */
+  public Player(String id, LoadTextureBoundary textureLoader) {
+    super(new EntityStats(
+        GameSettings.PLAYER_HP,
+        GameSettings.PLAYER_ATTACK,
+        GameSettings.PLAYER_RUN_COEFFICIENT,
+        GameSettings.PLAYER_WALKING_SPEED
+    ), id, textureLoader);
+    prepare();
+  }
+
+  private void readObject(ObjectInputStream input) throws IOException, ClassNotFoundException {
+    input.defaultReadObject();
+    if (skin == null) {
+      skin = Skin.DEFAULT; // Saved before there were skins.
     }
-
-    private void readObject(ObjectInputStream input) throws IOException, ClassNotFoundException {
-        input.defaultReadObject();
-        if (skin == null) {
-            skin = Skin.DEFAULT; // Saved before there were skins.
-        }
-        if (arsenal == null) {
-            arsenal = new Arsenal(); // Saved before weapons were kept apart; its own come in.
-        }
-        wielding = Wielding.BARE_HANDS;
-        prepare();
+    if (arsenal == null) {
+      arsenal = new Arsenal(); // Saved before weapons were kept apart; its own come in.
     }
+    wielding = Wielding.BARE_HANDS;
+    prepare();
+  }
 
-    /** Sets up everything that is not saved. */
-    private void prepare() {
-        shield = new ShieldSkill(stateManager);
-        takeUpFromArsenal();
-    }
+  /** Sets up everything that is not saved. */
+  private void prepare() {
+    shield = new ShieldSkill(stateManager);
+    takeUpFromArsenal();
+  }
 
-    /** Takes what every player starts with, unless they already have something. */
-    public void takeStartingItems() {
-        InventorySystem.giveStartingItems(getInventory(), arsenal);
-        takeUpFromArsenal();
-    }
+  /** Takes what every player starts with, unless they already have something. */
+  public void takeStartingItems() {
+    InventorySystem.giveStartingItems(getInventory(), arsenal);
+    takeUpFromArsenal();
+  }
 
-    /** Comes back to life at the world's origin, with full hp and under no status. */
-    public void respawn() {
-        stateManager.reset();
-        prepare(); // The shield is no longer raised.
-        stats.restore();
-        setLocation(0, 0);
-        setElevation(0); // On the ground there, however high it is.
-        knockBack(0, 0);
-        applyMovementState();
-    }
+  /** Comes back to life at the world's origin, with full hp and under no status. */
+  public void respawn() {
+    stateManager.reset();
+    prepare(); // The shield is no longer raised.
+    stats.restore();
+    setLocation(0, 0);
+    setElevation(0); // On the ground there, however high it is.
+    knockBack(0, 0);
+    applyMovementState();
+  }
 
-    /** Returns this computer's player's weapons. */
-    public Arsenal getArsenal() {
-        return arsenal;
-    }
+  /** Returns this computer's player's weapons. */
+  public Arsenal getArsenal() {
+    return arsenal;
+  }
 
-    /**
-     * Carries what the arsenal has at hand. A weapon being charged as another is taken in hand
-     * keeps its charge, to go on with when it is charged again.
-     */
-    private void takeUpFromArsenal() {
-        Wielding next = arsenal.getWielding();
-        if (!next.held().equals(wielding.held())) {
-            stateManager.keepChargeAside();
-        }
-        wield(next);
+  /**
+   * Carries what the arsenal has at hand. A weapon being charged as another is taken in hand
+   * keeps its charge, to go on with when it is charged again.
+   */
+  private void takeUpFromArsenal() {
+    Wielding next = arsenal.getWielding();
+    if (!next.held().equals(wielding.held())) {
+      stateManager.keepChargeAside();
     }
+    wield(next);
+  }
 
-    /**
-     * Carries weapons at hand, such as what another player's computer reports.
-     *
-     * @param wielding the weapons, and which is in hand
-     */
-    public void wield(Wielding wielding) {
-        this.wielding = wielding;
-    }
+  /**
+   * Carries weapons at hand, such as what another player's computer reports.
+   *
+   * @param wielding the weapons, and which is in hand
+   */
+  public void wield(Wielding wielding) {
+    this.wielding = wielding;
+  }
 
-    /** Returns what the player carries at hand. */
-    public Wielding getWielding() {
-        return wielding;
-    }
+  /** Returns what the player carries at hand. */
+  public Wielding getWielding() {
+    return wielding;
+  }
 
-    /** Returns the weapon in hand, or bare hands. */
-    public Weapon getHeldItem() {
-        return InventorySystem.getWeapon(wielding.held());
-    }
+  /** Returns the weapon in hand, or bare hands. */
+  public Weapon getHeldItem() {
+    return InventorySystem.getWeapon(wielding.held());
+  }
 
-    /**
-     * Takes the weapon of a kind carried at hand in hand, such as the ranged one; with that kind
-     * in hand already, the next of that kind.
-     */
-    public void takeUp(WeaponKind kind) {
-        arsenal.takeUp(kind);
-        takeUpFromArsenal();
-    }
+  /**
+   * Takes the weapon of a kind carried at hand in hand, such as the ranged one; with that kind
+   * in hand already, the next of that kind.
+   */
+  public void takeUp(WeaponKind kind) {
+    arsenal.takeUp(kind);
+    takeUpFromArsenal();
+  }
 
-    /**
-     * Carries another weapon of a kind at hand and takes it in hand. With no weapon there, it
-     * takes the one of that kind it carries in hand anyway.
-     *
-     * @param index which of the weapons of that kind, from 0
-     */
-    public void takeUp(WeaponKind kind, int index) {
-        arsenal.takeUp(kind, index);
-        takeUpFromArsenal();
-    }
+  /**
+   * Carries another weapon of a kind at hand and takes it in hand. With no weapon there, it
+   * takes the one of that kind it carries in hand anyway.
+   *
+   * @param index which of the weapons of that kind, from 0
+   */
+  public void takeUp(WeaponKind kind, int index) {
+    arsenal.takeUp(kind, index);
+    takeUpFromArsenal();
+  }
 
-    /**
-     * Uses the item in a hotbar slot straight away, such as drinking a potion, leaving the weapon
-     * in hand. An empty slot, or an item that cannot be used so, does nothing.
-     *
-     * @param slot the slot, from 0 (leftmost)
-     */
-    public void useSlot(int slot) {
-        Inventory inventory = getInventory();
-        if (InventorySystem.getItem(inventory.getStack(slot).item()) instanceof UsableItem item
-                && item.useBy(this)) {
-            inventory.remove(slot, 1);
-        }
+  /**
+   * Uses the item in a hotbar slot straight away, such as drinking a potion, leaving the weapon
+   * in hand. An empty slot, or an item that cannot be used so, does nothing.
+   *
+   * @param slot the slot, from 0 (leftmost)
+   */
+  public void useSlot(int slot) {
+    Inventory inventory = getInventory();
+    if (InventorySystem.getItem(inventory.getStack(slot).item()) instanceof UsableItem item
+        && item.useBy(this)) {
+      inventory.remove(slot, 1);
     }
+  }
 
-    @Override
-    public void tick() {
-        super.tick();
-        shield.tick();
-    }
+  @Override
+  public void tick() {
+    super.tick();
+    shield.tick();
+  }
 
-    /**
-     * Uses the weapon in hand. Thrown up by a hammer, the player may cut its attack short to use
-     * another weapon at once; the weapon itself refuses to be used in the air if it cannot be.
-     */
-    public void attack() {
-        boolean repeated = attackHeld;
-        attackHeld = true;
-        if (stateManager.canStartUsing(isBouncing())
-                && (!repeated || getHeldItem().isUsedRepeatedly())) {
-            shield.lower();
-            getHeldItem().use(this);
-        }
+  /**
+   * Uses the weapon in hand. Thrown up by a hammer, the player may cut its attack short to use
+   * another weapon at once; the weapon itself refuses to be used in the air if it cannot be.
+   */
+  public void attack() {
+    boolean repeated = attackHeld;
+    attackHeld = true;
+    if (stateManager.canStartUsing(isBouncing())
+        && (!repeated || getHeldItem().isUsedRepeatedly())) {
+      shield.lower();
+      getHeldItem().use(this);
     }
+  }
 
-    /** Lets go of the item in hand, such as releasing a charged staff. */
-    public void stopAttacking() {
-        attackHeld = false;
-        getHeldItem().release(this);
-    }
+  /** Lets go of the item in hand, such as releasing a charged staff. */
+  public void stopAttacking() {
+    attackHeld = false;
+    getHeldItem().release(this);
+  }
 
-    /** Changes the item in hand, such as a charged staff to keep its charge. */
-    public void transformItem() {
-        getHeldItem().transform(this);
-    }
+  /** Changes the item in hand, such as a charged staff to keep its charge. */
+  public void transformItem() {
+    getHeldItem().transform(this);
+  }
 
-    /**
-     * Rewards a parry: first nothing can hurt the player and every harmful status is purified,
-     * for a moment; then the parry ends at once, and the shield is ready to raise again.
-     */
-    @Override
-    public void parried() {
-        giveStatus(StatusType.INVINCIBLE, GameSettings.PARRY_REWARD_TICKS);
-        giveStatus(StatusType.PURIFY, GameSettings.PARRY_REWARD_TICKS);
-        shield.endParried();
-        applyMovementState();
-    }
+  /**
+   * Rewards a parry: first nothing can hurt the player and every harmful status is purified,
+   * for a moment; then the parry ends at once, and the shield is ready to raise again.
+   */
+  @Override
+  public void parried() {
+    giveStatus(StatusType.INVINCIBLE, GameSettings.PARRY_REWARD_TICKS);
+    giveStatus(StatusType.PURIFY, GameSettings.PARRY_REWARD_TICKS);
+    shield.endParried();
+    applyMovementState();
+  }
 
-    /**
-     * A player in the air, such as jumping, is out of reach of every blow from the ground: only
-     * bullets hit them there, and they pass over whoever is on it.
-     */
-    @Override
-    public Altitude getAltitude() {
-        return isOnGround() ? Altitude.GROUND : Altitude.AIR;
-    }
+  /**
+   * A player in the air, such as jumping, is out of reach of every blow from the ground: only
+   * bullets hit them there, and they pass over whoever is on it.
+   */
+  @Override
+  public Altitude getAltitude() {
+    return isOnGround() ? Altitude.GROUND : Altitude.AIR;
+  }
 
-    public void raiseShield() {
-        if (!shieldHeld && shield.raise()) {
-            makeSound(Sound.SHIELD);
-            applyMovementState();
-        }
-        shieldHeld = true;
+  /** Raises the shield, if it is not already held up. */
+  public void raiseShield() {
+    if (!shieldHeld && shield.raise()) {
+      makeSound(Sound.SHIELD);
+      applyMovementState();
     }
+    shieldHeld = true;
+  }
 
-    public void lowerShield() {
-        shieldHeld = false;
-        shield.lower();
-    }
+  /** Lowers the shield. */
+  public void lowerShield() {
+    shieldHeld = false;
+    shield.lower();
+  }
 
-    /** Gains experience. A new level comes with items, and a moment in which nothing hurts. */
-    @Override
-    public void gainExp(int amount) {
-        int levels = stats.gainExp(amount);
-        if (levels == 0) {
-            return;
-        }
-        InventorySystem.giveLevelItems(getInventory(), levels);
-        shield.lower();
-        stateManager.perform(LEVEL_UP);
-        makeSound(Sound.LEVEL_UP);
-        giveStatus(StatusType.INVINCIBLE, GameSettings.INVINCIBLE_TICKS);
+  /** Gains experience. A new level comes with items, and a moment in which nothing hurts. */
+  @Override
+  public void gainExp(int amount) {
+    int levels = stats.gainExp(amount);
+    if (levels == 0) {
+      return;
     }
+    InventorySystem.giveLevelItems(getInventory(), levels);
+    shield.lower();
+    stateManager.perform(LEVEL_UP);
+    makeSound(Sound.LEVEL_UP);
+    giveStatus(StatusType.INVINCIBLE, GameSettings.INVINCIBLE_TICKS);
+  }
 
-    @Override
-    public void addStatus(StatusState status) {
-        if (status.preventsActing()) {
-            shield.lower();
-        }
-        super.addStatus(status);
+  @Override
+  public void addStatus(StatusState status) {
+    if (status.preventsActing()) {
+      shield.lower();
     }
+    super.addStatus(status);
+  }
 
-    public void setServerId(String serverId) {
-        this.serverId = serverId;
-    }
+  public void setServerId(String serverId) {
+    this.serverId = serverId;
+  }
 
-    /** Returns the player's ID on the server, which others are called by here too. */
-    @Override
-    public String getNameTag() {
-        return isLocal() ? serverId : getId();
-    }
+  /** Returns the player's ID on the server, which others are called by here too. */
+  @Override
+  public String getNameTag() {
+    return isLocal() ? serverId : getId();
+  }
 
-    @Override
-    public EntityType getType() {
-        return EntityType.PLAYER;
-    }
+  @Override
+  public EntityType getType() {
+    return EntityType.PLAYER;
+  }
 
-    @Override
-    public Team getTeam() {
-        return Team.PLAYERS;
-    }
+  @Override
+  public Team getTeam() {
+    return Team.PLAYERS;
+  }
 
-    @Override
-    public int getWidth() {
-        return GameSettings.PLAYER_WIDTH;
-    }
+  @Override
+  public int getWidth() {
+    return GameSettings.PLAYER_WIDTH;
+  }
 
-    @Override
-    public int getHeight() {
-        return GameSettings.PLAYER_HEIGHT;
-    }
+  @Override
+  public int getHeight() {
+    return GameSettings.PLAYER_HEIGHT;
+  }
 
-    public void startMovingForward() {
-        stateManager.startMovingForward();
-    }
+  /** Starts walking up. */
+  public void startMovingForward() {
+    stateManager.startMovingForward();
+  }
 
-    public void stopMovingForward() {
-        stateManager.stopMovingForward();
-    }
+  /** Stops walking up. */
+  public void stopMovingForward() {
+    stateManager.stopMovingForward();
+  }
 
-    public void startMovingBackward() {
-        stateManager.startMovingBackward();
-    }
+  /** Starts walking down. */
+  public void startMovingBackward() {
+    stateManager.startMovingBackward();
+  }
 
-    public void stopMovingBackward() {
-        stateManager.stopMovingBackward();
-    }
+  /** Stops walking down. */
+  public void stopMovingBackward() {
+    stateManager.stopMovingBackward();
+  }
 
-    public void startMovingLeft() {
-        stateManager.startMovingLeft();
-    }
+  /** Starts walking left. */
+  public void startMovingLeft() {
+    stateManager.startMovingLeft();
+  }
 
-    public void stopMovingLeft() {
-        stateManager.stopMovingLeft();
-    }
+  /** Stops walking left. */
+  public void stopMovingLeft() {
+    stateManager.stopMovingLeft();
+  }
 
-    public void startMovingRight() {
-        stateManager.startMovingRight();
-    }
+  /** Starts walking right. */
+  public void startMovingRight() {
+    stateManager.startMovingRight();
+  }
 
-    public void stopMovingRight() {
-        stateManager.stopMovingRight();
-    }
+  /** Stops walking right. */
+  public void stopMovingRight() {
+    stateManager.stopMovingRight();
+  }
 
-    public void startRunning() {
-        stateManager.startRunning();
-    }
+  /** Starts running instead of walking. */
+  public void startRunning() {
+    stateManager.startRunning();
+  }
 
-    public void stopRunning() {
-        stateManager.stopRunning();
-    }
+  /** Stops running, back to walking. */
+  public void stopRunning() {
+    stateManager.stopRunning();
+  }
 
-    @Override
-    public Skin getSkin() {
-        return skin;
-    }
+  @Override
+  public Skin getSkin() {
+    return skin;
+  }
 
-    /** Changes the player's skin. Only the new skin's images are loaded, as they are needed. */
-    @Override
-    public void setSkin(Skin skin) {
-        if (this.skin != skin) {
-            this.skin = skin;
-            loadTexture();
-        }
+  /** Changes the player's skin. Only the new skin's images are loaded, as they are needed. */
+  @Override
+  public void setSkin(Skin skin) {
+    if (this.skin != skin) {
+      this.skin = skin;
+      loadTexture();
     }
+  }
 
-    @Override
-    /** Player texture-loading hook. */
-    public void loadTexture() {
-        stateManager.loadTexture(
-                skin.getTexturePath(), getWidth(), getHeight()
-        );
-    }
+  /** Player texture-loading hook. */
+  @Override
+  public void loadTexture() {
+    stateManager.loadTexture(
+        skin.getTexturePath(), getWidth(), getHeight()
+    );
+  }
 
-    @Override
-    public int getDefense() {
-        return GameSettings.PLAYER_DEFENSE;
-    }
+  @Override
+  public int getDefense() {
+    return GameSettings.PLAYER_DEFENSE;
+  }
 
-    @Override
-    public int getMagicResist() {
-        return GameSettings.PLAYER_MAGIC_RESIST;
-    }
+  @Override
+  public int getMagicResist() {
+    return GameSettings.PLAYER_MAGIC_RESIST;
+  }
 }

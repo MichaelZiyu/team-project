@@ -1,7 +1,6 @@
-package game.interactor.gameModel.daynight;
+package game.interactor.gamemodel.daynight;
 
 import java.io.Serializable;
-
 import java.util.Objects;
 
 /**
@@ -17,7 +16,6 @@ import java.util.Objects;
  */
 public final class Sun implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   private final DayClock clock;
 

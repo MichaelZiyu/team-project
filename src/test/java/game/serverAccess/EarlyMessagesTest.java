@@ -1,4 +1,4 @@
-package game.serverAccess;
+package game.serveraccess;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -20,20 +20,23 @@ class EarlyMessagesTest {
     connection.updateLocal(new ServerReceiverData("later"));
 
     assertEquals(
-        List.of("{\"type\":\"welcome\",\"playerId\":\"p1\"}", "{\"type\":\"worlds\",\"worlds\":[]}", "later"),
+        List.of("{\"type\":\"welcome\",\"playerId\":\"p1\"}", "{\"type\":\"worlds\",\"worlds\":[]}",
+        "later"),
         heard);
   }
 
   @Test
-  void aSessionKnowsItsOwnIdEvenWhenTheWelcomeCameFirst() {
+  void sessionKnowsItsOwnIdEvenWhenTheWelcomeCameFirst() {
     ServerUseCaseInteractor connection = new ServerUseCaseInteractor();
     connection.updateLocal(new ServerReceiverData("{\"type\":\"welcome\",\"playerId\":\"p1\"}"));
 
     MultiplayerSession session = new MultiplayerSession(connection);
     connection.updateLocal(new ServerReceiverData(
-        "{\"type\":\"world\",\"players\":{\"p1\":\"0.0-0.0,rest\",\"p2\":\"5.0-5.0,rest\"},\"sky\":null}"));
+        "{\"type\":\"world\",\"players\":{\"p1\":\"0.0-0.0,rest\",\"p2\":\"5.0-5.0,rest\"},"
+        + "\"sky\":null}"));
 
     assertEquals("p1", session.playerId());
-    assertEquals(java.util.Map.of("p2", "5.0-5.0,rest"), session.latestEntities(), "no ghost of oneself");
+    assertEquals(java.util.Map.of("p2", "5.0-5.0,rest"), session.latestEntities(),
+        "no ghost of oneself");
   }
 }

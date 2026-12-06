@@ -1,7 +1,7 @@
 package game.data;
 
-import game.interactor.dataAccess.LiveWeatherDataAccessInterface;
-import game.interactor.dataAccess.LiveWeatherException;
+import game.interactor.dataaccess.LiveWeatherDataAccessInterface;
+import game.interactor.dataaccess.LiveWeatherException;
 import java.io.IOException;
 import java.time.Duration;
 import okhttp3.HttpUrl;
@@ -33,7 +33,7 @@ public final class OnlineWeatherDataAccess implements LiveWeatherDataAccessInter
   /** Open-Meteo's city search. */
   static final HttpUrl GEOCODING = HttpUrl.get("https://geocoding-api.open-meteo.com/v1/search");
 
-  /** ipwho.is, which locates the internet address a request comes from. */
+  /** The ipwho.is service, which locates the internet address a request comes from. */
   static final HttpUrl LOCATE = HttpUrl.get("https://ipwho.is/");
 
   /** How long to wait for an answer before giving up. */

@@ -1,9 +1,9 @@
-package game.interactor.gameModel.systems.systemBoundaries;
+package game.interactor.gamemodel.systems.systemboundaries;
 
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.entities.EntityStats;
-import game.interactor.gameModel.entityStates.StatusState;
-import game.interactor.gameModel.entityStates.StatusType;
+import game.interactor.gamemodel.Sound;
+import game.interactor.gamemodel.entities.EntityStats;
+import game.interactor.gamemodel.entitystates.StatusState;
+import game.interactor.gamemodel.entitystates.StatusType;
 
 /**
  * Everything the interaction systems may know about an entity.
@@ -11,66 +11,66 @@ import game.interactor.gameModel.entityStates.StatusType;
  */
 public interface InteractiveEntity extends Collidable {
 
-    /** Returns the ID that names the entity in the whole game. */
-    String getId();
+  /** Returns the ID that names the entity in the whole game. */
+  String getId();
 
-    /** Returns the entity's statistics. */
-    EntityStats getStats();
+  /** Returns the entity's statistics. */
+  EntityStats getStats();
 
-    /** Returns whose side the entity is on. */
-    Team getTeam();
+  /** Returns whose side the entity is on. */
+  Team getTeam();
 
-    /** Returns how many hp the entity takes off every physical hit; it still loses at least 1. */
-    default int getDefense() {
-        return 0;
-    }
+  /** Returns how many hp the entity takes off every physical hit; it still loses at least 1. */
+  default int getDefense() {
+    return 0;
+  }
 
-    /** Returns what percentage of every magic hit the entity takes off. */
-    default int getMagicResist() {
-        return 0;
-    }
+  /** Returns what percentage of every magic hit the entity takes off. */
+  default int getMagicResist() {
+    return 0;
+  }
 
-    /** Hurts the entity, less if something such as a shield protects it. */
-    void takeDamage(int damage);
+  /** Hurts the entity, less if something such as a shield protects it. */
+  void takeDamage(int damage);
 
-    /** Returns whether the entity turns attacks back on whoever makes them. */
-    boolean isParrying();
+  /** Returns whether the entity turns attacks back on whoever makes them. */
+  boolean isParrying();
 
-    /** Returns whether attacks do nothing to the entity. */
-    boolean isInvincible();
+  /** Returns whether attacks do nothing to the entity. */
+  boolean isInvincible();
 
-    /** Returns whether something such as a shield takes some of the damage done to the entity. */
-    default boolean isBlocking() {
-        return false;
-    }
+  /** Returns whether something such as a shield takes some of the damage done to the entity. */
+  default boolean isBlocking() {
+    return false;
+  }
 
-    /** Rewards the entity for killing another. */
-    void gainExp(int amount);
+  /** Rewards the entity for killing another. */
+  void gainExp(int amount);
 
-    /** Returns how much experience killing the entity is worth: its maximum hp, usually. */
-    default int getKillExp() {
-        return getStats().getMaxHp();
-    }
+  /** Returns how much experience killing the entity is worth: its maximum hp, usually. */
+  default int getKillExp() {
+    return getStats().getMaxHp();
+  }
 
-    /**
-     * Rewards the entity for parrying an attack. The attacker is stunned whatever the entity
-     * does here.
-     */
-    default void parried() {
-    }
+  /**
+   * Rewards the entity for parrying an attack. The attacker is stunned whatever the entity
+   * does here.
+   */
+  default void parried() {
+  }
 
-    /** Puts the entity under a status, along with those it is under already. */
-    void addStatus(StatusState status);
+  /** Puts the entity under a status, along with those it is under already. */
+  void addStatus(StatusState status);
 
-    /**
-     * Puts the entity under a status at once here, and tells every other computer to, as it
-     * takes them a while to hear.
-     *
-     * @param type the kind of status
-     * @param ticks how long it lasts
-     */
-    void giveStatus(StatusType type, int ticks);
+  /**
+   * Puts the entity under a status at once here, and tells every other computer to, as it
+   * takes them a while to hear.
+   *
+   * @param type the kind of status
+   * @param ticks how long it lasts
+   */
+  void giveStatus(StatusType type, int ticks);
 
-    /** Makes a sound, which everyone near hears, on every computer. */
-    void makeSound(Sound sound);
+  /** Makes a sound, which everyone near hears, on every computer. */
+  void makeSound(Sound sound);
 }

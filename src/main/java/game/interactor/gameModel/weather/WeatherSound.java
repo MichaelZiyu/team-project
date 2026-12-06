@@ -1,8 +1,7 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
+import game.interactor.outputdata.RenderableData.LoopingSound;
 import java.io.Serializable;
-
-import game.interactor.outputData.RenderableData.LoopingSound;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -20,7 +19,6 @@ import java.util.List;
  */
 public final class WeatherSound implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /** The light rain loop, named by its file under the game's sound folder. */
   public static final String LIGHT_RAIN = "weather/light-rain";

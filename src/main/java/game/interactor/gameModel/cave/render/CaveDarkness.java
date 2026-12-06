@@ -1,6 +1,6 @@
-package game.interactor.gameModel.cave.render;
+package game.interactor.gamemodel.cave.render;
 
-import game.interactor.gameModel.Texture;
+import game.interactor.gamemodel.Texture;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 

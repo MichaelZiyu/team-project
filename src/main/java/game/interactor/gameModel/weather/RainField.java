@@ -1,7 +1,6 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 import java.io.Serializable;
-
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -27,7 +26,6 @@ import java.util.Random;
  */
 public final class RainField implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /**
    * The highest a drop can be, in pixels: almost at the camera. Drops start lower than this, just

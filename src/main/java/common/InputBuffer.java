@@ -11,29 +11,31 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * The queue is live and preserves insertion order.
  */
 public class InputBuffer implements KeyListener {
-    private final Queue<AWTEvent> inputQueue =
-            new ConcurrentLinkedQueue<>();
+  private final Queue<AWTEvent> inputQueue =
+      new ConcurrentLinkedQueue<>();
 
-    @Override
-    /** Enqueues a key press for consumption by the game thread. */
-    public void keyPressed(KeyEvent e) {
-        inputQueue.offer(e);
-    }
+  /** Enqueues a key press for consumption by the game thread. */
+  @Override
+  public void keyPressed(KeyEvent e) {
+    inputQueue.offer(e);
+  }
 
-    @Override
-    /** Enqueues a key release for consumption by the game thread. */
-    public void keyReleased(KeyEvent e) {
-        inputQueue.offer(e);
-    }
+  /** Enqueues a key release for consumption by the game thread. */
+  @Override
+  public void keyReleased(KeyEvent e) {
+    inputQueue.offer(e);
+  }
 
-    @Override
-    /** Enqueues a typed-character event. The current controller does not translate this event type. */
-    public void keyTyped(KeyEvent e) {
-        inputQueue.offer(e);
-    }
+  /**
+   * Enqueues a typed-character event. The current controller does not translate this event type.
+   */
+  @Override
+  public void keyTyped(KeyEvent e) {
+    inputQueue.offer(e);
+  }
 
-    /** Returns the live concurrent FIFO queue. Consumers remove events with poll(). */
-    public Queue<AWTEvent> getInput() {
-        return inputQueue;
-    }
+  /** Returns the live concurrent FIFO queue. Consumers remove events with poll(). */
+  public Queue<AWTEvent> getInput() {
+    return inputQueue;
+  }
 }

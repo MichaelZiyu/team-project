@@ -1,8 +1,8 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**
  * A see-through warm overlay on a tile's top, so ground in the sun looks golden next to the cool
@@ -62,7 +62,6 @@ public final class SunlightRenderable implements TerrainPiece {
     g.fillRect(x, y, BLOCK, BLOCK);
   }
 
-  
   /** Returns the tile's centre, so the overlay lines up with it. */
   @Override
   public int getX() {

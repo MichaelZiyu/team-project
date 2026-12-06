@@ -1,6 +1,6 @@
-package game.interactor.outputData.commands;
+package game.interactor.outputdata.commands;
 
-import game.interactor.gameModel.bullets.BulletType;
+import game.interactor.gamemodel.bullets.BulletType;
 
 /**
  * An entity summons a bullet.
@@ -15,38 +15,38 @@ import game.interactor.gameModel.bullets.BulletType;
  * @param targetId the ID of whom it homes in on, if its kind does; null for nobody
  */
 public record SummonCommand(
-        BulletType bullet, String ownerId, double x, double y,
-        double directionX, double directionY, double range, String targetId)
-        implements SystemCommand {
+    BulletType bullet, String ownerId, double x, double y,
+    double directionX, double directionY, double range, String targetId)
+    implements SystemCommand {
 
-    /** A bullet that homes in on nobody. */
-    public SummonCommand(
-            BulletType bullet, String ownerId, double x, double y,
-            double directionX, double directionY, double range) {
-        this(bullet, ownerId, x, y, directionX, directionY, range, null);
-    }
+  /** A bullet that homes in on nobody. */
+  public SummonCommand(
+      BulletType bullet, String ownerId, double x, double y,
+      double directionX, double directionY, double range) {
+    this(bullet, ownerId, x, y, directionX, directionY, range, null);
+  }
 
-    /** A bullet that flies as far as its kind does. */
-    public SummonCommand(
-            BulletType bullet, String ownerId, double x, double y,
-            double directionX, double directionY) {
-        this(bullet, ownerId, x, y, directionX, directionY, 0, null);
-    }
+  /** A bullet that flies as far as its kind does. */
+  public SummonCommand(
+      BulletType bullet, String ownerId, double x, double y,
+      double directionX, double directionY) {
+    this(bullet, ownerId, x, y, directionX, directionY, 0, null);
+  }
 
-    @Override
-    public String format() {
-        String text = "summon," + bullet + "," + ownerId + "," + x + "," + y
-                + "," + directionX + "," + directionY;
-        if (targetId != null) {
-            return text + "," + range + "," + targetId;
-        }
-        // Left off when it is the usual one, as older versions write it.
-        return range == 0 ? text : text + "," + range;
+  @Override
+  public String format() {
+    String text = "summon," + bullet + "," + ownerId + "," + x + "," + y
+        + "," + directionX + "," + directionY;
+    if (targetId != null) {
+      return text + "," + range + "," + targetId;
     }
+    // Left off when it is the usual one, as older versions write it.
+    return range == 0 ? text : text + "," + range;
+  }
 
-    @Override
-    public SummonCommand rename(String from, String to) {
-        return new SummonCommand(bullet, ownerId.equals(from) ? to : ownerId, x, y,
-                directionX, directionY, range, from.equals(targetId) ? to : targetId);
-    }
+  @Override
+  public SummonCommand rename(String from, String to) {
+    return new SummonCommand(bullet, ownerId.equals(from) ? to : ownerId, x, y,
+        directionX, directionY, range, from.equals(targetId) ? to : targetId);
+  }
 }

@@ -1,21 +1,20 @@
-package game.interactor.gameModel.entities;
-
-import game.interactor.gameModel.items.weapons.WeaponKind;
+package game.interactor.gamemodel.entities;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.entityStates.BindState;
-import game.interactor.gameModel.entityStates.InWaterState;
-import game.interactor.gameModel.entityStates.NegativeStatus;
-import game.interactor.gameModel.entityStates.PositiveStatus;
-import game.interactor.gameModel.entityStates.SystemStatus;
-import game.interactor.gameModel.entityStates.StatusState;
-import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.systems.InteractiveSystem;
-import game.interactor.gameModel.weather.Ground;
+import game.interactor.gamemodel.entitystates.BindState;
+import game.interactor.gamemodel.entitystates.InWaterState;
+import game.interactor.gamemodel.entitystates.NegativeStatus;
+import game.interactor.gamemodel.entitystates.PositiveStatus;
+import game.interactor.gamemodel.entitystates.StatusState;
+import game.interactor.gamemodel.entitystates.StatusType;
+import game.interactor.gamemodel.entitystates.SystemStatus;
+import game.interactor.gamemodel.items.weapons.WeaponKind;
+import game.interactor.gamemodel.systems.InteractiveSystem;
+import game.interactor.gamemodel.weather.Ground;
 import game.settings.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -55,16 +54,16 @@ class StatusTest {
   }
 
   @Test
-  void stunBindAndDrainAreHarmfulAndTheOthersAreNot() {
+  void stunBindDrainBurnAndShockAreHarmfulAndTheOthersAreNot() {
     for (StatusType type : StatusType.values()) {
       boolean harmful = type == StatusType.STUN || type == StatusType.BIND
-          || type == StatusType.DRAIN || type == StatusType.BURN;
+          || type == StatusType.DRAIN || type == StatusType.BURN || type == StatusType.SHOCK;
       assertEquals(harmful, type.create().isHarmful(), type.name());
     }
   }
 
   @Test
-  void aBurningPlayerRunsAboutFastLosingHpAndCanNeitherActNorShield() {
+  void burningPlayerRunsAboutFastLosingHpAndCanNeitherActNorShield() {
     player.takeUp(WeaponKind.MELEE, 0);
     player.addStatus(StatusType.BURN.create());
     player.attack();
@@ -81,7 +80,8 @@ class StatusTest {
     assertEquals(GameSettings.PLAYER_HP - 2, player.getStats().getHp(), "one hp each half second");
     assertFalse(player.getStateMachine().canAct());
     assertFalse(player.getStateMachine().canUseShield());
-    assertTrue(Math.hypot(last[0] - start[0], last[1] - start[1]) > 0, "it runs without being asked");
+    assertTrue(Math.hypot(last[0] - start[0], last[1] - start[1]) > 0,
+        "it runs without being asked");
     double running = GameSettings.PLAYER_WALKING_SPEED * GameSettings.PLAYER_RUN_COEFFICIENT;
     assertEquals(running * (1 + GameSettings.BURN_SPEED_BONUS), fastest, 1e-6,
         "faster than it can run");
@@ -124,7 +124,7 @@ class StatusTest {
   }
 
   @Test
-  void aPlayerInWaterWalksSlowerOnlyWhileInIt() {
+  void playerInWaterWalksSlowerOnlyWhileInIt() {
     player.getStateMachine().startMovingRight();
     run(3);
     double walking = GameSettings.PLAYER_WALKING_SPEED;
@@ -178,7 +178,7 @@ class StatusTest {
   }
 
   @Test
-  void aBoundPlayerCannotWalkJumpOrShieldButTurnsAndAttacks() {
+  void boundPlayerCannotWalkJumpOrShieldButTurnsAndAttacks() {
     player.addStatus(StatusType.BIND.create());
     player.startMovingRight();
     player.jump();
@@ -197,7 +197,7 @@ class StatusTest {
   }
 
   @Test
-  void aBoundPlayerIsFreeAgainAfterThreeSeconds() {
+  void boundPlayerIsFreeAgainAfterThreeSeconds() {
     player.addStatus(StatusType.BIND.create());
     run(GameSettings.BIND_TICKS + 1);
     player.startMovingRight();
@@ -211,7 +211,8 @@ class StatusTest {
     run(3 * GameSettings.DRAIN_TICKS_PER_HP + 1);
     assertEquals(GameSettings.PLAYER_HP - 3, player.getStats().getHp());
     run(GameSettings.DRAIN_TICKS);
-    assertEquals(GameSettings.PLAYER_HP - GameSettings.DRAIN_TICKS / GameSettings.DRAIN_TICKS_PER_HP,
+    assertEquals(
+        GameSettings.PLAYER_HP - GameSettings.DRAIN_TICKS / GameSettings.DRAIN_TICKS_PER_HP,
         player.getStats().getHp());
   }
 

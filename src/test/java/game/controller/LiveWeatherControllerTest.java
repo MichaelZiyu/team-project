@@ -3,8 +3,8 @@ package game.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.inputBoundaries.LiveWeatherInputBoundary;
-import game.interactor.inputData.LiveWeatherInputData;
+import game.interactor.inputboundaries.LiveWeatherInputBoundary;
+import game.interactor.inputdata.LiveWeatherInputData;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;

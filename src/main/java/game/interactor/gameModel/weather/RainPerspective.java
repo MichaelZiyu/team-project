@@ -1,4 +1,4 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 import java.io.Serializable;
 
@@ -21,7 +21,6 @@ import java.io.Serializable;
  */
 public final class RainPerspective implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /**
    * How far below the centre of the screen the vanishing point is by default, as a share of the
@@ -123,9 +122,10 @@ public final class RainPerspective implements Serializable {
   }
 
   /**
-   * Returns the vanishing oval's half-height.
+   * Sets how squashed the vanishing oval is.
    *
-   * @return pixels from its centre to its top or bottom edge
+   * @param squash its height as a share of its width, more than 0 and at most 1
+   * @throws IllegalArgumentException if the squash is out of range
    */
   public void setOvalSquash(double squash) {
     if (!(squash > 0 && squash <= 1)) {
@@ -134,6 +134,11 @@ public final class RainPerspective implements Serializable {
     this.ovalSquash = squash;
   }
 
+  /**
+   * Returns the vanishing oval's half-height.
+   *
+   * @return pixels from its centre to its top or bottom edge
+   */
   public double ovalRadiusY() {
     return ovalRadiusX() * ovalSquash;
   }

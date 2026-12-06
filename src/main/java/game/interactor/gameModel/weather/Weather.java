@@ -1,4 +1,4 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 /**
  * The kinds of weather the game world can have, and how each one changes the light.

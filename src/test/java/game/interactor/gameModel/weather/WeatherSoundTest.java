@@ -1,9 +1,9 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.outputData.RenderableData.LoopingSound;
+import game.interactor.outputdata.RenderableData.LoopingSound;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -37,7 +37,7 @@ class WeatherSoundTest {
   }
 
   @Test
-  void aThunderstormBlendsFromLightRainToHeavyRain() {
+  void thunderstormBlendsFromLightRainToHeavyRain() {
     sound.setWeather(Weather.RAIN);
     run(WeatherSound.FADE_SECONDS);
     sound.setWeather(Weather.THUNDERSTORM);

@@ -1,10 +1,10 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
-import game.interactor.gameModel.terrain.Tree;
-import game.interactor.gameModel.terrain.Trees;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
+import game.interactor.gamemodel.terrain.Tree;
+import game.interactor.gamemodel.terrain.Trees;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;

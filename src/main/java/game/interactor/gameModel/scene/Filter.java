@@ -1,21 +1,21 @@
-package game.interactor.gameModel.scene;
+package game.interactor.gamemodel.scene;
 
 import game.interactor.World;
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.daynight.DayClock;
-import game.interactor.gameModel.daynight.SkyTint;
-import game.interactor.gameModel.daynight.Sun;
-import game.interactor.gameModel.daynight.SunPosition;
-import game.interactor.gameModel.terrain.render.TerrainLight;
-import game.interactor.gameModel.weather.Ground;
-import game.interactor.gameModel.weather.ThunderSound;
-import game.interactor.gameModel.weather.Weather;
-import game.interactor.gameModel.weather.WeatherLayer;
-import game.interactor.gameModel.weather.WeatherSound;
-import game.interactor.outputData.RenderableData.Layer;
-import game.interactor.outputData.RenderableData.LoopingSound;
-import game.interactor.outputData.RenderableData.RenderableItem;
-import game.interactor.outputData.RenderableData.SoundEvent;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.daynight.DayClock;
+import game.interactor.gamemodel.daynight.SkyTint;
+import game.interactor.gamemodel.daynight.Sun;
+import game.interactor.gamemodel.daynight.SunPosition;
+import game.interactor.gamemodel.terrain.render.TerrainLight;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.gamemodel.weather.ThunderSound;
+import game.interactor.gamemodel.weather.Weather;
+import game.interactor.gamemodel.weather.WeatherLayer;
+import game.interactor.gamemodel.weather.WeatherSound;
+import game.interactor.outputdata.RenderableData.Layer;
+import game.interactor.outputdata.RenderableData.LoopingSound;
+import game.interactor.outputdata.RenderableData.RenderableItem;
+import game.interactor.outputdata.RenderableData.SoundEvent;
 import game.settings.GameSettings;
 import java.awt.AlphaComposite;
 import java.awt.Color;
@@ -42,7 +42,6 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public class Filter extends Scene implements LightningSource {
   private static final long serialVersionUID = 1L;
-
 
   /** How long a whole day lasts, in seconds of play. */
   public static final double DAY_SECONDS = 600;
@@ -172,6 +171,11 @@ public class Filter extends Scene implements LightningSource {
     thunder.update(seconds);
   }
 
+  /**
+   * Sets the filter up after construction or loading: its weather and the ground under it.
+   *
+   * @param ground the ground weather lands on
+   */
   public void initialize(Ground ground) {
     this.weather = newWeatherLayer();
     this.weather.setWeather(currentWeather);
@@ -294,17 +298,21 @@ public class Filter extends Scene implements LightningSource {
   }
 
   /**
+   * Returns how strongly dawn and dusk glow.
+   *
+   * @return the strength set, or 1 for the game's own glow
+   */
+  public double getGoldenHourStrength() {
+    return customGoldenStrength != null ? customGoldenStrength : 1.0;
+  }
+
+  /**
    * Returns how the terrain is lit now: shadows falling away from the sun, longer when it is low;
    * sunlight and shadows fading through dusk to nothing at night; the edges facing a low sun gilded
    * at golden hour; and all of it dimmed by the weather's clouds.
    *
    * @return the terrain's light
    */
-
-  public double getGoldenHourStrength() {
-    return customGoldenStrength != null ? customGoldenStrength : 1.0;
-  }
-
   public TerrainLight terrainLight() {
     SunPosition position = sun.position();
     double daylight = sun.daylight();

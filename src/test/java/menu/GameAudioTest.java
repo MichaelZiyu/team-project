@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.gameOutput.GameViewBoundary.Loop;
-import game.gameOutput.GameViewBoundary.OneShot;
+import game.gameoutput.GameViewBoundary.Loop;
+import game.gameoutput.GameViewBoundary.OneShot;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +21,7 @@ class GameAudioTest {
   }
 
   @Test
-  void aSeamlessLoopRunsFromItsEndStraightIntoItsStart() {
+  void seamlessLoopRunsFromItsEndStraightIntoItsStart() {
     // A mono ramp: each sample one more than the last, so a jump anywhere shows.
     short[] ramp = new short[1000];
     for (int i = 0; i < ramp.length; i++) {

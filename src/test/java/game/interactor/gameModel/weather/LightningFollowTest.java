@@ -1,4 +1,4 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -23,7 +23,7 @@ class LightningFollowTest {
   }
 
   @Test
-  void aFollowedStrikeIsTheHostsFlash() {
+  void followedStrikeIsTheHostsFlash() {
     tell();
     host.strikeNow();
     tell();
@@ -57,7 +57,7 @@ class LightningFollowTest {
   }
 
   @Test
-  void aFollowedStrikeWaitsUntilReady() {
+  void followedStrikeWaitsUntilReady() {
     tell();
     host.strikeNow();
     visitor.setReady(false);

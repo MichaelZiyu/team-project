@@ -39,7 +39,7 @@ class InGameMenuTest {
   }
 
   @Test
-  void connectedShowsAGreenDot() {
+  void connectedShowsGreenDot() {
     menu.showConnection(Connection.CONNECTED);
     assertTrue(green(menu.dotColour()));
     assertTrue(menu.isToggleOn());
@@ -62,7 +62,7 @@ class InGameMenuTest {
   }
 
   @Test
-  void mAndEscapeClose() {
+  void mkeyAndEscapeClose() {
     press(KeyEvent.VK_M);
     press(KeyEvent.VK_ESCAPE);
     assertEquals(2, closed);
@@ -77,7 +77,7 @@ class InGameMenuTest {
   }
 
   @Test
-  void aVisitorLeavesInsteadOfSaving() {
+  void visitorLeavesInsteadOfSaving() {
     InGameMenu withQuit = new InGameMenu(on -> {}, on -> {}, () -> {}, () -> {});
     withQuit.setVisiting(true);
     Components.button(withQuit, "Leave World");

@@ -1,18 +1,18 @@
-package game.interactor.gameModel.systems;
+package game.interactor.gamemodel.systems;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.entities.robots.Creeper;
-import game.interactor.gameModel.items.weapons.WeaponKind;
-import game.interactor.gameModel.weather.Ground;
-import game.interactor.outputData.RenderableData.SoundEvent;
-import game.interactor.outputData.commands.HitCommand;
+import game.interactor.gamemodel.Skin;
+import game.interactor.gamemodel.Sound;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.entities.robots.Creeper;
+import game.interactor.gamemodel.items.weapons.WeaponKind;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.outputdata.RenderableData.SoundEvent;
+import game.interactor.outputdata.commands.HitCommand;
 import game.settings.GameSettings;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -42,7 +42,9 @@ class ActionSoundTest {
     InteractiveSystem.reset();
   }
 
-  /** Runs the game, returning the sounds the player hears, each once, as the renderer plays them. */
+  /**
+   * Runs the game, returning the sounds the player hears, each once, as the renderer plays them.
+   */
   private List<String> listen(int ticks) {
     List<String> sounds = new ArrayList<>();
     for (int i = 0; i < ticks; i++) {
@@ -75,7 +77,8 @@ class ActionSoundTest {
 
   @Test
   void everyItemSoundsWhenUsed() {
-    Sound[] melee = {Sound.SWORD, Sound.HAMMER, Sound.MOONLIGHT_SWORD};
+    // On the ground the hammer starts charging, then smashes as the key is let go of.
+    Sound[][] melee = {{Sound.SWORD}, {Sound.HAMMER_CHARGE, Sound.HAMMER}, {Sound.MOONLIGHT_SWORD}};
     for (int index = 0; index < melee.length; index++) {
       player.takeUp(WeaponKind.MELEE, index);
       player.attack();
@@ -87,7 +90,7 @@ class ActionSoundTest {
   }
 
   @Test
-  void aHammerAlsoBreaksTheGroundWhenUsedInTheAir() {
+  void hammerAlsoBreaksTheGroundWhenUsedInTheAir() {
     player.takeUp(WeaponKind.MELEE, 1);
     player.jump();
     player.attack();
@@ -95,12 +98,13 @@ class ActionSoundTest {
   }
 
   @Test
-  void aSkinsHammerBreaksTheGroundOnlyInTheAirToo() {
+  void skinsHammerBreaksTheGroundOnlyInTheAirToo() {
     player.setSkin(Skin.CLAUDE);
     player.takeUp(WeaponKind.MELEE, 1);
     player.attack();
     player.stopAttacking();
-    assertEquals(List.of(Sound.HAMMER.getFile(Skin.CLAUDE)), listen(60));
+    assertEquals(List.of(Sound.HAMMER_CHARGE, Sound.HAMMER).stream()
+        .map(sound -> sound.getFile(Skin.CLAUDE)).toList(), listen(60));
     player.jump();
     player.attack();
     assertEquals(
@@ -110,7 +114,7 @@ class ActionSoundTest {
   }
 
   @Test
-  void aStaffSoundsAsItChargesIsChargedAndFires() {
+  void staffSoundsAsItChargesIsChargedAndFires() {
     player.takeUp(WeaponKind.RANGED, 1);
     player.attack();
     assertEquals(files(Sound.STAFF_CHARGE), listen(GameSettings.STAFF_CHARGE_TICKS - 1));
@@ -122,7 +126,7 @@ class ActionSoundTest {
   }
 
   @Test
-  void beingHitSoundsOfWoodBehindAShieldAndOfSteelWhenParried() {
+  void beingHitSoundsOfWoodBehindShieldAndOfSteelWhenParried() {
     hitPlayer();
     assertEquals(files(Sound.HURT), listen(5));
     player.raiseShield();
@@ -150,7 +154,7 @@ class ActionSoundTest {
   }
 
   @Test
-  void aCreeperHissesThenExplodes() {
+  void creeperHissesThenExplodes() {
     Creeper creeper = new Creeper("creeper", new TextureFactory());
     creeper.loadTexture();
     creeper.setLocation(150, 0);

@@ -1,4 +1,4 @@
-package game.interactor.outputData.commands;
+package game.interactor.outputdata.commands;
 
 /**
  * An entity killed another, and is rewarded for it.
@@ -8,13 +8,13 @@ package game.interactor.outputData.commands;
  */
 public record KillCommand(String killerId, int exp) implements SystemCommand {
 
-    @Override
-    public String format() {
-        return "kill," + killerId + "," + exp;
-    }
+  @Override
+  public String format() {
+    return "kill," + killerId + "," + exp;
+  }
 
-    @Override
-    public KillCommand rename(String from, String to) {
-        return killerId.equals(from) ? new KillCommand(to, exp) : this;
-    }
+  @Override
+  public KillCommand rename(String from, String to) {
+    return killerId.equals(from) ? new KillCommand(to, exp) : this;
+  }
 }

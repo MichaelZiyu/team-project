@@ -1,25 +1,25 @@
 package game.controller;
 
-import game.TestStorage;
-import game.interactor.gameModel.weather.Ground;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import common.InitializeGameData;
 import common.InputBuffer;
+import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.World;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.inputData.PlayerCommand;
-import game.interactor.inputData.WorldState;
-import game.interactor.outputData.RenderableData.Layer;
-import game.serverAccess.MultiplayerSession;
-import game.serverAccess.ServerInputBoundary;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.inputdata.PlayerCommand;
+import game.interactor.inputdata.WorldState;
+import game.interactor.outputdata.RenderableData.Layer;
+import game.serveraccess.MultiplayerSession;
+import game.serveraccess.ServerInputBoundary;
 import game.settings.GameSettings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class GameControllerMultiplayerTest {
@@ -33,7 +33,7 @@ class GameControllerMultiplayerTest {
     Consumer<String> listener;
 
     @Override
-    public void sendMessage(game.serverAccess.ServerSenderData data) {}
+    public void sendMessage(game.serveraccess.ServerSenderData data) {}
 
     @Override
     public void sendText(String text) {
@@ -70,7 +70,7 @@ class GameControllerMultiplayerTest {
   }
 
   @Test
-  void aHostSendsItsStateAndItsSkyEveryLoop() {
+  void hostSendsItsStateAndItsSkyEveryLoop() {
     controller.setMultiplayer(session, true);
     for (int i = 0; i < 3; i++) {
       controller.synchronize();
@@ -81,7 +81,7 @@ class GameControllerMultiplayerTest {
   }
 
   @Test
-  void aVisitorFollowsTheHostsSkyAndSeesTheOthers() {
+  void visitorFollowsTheHostsSkyAndSeesTheOthers() {
     controller.setMultiplayer(session, false);
     wire.listener.accept("{\"type\":\"welcome\",\"playerId\":\"p2\"}");
     wire.listener.accept(
@@ -131,7 +131,8 @@ class GameControllerMultiplayerTest {
     wire.listener.accept("{\"type\":\"welcome\",\"playerId\":\"p2\"}");
     wire.listener.accept(
         "{\"type\":\"world\",\"players\":{\"p1\":\"900.0-0.0,rest,20,PLAYER,level-3-7\"},"
-            + "\"sky\":null,\"commands\":[\"kill,p2,5\",\"kill,p1,5\",\"hit,p2,p1,99,0,0,false\"]}");
+            + "\"sky\":null,\"commands\":[\"kill,p2,5\",\"kill,p1,5\",\"hit,p2,p1,99,0,0,"
+            + "false\"]}");
     controller.synchronize();
     assertEquals("5", progress("me"));
     assertEquals("37", progress("p1"), "as their own computer says");
@@ -154,7 +155,7 @@ class GameControllerMultiplayerTest {
   }
 
   @Test
-  void withoutMultiplayerAHitOnAPlayerIsCarriedOutHere() {
+  void withoutMultiplayerHitOnPlayerIsCarriedOutHere() {
     Player other = world.addPlayer("other");
     other.setLocation(60, 0);
     world.handlePlayerCommand(PlayerCommand.getCommand("+d"));
@@ -190,12 +191,13 @@ class GameControllerMultiplayerTest {
   }
 
   @Test
-  void aHitTheServerTellsAboutHurtsThisPlayerOnce() {
+  void hitTheServerTellsAboutHurtsThisPlayerOnce() {
     controller.setMultiplayer(session, false);
     wire.listener.accept("{\"type\":\"welcome\",\"playerId\":\"p2\"}");
     wire.listener.accept(
         "{\"type\":\"world\",\"players\":{},\"sky\":null,"
-            + "\"commands\":[\"hit,p2,p1,1,48.0,0.0,false\",\"hit,p1,p2,1,0.0,0.0,false\",\"nonsense\"]}");
+            + "\"commands\":[\"hit,p2,p1,1,48.0,0.0,false\",\"hit,p1,p2,1,0.0,0.0,false\","
+            + "\"nonsense\"]}");
     controller.synchronize();
     controller.synchronize();
     assertEquals(GameSettings.PLAYER_HP - 1, myHp());
@@ -215,7 +217,7 @@ class GameControllerMultiplayerTest {
   }
 
   @Test
-  void aPausedWorldGoesOnOnlyWhileItIsShared() throws InterruptedException {
+  void pausedWorldGoesOnOnlyWhileItIsShared() throws InterruptedException {
     controller.setPaused(true);
     controller.start();
     try {
@@ -235,7 +237,7 @@ class GameControllerMultiplayerTest {
   }
 
   @Test
-  void aTimeOfDayAskedForWhileTheWorldStandsStillIsSetAtOnceAndStays()
+  void timeOfDayAskedForWhileTheWorldStandsStillIsSetAtOnceAndStays()
       throws InterruptedException {
     controller.setPaused(true);
     controller.start();
@@ -251,7 +253,7 @@ class GameControllerMultiplayerTest {
   }
 
   @Test
-  void aHitBeforeAPauseIsCarriedOutOnceAfterIt() throws InterruptedException {
+  void hitBeforePauseIsCarriedOutOnceAfterIt() throws InterruptedException {
     Player other = world.addPlayer("other");
     other.setLocation(60, 0);
     world.handlePlayerCommand(PlayerCommand.getCommand("+d"));

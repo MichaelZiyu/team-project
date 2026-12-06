@@ -6,10 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-
-import menu.data_access.LocalSaveStorage;
-import menu.use_case.delete_world.SaveDeleter;
-import menu.use_case.save.SaveId;
+import menu.dataaccess.LocalSaveStorage;
+import menu.usecase.deleteworld.SaveDeleter;
+import menu.usecase.save.SaveId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -18,7 +17,7 @@ class LocalSaveStorageDeleteTest {
   @TempDir Path root;
 
   @Test
-  void aSaveIsDeleted() throws Exception {
+  void saveIsDeleted() throws Exception {
     Path saves = Files.createDirectories(root.resolve("saves"));
     Files.writeString(saves.resolve("a.dat"), "x");
     new LocalSaveStorage(saves).delete(new SaveId("a"));
@@ -26,7 +25,7 @@ class LocalSaveStorageDeleteTest {
   }
 
   @Test
-  void aMissingSaveCannotBeDeleted() throws Exception {
+  void missingSaveCannotBeDeleted() throws Exception {
     Path saves = Files.createDirectories(root.resolve("saves"));
     assertThrows(SaveDeleter.DeleteFailure.class,
         () -> new LocalSaveStorage(saves).delete(new SaveId("a")));

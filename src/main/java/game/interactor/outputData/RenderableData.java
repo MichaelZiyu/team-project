@@ -1,6 +1,6 @@
-package game.interactor.outputData;
+package game.interactor.outputdata;
 
-import game.interactor.gameModel.Texture;
+import game.interactor.gamemodel.Texture;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -130,7 +130,8 @@ public record RenderableData(
    * @param name the sound, named by its file under the sound folder without the ending
    * @param volume how loud, from 0 (silent) to 1 (full)
    */
-  public record SoundEvent(long number, String name, double volume) implements java.io.Serializable {
+  public record SoundEvent(long number, String name,
+      double volume) implements java.io.Serializable {
     private static final long serialVersionUID = 1L;
 
     /**

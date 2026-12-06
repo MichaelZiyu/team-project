@@ -1,6 +1,6 @@
-package game.interactor.gameModel.cave.render;
+package game.interactor.gamemodel.cave.render;
 
-import game.interactor.gameModel.terrain.TerrainCoordinates;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.awt.Paint;
 import java.awt.PaintContext;
 import java.awt.Rectangle;

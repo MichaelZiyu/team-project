@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -38,7 +38,7 @@ class WaterRipplesTest {
   }
 
   @Test
-  void tilesJoinWithoutASeam() {
+  void tilesJoinWithoutSeam() {
     // Where one tile meets the next should differ no more than neighbouring steps inside a tile.
     BufferedImage frame = RIPPLES.frame(5);
     int step = WaterRipples.TEXEL_PX;

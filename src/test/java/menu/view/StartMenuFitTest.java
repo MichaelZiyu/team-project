@@ -12,18 +12,20 @@ import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
-import menu.interface_adapter.start_menu.StartMenuViewModel;
+import menu.interfaceadapter.startmenu.StartMenuViewModel;
 import org.junit.jupiter.api.Test;
 
 class StartMenuFitTest {
 
   private static Stream<Component> all(Container in) {
     return Stream.of(in.getComponents())
-        .flatMap(c -> Stream.concat(Stream.of(c), c instanceof Container k ? all(k) : Stream.empty()));
+        .flatMap(c -> Stream.concat(Stream.of(c),
+        c instanceof Container k ? all(k) : Stream.empty()));
   }
 
   private static StartMenuPanel laidOut(int width, int height) {
-    StartMenuPanel title = new StartMenuPanel(new StartMenuViewModel(), () -> {}, () -> {}, () -> {}, () -> {});
+    StartMenuPanel title = new StartMenuPanel(new StartMenuViewModel(), () -> {}, () -> {},
+        () -> {}, () -> {});
     title.setSize(width, height);
     title.doLayout();
     for (Component child : title.getComponents()) {
@@ -47,13 +49,14 @@ class StartMenuFitTest {
   }
 
   @Test
-  void onASmallWindowTheTitleShrinksSoEveryButtonFitsAndNothingCollapses() {
+  void onSmallWindowTheTitleShrinksSoEveryButtonFitsAndNothingCollapses() {
     StartMenuPanel title = laidOut(640, 480);
     Component card = title.getComponent(0);
 
     assertTrue(scale(title) < StartMenuPanel.TITLE_SCALE, "smaller title");
     Dimension preferred = card.getPreferredSize();
-    assertEquals(preferred.width, card.getWidth(), "laid out at its preferred width, not collapsed");
+    assertEquals(preferred.width, card.getWidth(),
+        "laid out at its preferred width, not collapsed");
     for (Component c : all(title).filter(JButton.class::isInstance).toList()) {
       Rectangle bounds = SwingUtilities.convertRectangle(c.getParent(), c.getBounds(), title);
       assertTrue(bounds.y + bounds.height <= 480, ((JButton) c).getText() + " is on the screen");
@@ -61,7 +64,7 @@ class StartMenuFitTest {
   }
 
   @Test
-  void onABigWindowTheTitleKeepsItsFullSize() {
+  void onBigWindowTheTitleKeepsItsFullSize() {
     StartMenuPanel title = laidOut(1600, 900);
     assertEquals(StartMenuPanel.TITLE_SCALE, scale(title));
   }
@@ -71,7 +74,8 @@ class StartMenuFitTest {
     StartMenuPanel title = laidOut(800, 600);
     JLabel logo = titleLabel(title);
     assertEquals(StartMenuPanel.TITLE_SCALE, scale(title), "full size in the usual window");
-    assertEquals(StartMenuPanel.LOGO_HEIGHT * StartMenuPanel.TITLE_SCALE, logo.getIcon().getIconHeight());
+    assertEquals(StartMenuPanel.LOGO_HEIGHT * StartMenuPanel.TITLE_SCALE,
+        logo.getIcon().getIconHeight());
     assertEquals("Paper Minecraft", logo.getAccessibleContext().getAccessibleName());
   }
 }

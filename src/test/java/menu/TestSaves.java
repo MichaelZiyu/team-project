@@ -1,12 +1,12 @@
 package menu;
 
-import menu.data_access.LocalSaveStorage;
 import game.TestStorage;
 import game.WorldGenerator;
 import game.data.GameStorage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import menu.dataaccess.LocalSaveStorage;
 
 /** A save folder of a test's own, so tests never write the game's real saves. */
 final class TestSaves {
@@ -26,7 +26,10 @@ final class TestSaves {
     return new TestSaves(Files.createDirectories(root.resolve("saves")));
   }
 
-  /** A save folder inside {@code root} holding a newly generated world, {@link WorldGenerator#SAMPLE}. */
+  /**
+   * A save folder inside {@code root} holding a newly generated world,
+   * {@link WorldGenerator#SAMPLE}.
+   */
   static TestSaves withSampleWorld(Path root) throws IOException {
     TestSaves saves = empty(root);
     WorldGenerator.generateAndSave(saves.storage);
@@ -34,8 +37,8 @@ final class TestSaves {
   }
 
   /** Makes the menus over this folder, with no multiplayer server. */
-  PanelManager panels(menu.interface_adapter.save_list.SaveListViewModel list,
-      menu.interface_adapter.navigation.NavigationViewModel navigation) {
+  PanelManager panels(menu.interfaceadapter.savelist.SaveListViewModel list,
+      menu.interfaceadapter.navigation.NavigationViewModel navigation) {
     return new PanelManager(null, null, list, storage, navigation,
         () -> {
           throw new AssertionError("Unexpected connection");

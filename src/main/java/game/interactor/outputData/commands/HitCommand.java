@@ -1,7 +1,7 @@
-package game.interactor.outputData.commands;
+package game.interactor.outputdata.commands;
 
-import game.interactor.gameModel.DamageType;
-import game.interactor.gameModel.entityStates.StatusType;
+import game.interactor.gamemodel.DamageType;
+import game.interactor.gamemodel.entitystates.StatusType;
 
 /**
  * An attack hits an entity.
@@ -18,49 +18,49 @@ import game.interactor.gameModel.entityStates.StatusType;
  * @param type what kind of harm it does, which decides what resists it
  */
 public record HitCommand(
-        String targetId, String attackerId, int damage,
-        double knockbackX, double knockbackY, boolean launch,
-        StatusType inflicts, int inflictTicks, DamageType type) implements SystemCommand {
+    String targetId, String attackerId, int damage,
+    double knockbackX, double knockbackY, boolean launch,
+    StatusType inflicts, int inflictTicks, DamageType type) implements SystemCommand {
 
-    /** A physical attack. */
-    public HitCommand(
-            String targetId, String attackerId, int damage,
-            double knockbackX, double knockbackY, boolean launch,
-            StatusType inflicts, int inflictTicks) {
-        this(targetId, attackerId, damage, knockbackX, knockbackY, launch,
-                inflicts, inflictTicks, DamageType.PHYSICAL);
-    }
+  /** A physical attack. */
+  public HitCommand(
+      String targetId, String attackerId, int damage,
+      double knockbackX, double knockbackY, boolean launch,
+      StatusType inflicts, int inflictTicks) {
+    this(targetId, attackerId, damage, knockbackX, knockbackY, launch,
+        inflicts, inflictTicks, DamageType.PHYSICAL);
+  }
 
-    /** A physical attack that puts the target under no status. */
-    public HitCommand(
-            String targetId, String attackerId, int damage,
-            double knockbackX, double knockbackY, boolean launch) {
-        this(targetId, attackerId, damage, knockbackX, knockbackY, launch, null, 0);
-    }
+  /** A physical attack that puts the target under no status. */
+  public HitCommand(
+      String targetId, String attackerId, int damage,
+      double knockbackX, double knockbackY, boolean launch) {
+    this(targetId, attackerId, damage, knockbackX, knockbackY, launch, null, 0);
+  }
 
-    @Override
-    public String format() {
-        String text = "hit," + targetId + "," + attackerId + "," + damage
-                + "," + knockbackX + "," + knockbackY + "," + launch;
-        // Left off when there is none, as older versions write it.
-        if (type != DamageType.PHYSICAL) {
-            return text + "," + (inflicts == null ? "NONE" : inflicts) + "," + inflictTicks
-                    + "," + type;
-        }
-        return inflicts == null ? text : text + "," + inflicts + "," + inflictTicks;
+  @Override
+  public String format() {
+    String text = "hit," + targetId + "," + attackerId + "," + damage
+        + "," + knockbackX + "," + knockbackY + "," + launch;
+    // Left off when there is none, as older versions write it.
+    if (type != DamageType.PHYSICAL) {
+      return text + "," + (inflicts == null ? "NONE" : inflicts) + "," + inflictTicks
+          + "," + type;
     }
+    return inflicts == null ? text : text + "," + inflicts + "," + inflictTicks;
+  }
 
-    /** Returns the same hit, doing another kind of harm. */
-    public HitCommand as(DamageType kind) {
-        return new HitCommand(targetId, attackerId, damage, knockbackX, knockbackY, launch,
-                inflicts, inflictTicks, kind);
-    }
+  /** Returns the same hit, doing another kind of harm. */
+  public HitCommand as(DamageType kind) {
+    return new HitCommand(targetId, attackerId, damage, knockbackX, knockbackY, launch,
+        inflicts, inflictTicks, kind);
+  }
 
-    @Override
-    public HitCommand rename(String from, String to) {
-        return new HitCommand(
-                targetId.equals(from) ? to : targetId,
-                attackerId.equals(from) ? to : attackerId,
-                damage, knockbackX, knockbackY, launch, inflicts, inflictTicks, type);
-    }
+  @Override
+  public HitCommand rename(String from, String to) {
+    return new HitCommand(
+        targetId.equals(from) ? to : targetId,
+        attackerId.equals(from) ? to : attackerId,
+        damage, knockbackX, knockbackY, launch, inflicts, inflictTicks, type);
+  }
 }

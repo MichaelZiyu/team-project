@@ -1,4 +1,4 @@
-package game.interactor.gameModel;
+package game.interactor.gamemodel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -32,13 +32,14 @@ class SkinTest {
     try (Stream<Path> frames = Files.list(folder(skin.getTexturePath() + "/" + animation))) {
       return frames.map(path -> path.getFileName().toString())
           .filter(name -> name.endsWith(".png"))
-          .mapToInt(name -> Integer.parseInt(name.substring(name.indexOf('-') + 1, name.length() - 4)))
+          .mapToInt(name -> Integer.parseInt(name.substring(name.indexOf('-') + 1,
+          name.length() - 4)))
           .sum();
     }
   }
 
   @Test
-  void aSkinIsFoundByItsId() {
+  void skinIsFoundByItsId() {
     assertEquals(Skin.GPT, Skin.of("gpt"));
     assertEquals(Skin.CLAUDE, Skin.of("claude"));
     assertEquals("textures/player/claude", Skin.CLAUDE.getTexturePath());
@@ -67,7 +68,8 @@ class SkinTest {
   void everySkinsActionsTakeAsLongAsTheDefaults() throws Exception {
     // How long an attack takes comes from its animation, so a skin must not change it.
     for (String animation : folders(Skin.DEFAULT)) {
-      if (animation.startsWith("rest") || animation.startsWith("move") || animation.startsWith("run")) {
+      if (animation.startsWith("rest") || animation.startsWith("move")
+          || animation.startsWith("run")) {
         continue;
       }
       int expected = ticks(Skin.DEFAULT, animation);
@@ -85,7 +87,7 @@ class SkinTest {
   }
 
   @Test
-  void aSkinHasItsOwnSoundsButMonstersSoundTheSame() {
+  void skinHasItsOwnSoundsButMonstersSoundTheSame() {
     assertEquals("actions/jump", Sound.JUMP.getFile(Skin.DEFAULT));
     assertEquals("actions/gpt/jump", Sound.JUMP.getFile(Skin.GPT));
     assertEquals("actions/claude/jump", Sound.JUMP.getFile(Skin.CLAUDE));

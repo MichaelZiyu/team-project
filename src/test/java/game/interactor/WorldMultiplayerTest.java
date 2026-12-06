@@ -1,17 +1,17 @@
 package game.interactor;
 
-import game.TestStorage;
-import game.interactor.gameModel.weather.Ground;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import common.InitializeGameData;
+import game.TestStorage;
 import game.data.TextureFactory;
-import game.interactor.inputData.WorldState;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.inputdata.WorldState;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import game.settings.GameSettings;
 import java.util.List;
 import java.util.Map;
-import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class WorldMultiplayerTest {
@@ -51,7 +51,7 @@ class WorldMultiplayerTest {
   }
 
   @Test
-  void aStateThatCannotBeReadIsSkipped() {
+  void stateThatCannotBeReadIsSkipped() {
     World world = newWorld();
     int alone = players(world).size();
     world.synchronize(new WorldState(Map.of("p2", "not a state")));
@@ -82,7 +82,7 @@ class WorldMultiplayerTest {
   }
 
   @Test
-  void aSkyThatCannotBeReadChangesNothing() {
+  void skyThatCannotBeReadChangesNothing() {
     World world = newWorld();
     String before = world.getSky();
     world.applySky("teatime");

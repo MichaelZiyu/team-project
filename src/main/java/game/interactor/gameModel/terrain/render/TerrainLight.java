@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 /**
  * How the terrain is lit: which way and how far shadows fall, how strong the sunlight is, and any
@@ -88,6 +88,7 @@ public record TerrainLight(
     checkRange("topGlow", topGlow, 1);
     checkRange("faceDarkening", faceDarkening, 1);
   }
+
   /**
    * Creates a light without golden hour's glow on the edges.
    *
@@ -109,19 +110,6 @@ public record TerrainLight(
       double topGlow,
       double faceDarkening) {
     this(dxPerLevel, dyPerLevel, sunlight, shadowStrength, softShadows, topGlow, faceDarkening, 0);
-  }
-
-  /**
-   * Returns this light with golden hour's glow on the edges facing the sun.
-   *
-   * @param amount how strongly the edges are gilded, from 0 (not at all) to 1 (fully)
-   * @return the light, otherwise the same
-   * @throws IllegalArgumentException if {@code amount} is out of range
-   */
-  public TerrainLight withGolden(double amount) {
-    return new TerrainLight(
-        dxPerLevel, dyPerLevel, sunlight, shadowStrength, softShadows, topGlow, faceDarkening,
-        amount, saturation);
   }
 
   /**
@@ -148,6 +136,19 @@ public record TerrainLight(
       double golden) {
     this(dxPerLevel, dyPerLevel, sunlight, shadowStrength, softShadows, topGlow, faceDarkening,
         golden, 1);
+  }
+
+  /**
+   * Returns this light with golden hour's glow on the edges facing the sun.
+   *
+   * @param amount how strongly the edges are gilded, from 0 (not at all) to 1 (fully)
+   * @return the light, otherwise the same
+   * @throws IllegalArgumentException if {@code amount} is out of range
+   */
+  public TerrainLight withGolden(double amount) {
+    return new TerrainLight(
+        dxPerLevel, dyPerLevel, sunlight, shadowStrength, softShadows, topGlow, faceDarkening,
+        amount, saturation);
   }
 
   /**

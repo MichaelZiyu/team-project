@@ -1,4 +1,4 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 /**
  * The two shapes of snowflake, each drawn as a few square pixels on a 3 by 3 grid, in keeping with

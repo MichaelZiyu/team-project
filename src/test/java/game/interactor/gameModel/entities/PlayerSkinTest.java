@@ -1,4 +1,4 @@
-package game.interactor.gameModel.entities;
+package game.interactor.gamemodel.entities;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -6,11 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.systems.InteractiveSystem;
-import game.interactor.outputData.commands.SoundCommand;
+import game.interactor.gamemodel.Skin;
+import game.interactor.gamemodel.Sound;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.systems.InteractiveSystem;
+import game.interactor.outputdata.commands.SoundCommand;
 import game.settings.GameSettings;
 import java.awt.image.BufferedImage;
 import org.junit.jupiter.api.AfterEach;
@@ -37,7 +37,7 @@ class PlayerSkinTest {
   }
 
   @Test
-  void aNewPlayerWearsTheDefault() {
+  void newPlayerWearsTheDefault() {
     assertEquals(Skin.DEFAULT, player.getSkin());
   }
 
@@ -55,7 +55,7 @@ class PlayerSkinTest {
   }
 
   @Test
-  void aSkinsActionsAreAsBigAsTheDefaults() {
+  void skinsActionsAreAsBigAsTheDefaults() {
     player.setSkin(Skin.CLAUDE);
     player.attack();
     player.tick();
@@ -73,7 +73,7 @@ class PlayerSkinTest {
   }
 
   @Test
-  void aSkinsBiggerLevelUpIsDrawnPixelForPixel() {
+  void skinsBiggerLevelUpIsDrawnPixelForPixel() {
     player.setSkin(Skin.GPT);
     player.gainExp(GameSettings.MAX_EXP);
     player.tick();
@@ -85,7 +85,7 @@ class PlayerSkinTest {
   }
 
   @Test
-  void aPlayerSoundsLikeTheirSkin() {
+  void playerSoundsLikeTheirSkin() {
     player.setSkin(Skin.CLAUDE);
     player.gainExp(GameSettings.MAX_EXP);
     InteractiveSystem.tick();

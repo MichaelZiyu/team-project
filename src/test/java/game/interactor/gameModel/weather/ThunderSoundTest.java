@@ -1,10 +1,10 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.outputData.RenderableData;
-import game.interactor.outputData.RenderableData.SoundEvent;
+import game.interactor.outputdata.RenderableData;
+import game.interactor.outputdata.RenderableData.SoundEvent;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -43,7 +43,7 @@ class ThunderSoundTest {
   }
 
   @Test
-  void aClapStaysInTheFramesForAMomentThenGoes() {
+  void clapStaysInTheFramesForMomentThenGoes() {
     ThunderSound thunder = new ThunderSound(3);
     thunder.strike(1);
     thunder.update(FRAME);

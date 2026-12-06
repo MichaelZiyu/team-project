@@ -1,6 +1,6 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
-import game.interactor.gameModel.weather.Ground;
+import game.interactor.gamemodel.weather.Ground;
 
 /**
  * The terrain as ground to stand on: its heights, and its water.

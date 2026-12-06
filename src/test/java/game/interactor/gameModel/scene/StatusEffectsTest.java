@@ -1,12 +1,12 @@
-package game.interactor.gameModel.scene;
+package game.interactor.gamemodel.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.entityStates.NegativeStatus;
-import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.systems.InteractiveSystem;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.entitystates.NegativeStatus;
+import game.interactor.gamemodel.entitystates.StatusType;
+import game.interactor.gamemodel.systems.InteractiveSystem;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

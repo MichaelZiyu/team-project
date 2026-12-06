@@ -1,7 +1,6 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 import java.io.Serializable;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +22,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Trees implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /** How many blocks across each cell is; each has at most one tree. */
   static final int CELL_BLOCKS = 7;

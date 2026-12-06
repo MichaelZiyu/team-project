@@ -1,8 +1,8 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.weather.Ground;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +36,8 @@ public final class TerraceCover {
    * @return the pieces, each placed by its middle and bottom edge; none if nothing hides them
    */
   public static List<RenderableItem> over(
-      RenderableItem character, double elevation, Ground heights, List<RenderableItem> chunkImages) {
+      RenderableItem character, double elevation, Ground heights,
+      List<RenderableItem> chunkImages) {
     int feetY = character.y();
     int width = character.texture().getWidth();
     int left = character.x() - width / 2;
@@ -86,7 +87,8 @@ public final class TerraceCover {
         BufferedImage piece =
             image.getSubimage(pieceLeft - imageLeft, imageTop - pieceTop, width, height);
         pieces.add(
-            new RenderableItem(new Texture(piece, width, height), pieceLeft + width / 2, pieceBottom));
+            new RenderableItem(new Texture(piece, width, height), pieceLeft + width / 2,
+            pieceBottom));
       }
     }
     return pieces;

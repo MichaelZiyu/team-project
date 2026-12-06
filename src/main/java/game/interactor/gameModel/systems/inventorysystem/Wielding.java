@@ -1,6 +1,6 @@
-package game.interactor.gameModel.systems.inventorysystem;
+package game.interactor.gamemodel.systems.inventorysystem;
 
-import game.interactor.gameModel.items.weapons.WeaponKind;
+import game.interactor.gamemodel.items.weapons.WeaponKind;
 
 /**
  * What a player carries at hand, as everyone sees it: their ranged and melee weapons, by name,
@@ -12,17 +12,17 @@ import game.interactor.gameModel.items.weapons.WeaponKind;
  */
 public record Wielding(String ranged, String melee, WeaponKind inHand) {
 
-    /** Carrying nothing, with bare hands. */
-    public static final Wielding BARE_HANDS =
-            new Wielding(InventorySystem.EMPTY_HANDS, InventorySystem.EMPTY_HANDS, WeaponKind.MELEE);
+  /** Carrying nothing, with bare hands. */
+  public static final Wielding BARE_HANDS =
+      new Wielding(InventorySystem.EMPTY_HANDS, InventorySystem.EMPTY_HANDS, WeaponKind.MELEE);
 
-    /** Returns the weapon of a kind. */
-    public String of(WeaponKind kind) {
-        return kind == WeaponKind.RANGED ? ranged : melee;
-    }
+  /** Returns the weapon of a kind. */
+  public String of(WeaponKind kind) {
+    return kind == WeaponKind.RANGED ? ranged : melee;
+  }
 
-    /** Returns the weapon in hand. */
-    public String held() {
-        return of(inHand);
-    }
+  /** Returns the weapon in hand. */
+  public String held() {
+    return of(inHand);
+  }
 }

@@ -1,6 +1,6 @@
-package game.interactor.gameModel.scene;
+package game.interactor.gamemodel.scene;
 
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.util.List;
 
 /**

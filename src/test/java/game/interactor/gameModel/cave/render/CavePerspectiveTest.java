@@ -1,10 +1,10 @@
-package game.interactor.gameModel.cave.render;
+package game.interactor.gamemodel.cave.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.gameModel.cave.CaveMover;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.cave.CaveMover;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -83,7 +83,7 @@ class CavePerspectiveTest {
   }
 
   @Test
-  void aFloorBelowEyeLevelShowsItsTopRunningBackToTheWall() {
+  void floorBelowEyeLevelShowsItsTopRunningBackToTheWall() {
     // The floor's top edge is 136 px below the camera; at the back wall, 136 * SCALE.
     BufferedImage image = paint((x, y) -> y <= 0, 32, 200);
     double front = VIEW_HEIGHT / 2.0 + 136;
@@ -93,7 +93,7 @@ class CavePerspectiveTest {
   }
 
   @Test
-  void aCeilingAboveEyeLevelShowsItsUnderside() {
+  void ceilingAboveEyeLevelShowsItsUnderside() {
     // The ceiling's underside is 120 px above the camera.
     BufferedImage image = paint((x, y) -> y <= 0 || y >= 5, 32, 200);
     double front = VIEW_HEIGHT / 2.0 - 120;
@@ -102,7 +102,7 @@ class CavePerspectiveTest {
   }
 
   @Test
-  void aWallToOneSideShowsTheSideFacingTheCamera() {
+  void wallToOneSideShowsTheSideFacingTheCamera() {
     // A wall from x = 256 rightward: its left side faces the camera, 224 px to its left.
     BufferedImage image = paint((x, y) -> y <= 0 || x >= 4, 32, 200);
     double front = VIEW_WIDTH / 2.0 + 224;
@@ -154,7 +154,7 @@ class CavePerspectiveTest {
   }
 
   @Test
-  void aShownPictureIsNotPaintedOverByTheNextFrames() {
+  void shownPictureIsNotPaintedOverByTheNextFrames() {
     CavePerspective depth =
         new CavePerspective((x, y) -> y <= 0, greyStone(), blueWall(), VIEW_WIDTH, VIEW_HEIGHT);
     depth.update(32, 200);

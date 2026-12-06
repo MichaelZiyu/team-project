@@ -1,15 +1,15 @@
-package game.interactor.gameModel.entities.robots;
+package game.interactor.gamemodel.entities.robots;
 
-import game.interactor.gameModel.DamageType;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.Entity;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.systems.InteractiveSystem;
-import game.interactor.gameModel.weather.Ground;
+import game.interactor.gamemodel.DamageType;
+import game.interactor.gamemodel.entities.Entity;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.systems.InteractiveSystem;
+import game.interactor.gamemodel.weather.Ground;
 import game.settings.GameSettings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,7 +23,7 @@ class CreeperTest {
   private Creeper creeper;
 
   @BeforeEach
-  void startWithACreeperNearThePlayer() {
+  void startWithCreeperNearThePlayer() {
     InteractiveSystem.reset();
     player = new Player("me", new TextureFactory());
     player.loadTexture();
@@ -75,7 +75,8 @@ class CreeperTest {
 
     runUntilExplosion();
     run(2, player, creeper);
-    assertEquals(GameSettings.PLAYER_HP - (GameSettings.CREEPER_DAMAGE - GameSettings.PLAYER_DEFENSE),
+    assertEquals(GameSettings.PLAYER_HP - (
+        GameSettings.CREEPER_DAMAGE - GameSettings.PLAYER_DEFENSE),
         player.getStats().getHp());
     assertTrue(creeper.getStats().getHp() > 0, "still exploding");
     run(60, player, creeper);
@@ -83,7 +84,7 @@ class CreeperTest {
   }
 
   @Test
-  void itOnlyFollowsAPlayerWhoGotAwayUntilItHasCooledDown() {
+  void itOnlyFollowsPlayerWhoGotAwayUntilItHasCooledDown() {
     run(10, player, creeper);
     creeper.setLocation(500, 0);
     run(2, player, creeper);
@@ -96,7 +97,7 @@ class CreeperTest {
   }
 
   @Test
-  void itStrollsAsSoonAsItMeetsAPlayer() {
+  void itStrollsAsSoonAsItMeetsPlayer() {
     creeper.setLocation(GameSettings.CREEPER_SIGHT_RANGE - 1, 0);
     // Coming closer, then the stroll: it has no need to cool down first.
     run(30 + GameSettings.CREEPER_STROLL_TICKS, player, creeper);
@@ -104,7 +105,7 @@ class CreeperTest {
   }
 
   @Test
-  void aParryCancelsTheDamageAndTheCreeperStillDies() {
+  void parryCancelsTheDamageAndTheCreeperStillDies() {
     while (!animation().startsWith("ignite")) {
       run(1, player, creeper);
     }
@@ -145,7 +146,7 @@ class CreeperTest {
   }
 
   @Test
-  void aRunningPlayerIsFaster() {
+  void runningPlayerIsFaster() {
     assertTrue(GameSettings.CREEPER_WALKING_SPEED * GameSettings.CREEPER_RUN_COEFFICIENT
         < GameSettings.PLAYER_WALKING_SPEED * GameSettings.PLAYER_RUN_COEFFICIENT);
   }

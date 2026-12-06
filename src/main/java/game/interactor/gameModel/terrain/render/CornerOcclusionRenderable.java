@@ -1,7 +1,7 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.util.Locale;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**
  * Ambient occlusion in a tile's back corner, where only the diagonal neighbour is higher: a small
@@ -49,7 +49,6 @@ public final class CornerOcclusionRenderable implements TerrainPiece {
     return imageFolder;
   }
 
-  
   /** Returns the shadow's centre, hugging the left or right side of the tile. */
   @Override
   public int getX() {

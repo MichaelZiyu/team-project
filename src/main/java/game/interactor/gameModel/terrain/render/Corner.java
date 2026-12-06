@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 /** A back corner of a tile's top, as seen from the camera. */
 public enum Corner {

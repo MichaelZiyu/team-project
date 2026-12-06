@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 /** Paints chunks of terrain, for the chunks around the camera. */
 @FunctionalInterface

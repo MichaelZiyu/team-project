@@ -1,17 +1,17 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.interactor.gamemodel.terrain.Biome;
+import game.interactor.gamemodel.terrain.BlockPos;
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.Chunk;
+import game.interactor.gamemodel.terrain.Terrain;
 import java.awt.image.BufferedImage;
 import org.junit.jupiter.api.Test;
-import game.interactor.gameModel.terrain.Biome;
-import game.interactor.gameModel.terrain.BlockPos;
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.Chunk;
-import game.interactor.gameModel.terrain.Terrain;
 
 class WaterPainterTest {
 

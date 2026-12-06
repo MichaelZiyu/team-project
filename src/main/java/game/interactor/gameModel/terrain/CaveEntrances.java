@@ -1,7 +1,6 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 import java.io.Serializable;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -22,7 +21,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class CaveEntrances implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /** How wide and tall each region with at most one entrance is, in blocks. */
   static final int REGION_BLOCKS = 40;

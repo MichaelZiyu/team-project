@@ -5,10 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import common.InitializeGameData;
 import game.WorldGenerator;
 import game.data.TextureFactory;
 import game.interactor.World;
-import game.interactor.gameModel.entities.Player;
+import game.interactor.gamemodel.entities.Player;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.event.KeyEvent;
@@ -22,10 +23,9 @@ import java.util.stream.Stream;
 import javax.swing.JButton;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import common.InitializeGameData;
-import menu.interface_adapter.navigation.NavigationViewModel;
-import menu.interface_adapter.navigation.ScreenId;
-import menu.interface_adapter.save_list.SaveListViewModel;
+import menu.interfaceadapter.navigation.NavigationViewModel;
+import menu.interfaceadapter.navigation.ScreenId;
+import menu.interfaceadapter.savelist.SaveListViewModel;
 import menu.view.DeathMenu;
 import menu.view.InGameMenu;
 import org.junit.jupiter.api.Test;
@@ -98,7 +98,7 @@ class NewWorldFlowTest {
   }
 
   @Test
-  void createWorldMakesASaveAndStartsIt() throws Exception {
+  void createWorldMakesSaveAndStartsIt() throws Exception {
     setUp(TestSaves.empty(root));
     create("Farm", "5");
     assertTrue(Files.exists(saves.folder.resolve("Farm.dat")));
@@ -108,7 +108,7 @@ class NewWorldFlowTest {
   }
 
   @Test
-  void aTakenNameGetsANumber() throws Exception {
+  void takenNameGetsNumber() throws Exception {
     setUp(TestSaves.empty(root));
     create("Farm", "5");
     saveAndQuit();
@@ -121,7 +121,7 @@ class NewWorldFlowTest {
   void saveAndQuitKeepsWhereThePlayerStood() throws Exception {
     setUp(TestSaves.empty(root));
     create("Walk", "5");
-    double[] start = panels.currentWorld().getPlayerLocation().clone();
+    final double[] start = panels.currentWorld().getPlayerLocation().clone();
     SwingUtilities.invokeAndWait(() -> press(KeyEvent.KEY_PRESSED));
     Thread.sleep(400);
     SwingUtilities.invokeAndWait(() -> press(KeyEvent.KEY_RELEASED));
@@ -235,7 +235,8 @@ class NewWorldFlowTest {
   void deleteRemovesTheSave() throws Exception {
     setUp(TestSaves.withSampleWorld(root));
     SwingUtilities.invokeAndWait(() -> {
-      list.setOptions(List.of(new SaveListViewModel.Option(WorldGenerator.SAMPLE, WorldGenerator.SAMPLE)));
+      list.setOptions(List.of(new SaveListViewModel.Option(WorldGenerator.SAMPLE,
+          WorldGenerator.SAMPLE)));
       button(ScreenId.SAVES, "Delete World").doClick();
       button(ScreenId.SAVES, "Delete").doClick();
     });
@@ -254,7 +255,7 @@ class NewWorldFlowTest {
   }
 
   @Test
-  void createNewWorldOnLoadWorldOpensAFreshNewWorldScreen() throws Exception {
+  void createNewWorldOnLoadWorldOpensFreshNewWorldScreen() throws Exception {
     setUp(TestSaves.withSampleWorld(root));
     SwingUtilities.invokeAndWait(() -> {
       field("worldName").setText("Old");

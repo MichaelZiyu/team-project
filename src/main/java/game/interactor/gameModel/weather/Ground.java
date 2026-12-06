@@ -1,4 +1,4 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 /**
  * The ground that rain and snow land on, and that bodies stand on: how high each tile stands, so

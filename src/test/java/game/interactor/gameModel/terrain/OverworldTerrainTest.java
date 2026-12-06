@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -75,7 +75,8 @@ class OverworldTerrainTest {
       Terrain terrain = OverworldTerrain.fromSeed(seed);
       BlockPos spawn = terrain.spawnPoint();
       assertTrue(
-          terrain.heightAt(spawn.blockX(), spawn.blockY()) > 0, "seed " + seed + " spawned in water");
+          terrain.heightAt(spawn.blockX(), spawn.blockY()) > 0,
+          "seed " + seed + " spawned in water");
     }
   }
 
@@ -110,7 +111,8 @@ class OverworldTerrainTest {
       // Every block in the smaller squares around the origin must be water.
       for (int blockX = 1 - ring; blockX < ring; blockX++) {
         for (int blockY = 1 - ring; blockY < ring; blockY++) {
-          assertEquals(0, terrain.heightAt(blockX, blockY), "closer land at " + blockX + ", " + blockY);
+          assertEquals(0, terrain.heightAt(blockX, blockY),
+              "closer land at " + blockX + ", " + blockY);
         }
       }
     }

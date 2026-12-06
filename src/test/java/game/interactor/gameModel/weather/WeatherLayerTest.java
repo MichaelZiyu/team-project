@@ -1,4 +1,4 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.gameModel.Texture;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.Texture;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +62,7 @@ class WeatherLayerTest {
   }
 
   @Test
-  void framesTakeTurnsBetweenImagesSoAHandedOverOneIsNotPaintedOver() {
+  void framesTakeTurnsBetweenImagesSoHandedOverOneIsNotPaintedOver() {
     WeatherLayer layer = layer();
     layer.setWeather(Weather.RAIN);
     run(layer, 1);
@@ -122,7 +122,7 @@ class WeatherLayerTest {
   }
 
   @Test
-  void rainIsBrightInSunlightAndDimAtNightLikeASunFacingRim() {
+  void rainIsBrightInSunlightAndDimAtNightLikeSunFacingRim() {
     WeatherLayer layer = layer();
     assertEquals(WeatherLayer.RAIN_COLOUR.getRGB() & 0xFFFFFF,
         layer.brightestStreak().getRGB() & 0xFFFFFF, "full daylight by default");

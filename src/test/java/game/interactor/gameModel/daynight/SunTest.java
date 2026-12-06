@@ -1,4 +1,4 @@
-package game.interactor.gameModel.daynight;
+package game.interactor.gamemodel.daynight;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -54,7 +54,7 @@ class SunTest {
   }
 
   @Test
-  void nothingCastsAShadowAtNight() {
+  void nothingCastsShadowAtNight() {
     Sun sun = new Sun(new DayClock(1000, 0.95));
     assertEquals(0, sun.shadowLength(PLAYER_HEIGHT));
     assertEquals(0, sun.shadowX(PLAYER_HEIGHT), 1e-12);
@@ -63,7 +63,7 @@ class SunTest {
   }
 
   @Test
-  void sunNeedsAClock() {
+  void sunNeedsClock() {
     assertThrows(NullPointerException.class, () -> new Sun(null));
   }
 }

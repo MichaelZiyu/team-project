@@ -1,6 +1,6 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
-import game.interactor.gameModel.terrain.TerrainCoordinates;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 
 /**
  * A see-through cool overlay on one face step, so the sides of terraces, which face away from the
@@ -39,7 +39,6 @@ public final class FaceShadeRenderable implements TerrainPiece {
     return imageFolder;
   }
 
-  
   /** Returns the face's centre, so the overlay lines up with it. */
   @Override
   public int getX() {

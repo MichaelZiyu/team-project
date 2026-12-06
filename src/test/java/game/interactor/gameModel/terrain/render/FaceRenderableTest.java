@@ -1,14 +1,14 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import game.interactor.gamemodel.terrain.BlockType;
 import org.junit.jupiter.api.Test;
-import game.interactor.gameModel.terrain.BlockType;
 
 class FaceRenderableTest {
 
   @Test
-  void lowerStepsUseABlockTypesOwnFaceWhenItHasOne() {
+  void lowerStepsUseBlockTypesOwnFaceWhenItHasOne() {
     for (BlockType type : BlockType.values()) {
       String own = FaceRenderable.TEXTURE_FOLDER + "/" + type.getLabel();
       boolean hasOwn = TerrainImages.exists(own);

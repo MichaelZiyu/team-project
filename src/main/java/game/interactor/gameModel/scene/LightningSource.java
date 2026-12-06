@@ -1,6 +1,6 @@
-package game.interactor.gameModel.scene;
+package game.interactor.gamemodel.scene;
 
-import game.interactor.gameModel.terrain.render.TerrainLight;
+import game.interactor.gamemodel.terrain.render.TerrainLight;
 
 /**
  * What the map needs to light its terrain by lightning: the next strike, planned ahead so its

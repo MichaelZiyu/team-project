@@ -1,8 +1,8 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**
  * The surface of one water tile, coloured by its depth (see {@link WaterPainter}).
@@ -45,7 +45,6 @@ final class WaterRenderable implements TerrainPiece {
     g.drawImage(image, x, y, null);
   }
 
-  
   @Override
   public int getX() {
     return TerrainCoordinates.blockToPixel(blockX) + BLOCK / 2;

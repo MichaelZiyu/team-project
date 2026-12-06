@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -56,7 +56,7 @@ class SaturationTest {
   }
 
   @Test
-  void aChangeInColourRepaintsTheTerrain() {
+  void changeInColourRepaintsTheTerrain() {
     TerrainLight full = TerrainLight.DEFAULT;
     assertTrue(TerrainChunks.noticeablyDifferent(full.withSaturation(0.9), full));
     assertTrue(TerrainChunks.noticeablyDifferent(full.withSaturation(0.97), full), "back to full");

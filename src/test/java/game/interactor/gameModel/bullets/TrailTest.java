@@ -1,9 +1,9 @@
-package game.interactor.gameModel.bullets;
+package game.interactor.gamemodel.bullets;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.gameModel.Texture;
+import game.interactor.gamemodel.Texture;
 import java.awt.image.BufferedImage;
 import org.junit.jupiter.api.Test;
 
@@ -39,7 +39,7 @@ class TrailTest {
   }
 
   @Test
-  void flyingAtAShallowSlantItsTrailHasExactlyThatSlant() {
+  void flyingAtShallowSlantItsTrailHasExactlyThatSlant() {
     Texture trail = new Trail(along()).between(new double[] {0, 0}, new double[] {100, -27});
     int c = SIZE / 2;
     double slope = 27.0 / 100; // Down as it goes right, as seen.

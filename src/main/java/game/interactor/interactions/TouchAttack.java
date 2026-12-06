@@ -1,9 +1,8 @@
 package game.interactor.interactions;
 
-import game.interactor.gameModel.entityStates.Direction;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.interactor.outputData.commands.HitCommand;
-
+import game.interactor.gamemodel.entitystates.Direction;
+import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
+import game.interactor.outputdata.commands.HitCommand;
 import java.util.List;
 
 /**
@@ -15,16 +14,16 @@ import java.util.List;
  */
 public record TouchAttack(int damage, double reach, double knockback) implements Attack {
 
-    @Override
-    public List<HitCommand> hit(
-            InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
-        return targets.stream()
-                .filter(target -> attacker.gapTo(target) <= reach)
-                .map(target -> {
-                    double[] away = attacker.directionTo(target);
-                    return new HitCommand(target.getId(), attacker.getId(), damage,
-                            away[0] * knockback, away[1] * knockback, false);
-                })
-                .toList();
-    }
+  @Override
+  public List<HitCommand> hit(
+      InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
+    return targets.stream()
+        .filter(target -> attacker.gapTo(target) <= reach)
+        .map(target -> {
+          double[] away = attacker.directionTo(target);
+          return new HitCommand(target.getId(), attacker.getId(), damage,
+              away[0] * knockback, away[1] * knockback, false);
+        })
+        .toList();
+  }
 }

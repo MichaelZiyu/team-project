@@ -1,4 +1,4 @@
-package game.interactor.dataAccess;
+package game.interactor.dataaccess;
 
 /**
  * Finds places and the real weather there, for live weather.
@@ -37,7 +37,7 @@ public interface LiveWeatherDataAccessInterface {
    * Returns the weather at a place right now.
    *
    * @param place the place
-   * @return its WMO weather code (see {@link game.interactor.gameModel.weather.WeatherCodes})
+   * @return its WMO weather code (see {@link game.interactor.gamemodel.weather.WeatherCodes})
    * @throws LiveWeatherException if it cannot be found
    */
   int currentWeatherCode(Place place) throws LiveWeatherException;

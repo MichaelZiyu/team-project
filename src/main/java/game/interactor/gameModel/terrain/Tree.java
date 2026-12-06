@@ -1,7 +1,6 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 import java.io.Serializable;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -15,9 +14,9 @@ import java.util.List;
  * @param groundHeight the height of the ground it stands on, in levels
  * @param shape its size and shape
  */
-public record Tree(int blockX, int blockY, int groundHeight, Tree.Shape shape) implements Serializable {
+public record Tree(int blockX, int blockY, int groundHeight,
+    Tree.Shape shape) implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /** What a block of a tree is made of. */
   public enum Material {
@@ -37,7 +36,7 @@ public record Tree(int blockX, int blockY, int groundHeight, Tree.Shape shape) i
    */
   public record Block(int dx, int dy, int level, Material material) implements Serializable {
     private static final long serialVersionUID = 1L;
-}
+  }
 
   /** The kinds of tree. */
   public enum Shape {

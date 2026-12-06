@@ -3,7 +3,7 @@ package game.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import game.interactor.inputData.PlayerCommand;
+import game.interactor.inputdata.PlayerCommand;
 import java.awt.event.KeyEvent;
 import org.junit.jupiter.api.Test;
 

@@ -1,13 +1,12 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.gameModel.weather.Ground;
-import game.interactor.gameModel.weather.RainPerspective;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.gamemodel.weather.RainPerspective;
 import java.util.ArrayDeque;
-
 import java.util.EnumSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -33,7 +32,7 @@ class OverworldGeneratorTest {
   }
 
   @Test
-  void regeneratingAChunkGivesAnEqualChunk() {
+  void regeneratingChunkGivesAnEqualChunk() {
     OverworldGenerator generator = new OverworldGenerator(SEED);
     assertEquals(generator.generate(5, -2), generator.generate(5, -2));
   }
@@ -148,7 +147,7 @@ class OverworldGeneratorTest {
   }
 
   @Test
-  void cliffsLeaveAWayUpAndBackAroundThem() {
+  void cliffsLeaveWayUpAndBackAroundThem() {
     int[][] heights = heightsAroundTheOrigin(new OverworldGenerator(SEED), 300);
     boolean[][] there = reachable(heights, false);
     boolean[][] back = reachable(heights, true);

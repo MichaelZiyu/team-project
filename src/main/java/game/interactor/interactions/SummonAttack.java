@@ -1,11 +1,10 @@
 package game.interactor.interactions;
 
-import game.interactor.gameModel.systems.systemBoundaries.Altitude;
-import game.interactor.gameModel.bullets.BulletType;
-import game.interactor.gameModel.entityStates.Direction;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.interactor.outputData.commands.SummonCommand;
-
+import game.interactor.gamemodel.bullets.BulletType;
+import game.interactor.gamemodel.entitystates.Direction;
+import game.interactor.gamemodel.systems.systemboundaries.Altitude;
+import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
+import game.interactor.outputdata.commands.SummonCommand;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
 
@@ -17,34 +16,34 @@ import java.util.List;
  */
 public record SummonAttack(BulletType bullet, int range) implements Attack {
 
-    /** Its bullet appears at the target, so it reaches those in the air too. */
-    @Override
-    public boolean reaches(Altitude altitude) {
-        return altitude != Altitude.UNDERGROUND;
-    }
+  /** Its bullet appears at the target, so it reaches those in the air too. */
+  @Override
+  public boolean reaches(Altitude altitude) {
+    return altitude != Altitude.UNDERGROUND;
+  }
 
-    @Override
-    public List<SummonCommand> hit(
-            InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
-        SweepAttack ahead = new SweepAttack(0, range, 0);
-        return StrikeAttack.findNearest(attacker, direction, ahead, targets).stream()
-                .map(target -> summonAt(target, attacker))
-                .toList();
-    }
+  @Override
+  public List<SummonCommand> hit(
+      InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
+    SweepAttack ahead = new SweepAttack(0, range, 0);
+    return StrikeAttack.findNearest(attacker, direction, ahead, targets).stream()
+        .map(target -> summonAt(target, attacker))
+        .toList();
+  }
 
-    /**
-     * Summons the bullet on the attacker's side of a target, as it is drawn, which is so knocked
-     * away from them.
-     */
-    private SummonCommand summonAt(InteractiveEntity target, InteractiveEntity attacker) {
-        double[] away = attacker.directionTo(target);
-        Rectangle2D body = target.getSeenBox();
-        return new SummonCommand(
-                bullet,
-                attacker.getId(),
-                body.getCenterX() - away[0] * target.getWidth() / 2,
-                body.getCenterY() - away[1] * target.getWidth() / 2,
-                away[0],
-                away[1]);
-    }
+  /**
+   * Summons the bullet on the attacker's side of a target, as it is drawn, which is so knocked
+   * away from them.
+   */
+  private SummonCommand summonAt(InteractiveEntity target, InteractiveEntity attacker) {
+    double[] away = attacker.directionTo(target);
+    Rectangle2D body = target.getSeenBox();
+    return new SummonCommand(
+        bullet,
+        attacker.getId(),
+        body.getCenterX() - away[0] * target.getWidth() / 2,
+        body.getCenterY() - away[1] * target.getWidth() / 2,
+        away[0],
+        away[1]);
+  }
 }

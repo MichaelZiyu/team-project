@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import java.awt.Component;
 import java.awt.Container;
 import javax.swing.JButton;
-import menu.interface_adapter.save_list.SaveListViewModel;
+import menu.interfaceadapter.savelist.SaveListViewModel;
 import menu.view.SaveMenuPanel;
 import org.junit.jupiter.api.Test;
 

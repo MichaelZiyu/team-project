@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

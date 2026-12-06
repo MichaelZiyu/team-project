@@ -4,15 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import common.InitializeGameData;
 import game.TestStorage;
 import game.data.TextureFactory;
-import game.interactor.gameModel.weather.Ground;
-import game.interactor.gameModel.Skin;
-import game.interactor.inputData.PlayerCommand;
-import game.interactor.inputData.SkinCommand;
-import game.interactor.inputData.WorldState;
-import game.interactor.outputData.RenderableData;
-import common.InitializeGameData;
+import game.interactor.gamemodel.Skin;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.inputdata.PlayerCommand;
+import game.interactor.inputdata.SkinCommand;
+import game.interactor.inputdata.WorldState;
+import game.interactor.outputdata.RenderableData;
 import org.junit.jupiter.api.Test;
 
 class WorldJumpTest {
@@ -55,7 +55,7 @@ class WorldJumpTest {
   }
 
   @Test
-  void aLoadedWorldStandsOnItsGround() {
+  void loadedWorldStandsOnItsGround() {
     World world = newWorld();
     Ground ground = world.getMap().ground();
     int[] high = highTileNearStart(ground);
@@ -89,12 +89,13 @@ class WorldJumpTest {
   }
 
   @Test
-  void aSkinWithAJumpShowsItInTheAirAndOthersSeeItsSkin() {
+  void skinWithJumpShowsItInTheAirAndOthersSeeItsSkin() {
     World world = newWorld();
     world.handlePlayerCommand(new SkinCommand(Skin.GPT));
     world.tick();
     assertEquals(Skin.GPT, world.getPlayerSkin());
-    assertEquals(Skin.GPT, WorldState.parse((String) world.getLocalState().getState().get("me")).skin());
+    assertEquals(Skin.GPT, WorldState.parse((String) world.getLocalState().getState().get("me"))
+        .skin());
     world.handlePlayerCommand(PlayerCommand.getCommand("+space"));
     ticks(world, 5);
     assertTrue(animation(world).startsWith("jump"), animation(world));

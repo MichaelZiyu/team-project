@@ -3,15 +3,15 @@ package game.interactor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.dataAccess.LiveWeatherDataAccessInterface;
-import game.interactor.dataAccess.LiveWeatherDataAccessInterface.Place;
-import game.interactor.dataAccess.LiveWeatherException;
-import game.interactor.gameModel.LiveWeatherInteractor;
-import game.interactor.gameModel.scene.Filter;
-import game.interactor.gameModel.weather.Weather;
-import game.interactor.inputData.LiveWeatherInputData;
-import game.interactor.outputBoundaries.LiveWeatherOutputBoundary;
-import game.interactor.outputData.LiveWeatherOutputData;
+import game.interactor.dataaccess.LiveWeatherDataAccessInterface;
+import game.interactor.dataaccess.LiveWeatherDataAccessInterface.Place;
+import game.interactor.dataaccess.LiveWeatherException;
+import game.interactor.gamemodel.LiveWeatherInteractor;
+import game.interactor.gamemodel.scene.Filter;
+import game.interactor.gamemodel.weather.Weather;
+import game.interactor.inputdata.LiveWeatherInputData;
+import game.interactor.outputboundaries.LiveWeatherOutputBoundary;
+import game.interactor.outputdata.LiveWeatherOutputData;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -88,6 +88,7 @@ class LiveWeatherInteractorTest {
 
   /** The filter's weather after the next game tick, when asked-for weather takes effect. */
   private Weather weatherAfterTick() {
+    filter.applyRequests(); // As World.tick does before ticking its scenes.
     filter.tick(null);
     return filter.getWeather();
   }

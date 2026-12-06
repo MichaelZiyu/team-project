@@ -1,11 +1,11 @@
-package game.interactor.gameModel.scene;
+package game.interactor.gamemodel.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.outputData.RenderableData.Layer;
+import game.interactor.outputdata.RenderableData.Layer;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -47,7 +47,7 @@ class GameMapTest {
   @Test
   void theFilterLightsTheTerrainByTheSunAndDimsItUnderCloud() {
     double clear = filter.terrainLight().sunlight();
-    filter.setWeather(game.interactor.gameModel.weather.Weather.THUNDERSTORM);
+    filter.setWeather(game.interactor.gamemodel.weather.Weather.THUNDERSTORM);
     for (int i = 0; i < 600; i++) {
       filter.tick(null);
     }

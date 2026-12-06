@@ -1,12 +1,12 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.util.Locale;
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**
  * A line traced along one edge of a tile's top, where the neighbouring tile on that side is lower.
@@ -38,7 +38,6 @@ public final class RimRenderable implements TerrainPiece {
   static final String LIT_TEXTURE_FOLDER = TileRenderable.TEXTURE_FOLDER + "rimlit/";
 
   private static final int BLOCK = TerrainCoordinates.BLOCK_SIZE_PX;
-
 
   private final int blockX;
   private final int blockY;
@@ -123,7 +122,6 @@ public final class RimRenderable implements TerrainPiece {
     g.setComposite(before);
   }
 
-  
   /** Returns the line's centre: mid-tile for the back and front edges, else at that edge. */
   @Override
   public int getX() {

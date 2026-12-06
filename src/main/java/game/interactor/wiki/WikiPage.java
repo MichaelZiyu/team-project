@@ -1,6 +1,6 @@
 package game.interactor.wiki;
 
-import game.interactor.gameModel.Texture;
+import game.interactor.gamemodel.Texture;
 import java.util.List;
 
 /**
@@ -14,21 +14,21 @@ import java.util.List;
  */
 public record WikiPage(String title, Texture picture, List<Stat> stats, List<Section> sections) {
 
-    /**
-     * A figure in a page's panel.
-     *
-     * @param label what it is, such as "Damage"
-     * @param value how much, in words a player understands, such as "6.2 blocks"
-     */
-    public record Stat(String label, String value) {
-    }
+  /**
+   * A figure in a page's panel.
+   *
+   * @param label what it is, such as "Damage"
+   * @param value how much, in words a player understands, such as "6.2 blocks"
+   */
+  public record Stat(String label, String value) {
+  }
 
-    /**
-     * A part of what a page says.
-     *
-     * @param heading its heading
-     * @param text what it says
-     */
-    public record Section(String heading, String text) {
-    }
+  /**
+   * A part of what a page says.
+   *
+   * @param heading its heading
+   * @param text what it says
+   */
+  public record Section(String heading, String text) {
+  }
 }

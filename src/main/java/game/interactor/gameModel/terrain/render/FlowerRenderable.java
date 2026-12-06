@@ -1,6 +1,6 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
-import game.interactor.gameModel.terrain.TerrainCoordinates;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 
 /**
  * A flower growing on a grass tile: an image lying on the tile's top, drawn over the grass and
@@ -35,7 +35,6 @@ public final class FlowerRenderable implements TerrainPiece {
     return Flowers.TEXTURE_FOLDER + name;
   }
 
-  
   /** Returns the tile's centre. */
   @Override
   public int getX() {

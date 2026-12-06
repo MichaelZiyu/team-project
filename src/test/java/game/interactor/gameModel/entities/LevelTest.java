@@ -1,17 +1,17 @@
-package game.interactor.gameModel.entities;
+package game.interactor.gamemodel.entities;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.entities.robots.Zombie;
-import game.interactor.gameModel.systems.InteractiveSystem;
-import game.interactor.gameModel.weather.Ground;
-import game.interactor.outputData.commands.HitCommand;
-import game.interactor.outputData.commands.SoundCommand;
+import game.interactor.gamemodel.Skin;
+import game.interactor.gamemodel.Sound;
+import game.interactor.gamemodel.entities.robots.Zombie;
+import game.interactor.gamemodel.systems.InteractiveSystem;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.outputdata.commands.HitCommand;
+import game.interactor.outputdata.commands.SoundCommand;
 import game.settings.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -56,7 +56,7 @@ class LevelTest {
   }
 
   @Test
-  void aKillGivesAsMuchExperienceAsTheTargetsMaximumHpOnce() {
+  void killGivesAsMuchExperienceAsTheTargetsMaximumHpOnce() {
     Zombie zombie = new Zombie("zombie", new TextureFactory());
     zombie.setGround(Ground.FLAT);
     hit("zombie", "me", GameSettings.ZOMBIE_HP - 1);
@@ -78,7 +78,7 @@ class LevelTest {
   }
 
   @Test
-  void aLevelComesWithAPotionInTheFirstSlotEvenIfNoneAreLeft() {
+  void levelComesWithPotionInTheFirstSlotEvenIfNoneAreLeft() {
     player.gainExp(GameSettings.MAX_EXP);
     assertEquals(GameSettings.STARTING_POTIONS + 1, player.getInventory().getStack(0).count());
     player.getInventory().remove(0, 99);
@@ -88,11 +88,12 @@ class LevelTest {
   }
 
   @Test
-  void aNewLevelIsShownAndHeardAndNothingHurtsUntilWellAfterwards() {
+  void newLevelIsShownAndHeardAndNothingHurtsUntilWellAfterwards() {
     player.gainExp(GameSettings.MAX_EXP);
     assertEquals("levelup", player.getStateMachine().getAnimationName());
     InteractiveSystem.tick();
-    assertTrue(InteractiveSystem.getCommands().contains(new SoundCommand(Sound.LEVEL_UP, Skin.DEFAULT, 0, 0)));
+    assertTrue(InteractiveSystem.getCommands()
+        .contains(new SoundCommand(Sound.LEVEL_UP, Skin.DEFAULT, 0, 0)));
     int held = 0;
     while (player.getStateMachine().isBusy()) {
       hit("me", "zombie", 9);

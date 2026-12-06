@@ -1,6 +1,6 @@
-package game.interactor.outputData.commands;
+package game.interactor.outputdata.commands;
 
-import game.interactor.gameModel.entityStates.StatusType;
+import game.interactor.gamemodel.entitystates.StatusType;
 
 /**
  * An entity is put under a status, such as being stunned.
@@ -10,20 +10,20 @@ import game.interactor.gameModel.entityStates.StatusType;
  * @param ticks how long the status lasts
  */
 public record StatusCommand(StatusType status, String targetId, int ticks)
-        implements SystemCommand {
+    implements SystemCommand {
 
-    /** A status for as long as its kind usually lasts. */
-    public StatusCommand(StatusType status, String targetId) {
-        this(status, targetId, status.getDefaultTicks());
-    }
+  /** A status for as long as its kind usually lasts. */
+  public StatusCommand(StatusType status, String targetId) {
+    this(status, targetId, status.getDefaultTicks());
+  }
 
-    @Override
-    public String format() {
-        return "status," + status + "," + targetId + "," + ticks;
-    }
+  @Override
+  public String format() {
+    return "status," + status + "," + targetId + "," + ticks;
+  }
 
-    @Override
-    public StatusCommand rename(String from, String to) {
-        return targetId.equals(from) ? new StatusCommand(status, to, ticks) : this;
-    }
+  @Override
+  public StatusCommand rename(String from, String to) {
+    return targetId.equals(from) ? new StatusCommand(status, to, ticks) : this;
+  }
 }

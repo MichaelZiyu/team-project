@@ -1,11 +1,11 @@
-package game.interactor.gameModel.entities.robots;
+package game.interactor.gamemodel.entities.robots;
 
 import game.data.LoadTextureBoundary;
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.entities.EntityStats;
-import game.interactor.gameModel.entities.EntityType;
-import game.interactor.gameModel.systems.systemBoundaries.Altitude;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.gamemodel.Sound;
+import game.interactor.gamemodel.entities.EntityStats;
+import game.interactor.gamemodel.entities.EntityType;
+import game.interactor.gamemodel.systems.systemboundaries.Altitude;
+import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.SweepAttack;
 import game.settings.GameSettings;
@@ -17,177 +17,186 @@ import game.settings.GameSettings;
  * attacks them, until they get away.
  */
 public class Sandworm extends Mob {
-    private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    /** How it is under the ground: its animations of resting and moving there end in this. */
-    static final String BURROWED = "burrowed";
+  /** How it is under the ground: its animations of resting and moving there end in this. */
+  static final String BURROWED = "burrowed";
 
-    private static final String BREATHE = "breathe";
-    private static final String DIVE = "dive";
-    private static final String EMERGE = "emerge";
+  private static final String BREATHE = "breathe";
+  private static final String DIVE = "dive";
+  private static final String EMERGE = "emerge";
 
-    private enum Command {
-        /** Under the ground, moving about. */
-        PROWL,
-        /** Its head out, breathing, still. */
-        BREATHE,
-        /** Out of the ground, after a player. */
-        HUNT,
-        /** Going under the ground. */
-        DIVE,
-        /** Coming out of the ground, to breathe or to hunt. */
-        EMERGE
+  private enum Command {
+    /** Under the ground, moving about. */
+    PROWL,
+    /** Its head out, breathing, still. */
+    BREATHE,
+    /** Out of the ground, after a player. */
+    HUNT,
+    /** Going under the ground. */
+    DIVE,
+    /** Coming out of the ground, to breathe or to hunt. */
+    EMERGE
+  }
+
+  private transient Command command;
+
+  /** What it does once out of the ground. */
+  private transient Command afterEmerging;
+
+  /**
+   * Creates a sandworm.
+   *
+   * @param id its id
+   * @param textureLoader loads its images
+   */
+  public Sandworm(String id, LoadTextureBoundary textureLoader) {
+    super(new EntityStats(
+        GameSettings.SANDWORM_HP,
+        GameSettings.SANDWORM_ATTACK,
+        1,
+        GameSettings.SANDWORM_WALKING_SPEED
+    ), id, textureLoader);
+    stateManager.setStance(BURROWED);
+    command = Command.PROWL;
+  }
+
+  @Override
+  public EntityType getType() {
+    return EntityType.SANDWORM;
+  }
+
+  /** Under the ground, nothing reaches it, and it touches nobody. */
+  @Override
+  public Altitude getAltitude() {
+    return BURROWED.equals(stateManager.getStance()) ? Altitude.UNDERGROUND : Altitude.GROUND;
+  }
+
+  @Override
+  public void act(InteractiveEntity player) {
+    if (command == null) { // Loaded from a save.
+      command = Command.PROWL;
+      stateManager.setStance(BURROWED);
     }
-
-    private transient Command command;
-
-    /** What it does once out of the ground. */
-    private transient Command afterEmerging;
-
-    public Sandworm(String id, LoadTextureBoundary textureLoader) {
-        super(new EntityStats(
-                GameSettings.SANDWORM_HP,
-                GameSettings.SANDWORM_ATTACK,
-                1,
-                GameSettings.SANDWORM_WALKING_SPEED
-        ), id, textureLoader);
-        stateManager.setStance(BURROWED);
-        command = Command.PROWL;
-    }
-
-    @Override
-    public EntityType getType() {
-        return EntityType.SANDWORM;
-    }
-
-    /** Under the ground, nothing reaches it, and it touches nobody. */
-    @Override
-    public Altitude getAltitude() {
-        return BURROWED.equals(stateManager.getStance()) ? Altitude.UNDERGROUND : Altitude.GROUND;
-    }
-
-    @Override
-    public void act(InteractiveEntity player) {
-        if (command == null) { // Loaded from a save.
-            command = Command.PROWL;
-            stateManager.setStance(BURROWED);
-        }
-        boolean far = !isNear(player, GameSettings.SANDWORM_BREATHE_RANGE);
-        boolean close = isNear(player, GameSettings.SANDWORM_HUNT_RANGE);
-        switch (command) {
-            case PROWL -> {
-                if (far) {
-                    emerge(Command.BREATHE);
-                } else if (close) {
-                    emerge(Command.HUNT);
-                } else {
-                    wander();
-                }
-            }
-            case BREATHE -> {
-                if (!far) {
-                    dive();
-                } else {
-                    stand();
-                }
-            }
-            case HUNT -> hunt(player, close);
-            case DIVE -> {
-                if (!stateManager.isBusy()) {
-                    stateManager.setStance(BURROWED);
-                    command = Command.PROWL;
-                }
-            }
-            case EMERGE -> {
-                if (!stateManager.isBusy()) {
-                    command = afterEmerging;
-                    if (command == Command.BREATHE) {
-                        stateManager.startPose(BREATHE);
-                    }
-                }
-            }
-        }
-    }
-
-    private void hunt(InteractiveEntity player, boolean close) {
-        if (!close) {
-            dive();
-        } else if (isNear(player, GameSettings.SANDWORM_ATTACK_RANGE)) {
-            if (canAttack()) {
-                face(player);
-                attack();
-            } else {
-                stand();
-                face(player);
-            }
+    boolean far = !isNear(player, GameSettings.SANDWORM_BREATHE_RANGE);
+    boolean close = isNear(player, GameSettings.SANDWORM_HUNT_RANGE);
+    switch (command) {
+      case PROWL -> {
+        if (far) {
+          emerge(Command.BREATHE);
+        } else if (close) {
+          emerge(Command.HUNT);
         } else {
-            pursue(player);
+          wander();
         }
-    }
-
-    /** Goes under the ground, unless something keeps it from acting. */
-    private void dive() {
-        stand();
-        if (!stateManager.isStunned()) {
-            stateManager.endPose();
-            stateManager.perform(DIVE);
-            makeSound(Sound.SANDWORM_DIVE);
-            command = Command.DIVE;
+      }
+      case BREATHE -> {
+        if (!far) {
+          dive();
+        } else {
+          stand();
         }
+      }
+      case HUNT -> hunt(player, close);
+      case DIVE -> {
+        if (!stateManager.isBusy()) {
+          stateManager.setStance(BURROWED);
+          command = Command.PROWL;
+        }
+      }
+      case EMERGE -> {
+        if (!stateManager.isBusy()) {
+          command = afterEmerging;
+          if (command == Command.BREATHE) {
+            stateManager.startPose(BREATHE);
+          }
+        }
+      }
+      default -> {
+        // Nothing to do.
+      }
     }
+  }
 
-    /** Comes out of the ground: the moment it starts to, it can be reached. */
-    private void emerge(Command then) {
+  private void hunt(InteractiveEntity player, boolean close) {
+    if (!close) {
+      dive();
+    } else if (isNear(player, GameSettings.SANDWORM_ATTACK_RANGE)) {
+      if (canAttack()) {
+        face(player);
+        attack();
+      } else {
         stand();
-        stateManager.setStance(null);
-        stateManager.perform(EMERGE);
-        makeSound(Sound.SANDWORM_EMERGE);
-        afterEmerging = then;
-        command = Command.EMERGE;
+        face(player);
+      }
+    } else {
+      pursue(player);
     }
+  }
 
-    @Override
-    protected Sound getStepSound() {
-        return Sound.SANDWORM_BURROW;
+  /** Goes under the ground, unless something keeps it from acting. */
+  private void dive() {
+    stand();
+    if (!stateManager.isStunned()) {
+      stateManager.endPose();
+      stateManager.perform(DIVE);
+      makeSound(Sound.SANDWORM_DIVE);
+      command = Command.DIVE;
     }
+  }
 
-    @Override
-    protected Sound getAttackSound() {
-        return Sound.SANDWORM_BITE;
-    }
+  /** Comes out of the ground: the moment it starts to, it can be reached. */
+  private void emerge(Command then) {
+    stand();
+    stateManager.setStance(null);
+    stateManager.perform(EMERGE);
+    makeSound(Sound.SANDWORM_EMERGE);
+    afterEmerging = then;
+    command = Command.EMERGE;
+  }
 
-    @Override
-    protected int getAttackCooldown() {
-        return GameSettings.SANDWORM_ATTACK_COOLDOWN;
-    }
+  @Override
+  protected Sound getStepSound() {
+    return Sound.SANDWORM_BURROW;
+  }
 
-    @Override
-    protected Attack getAttack() {
-        return new SweepAttack(stats.getAttack(), GameSettings.SANDWORM_ATTACK_RANGE, 0);
-    }
+  @Override
+  protected Sound getAttackSound() {
+    return Sound.SANDWORM_BITE;
+  }
 
-    @Override
-    public int getWidth() {
-        return GameSettings.SANDWORM_WIDTH;
-    }
+  @Override
+  protected int getAttackCooldown() {
+    return GameSettings.SANDWORM_ATTACK_COOLDOWN;
+  }
 
-    @Override
-    public int getHeight() {
-        return GameSettings.SANDWORM_HEIGHT;
-    }
+  @Override
+  protected Attack getAttack() {
+    return new SweepAttack(stats.getAttack(), GameSettings.SANDWORM_ATTACK_RANGE, 0);
+  }
 
-    @Override
-    public void loadTexture() {
-        stateManager.loadTexture("textures/mobs/sandworm", getWidth(), getHeight());
-    }
+  @Override
+  public int getWidth() {
+    return GameSettings.SANDWORM_WIDTH;
+  }
 
-    @Override
-    public int getDefense() {
-        return GameSettings.SANDWORM_DEFENSE;
-    }
+  @Override
+  public int getHeight() {
+    return GameSettings.SANDWORM_HEIGHT;
+  }
 
-    @Override
-    public int getMagicResist() {
-        return GameSettings.SANDWORM_MAGIC_RESIST;
-    }
+  @Override
+  public void loadTexture() {
+    stateManager.loadTexture("textures/mobs/sandworm", getWidth(), getHeight());
+  }
+
+  @Override
+  public int getDefense() {
+    return GameSettings.SANDWORM_DEFENSE;
+  }
+
+  @Override
+  public int getMagicResist() {
+    return GameSettings.SANDWORM_MAGIC_RESIST;
+  }
 }

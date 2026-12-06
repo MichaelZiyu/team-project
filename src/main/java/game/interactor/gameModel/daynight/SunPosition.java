@@ -1,4 +1,4 @@
-package game.interactor.gameModel.daynight;
+package game.interactor.gamemodel.daynight;
 
 /**
  * Where the sun is in the sky, as seen from above the map.

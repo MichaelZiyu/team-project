@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 /**
  * Creates the terrain for any chunk of an infinite world.
