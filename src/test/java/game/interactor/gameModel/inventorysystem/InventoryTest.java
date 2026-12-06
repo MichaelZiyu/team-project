@@ -74,7 +74,8 @@ class InventoryTest {
     assertTrue(inventory.getStack(1).isEmpty());
     assertEquals(List.of("sword", "hammer", "moonlightsword"),
         arsenal.getRack(WeaponKind.MELEE).getWeapons());
-    assertEquals(List.of("spear", "staff"), arsenal.getRack(WeaponKind.RANGED).getWeapons());
+    assertEquals(List.of("spear", "staff", "electrobow"),
+        arsenal.getRack(WeaponKind.RANGED).getWeapons());
   }
 
   @Test

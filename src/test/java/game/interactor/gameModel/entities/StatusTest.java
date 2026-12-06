@@ -54,10 +54,10 @@ class StatusTest {
   }
 
   @Test
-  void stunBindAndDrainAreHarmfulAndTheOthersAreNot() {
+  void stunBindDrainBurnAndShockAreHarmfulAndTheOthersAreNot() {
     for (StatusType type : StatusType.values()) {
       boolean harmful = type == StatusType.STUN || type == StatusType.BIND
-          || type == StatusType.DRAIN || type == StatusType.BURN;
+          || type == StatusType.DRAIN || type == StatusType.BURN || type == StatusType.SHOCK;
       assertEquals(harmful, type.create().isHarmful(), type.name());
     }
   }

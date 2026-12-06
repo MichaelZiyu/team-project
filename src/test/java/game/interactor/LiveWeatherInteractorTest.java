@@ -88,6 +88,7 @@ class LiveWeatherInteractorTest {
 
   /** The filter's weather after the next game tick, when asked-for weather takes effect. */
   private Weather weatherAfterTick() {
+    filter.applyRequests(); // As World.tick does before ticking its scenes.
     filter.tick(null);
     return filter.getWeather();
   }

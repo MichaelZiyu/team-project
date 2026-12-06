@@ -235,6 +235,7 @@ class CombatTest {
     final Zombie far = zombieAt(200, 0);
     take("hammer");
     player.attack();
+    player.stopAttacking(); // On the ground it smashes as the key is let go of.
     assertEquals(1, InteractiveSystem.getEffects().size());
     run(2, player);
     assertEquals(GameSettings.ZOMBIE_HP - (

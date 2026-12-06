@@ -77,7 +77,8 @@ class ActionSoundTest {
 
   @Test
   void everyItemSoundsWhenUsed() {
-    Sound[] melee = {Sound.SWORD, Sound.HAMMER, Sound.MOONLIGHT_SWORD};
+    // On the ground the hammer starts charging, then smashes as the key is let go of.
+    Sound[][] melee = {{Sound.SWORD}, {Sound.HAMMER_CHARGE, Sound.HAMMER}, {Sound.MOONLIGHT_SWORD}};
     for (int index = 0; index < melee.length; index++) {
       player.takeUp(WeaponKind.MELEE, index);
       player.attack();
@@ -102,7 +103,8 @@ class ActionSoundTest {
     player.takeUp(WeaponKind.MELEE, 1);
     player.attack();
     player.stopAttacking();
-    assertEquals(List.of(Sound.HAMMER.getFile(Skin.CLAUDE)), listen(60));
+    assertEquals(List.of(Sound.HAMMER_CHARGE, Sound.HAMMER).stream()
+        .map(sound -> sound.getFile(Skin.CLAUDE)).toList(), listen(60));
     player.jump();
     player.attack();
     assertEquals(

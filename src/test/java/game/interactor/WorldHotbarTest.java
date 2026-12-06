@@ -72,7 +72,7 @@ class WorldHotbarTest {
     }
     press(world, "+q", "-q");
     assertEquals("spear", held(world), "first it only switches to the ranged one");
-    for (String weapon : new String[] {"staff", "spear"}) {
+    for (String weapon : new String[] {"staff", "electrobow", "spear"}) {
       press(world, "+q", "-q");
       assertEquals(weapon, held(world));
     }
