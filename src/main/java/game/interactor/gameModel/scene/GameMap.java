@@ -2,6 +2,7 @@ package game.interactor.gameModel.scene;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.World;
+import game.interactor.gameModel.terrain.TerrainGround;
 import game.interactor.gameModel.terrain.OverworldTerrain;
 import game.interactor.gameModel.terrain.Terrain;
 import game.interactor.gameModel.terrain.Trees;
@@ -130,12 +131,12 @@ public void initialize(
   }
 
   /**
-   * Returns the ground's heights, for weather to land on.
+   * Returns the ground, for weather to land on and bodies to stand on.
    *
-   * @return the height of each tile, in levels
+   * @return the height of each tile, in levels, and which are water
    */
   public Ground ground() {
-    return terrain::heightAt;
+    return new TerrainGround(terrain);
   }
 
   /**

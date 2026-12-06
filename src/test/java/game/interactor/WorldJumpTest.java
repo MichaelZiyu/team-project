@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.data.GameStorage;
+import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.gameModel.Skin;
@@ -12,15 +12,13 @@ import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.SkinCommand;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
-import java.nio.file.Path;
 import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 class WorldJumpTest {
 
   private static World newWorld() {
-    World world = new World(new GameStorage(), new TextureFactory());
+    World world = new World(new TestStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
     world.tick();
     return world;
@@ -57,7 +55,7 @@ class WorldJumpTest {
   }
 
   @Test
-  void aLoadedWorldStandsOnItsGround(@TempDir Path saves) {
+  void aLoadedWorldStandsOnItsGround() {
     World world = newWorld();
     Ground ground = world.getMap().ground();
     int[] high = highTileNearStart(ground);
@@ -67,10 +65,7 @@ class WorldJumpTest {
     world.tick();
     double standing = world.getPlayerElevation();
     assertTrue(standing >= Ground.STEP_PX, "on a terrace");
-    new GameStorage(saves).saveGame("jump", world);
-
-    World loaded = new World(new GameStorage(saves), new TextureFactory());
-    loaded.initialize(new InitializeGameData(true, "jump", 0, null));
+    World loaded = new TestStorage().saveAndLoad("jump", world);
     loaded.tick();
     assertEquals(standing, loaded.getPlayerElevation());
   }

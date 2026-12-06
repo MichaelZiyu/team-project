@@ -7,8 +7,10 @@ import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -37,6 +39,11 @@ public class EntityStateMachine implements Serializable {
     private transient EntityState state;
     private transient AnimationPlayer animations;
     private transient LoadTextureBoundary textureLoader;
+    /**
+     * How many more ticks each item put away while charging still takes to charge, by its name:
+     * charging it again goes on from there. Lost with a saved game, like what the entity does.
+     */
+    private transient Map<String, Integer> putAwayCharges;
 
     /** Whether the entity is in the air, such as jumping. */
     private transient boolean airborne;
@@ -119,11 +126,13 @@ public class EntityStateMachine implements Serializable {
                 .orElse(null));
     }
 
-    /** Returns how many times as fast as usual the entity runs, for its statuses. */
-    public double getRunningBoost() {
-        return statusStateSet.stream()
-                .mapToDouble(StatusState::getRunningBoost)
-                .reduce(1, (a, b) -> a * b);
+    /**
+     * Returns how many times as fast as usual its statuses make the entity move: 1 and the bonus
+     * of every status it is under now added up, though never less than standing still. It is
+     * worked out afresh from them, so a status that ends takes away its own share and no other.
+     */
+    public double getStatusSpeedCoefficient() {
+        return Math.max(0, 1 + statusStateSet.stream().mapToDouble(StatusState::getSpeedBonus).sum());
     }
 
     /**
@@ -264,9 +273,31 @@ public class EntityStateMachine implements Serializable {
         if (!canStartUsing(hovers)) {
             return false;
         }
-        state = new ChargeState(
-                movement, lock, item, chargeTicks, hovers ? 0 : walkingShare, hovers, onCharged);
+        Integer left = putAwayCharges().remove(item);
+        state = new ChargeState(movement, lock, item,
+                left == null ? chargeTicks : Math.min(left, chargeTicks),
+                hovers ? 0 : walkingShare, hovers, onCharged);
         return true;
+    }
+
+    /**
+     * Puts away the item being charged, such as when another is taken in hand, keeping its
+     * charge: charged again, it goes on from where it was, and one already charged is charged
+     * again at once. Does nothing if nothing is being charged.
+     */
+    public void keepChargeAside() {
+        if (state instanceof ChargeState charge) {
+            // At least a tick, so that it is told when it is charged again.
+            putAwayCharges().put(charge.getItem(), Math.max(1, charge.getRemainingTicks()));
+            state = freeState;
+        }
+    }
+
+    private Map<String, Integer> putAwayCharges() {
+        if (putAwayCharges == null) {
+            putAwayCharges = new HashMap<>();
+        }
+        return putAwayCharges;
     }
 
     /** Returns whether the entity hangs in the air, charging an item there. */
@@ -419,6 +450,7 @@ public class EntityStateMachine implements Serializable {
         statusStateSet.clear();
         resetMovement();
         state = freeState;
+        putAwayCharges().clear();
     }
 
     /** Returns whether the entity turns attacks back on whoever makes them. */
@@ -434,6 +466,19 @@ public class EntityStateMachine implements Serializable {
     /** Returns whether attacks do nothing to the entity. */
     public boolean isInvincible() {
         return statusStateSet.stream().anyMatch(StatusState::preventsHarm);
+    }
+
+    /**
+     * Returns how many more ticks the entity is under a status of the given kind: 0 if it is not.
+     *
+     * @param type the kind of status
+     */
+    public int getStatusTicksLeft(StatusType type) {
+        return statusStateSet.stream()
+                .filter(status -> status.getClass() == type.create(1).getClass())
+                .mapToInt(StatusState::getRemainingTicks)
+                .max()
+                .orElse(0);
     }
 
     /** Returns how much of the damage done to the entity gets through, from 0 to 1. */
@@ -468,6 +513,11 @@ public class EntityStateMachine implements Serializable {
     public boolean canStartUsing(boolean cutsAttacksShort) {
         return canAct() || cutsAttacksShort && state instanceof AttackState
                 && statusStateSet.stream().noneMatch(StatusState::preventsActing);
+    }
+
+    /** Returns how many more ticks the attack or other action under way lasts: 0 for none. */
+    public int getActionTicksLeft() {
+        return state instanceof AttackState attack ? attack.getRemainingTicks() : 0;
     }
 
     /** Returns whether the entity is free to attack, use an item or use a skill. */

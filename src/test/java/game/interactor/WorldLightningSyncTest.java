@@ -3,7 +3,7 @@ package game.interactor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.data.GameStorage;
+import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.gameModel.weather.WeatherLayer.LightningState;
 import common.InitializeGameData;
@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class WorldLightningSyncTest {
 
   private static World newWorld() {
-    World world = new World(new GameStorage(), new TextureFactory());
+    World world = new World(new TestStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
     return world;
   }

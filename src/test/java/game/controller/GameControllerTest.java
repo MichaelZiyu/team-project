@@ -1,7 +1,7 @@
 package game.controller;
 
+import game.TestStorage;
 import common.InputBuffer;
-import game.data.GameStorage;
 import game.data.TextureFactory;
 import game.gameOutput.GameRenderer;
 import game.interactor.World;
@@ -62,7 +62,7 @@ public class GameControllerTest {
             gamePanel.setFocusTraversalKeysEnabled(false);
 
             World world = new World(
-                    new GameStorage(),
+                    new TestStorage(),
                     new TextureFactory()
             );
 

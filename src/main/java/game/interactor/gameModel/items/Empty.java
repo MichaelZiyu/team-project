@@ -11,6 +11,7 @@ public final class Empty extends MeleeWeapon {
         super(Sound.PUNCH,
                 GameSettings.PLAYER_ATTACK,
                 GameSettings.PLAYER_ATTACK_RANGE,
-                GameSettings.PLAYER_KNOCKBACK);
+                GameSettings.PLAYER_KNOCKBACK,
+                GameSettings.BARE_HANDS_ATTACK_INTERVAL);
     }
 }

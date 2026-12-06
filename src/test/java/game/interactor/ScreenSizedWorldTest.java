@@ -3,7 +3,7 @@ package game.interactor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.data.GameStorage;
+import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.outputData.RenderableData;
 import game.settings.GameSettings;
@@ -20,7 +20,7 @@ class ScreenSizedWorldTest {
       // A 14-inch MacBook Pro's screen, in points: not a size the game was made for.
       GameSettings.FRAME_WIDTH = 1728;
       GameSettings.FRAME_HEIGHT = 1117;
-      World world = new World(new GameStorage(), new TextureFactory());
+      World world = new World(new TestStorage(), new TextureFactory());
       world.initialize(new InitializeGameData(false, null, 42L, "p"));
 
       RenderableData frame = null;
@@ -60,26 +60,12 @@ class ScreenSizedWorldTest {
     try {
       GameSettings.FRAME_WIDTH = 1728;
       GameSettings.FRAME_HEIGHT = 1117;
-      World played = new World(new GameStorage(), new TextureFactory());
+      TestStorage saves = new TestStorage();
+      World played = new World(saves, new TextureFactory());
       played.initialize(new InitializeGameData(false, null, 42L, "p"));
       assertEquals(1728, tintWidthAtMidnight(played), "a new world");
 
-      java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-      try (java.io.ObjectOutputStream out = new java.io.ObjectOutputStream(bytes)) {
-        out.writeObject(played);
-      }
-      World saved;
-      try (java.io.ObjectInputStream in = new java.io.ObjectInputStream(
-          new java.io.ByteArrayInputStream(bytes.toByteArray()))) {
-        saved = (World) in.readObject();
-      }
-      World loaded = new World(new GameStorage() {
-        @Override
-        public World loadGame(String filename) {
-          return saved;
-        }
-      }, new TextureFactory());
-      loaded.initialize(new InitializeGameData(true, "test", 0L, null));
+      World loaded = saves.saveAndLoad("test", played);
       assertEquals(1728, tintWidthAtMidnight(loaded), "a loaded world");
     } finally {
       GameSettings.FRAME_WIDTH = width;

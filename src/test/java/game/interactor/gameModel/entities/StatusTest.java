@@ -8,6 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
 import game.interactor.gameModel.entityStates.BindState;
+import game.interactor.gameModel.entityStates.InWaterState;
+import game.interactor.gameModel.entityStates.NegativeStatus;
+import game.interactor.gameModel.entityStates.PositiveStatus;
+import game.interactor.gameModel.entityStates.SystemStatus;
 import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.InteractiveSystem;
@@ -79,12 +83,80 @@ class StatusTest {
     assertFalse(player.getStateMachine().canUseShield());
     assertTrue(Math.hypot(last[0] - start[0], last[1] - start[1]) > 0, "it runs without being asked");
     double running = GameSettings.PLAYER_WALKING_SPEED * GameSettings.PLAYER_RUN_COEFFICIENT;
-    assertEquals(running * GameSettings.BURN_RUNNING_BOOST, fastest, 1e-6, "faster than it can run");
+    assertEquals(running * (1 + GameSettings.BURN_SPEED_BONUS), fastest, 1e-6,
+        "faster than it can run");
 
     run(GameSettings.BURN_TICKS);
     double[] stopped = player.getLocation().clone();
     run(5);
     assertEquals(stopped[0], player.getLocation()[0], 1e-9, "it stops once the fire is out");
+  }
+
+  /** Flat ground, all water. */
+  private static final Ground WATER = new Ground() {
+    @Override
+    public int heightAt(int blockX, int blockY) {
+      return 0;
+    }
+
+    @Override
+    public boolean isWater(int blockX, int blockY) {
+      return true;
+    }
+  };
+
+  private double stepRight() {
+    double before = player.getLocation()[0];
+    run(1);
+    return player.getLocation()[0] - before;
+  }
+
+  private long inWater() {
+    return statuses().stream().filter(InWaterState.class::isInstance).count();
+  }
+
+  @Test
+  void statusesAreTheGamesOwnHarmfulOrHelpful() {
+    assertTrue(new InWaterState() instanceof SystemStatus);
+    assertFalse(new InWaterState().isHarmful());
+    assertTrue(StatusType.BURN.create() instanceof NegativeStatus);
+    assertTrue(StatusType.PURIFY.create() instanceof PositiveStatus);
+  }
+
+  @Test
+  void aPlayerInWaterWalksSlowerOnlyWhileInIt() {
+    player.getStateMachine().startMovingRight();
+    run(3);
+    double walking = GameSettings.PLAYER_WALKING_SPEED;
+    assertEquals(walking, stepRight(), 1e-9);
+
+    player.setGround(WATER);
+    run(2);
+    for (int i = 0; i < 30; i++) {
+      assertEquals(walking * (1 - GameSettings.IN_WATER_SLOWDOWN), stepRight(), 1e-9);
+      assertEquals(1, inWater(), "one at a time, given again every tick");
+    }
+
+    player.setGround(Ground.FLAT);
+    run(1); // The tick it leaves the water.
+    assertEquals(0, inWater(), "gone the tick it is out");
+    assertEquals(walking, stepRight(), 1e-9, "its own speed back, all of it");
+  }
+
+  @Test
+  void statusesAddTheirSharesOfSpeedAndEachTakesOnlyItsOwnAway() {
+    player.setGround(WATER);
+    player.addStatus(StatusType.BURN.create());
+    run(2);
+    double both = 1 + GameSettings.BURN_SPEED_BONUS - GameSettings.IN_WATER_SLOWDOWN;
+    assertEquals(both, player.getStatusSpeedCoefficient(), 1e-9);
+    player.addStatus(StatusType.PURIFY.create());
+    assertEquals(1 - GameSettings.IN_WATER_SLOWDOWN, player.getStatusSpeedCoefficient(), 1e-9,
+        "the fire's share alone is gone");
+    assertEquals(1, inWater(), "purifying leaves the game's own be");
+    player.setGround(Ground.FLAT);
+    run(1);
+    assertEquals(1, player.getStatusSpeedCoefficient(), 1e-9);
   }
 
   @Test

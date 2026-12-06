@@ -1,10 +1,10 @@
 package game.interactor;
 
+import game.TestStorage;
 import game.interactor.gameModel.weather.Ground;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.data.GameStorage;
 import game.data.TextureFactory;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData.RenderableItem;
@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class WorldMultiplayerTest {
 
   private static World newWorld() {
-    World world = new World(new GameStorage(), new TextureFactory());
+    World world = new World(new TestStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
     return world;
   }

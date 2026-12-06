@@ -16,10 +16,12 @@ public abstract class RangedWeapon extends Weapon {
      * @param sound the sound of striking with it, if it strikes
      * @param damage how much hp it takes away
      * @param range how far its strike reaches, in pixels
+     * @param attackInterval how many ticks its user waits after an attack is over
      * @param knockback how far its strike knocks its targets back, in pixels
      */
-    protected RangedWeapon(Sound sound, int damage, int range, double knockback) {
-        super(sound, damage, range, knockback);
+    protected RangedWeapon(Sound sound, int damage, int range, double knockback,
+            int attackInterval) {
+        super(sound, damage, range, knockback, attackInterval);
     }
 
     @Override

@@ -4,7 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.data.GameStorage;
+import game.TestStorage;
+import game.WorldGenerator;
 import game.serverAccess.ServerInputBoundary;
 import java.awt.Component;
 import java.awt.Container;
@@ -77,7 +78,7 @@ class MultiplayerFlowTest {
   private TestSaves testSaves;
 
   private void setUp() throws Exception {
-    testSaves = TestSaves.withFakeworld(root);
+    testSaves = TestSaves.withSampleWorld(root);
     SwingUtilities.invokeAndWait(() -> {
       navigation = new NavigationViewModel();
       panels = new PanelManager(null, null, saves, testSaves.storage, navigation, () -> {
@@ -86,7 +87,7 @@ class MultiplayerFlowTest {
         return wire;
       }, testSaves.catalog, testSaves.catalog);
       navigation.addScreenListener(screens::add);
-      saves.setOptions(List.of(new SaveListViewModel.Option("fakeworld", "fakeworld")));
+      saves.setOptions(List.of(new SaveListViewModel.Option(WorldGenerator.SAMPLE, WorldGenerator.SAMPLE)));
     });
   }
 
@@ -141,7 +142,7 @@ class MultiplayerFlowTest {
     SwingUtilities.invokeAndWait(() -> find(ScreenId.GAME, JCheckBox.class).doClick());
     await(() -> !wires.isEmpty() && wires.getFirst().sentType("host"), "the world is offered");
     FakeWire wire = wires.getFirst();
-    assertTrue(wire.lastOf("host").contains("\"name\":\"fakeworld\""), wire.lastOf("host"));
+    assertTrue(wire.lastOf("host").contains("\"name\":\"" + WorldGenerator.SAMPLE + "\""), wire.lastOf("host"));
     assertTrue(wire.lastOf("host").contains("\"seed\":"), "with its seed");
 
     wire.say("{\"type\":\"welcome\",\"playerId\":\"p1\"}");
@@ -210,7 +211,7 @@ class MultiplayerFlowTest {
   void theListSaysSoWhenTheServerCannotBeReached() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
       navigation = new NavigationViewModel();
-      panels = new PanelManager(null, null, saves, new GameStorage(), navigation, () -> {
+      panels = new PanelManager(null, null, saves, new TestStorage(), navigation, () -> {
         throw new IllegalStateException("no server");
       });
       navigation.requestScreen(ScreenId.MULTIPLAYER);
@@ -244,7 +245,7 @@ class MultiplayerFlowTest {
     assertEquals(ScreenId.SAVES, nextScreen(ScreenId.SAVES));
     game.interactor.World saved = new game.interactor.World(testSaves.storage,
         new game.data.TextureFactory());
-    saved.initialize(new common.InitializeGameData(true, "fakeworld", 0L, null));
+    saved.initialize(new common.InitializeGameData(true, WorldGenerator.SAMPLE, 0L, null));
     assertFalse(saved.getWorldState().getState().containsKey("p2"));
   }
 }

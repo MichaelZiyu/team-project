@@ -89,6 +89,12 @@ public abstract class Mob extends Entity implements Robot {
         return 1;
     }
 
+    /** A mob never goes into water: to it, water is a wall, like any other. */
+    @Override
+    protected boolean entersWater() {
+        return false;
+    }
+
     @Override
     public void addStatus(StatusState status) {
         if (status.isHarmful()) {
@@ -218,6 +224,14 @@ public abstract class Mob extends Entity implements Robot {
     protected boolean isNear(InteractiveEntity other, double distance) {
         return other.isCollidable()
                 && Math.hypot(distanceRight(other), distanceUp(other)) <= distance;
+    }
+
+    /**
+     * Returns about how far the mob goes in a tick, on average, while it is after a player, in
+     * pixels: as fast as it walks, unless it moves by fits and starts.
+     */
+    public double getAverageSpeed() {
+        return stats.getWalkingSpeed();
     }
 
     /** Stops walking. */

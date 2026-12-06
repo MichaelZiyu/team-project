@@ -7,7 +7,7 @@ import game.settings.GameSettings;
 
 /**
  * A sticky web a bat spits, which binds whom it hits. It turns after the player it was spat at
- * until they get out of the bat's reach, and vanishes a while after it was spat if it hits no one.
+ * wherever they go, and vanishes a while after it was spat if it hits no one.
  */
 final class Web extends Shot {
     private static final long serialVersionUID = 1L;
@@ -29,14 +29,6 @@ final class Web extends Shot {
     public void tick() {
         super.tick();
         age++;
-    }
-
-    /** It goes on after them while they are as near the bat as it spits. */
-    @Override
-    protected boolean keepsHomingIn(InteractiveEntity target) {
-        double[] bat = getOwner().getLocation();
-        double[] them = target.getLocation();
-        return Math.hypot(them[0] - bat[0], them[1] - bat[1]) <= GameSettings.BAT_SHOOT_RANGE;
     }
 
     @Override

@@ -5,26 +5,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.data.GameStorage;
+import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.entityStates.StunState;
 import game.interactor.inputData.PlayerCommand.OtherCommandType;
 import game.settings.GameSettings;
-import java.nio.file.Path;
 import common.InitializeGameData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 class WorldRespawnTest {
 
-  @TempDir Path saves;
+  private final TestStorage saves = new TestStorage();
   private World world;
 
   @BeforeEach
   void startAWorld() {
-    world = new World(new GameStorage(saves), new TextureFactory());
+    world = new World(saves, new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
   }
 
@@ -71,9 +69,7 @@ class WorldRespawnTest {
   @Test
   void aPlayerSavedDeadIsStillDeadWhenLoaded() throws ReflectiveOperationException {
     player(world).takeDamage(1000);
-    new GameStorage(saves).saveGame("dead", world);
-    World loaded = new World(new GameStorage(saves), new TextureFactory());
-    loaded.initialize(new InitializeGameData(true, "dead", 0, null));
+    World loaded = saves.saveAndLoad("dead", world);
     assertTrue(loaded.isPlayerDead());
     loaded.handlePlayerCommand(OtherCommandType.RESPAWN);
     assertFalse(loaded.isPlayerDead());

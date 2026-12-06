@@ -12,8 +12,12 @@ import java.io.Serializable;
  *
  * <p>It stands on a {@link Ground}: its feet are as high as the terrace under them. It cannot walk
  * onto ground higher than its feet, so it climbs a terrace only by jumping, and it falls when it
- * walks off one. A body that flies ({@link #getHoverHeight}) keeps that high above the ground
- * under it instead, over any terrace.
+ * walks off one. One that {@link #entersWater does not go into water} cannot move onto it either,
+ * however it is moved: one already in water can move only out of it. A body that flies ({@link
+ * #getHoverHeight}) keeps that high above the ground under it instead, over any terrace or water.
+ *
+ * <p>How fast it moves of itself is also scaled by its {@link #setStatusSpeedCoefficient statuses'
+ * coefficient}; being pushed or knocked back is not.
  */
 public abstract class PhysicsBody implements Serializable, Collidable {
     private static final long serialVersionUID = 1L;
@@ -28,6 +32,9 @@ public abstract class PhysicsBody implements Serializable, Collidable {
     private double[] velocity = new double[]{0.0, 0.0};
 
     private double velocityCoefficient = 1;
+
+    /** How many times as fast as usual its statuses make it move of itself. */
+    private transient double statusSpeedCoefficient = 1;
 
     /** How fast collisions push the body during its next tick. */
     private transient double pushX;
@@ -61,8 +68,9 @@ public abstract class PhysicsBody implements Serializable, Collidable {
      */
     public void tick() {
         liftOntoGround();
-        double dx = velocity[0] * velocityCoefficient + pushX + knockbackX * KNOCKBACK_SHARE;
-        double dy = velocity[1] * velocityCoefficient + pushY + knockbackY * KNOCKBACK_SHARE;
+        double speed = velocityCoefficient * statusSpeedCoefficient;
+        double dx = velocity[0] * speed + pushX + knockbackX * KNOCKBACK_SHARE;
+        double dy = velocity[1] * speed + pushY + knockbackY * KNOCKBACK_SHARE;
         if (canStandAt(location[0] + dx, location[1])) {
             location[0] += dx;
         }
@@ -221,7 +229,36 @@ public abstract class PhysicsBody implements Serializable, Collidable {
 
     /** Returns whether a place is too high to walk onto, but not to jump onto. */
     private boolean isTerrace(double x, double y) {
-        return !canStandAt(x, y) && groundPx(x, y) <= elevation + Ground.STEP_PX;
+        if (ignoresGround() || isFlying()) {
+            return false;
+        }
+        double floor = groundPx(x, y);
+        return floor > elevation + 1e-9 && floor <= elevation + Ground.STEP_PX;
+    }
+
+    /** Returns whether the body goes into water. Most do; it is a wall to one that does not. */
+    protected boolean entersWater() {
+        return true;
+    }
+
+    /** Returns whether the body stands in water, not flying over it. */
+    public boolean isInWater() {
+        return !ignoresGround() && !isFlying()
+                && ground.isWater(Ground.tileAt(location[0]), Ground.tileAt(location[1]));
+    }
+
+    /**
+     * Sets how many times as fast as usual its statuses make the body move of itself.
+     *
+     * @param coefficient 1 for its usual speed
+     */
+    public void setStatusSpeedCoefficient(double coefficient) {
+        statusSpeedCoefficient = coefficient;
+    }
+
+    /** Returns how many times as fast as usual its statuses make the body move of itself. */
+    public double getStatusSpeedCoefficient() {
+        return statusSpeedCoefficient;
     }
 
     /**
@@ -255,7 +292,8 @@ public abstract class PhysicsBody implements Serializable, Collidable {
     }
 
     private boolean canStandAt(double x, double y) {
-        return ignoresGround() || isFlying() || groundPx(x, y) <= elevation + 1e-9;
+        return ignoresGround() || isFlying()
+                || groundPx(x, y) <= elevation + 1e-9 && (entersWater() || !isWaterUnder(x, y));
     }
 
     /**
@@ -265,14 +303,31 @@ public abstract class PhysicsBody implements Serializable, Collidable {
      */
 
     private double groundPx(double x, double y) {
-        double half = getWidth() / 2.0;
         int row = Ground.tileAt(y);
-        int last = Ground.tileAt(Math.nextDown(x + half));
         int highest = Integer.MIN_VALUE;
-        for (int column = Ground.tileAt(x - half); column <= last; column++) {
+        for (int column = firstColumnUnder(x); column <= lastColumnUnder(x); column++) {
             highest = Math.max(highest, ground.heightAt(column, row));
         }
         return highest * (double) Ground.STEP_PX;
+    }
+
+    /** Returns whether any tile under the body's feet, were it there, is water. */
+    private boolean isWaterUnder(double x, double y) {
+        int row = Ground.tileAt(y);
+        for (int column = firstColumnUnder(x); column <= lastColumnUnder(x); column++) {
+            if (ground.isWater(column, row)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int firstColumnUnder(double x) {
+        return Ground.tileAt(x - getWidth() / 2.0);
+    }
+
+    private int lastColumnUnder(double x) {
+        return Ground.tileAt(Math.nextDown(x + getWidth() / 2.0));
     }
 
     @Override

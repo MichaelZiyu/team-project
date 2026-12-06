@@ -1,7 +1,7 @@
 package game.controller;
 
+import game.TestStorage;
 import common.InputBuffer;
-import game.data.GameStorage;
 import game.data.TextureFactory;
 import game.gameOutput.GameRenderer;
 import game.interactor.World;
@@ -58,7 +58,7 @@ public final class TestControllerFactory {
      * @return the constructed controller
      */
     private static GameControllerBoundary createController(InputBuffer inputBuffer) {
-        World world = new World(new GameStorage(), new TextureFactory());
+        World world = new World(new TestStorage(), new TextureFactory());
         GamePanel gamePanel = new GamePanel();
 
         GameRenderer renderer = new GameRenderer(

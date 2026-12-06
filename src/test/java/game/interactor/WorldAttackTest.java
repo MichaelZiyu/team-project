@@ -3,7 +3,8 @@ package game.interactor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.data.GameStorage;
+import game.TestStorage;
+import game.WorldGenerator;
 import game.data.TextureFactory;
 import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.entities.Player;
@@ -19,7 +20,7 @@ class WorldAttackTest {
   private static final int ATTACK_TICKS = 15;
 
   private static World newWorld() {
-    World world = new World(new GameStorage(), new TextureFactory());
+    World world = new World(new TestStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
     return world;
   }
@@ -112,9 +113,9 @@ class WorldAttackTest {
   }
 
   @Test
-  void aWorldSavedBeforeAttacksExistedLoadsAndPlays() {
-    World world = new World(new GameStorage(), new TextureFactory());
-    world.initialize(new InitializeGameData(true, "fakeworld", 0, null));
+  void aSavedWorldWithTwoPlayersInOnePlaceLoadsAndPlays() {
+    TestStorage saves = new TestStorage();
+    World world = saves.saveAndLoad("two", WorldGenerator.generate(saves));
     press(world, "+j");
     for (int i = 0; i < 120; i++) {
       world.tick();
@@ -124,7 +125,7 @@ class WorldAttackTest {
         WorldState.parse(
             (String) world.getLocalState().getState().values().iterator().next());
     assertEquals("rest", player.animation());
-    // The save has a second player in the same place: they have come apart,
+    // The world has a second player in the same place: they have come apart,
     // each of them half the way.
     assertTrue(Math.hypot(player.x(), player.y()) > 15);
   }

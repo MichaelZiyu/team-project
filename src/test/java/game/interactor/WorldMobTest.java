@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.data.GameStorage;
+import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.robots.Mob;
@@ -52,7 +52,7 @@ class WorldMobTest {
 
   @Test
   void anotherPlayersHpIsTheOneTheirComputerSends() throws ReflectiveOperationException {
-    World world = new World(new GameStorage(), new TextureFactory());
+    World world = new World(new TestStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
     for (String hp : List.of("17", "0", "20")) {
       world.synchronize(new WorldState(Map.of("friend", "10.0-0.0,rest," + hp)));
@@ -68,7 +68,7 @@ class WorldMobTest {
 
   @Test
   void aVisitorsMobsAreTheHostsOnly() throws ReflectiveOperationException {
-    World world = new World(new GameStorage(), new TextureFactory());
+    World world = new World(new TestStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "visitor"));
     world.setVisiting(true);
     world.applySky("0.9,CLEAR");
@@ -90,7 +90,7 @@ class WorldMobTest {
 
   @Test
   void aVisitorSeesTheHostsMobJump() throws ReflectiveOperationException {
-    World host = new World(new GameStorage(), new TextureFactory());
+    World host = new World(new TestStorage(), new TextureFactory());
     host.initialize(new InitializeGameData(false, null, 42L, "host"));
     Zombie zombie = new Zombie("zombie-1", new TextureFactory());
     zombie.loadTexture();
@@ -106,7 +106,7 @@ class WorldMobTest {
     Map<String, String> jumping = new HashMap<>();
     host.getMobs().getState().forEach((id, state) -> jumping.put(id, (String) state));
 
-    World visitor = new World(new GameStorage(), new TextureFactory());
+    World visitor = new World(new TestStorage(), new TextureFactory());
     visitor.initialize(new InitializeGameData(false, null, 42L, "visitor"));
     visitor.setVisiting(true);
     visitor.synchronize(new WorldState(jumping));
@@ -122,7 +122,7 @@ class WorldMobTest {
 
   @Test
   void mobsAppearAtNightWithTheirBarsAndAreGoneOnceDead() throws ReflectiveOperationException {
-    World world = new World(new GameStorage(), new TextureFactory());
+    World world = new World(new TestStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
     assertEquals(2, bars(world), "the player's hp and experience");
 

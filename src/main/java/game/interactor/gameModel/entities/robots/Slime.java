@@ -106,6 +106,12 @@ public class Slime extends Mob {
         bear(EntityType.SMALL_SLIME, GameSettings.SLIME_SPLIT_COUNT, getWidth());
     }
 
+    /** One hop's distance every time it hops. */
+    @Override
+    public double getAverageSpeed() {
+        return stats.getWalkingSpeed() * AIR_TICKS / GameSettings.SLIME_HOP_TICKS;
+    }
+
     @Override
     protected Sound getJumpSound() {
         return Sound.SLIME_HOP;

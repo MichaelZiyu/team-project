@@ -8,7 +8,7 @@ import game.settings.GameSettings;
  * chooses again whether to run on the way it goes or off some way at random. It can neither act
  * nor raise a shield.
  */
-public final class BurnState extends StatusState {
+public final class BurnState extends NegativeStatus {
     private static final long serialVersionUID = 1L;
 
     /** The way it runs: across, 1 for right, and up or down, -1 for up; null until it starts. */
@@ -21,10 +21,6 @@ public final class BurnState extends StatusState {
         super(durationTicks);
     }
 
-    @Override
-    public boolean isHarmful() {
-        return true;
-    }
 
     @Override
     public double getHpLossPerTick() {
@@ -42,8 +38,8 @@ public final class BurnState extends StatusState {
     }
 
     @Override
-    public double getRunningBoost() {
-        return GameSettings.BURN_RUNNING_BOOST;
+    public double getSpeedBonus() {
+        return GameSettings.BURN_SPEED_BONUS;
     }
 
     @Override

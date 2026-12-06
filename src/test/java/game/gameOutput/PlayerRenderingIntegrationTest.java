@@ -3,7 +3,7 @@ package game.gameOutput;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import game.data.GameStorage;
+import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.World;
 import game.settings.GameSettings;
@@ -25,7 +25,7 @@ class PlayerRenderingIntegrationTest {
 
   @Test
   void aNewPlayerRestsInTheMiddleOfTheScreen() throws Exception {
-    World world = new World(new GameStorage(), new TextureFactory());
+    World world = new World(new TestStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, "integration-test", 42L, "test-player"));
 
     for (String name : REST) {

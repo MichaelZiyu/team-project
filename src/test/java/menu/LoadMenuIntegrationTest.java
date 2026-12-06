@@ -1,6 +1,7 @@
 package menu;
 
-import game.data.GameStorage;
+import game.TestStorage;
+import game.WorldGenerator;
 import menu.interface_adapter.navigation.NavigationViewModel;
 import menu.interface_adapter.navigation.ScreenId;
 import menu.interface_adapter.save_list.SaveListViewModel;
@@ -26,7 +27,7 @@ class LoadMenuIntegrationTest {
 
     @Test
     void loadsSampleSaveAndCanExitAndLoadAgain() throws Exception {
-        setup("fakeworld");
+        setup(WorldGenerator.SAMPLE);
         for (int session = 0; session < 2; session++) {
             SwingUtilities.invokeAndWait(() -> {
                 load.doClick();
@@ -59,7 +60,7 @@ class LoadMenuIntegrationTest {
             assertTrue(descendants(panels.panelFor(ScreenId.SAVES))
                     .filter(JLabel.class::isInstance).map(JLabel.class::cast)
                     .anyMatch(label -> label.getText().contains("Could not load")));
-            saves.setOptions(List.of(new SaveListViewModel.Option("fakeworld", "fakeworld")));
+            saves.setOptions(List.of(new SaveListViewModel.Option(WorldGenerator.SAMPLE, WorldGenerator.SAMPLE)));
             load.doClick();
         });
         assertEquals(ScreenId.GAME, screens.poll(20, TimeUnit.SECONDS));
@@ -69,26 +70,9 @@ class LoadMenuIntegrationTest {
 
     @Test
     void restoresSavedWorldWithCavesAndCanTick() throws Exception {
-        game.interactor.World original = new game.interactor.World(
-                new GameStorage(), new game.data.TextureFactory());
-        original.initialize(new common.InitializeGameData(false, "", 100L, "load-test"));
-        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-        try (var output = new java.io.ObjectOutputStream(bytes)) {
-            output.writeObject(original);
-        }
-        game.interactor.World saved;
-        try (var input = new java.io.ObjectInputStream(
-                new java.io.ByteArrayInputStream(bytes.toByteArray()))) {
-            saved = (game.interactor.World) input.readObject();
-        }
-        GameStorage storage = new GameStorage() {
-            @Override
-            public game.interactor.World loadGame(String filename) {
-                return saved;
-            }
-        };
-        game.interactor.World loaded = new game.interactor.World(storage, new game.data.TextureFactory());
-        loaded.initialize(new common.InitializeGameData(true, "test", 0L, null));
+        TestStorage saves = new TestStorage();
+        game.interactor.World loaded =
+                saves.saveAndLoad("caves", WorldGenerator.generate(saves));
         loaded.tick();
         assertNotNull(loaded.getSnapshot());
     }
@@ -97,7 +81,7 @@ class LoadMenuIntegrationTest {
     private TestSaves testSaves;
 
     private void setup(String filename) throws Exception {
-        testSaves = TestSaves.withFakeworld(root);
+        testSaves = TestSaves.withSampleWorld(root);
         SwingUtilities.invokeAndWait(() -> {
             NavigationViewModel navigation = new NavigationViewModel();
             // These tests only navigate between the save picker and the game.
@@ -134,7 +118,7 @@ class LoadMenuIntegrationTest {
 
     @Test
     void theMultiplayerListLeadsBackToTheTitle() throws Exception {
-        setup("fakeworld");
+        setup(WorldGenerator.SAMPLE);
         SwingUtilities.invokeAndWait(() -> {
             JPanel list = panels.panelFor(ScreenId.MULTIPLAYER);
             assertInstanceOf(menu.view.MultiplayerMenuPanel.class, list);

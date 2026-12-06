@@ -1,5 +1,6 @@
 package game.interactor.gameModel.items.weapons;
 
+import game.interactor.gameModel.DamageType;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.Texture;
@@ -43,6 +44,7 @@ public final class Staff extends ChargedWeapon {
                 GameSettings.ARCANE_PULSE_DAMAGE,
                 GameSettings.CHARGED_STAFF_RANGE,
                 GameSettings.ARCANE_PULSE_KNOCKBACK,
+                GameSettings.STAFF_ATTACK_INTERVAL,
                 CHARGE);
     }
 
@@ -51,6 +53,12 @@ public final class Staff extends ChargedWeapon {
         super.loadTexture(loader);
         chargedTexture = loader.loadTexture(
                 getTexturePath() + "/charged", GameSettings.ITEM_SIZE, GameSettings.ITEM_SIZE);
+    }
+
+    /** Its bullet's explosion is magic. */
+    @Override
+    public DamageType getDamageType() {
+        return DamageType.MAGIC;
     }
 
     @Override

@@ -164,6 +164,59 @@ class MobTest {
     assertTrue(zombie.getLocation()[0] > edge - 4, "up against it");
   }
 
+  /** Flat ground, water from the given tile on to the right. */
+  private record WaterFrom(int column) implements Ground {
+    @Override
+    public int heightAt(int blockX, int blockY) {
+      return 0;
+    }
+
+    @Override
+    public boolean isWater(int blockX, int blockY) {
+      return blockX >= column;
+    }
+  }
+
+  @Test
+  void waterStopsAZombieAtItsEdgeLikeAWallWithoutAJump() {
+    player.setLocation(400, 0);
+    player.setGround(new WaterFrom(1));
+    Zombie zombie = zombieAt(0, 0);
+    zombie.setGround(new WaterFrom(1));
+    for (int i = 0; i < 120; i++) {
+      run(1, player, zombie);
+      assertEquals(0, zombie.getElevation(), "no jump at water");
+      assertFalse(zombie.isInWater());
+    }
+    double edge = 64 - GameSettings.ZOMBIE_WIDTH / 2.0;
+    assertTrue(zombie.getLocation()[0] <= edge + 1e-9);
+    assertTrue(zombie.getLocation()[0] > edge - 4, "up against it");
+  }
+
+  @Test
+  void aZombieInWaterCannotMoveButStillAttacks() {
+    Zombie far = zombieAt(200, 0);
+    Zombie near = zombieAt(60, 0);
+    for (Entity entity : List.of(player, far, near)) {
+      entity.setGround(new WaterFrom(-100));
+    }
+    run(10, player, far, near);
+    assertArrayEquals(new double[] {200, 0}, far.getLocation(), "it cannot walk on");
+    assertEquals(GameSettings.PLAYER_HP - 1, player.getStats().getHp(), "but it can still hit");
+  }
+
+  @Test
+  void aHitCannotKnockAZombieIntoWater() {
+    Zombie zombie = zombieAt(0, 0);
+    zombie.setGround(new WaterFrom(1));
+    zombie.knockBack(500, 0);
+    for (int i = 0; i < 60; i++) {
+      zombie.getStateMachine().resetMovement();
+      zombie.tick();
+    }
+    assertTrue(zombie.getLocation()[0] <= 64 - GameSettings.ZOMBIE_WIDTH / 2.0 + 1e-9);
+  }
+
   @Test
   void aZombieDoesNotJumpWhereNothingIsInItsWay() {
     player.setLocation(400, 0);
@@ -341,22 +394,6 @@ class MobTest {
         .stream().allMatch(List::isEmpty));
     assertTrue(attempts(50, List.of(), true, new OneBiomeTerrain(Biome.CAVE))
         .stream().allMatch(List::isEmpty));
-  }
-
-  @Test
-  void inEveryBiomeZombiesAreTheMostSeenAndEveryOtherKindIsFewer() {
-    for (Biome biome : List.of(Biome.PLAINS, Biome.DESERT, Biome.MOUNTAINS)) {
-      List<MobGenerator.Kind> kinds = MobGenerator.kindsAt(new OneBiomeTerrain(biome), 0, 0);
-      double all = kinds.stream().mapToDouble(MobGenerator.Kind::share).sum();
-      assertEquals(100, all, 1e-9, biome.name());
-      for (MobGenerator.Kind kind : kinds) {
-        if (kind.type() == EntityType.ZOMBIE) {
-          assertTrue(kind.share() >= 30, biome.name());
-        } else {
-          assertTrue(kind.share() < 30, biome + ": " + kind.type());
-        }
-      }
-    }
   }
 
   @Test

@@ -10,6 +10,11 @@ import game.interactor.World;
 import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.Texture;
+import game.interactor.wiki.MobPages;
+import game.interactor.wiki.OperationPages;
+import game.interactor.wiki.StatusPages;
+import game.interactor.wiki.WeaponPages;
+import game.interactor.wiki.WikiPage;
 import game.settings.GameSettings;
 import common.InitializeGameData;
 
@@ -48,6 +53,7 @@ import menu.view.MultiplayerMenuPanel;
 import menu.view.SaveMenuPanel;
 import menu.view.SettingsMenuPanel;
 import menu.view.SkinMenu;
+import menu.view.WikiMenu;
 import menu.view.StartMenuPanel;
 
 /**
@@ -96,6 +102,9 @@ public class PanelManager {
     private HeldKeys heldKeys;
     private InGameMenu inGameMenu;
     private SkinMenu skinMenu;
+    private WikiMenu wikiMenu;
+    /** The wiki's pages about mobs, made before the game runs. */
+    private List<WikiMenu.Entry> mobPages = List.of();
     private DeathMenu deathMenu;
     private GameControllerBoundary playingController;
     private World playingWorld;
@@ -188,6 +197,8 @@ public class PanelManager {
         }
         if (skinMenu.isVisible()) {
             closeSkinMenu();
+        } else if (wikiMenu.isVisible()) {
+            closeWikiMenu();
         } else if (inGameMenu.isVisible()) {
             closeInGameMenu();
         } else {
@@ -220,6 +231,7 @@ public class PanelManager {
         }
         inGameMenu.setVisible(false);
         skinMenu.setVisible(false);
+        wikiMenu.setVisible(false);
         playingController.setPaused(false);
         openOverGame(deathMenu);
     }
@@ -255,6 +267,53 @@ public class PanelManager {
     private void closeSkinMenu() {
         skinMenu.setVisible(false);
         openInGameMenu();
+    }
+
+    /**
+     * The in-game menu's Wiki: shows the wiki in its place, the game staying as it is. Its weapon
+     * pages are made afresh, for how long attacks take in the skin the player wears now.
+     */
+    private void openWikiMenu() {
+        inGameMenu.setVisible(false);
+        List<WikiMenu.Entry> operations = new OperationPages(new TextureFactory())
+                .pages(playingWorld.getPlayerSkin()).stream().map(PanelManager::wikiEntry).toList();
+        List<WikiMenu.Entry> weapons = new WeaponPages(new TextureFactory())
+                .pages(playingWorld.getPlayerSkin()).stream().map(PanelManager::wikiEntry).toList();
+        List<WikiMenu.Entry> statuses = new StatusPages(new TextureFactory())
+                .pages().stream().map(PanelManager::wikiEntry).toList();
+        wikiMenu.show(new WikiMenu.Category("Operations", operations), List.of(
+                new WikiMenu.Category("Weapons", weapons),
+                new WikiMenu.Category("Mobs", mobPages),
+                new WikiMenu.Category("Statuses", statuses)));
+        openOverGame(wikiMenu);
+    }
+
+    /** The wiki's Back: back to the in-game menu. */
+    private void closeWikiMenu() {
+        wikiMenu.setVisible(false);
+        openInGameMenu();
+    }
+
+    /** Puts a page of the wiki the way the wiki menu shows it. */
+    private static WikiMenu.Entry wikiEntry(WikiPage page) {
+        Texture picture = page.picture();
+        return new WikiMenu.Entry(page.title(),
+                new WikiMenu.Picture() {
+                    @Override
+                    public java.awt.Image image() {
+                        return picture.getImage();
+                    }
+
+                    @Override
+                    public void advance() {
+                        picture.tick();
+                    }
+                },
+                page.stats().stream()
+                        .map(stat -> new WikiMenu.Stat(stat.label(), stat.value())).toList(),
+                page.sections().stream()
+                        .map(section -> new WikiMenu.Section(section.heading(), section.text()))
+                        .toList());
     }
 
     /** The skin menu's Apply: puts the skin on, and goes back to the game to see it. */
@@ -563,8 +622,11 @@ public class PanelManager {
         GameRenderer renderer = new GameRenderer(new GameView(panel, audio),
                 GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
         InGameMenu menu = new InGameMenu(this::setMultiplayer, this::setDebugMenuVisible,
-                this::closeInGameMenu, this::saveAndQuit, this::openSkinMenu);
+                this::closeInGameMenu, this::saveAndQuit, this::openSkinMenu,
+                this::openWikiMenu);
         SkinMenu skins = createSkinMenu();
+        WikiMenu wiki = new WikiMenu(GameSettings.FPS, this::closeWikiMenu);
+        List<List<WikiMenu.Entry>> mobs = new java.util.ArrayList<>();
         DeathMenu death = new DeathMenu(this::respawn, this::saveAndQuit);
         GameControllerBoundary controller = new GameController(world, renderer, input,
                 () -> gameEnded(renderer), this::toggleInGameMenu, this::openDeathMenu);
@@ -573,6 +635,9 @@ public class PanelManager {
             @Override
             protected Void doInBackground() {
                 controller.initializeGame(data);
+                // Before the game runs: its mobs are made to be looked at, then let go of.
+                mobs.add(new MobPages(new TextureFactory()).pages().stream()
+                        .map(PanelManager::wikiEntry).toList());
                 audio.load(Sound.getFiles());
                 if (isNew) {
                     // Before the loop starts, so nothing changes the world while it is written.
@@ -595,6 +660,8 @@ public class PanelManager {
                     heldKeys = held;
                     inGameMenu = menu;
                     skinMenu = skins;
+                    wikiMenu = wiki;
+                    mobPages = mobs.getFirst();
                     deathMenu = death;
                     playingController = controller;
                     playingWorld = world;
@@ -608,7 +675,7 @@ public class PanelManager {
                         controller.setMultiplayer(visit, false);
                         menu.showConnection(InGameMenu.Connection.CONNECTED);
                     }
-                    gameScreen = new GameScreen(panel, menu, skins, death);
+                    gameScreen = new GameScreen(panel, menu, skins, wiki, death);
                     navigation.requestScreen(ScreenId.GAME);
                     renderer.start();
                     // Before the game starts: a player who is dead already gets the death menu,
@@ -653,6 +720,10 @@ public class PanelManager {
         boolean wasVisit = visiting;
         inGameMenu = null;
         skinMenu = null;
+        if (wikiMenu != null) {
+            wikiMenu.setVisible(false); // Stops its pictures moving.
+        }
+        wikiMenu = null;
         deathMenu = null;
         playingPanel = null;
         playingInput = null;

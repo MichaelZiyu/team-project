@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.entityStates.StatusState;
+import game.interactor.gameModel.entityStates.NegativeStatus;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import java.util.List;
@@ -18,7 +18,7 @@ class StatusEffectsTest {
       new StatusEffects(() -> List.of(player), new TextureFactory());
 
   /** Another status that can be seen. */
-  private static final class Dizzy extends StatusState {
+  private static final class Dizzy extends NegativeStatus {
     Dizzy() {
       super(10);
     }

@@ -3,7 +3,7 @@ package game.interactor.gameModel.entityStates;
 import game.settings.GameSettings;
 
 /** Having just raised a shield: every attack is turned back on whoever makes it. */
-public final class ParryState extends StatusState {
+public final class ParryState extends PositiveStatus {
     private static final long serialVersionUID = 1L;
 
     public ParryState() {

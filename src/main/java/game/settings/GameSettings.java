@@ -33,12 +33,19 @@ public class GameSettings {
     /** How far a player's bare hands knock their targets back, in pixels. */
     public static final double PLAYER_KNOCKBACK = 48;
 
+    /** Bare hands can strike again as soon as a blow is over. */
+    public static final int BARE_HANDS_ATTACK_INTERVAL = 0;
+
     /** The size of an item's picture, in pixels. */
     public static final int ITEM_SIZE = 32;
 
+    /*
+     * A weapon's attack interval is how many ticks its user waits after an attack with it is over,
+     * its animation played out, before attacking with it again.
+     */
     public static final int SWORD_DAMAGE = PLAYER_ATTACK + 5;
-    /** Ticks between sword swings: 15 animation ticks plus 7 recovery ticks. */
-    public static final int SWORD_ATTACK_INTERVAL = 22;
+    /** How long a sword's user waits after a swing: 7 ticks. */
+    public static final int SWORD_ATTACK_INTERVAL = 7;
     /**
      * How far a sword reaches, in pixels, from the middle of its user: a fan in front of them,
      * over two blocks deep.
@@ -58,8 +65,8 @@ public class GameSettings {
     /** How long the key is held to charge a moonlight sword: two and a quarter seconds. */
     public static final int MOONLIGHT_SWORD_CHARGE_TICKS = 135;
     public static final double MOONLIGHT_SWORD_CHARGE_WALKING_SHARE = 0.5;
-    /** How long after a slash before a moonlight sword can be charged again: 1.2 seconds. */
-    public static final int MOONLIGHT_SWORD_COOLDOWN = 72;
+    /** How long after a slash is over before a moonlight sword can be charged again. */
+    public static final int MOONLIGHT_SWORD_ATTACK_INTERVAL = 52;
 
     /** A fire spear: thrown, it sets whom it hits on fire, and sticks where it comes down. */
     public static final int SPEAR_DAMAGE = 7;
@@ -85,7 +92,7 @@ public class GameSettings {
     /** How far away a spear being aimed turns to an enemy by itself. */
     public static final int SPEAR_LOCK_RANGE = 15 * 64;
     /** How long after a spear is back in hand before it can be thrown again: 0.75 seconds. */
-    public static final int SPEAR_COOLDOWN = 45;
+    public static final int SPEAR_ATTACK_INTERVAL = 45;
     /** A fire spear called back. */
     public static final int RETURNING_SPEAR_DAMAGE = 5;
     public static final double RETURNING_SPEAR_SPEED = 1.5 * SPEAR_SPEED;
@@ -111,6 +118,8 @@ public class GameSettings {
     public static final int SWORD_WAVE_HIT_RADIUS = 36;
 
     public static final int HAMMER_DAMAGE = 3;
+    /** A hammer can smash again as soon as its smash is over. */
+    public static final int HAMMER_ATTACK_INTERVAL = 0;
     public static final double HAMMER_KNOCKBACK = 2 * PLAYER_KNOCKBACK;
     /** How far around where it lands a hammer hits, in pixels: one and a half blocks. */
     public static final int HAMMER_SPLASH_RADIUS = 96;
@@ -126,6 +135,8 @@ public class GameSettings {
 
     /** Staff charge time: 70% of the original 90 ticks, or 1.05 seconds at 60 FPS. */
     public static final int STAFF_CHARGE_TICKS = 63;
+    /** A staff can be charged again as soon as its last attack is over. */
+    public static final int STAFF_ATTACK_INTERVAL = 0;
     /** How much of their usual speed a player walks at while charging a staff. */
     public static final double STAFF_CHARGE_WALKING_SHARE = 0.5;
     /** How far away a staff being charged locks onto an enemy, in pixels: 15 blocks. */
@@ -163,6 +174,11 @@ public class GameSettings {
      * animation that holds them still meanwhile.
      */
     public static final int INVINCIBLE_TICKS = 180;
+    /**
+     * How many ticks the invincibility of one charging in the air after a hammer's bounce lasts
+     * at a time: renewed while the charge goes on, so it ends soon after.
+     */
+    public static final int HOVER_INVINCIBLE_TICKS = 6;
 
     public static final int POTION_HEALING = 8;
     public static final int STARTING_POTIONS = 5;
@@ -192,8 +208,10 @@ public class GameSettings {
     public static final int BURN_TICKS = 180;
     /** How many ticks apart a burning entity loses each hp: half a second. */
     public static final int BURN_TICKS_PER_HP = 30;
-    /** How many times as fast as it can otherwise a burning entity runs. */
-    public static final double BURN_RUNNING_BOOST = 1.5;
+    /** How much faster a burning entity moves, as a share of its usual speed: half as fast again. */
+    public static final double BURN_SPEED_BONUS = 0.5;
+    /** How much slower an entity moves in water, as a share of its usual speed. */
+    public static final double IN_WATER_SLOWDOWN = 0.3;
     /** About how many ticks a burning entity runs one way before it chooses again. */
     public static final int BURN_CHOOSING_TICKS = 30;
 
@@ -402,7 +420,7 @@ public class GameSettings {
     /** How fast a maggot crawls, in pixels per tick: as fast as a creeper runs. */
     public static final double MAGGOT_WALKING_SPEED = 4.8;
     public static final int MAGGOT_SIGHT_RANGE = 8 * 64;
-    public static final int MAGGOT_ATTACK_RANGE = 40;
+    public static final int MAGGOT_ATTACK_RANGE = 43;
     public static final int MAGGOT_WIDTH = 28;
     public static final int MAGGOT_HEIGHT = 18;
 
@@ -414,21 +432,35 @@ public class GameSettings {
     public static final int BAT_MAGIC_RESIST = 10;
     /** How much hp its web takes. */
     public static final int BAT_ATTACK = 4;
-    /** How many ticks a bat waits between webs: ten seconds. */
-    public static final int BAT_ATTACK_COOLDOWN = 600;
-    /** How fast it flies to the place it picked, in pixels per tick: 80% of a player's sprint. */
-    public static final double BAT_FLYING_SPEED =
-            0.8 * PLAYER_WALKING_SPEED * PLAYER_RUN_COEFFICIENT;
-    /** How many ticks apart it picks where to fly next: 20% sooner than a slime hops. */
-    public static final int BAT_DECIDE_TICKS = (int) Math.round(0.8 * SLIME_HOP_TICKS);
-    /** How far from where it is it picks a place to fly to while it sees no player, in pixels. */
-    public static final int BAT_ROAM_DISTANCE = 3 * 64;
+    /** How many ticks a bat waits between webs: 8.3 seconds, 1.7 less than ten. */
+    public static final int BAT_ATTACK_COOLDOWN = 10 * FPS - (int) Math.round(1.7 * FPS);
+    /** How fast it darts to the place it picked, in pixels per tick: 1.6 times a player's sprint. */
+    public static final double BAT_DART_SPEED =
+            1.6 * PLAYER_WALKING_SPEED * PLAYER_RUN_COEFFICIENT;
+    /**
+     * How many ticks apart it chooses whether to dart or hang: 20% shorter than half a slime's
+     * hops.
+     */
+    public static final int BAT_DECIDE_TICKS = (int) Math.round(SLIME_HOP_TICKS / 2 * 0.8);
+    /** How likely it is to hang where it is, rather than dart, each time it chooses. */
+    public static final double BAT_REST_CHANCE = 0.4;
+    /** How far from where it is, at least, every place it darts to is, in pixels: 5 blocks. */
+    public static final int BAT_MIN_DART = 5 * 64;
+    /**
+     * How far from where it is, at most, it picks a place to dart to while it sees no player, in
+     * pixels: 7 blocks.
+     */
+    public static final int BAT_ROAM_DISTANCE = 7 * 64;
     /** How far away it notices a player, in pixels: 10 blocks. */
     public static final int BAT_SIGHT_RANGE = 10 * 64;
     /** How close it has to be to spit, in pixels: 7 blocks. */
     public static final int BAT_SHOOT_RANGE = 7 * 64;
-    /** How far from a player it flies to, around them, to spit at them, in pixels. */
-    public static final int BAT_CIRCLE_RANGE = 5 * 64;
+    /**
+     * How near to and far from a player it sees it darts to, any way round them, in pixels: from 3
+     * to 6 blocks, all within its spitting range.
+     */
+    public static final int BAT_KEEP_NEAR = 3 * 64;
+    public static final int BAT_KEEP_FAR = 6 * 64;
     /** How high above the ground it flies, in pixels. */
     public static final double BAT_HOVER_HEIGHT = 56;
     public static final int BAT_WIDTH = 40;
