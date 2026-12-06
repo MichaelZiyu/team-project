@@ -3,7 +3,7 @@ package game.interactor.gameModel.items.weapons;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Effect;
 import game.interactor.gameModel.EightWays;
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import java.awt.geom.Rectangle2D;

@@ -1,6 +1,6 @@
 package game.interactor.gameModel.terrain.render;
 
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.RenderableData.RenderableItem;
 import java.awt.image.BufferedImage;

@@ -4,7 +4,7 @@ import game.interactor.gameModel.terrain.render.TerrainLight;
 
 /**
  * What the map needs to light its terrain by lightning: the next strike, planned ahead so its
- * picture can be painted in time, and a say in when it goes ahead. {@link Filter} gives it, from
+ * picture can be painted in time, and a say in when it goes ahead. {@link FilterScene} gives it, from
  * the weather.
  */
 public interface LightningSource {

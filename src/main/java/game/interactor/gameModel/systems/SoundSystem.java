@@ -1,7 +1,7 @@
 package game.interactor.gameModel.systems;
 
 import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Sound;
+import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.outputData.RenderableData;
 import game.interactor.outputData.RenderableData.SoundEvent;

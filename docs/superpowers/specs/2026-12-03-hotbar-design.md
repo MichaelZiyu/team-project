@@ -14,7 +14,7 @@ this builds only the slots and the selected index: no hearts, hunger or XP bar, 
 
 ## Approaches
 
-- **A screen-fixed `Hotbar` scene reading the local player's `Inventory` (chosen).** Same pattern
+- **A screen-fixed `HotbarScene` scene reading the local player's `Inventory` (chosen).** Same pattern
   as `EntityStatsBars`: a scene drawn over everything, so the state stays in the game model and
   the hotbar shows in full screen.
 - A Swing overlay: puts game state in the view, and separate windows vanish in full screen.
@@ -29,14 +29,14 @@ this builds only the slots and the selected index: no hearts, hunger or XP bar, 
 - `PlayerCommand.SlotCommandType` `SELECT_SLOT_1`…`SELECT_SLOT_9`, mapped from `"+1"`…`"+9"`,
   each with `slot()` = 0–8. `World.handlePlayerCommand` calls
   `player.getInventory().selectSlot(slot.slot())`.
-- `Hotbar` scene, first in the scene list (drawn last). One screen layer: the bar, then the
+- `HotbarScene` scene, first in the scene list (drawn last). One screen layer: the bar, then the
   selected frame.
   - Textures (my call): `textures/hud/hotbar` (181×21 texture pixels) and
     `textures/hud/hotbar_selected` (23×23), stored at 2× (362×42, 46×46) so they draw 1:1.
     Slots are 20 texture pixels apart; the frame sits 1 texture pixel left of and above its slot.
   - Bar: centred horizontally, bottom 4 screen px above the window's bottom edge (my call).
   - Frame x = bar x + 40·slot − 2, y = bar y − 2.
-  - Old saves get a `Hotbar` added on load, like `EntityStatsBars`.
+  - Old saves get a `HotbarScene` added on load, like `EntityStatsBars`.
 - Not sent in multiplayer: nothing about the hotbar is shared.
 
 ## Non-goals

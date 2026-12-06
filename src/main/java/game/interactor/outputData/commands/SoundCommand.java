@@ -1,7 +1,7 @@
 package game.interactor.outputData.commands;
 
 import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Sound;
+import game.interactor.gameModel.core.Sound;
 
 /**
  * A sound is heard around a place, even if whoever made it is gone by then.

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
 import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Sound;
+import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.entities.robots.Zombie;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.weather.Ground;

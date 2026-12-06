@@ -1,7 +1,7 @@
 package game.interactor.gameModel.scene;
 
 import game.interactor.World;
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.gameModel.entities.Player;

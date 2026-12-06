@@ -2,8 +2,8 @@ package game.interactor.gameModel.entities.robots;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.DamageType;
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.bullets.BulletType;
+import game.interactor.gameModel.core.Sound;
+import game.interactor.gameModel.combat.bullets.BulletType;
 import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entities.Mark;

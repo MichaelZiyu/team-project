@@ -1,7 +1,7 @@
 package game.interactor.interactions;
 
 import game.interactor.gameModel.DamageType;
-import game.interactor.gameModel.bullets.Bullet;
+import game.interactor.gameModel.combat.bullets.Bullet;
 import game.interactor.gameModel.entityStates.Direction;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.outputData.commands.CutCommand;

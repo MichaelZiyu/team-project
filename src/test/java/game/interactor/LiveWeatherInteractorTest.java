@@ -3,11 +3,11 @@ package game.interactor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.dataAccess.LiveWeatherDataAccessInterface;
-import game.interactor.dataAccess.LiveWeatherDataAccessInterface.Place;
-import game.interactor.dataAccess.LiveWeatherException;
+import game.data.LiveWeatherDataAccessInterface;
+import game.data.LiveWeatherDataAccessInterface.Place;
+import game.data.LiveWeatherException;
 import game.interactor.gameModel.LiveWeatherInteractor;
-import game.interactor.gameModel.scene.Filter;
+import game.interactor.gameModel.scene.FilterScene;
 import game.interactor.gameModel.weather.Weather;
 import game.interactor.inputData.LiveWeatherInputData;
 import game.interactor.outputBoundaries.LiveWeatherOutputBoundary;
@@ -82,7 +82,7 @@ class LiveWeatherInteractorTest {
 
   private final FakeDataAccess dataAccess = new FakeDataAccess();
   private final RecordingPresenter presenter = new RecordingPresenter();
-  private final Filter filter = new Filter();
+  private final FilterScene filter = new FilterScene();
   private final LiveWeatherInteractor interactor =
       new LiveWeatherInteractor(dataAccess, presenter, filter);
 

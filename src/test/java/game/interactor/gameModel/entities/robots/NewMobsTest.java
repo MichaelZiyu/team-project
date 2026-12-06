@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
 import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.bullets.Bullet;
-import game.interactor.gameModel.bullets.BulletType;
+import game.interactor.gameModel.combat.bullets.Bullet;
+import game.interactor.gameModel.combat.bullets.BulletType;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entities.Mark;

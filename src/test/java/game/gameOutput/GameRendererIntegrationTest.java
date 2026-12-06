@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import game.interactor.outputData.RenderableData;
 import game.interactor.outputData.RenderableData.Layer;
 import game.interactor.outputData.RenderableData.RenderableItem;

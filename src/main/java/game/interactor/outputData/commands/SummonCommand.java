@@ -1,6 +1,6 @@
 package game.interactor.outputData.commands;
 
-import game.interactor.gameModel.bullets.BulletType;
+import game.interactor.gameModel.combat.bullets.BulletType;
 
 /**
  * An entity summons a bullet.

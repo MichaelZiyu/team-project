@@ -3,6 +3,7 @@ package game.interactor.gameModel.cave.render;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.interactor.gameModel.scene.cave.render.StonePaint;
 import org.junit.jupiter.api.Test;
 
 class StonePaintTest {

@@ -1,6 +1,6 @@
 package game.data;
 
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;

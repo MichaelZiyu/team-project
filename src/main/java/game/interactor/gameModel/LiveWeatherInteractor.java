@@ -1,9 +1,9 @@
 package game.interactor.gameModel;
 
-import game.interactor.dataAccess.LiveWeatherDataAccessInterface;
-import game.interactor.dataAccess.LiveWeatherDataAccessInterface.Place;
-import game.interactor.dataAccess.LiveWeatherException;
-import game.interactor.gameModel.scene.Filter;
+import game.data.LiveWeatherDataAccessInterface;
+import game.data.LiveWeatherDataAccessInterface.Place;
+import game.data.LiveWeatherException;
+import game.interactor.gameModel.scene.FilterScene;
 import game.interactor.gameModel.weather.Weather;
 import game.interactor.gameModel.weather.WeatherCodes;
 import game.interactor.inputBoundaries.LiveWeatherInputBoundary;
@@ -28,7 +28,7 @@ public final class LiveWeatherInteractor implements LiveWeatherInputBoundary {
 
   private final LiveWeatherDataAccessInterface dataAccess;
   private final LiveWeatherOutputBoundary presenter;
-  private final Filter filter;
+  private final FilterScene filter;
 
   /** Where live weather comes from; null while it is off. */
   private Place place;
@@ -43,7 +43,7 @@ public final class LiveWeatherInteractor implements LiveWeatherInputBoundary {
   public LiveWeatherInteractor(
       LiveWeatherDataAccessInterface dataAccess,
       LiveWeatherOutputBoundary presenter,
-      Filter filter) {
+      FilterScene filter) {
     this.dataAccess = dataAccess;
     this.presenter = presenter;
     this.filter = filter;

@@ -6,7 +6,7 @@ import static game.interactor.wiki.Units.seconds;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.scene.StatusEffects;
+import game.interactor.gameModel.scene.StatusEffectScene;
 import game.interactor.wiki.WikiPage.Section;
 import game.interactor.wiki.WikiPage.Stat;
 import game.settings.GameSettings;
@@ -62,7 +62,7 @@ public final class StatusPages {
                             + ". A blow blocked by a raised shield puts no status on you."));
         }
         return new WikiPage(title(type), loader.loadTexture(status.getTexturePath(),
-                StatusEffects.WIDTH, StatusEffects.HEIGHT), stats, sections);
+                StatusEffectScene.WIDTH, StatusEffectScene.HEIGHT), stats, sections);
     }
 
     private static String title(StatusType type) {

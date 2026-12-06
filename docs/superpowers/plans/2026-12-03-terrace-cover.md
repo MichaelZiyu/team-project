@@ -4,7 +4,7 @@
 
 **Goal:** Raised tiles in front of a character on lower ground are drawn over that character.
 
-**Architecture:** `TerraceCover` (terrain render) cuts the hiding tiles' pixels out of the painted chunk images. `StandingProps` gains `coverings(List<Standing>)`; `GameMap` implements it with `TerraceCover`; `Entities` passes each character's drawn item and elevation and sorts the coverings just after their character.
+**Architecture:** `TerraceCover` (terrain render) cuts the hiding tiles' pixels out of the painted chunk images. `StandingProps` gains `coverings(List<Standing>)`; `GameMapScene` implements it with `TerraceCover`; `EntityScene` passes each character's drawn item and elevation and sorts the coverings just after their character.
 
 **Tech Stack:** Java 26, Maven (`mvn -o`), JUnit 5.
 

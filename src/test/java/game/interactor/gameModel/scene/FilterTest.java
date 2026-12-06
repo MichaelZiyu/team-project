@@ -19,13 +19,13 @@ class FilterTest {
   private static final double MIDNIGHT = 0;
 
   /** A filter whose lightning only comes when a test strikes on purpose. */
-  private static Filter filter() {
-    Filter filter = new Filter(1);
+  private static FilterScene filter() {
+    FilterScene filter = new FilterScene(1);
     filter.weatherLayer().setStrikeReady(false);
     return filter;
   }
 
-  private static void run(Filter filter, double seconds) {
+  private static void run(FilterScene filter, double seconds) {
     for (int i = 0; i < seconds * GameSettings.FPS; i++) {
       filter.tick(null);
       filter.layer(0, 0, List.of());
@@ -34,17 +34,17 @@ class FilterTest {
 
   @Test
   void eachTickMovesTheDayOnAndADayLastsTenMinutes() {
-    Filter filter = filter();
+    FilterScene filter = filter();
     double start = filter.clock().timeOfDay();
     filter.tick(null);
     assertEquals(1.0 / filter.clock().ticksPerDay(), filter.clock().timeOfDay() - start, 1e-12);
     assertEquals(
-        Math.round(Filter.DAY_SECONDS * GameSettings.FPS), filter.clock().ticksPerDay());
+        Math.round(FilterScene.DAY_SECONDS * GameSettings.FPS), filter.clock().ticksPerDay());
   }
 
   @Test
   void aClearMiddayHasNothingToLayOverTheView() {
-    Filter filter = filter();
+    FilterScene filter = filter();
     filter.clock().setTimeOfDay(NOON);
     Layer layer = filter.layer(0, 0, List.of());
     assertTrue(layer.screenFixed());
@@ -54,13 +54,13 @@ class FilterTest {
 
   @Test
   void nightTintsTheWholeViewAndReusesItsImage() {
-    Filter filter = filter();
+    FilterScene filter = filter();
     filter.clock().setTimeOfDay(MIDNIGHT);
     Layer first = filter.layer(0, 0, List.of());
     assertEquals(1, first.items().size());
     assertEquals(0, first.items().get(0).x());
     assertEquals(0, first.items().get(0).y());
-    assertEquals(Filter.DEFAULT_VIEW_WIDTH, first.items().get(0).texture().getWidth());
+    assertEquals(FilterScene.DEFAULT_VIEW_WIDTH, first.items().get(0).texture().getWidth());
     Layer again = filter.layer(10, 20, List.of());
     assertSame(first.items().get(0).texture(), again.items().get(0).texture(), "same colour");
     filter.clock().setTimeOfDay(0.27);
@@ -70,7 +70,7 @@ class FilterTest {
 
   @Test
   void rainIsLaidOverTheViewAndHeard() {
-    Filter filter = filter();
+    FilterScene filter = filter();
     filter.clock().setTimeOfDay(NOON);
     filter.setWeather(Weather.RAIN);
     run(filter, 3);
@@ -83,7 +83,7 @@ class FilterTest {
 
   @Test
   void lightningIsFollowedByThunder() {
-    Filter filter = filter();
+    FilterScene filter = filter();
     filter.setWeather(Weather.THUNDERSTORM);
     run(filter, 1);
     filter.weatherLayer().strikeLightning();
@@ -101,7 +101,7 @@ class FilterTest {
 
   @Test
   void aNewViewSizeKeepsTheWeather() {
-    Filter filter = filter();
+    FilterScene filter = filter();
     filter.setWeather(Weather.SNOW);
     filter.setViewSize(1280, 720);
     filter.clock().setTimeOfDay(MIDNIGHT);
@@ -118,7 +118,7 @@ class FilterTest {
 
   @Test
   void weatherAskedForFromAnotherThreadArrivesWhenRequestsAreCarriedOut() throws Exception {
-    Filter filter = new Filter(1);
+    FilterScene filter = new FilterScene(1);
     Thread service = new Thread(() -> filter.requestWeather(Weather.FOG));
     service.start();
     service.join();
@@ -131,7 +131,7 @@ class FilterTest {
 
   @Test
   void aTimeOfDayAskedForIsSetWhenRequestsAreCarriedOutAndOnlyThen() {
-    Filter filter = new Filter(1);
+    FilterScene filter = new FilterScene(1);
     double before = filter.clock().timeOfDay();
     filter.requestTimeOfDay(NOON);
     assertEquals(before, filter.clock().timeOfDay(), "not before");
@@ -142,7 +142,7 @@ class FilterTest {
 
   @Test
   void theLatestWeatherAskedForWins() {
-    Filter filter = new Filter(1);
+    FilterScene filter = new FilterScene(1);
     filter.requestWeather(Weather.RAIN);
     filter.requestWeather(Weather.SNOW);
     filter.applyRequests();
@@ -151,7 +151,7 @@ class FilterTest {
 
   @Test
   void cloudyWeatherGreysTheTerrain() {
-    Filter filter = filter();
+    FilterScene filter = filter();
     filter.clock().setTimeOfDay(NOON);
     assertEquals(1, filter.terrainLight().saturation());
     filter.setWeather(Weather.CLOUDY);
@@ -161,7 +161,7 @@ class FilterTest {
 
   @Test
   void theNextStrikeIsHeldUntilTheTerrainLitByItIsReady() {
-    Filter filter = new Filter(1);
+    FilterScene filter = new FilterScene(1);
     filter.setWeather(Weather.THUNDERSTORM);
     filter.setStrikeReady(false);
     filter.weatherLayer().strikeLightningSoon();

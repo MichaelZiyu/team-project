@@ -3,7 +3,8 @@ package game.interactor.gameModel.cave.render;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.gameModel.cave.CaveMover;
+import game.interactor.gameModel.scene.cave.CaveMover;
+import game.interactor.gameModel.scene.cave.render.CavePerspective;
 import game.interactor.outputData.RenderableData.RenderableItem;
 import java.awt.Color;
 import java.awt.Graphics2D;

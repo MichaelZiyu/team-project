@@ -1,7 +1,5 @@
 package game.data;
 
-import game.interactor.dataAccess.LiveWeatherDataAccessInterface;
-import game.interactor.dataAccess.LiveWeatherException;
 import java.io.IOException;
 import java.time.Duration;
 import okhttp3.HttpUrl;

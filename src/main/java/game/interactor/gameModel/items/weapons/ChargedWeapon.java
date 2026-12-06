@@ -1,6 +1,6 @@
 package game.interactor.gameModel.items.weapons;
 
-import game.interactor.gameModel.Sound;
+import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.Vectors;
 import game.interactor.gameModel.entities.ChargeSpec;
 import game.interactor.gameModel.entities.Entity;

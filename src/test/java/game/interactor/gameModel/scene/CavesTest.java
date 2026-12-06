@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Player;
+import game.interactor.gameModel.scene.cave.Caves;
 import game.interactor.gameModel.terrain.CaveEntrance;
 import game.interactor.gameModel.terrain.OverworldTerrain;
 import game.interactor.outputData.RenderableData;

@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.Set;
+
+import game.interactor.gameModel.scene.cave.CaveMover;
 import org.junit.jupiter.api.Test;
 
 class CaveMoverTest {

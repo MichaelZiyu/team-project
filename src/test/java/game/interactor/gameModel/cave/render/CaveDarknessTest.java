@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.image.BufferedImage;
+
+import game.interactor.gameModel.scene.cave.render.CaveDarkness;
 import org.junit.jupiter.api.Test;
 
 class CaveDarknessTest {

@@ -2,8 +2,8 @@ package game.interactor.outputData.commands;
 
 import game.interactor.gameModel.DamageType;
 import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.bullets.BulletType;
+import game.interactor.gameModel.core.Sound;
+import game.interactor.gameModel.combat.bullets.BulletType;
 import game.interactor.gameModel.entityStates.StatusType;
 
 /**

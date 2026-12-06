@@ -2,7 +2,7 @@ package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Sound;
+import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.items.UsableItem;

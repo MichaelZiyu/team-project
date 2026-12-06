@@ -3,7 +3,8 @@ package game.interactor.gameModel.bullets;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.combat.bullets.Trail;
+import game.interactor.gameModel.core.Texture;
 import java.awt.image.BufferedImage;
 import org.junit.jupiter.api.Test;
 

@@ -1,5 +1,7 @@
 package game.interactor.gameModel;
 
+import game.interactor.gameModel.core.Texture;
+
 /** Something seen at a place for as long as its animation takes to play once. */
 public final class Effect {
 

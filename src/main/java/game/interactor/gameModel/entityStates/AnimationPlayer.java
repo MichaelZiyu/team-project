@@ -1,7 +1,7 @@
 package game.interactor.gameModel.entityStates;
 
 import game.data.LoadTextureBoundary;
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 
 import java.util.HashMap;
 import java.util.HashSet;

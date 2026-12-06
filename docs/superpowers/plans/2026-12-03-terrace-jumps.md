@@ -4,7 +4,7 @@
 
 **Goal:** Characters stand at the height of the terrace under them: higher ground blocks them unless they jump one level, and they fall off edges.
 
-**Architecture:** `PhysicsBody` gets an elevation, a vertical speed and a `Ground`; its tick moves axis by axis, refusing moves onto ground higher than the feet, then applies gravity. `Entities` hands every character the map's ground and draws them lifted by their elevation; `World` maps Space to a jump and centres the camera on the player as drawn.
+**Architecture:** `PhysicsBody` gets an elevation, a vertical speed and a `Ground`; its tick moves axis by axis, refusing moves onto ground higher than the feet, then applies gravity. `EntityScene` hands every character the map's ground and draws them lifted by their elevation; `World` maps Space to a jump and centres the camera on the player as drawn.
 
 **Tech Stack:** Java 26, Maven (`mvn -o`), JUnit 5.
 

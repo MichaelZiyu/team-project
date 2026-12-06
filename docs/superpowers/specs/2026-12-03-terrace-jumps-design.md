@@ -44,7 +44,7 @@ higher ground is a wall unless they jump onto it; lower ground is a drop they fa
 - **Constants** in `GameSettings`: `GRAVITY` and `JUMP_SPEED`, chosen so the jump peaks about 42 px
   (one terrace and a third) and lasts about 0.4 s.
 - **Space** becomes a `JUMP` command in `PlayerCommand`; `World` makes the player jump.
-- **Drawing:** `Entities` draws each character lifted by its elevation; `World.getSnapshot` centres
+- **Drawing:** `EntityScene` draws each character lifted by its elevation; `World.getSnapshot` centres
   the camera on the player as drawn. Depth sorting uses the lifted position, as the trees already
   do with their ground height.
 - **`World`** gives the player, and other players, the map's ground, after a load too.
@@ -55,7 +55,7 @@ higher ground is a wall unless they jump onto it; lower ground is a drop they fa
 
 ## Constraints
 
-- `PhysicsBody`, `Entity`, `PlayerCommand`, `World` and `Entities` are Michael's: the pull request
+- `PhysicsBody`, `Entity`, `PlayerCommand`, `World` and `EntityScene` are Michael's: the pull request
   needs a heads-up to him. Movement still works as before where the ground is flat.
 - Multiplayer's state format is unchanged.
 

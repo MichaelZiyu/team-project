@@ -1,6 +1,6 @@
 package game.interactor.gameModel.items;
 
-import game.interactor.gameModel.Sound;
+import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.entities.Entity;
 import game.settings.GameSettings;
 

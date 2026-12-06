@@ -9,7 +9,7 @@ import game.data.TextureFactory;
 import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.items.weapons.WeaponKind;
 import game.interactor.gameModel.systems.inventorysystem.Wielding;
-import game.interactor.gameModel.Sound;
+import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.entityStates.EntityStateMachine;

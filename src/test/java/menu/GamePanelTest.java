@@ -3,7 +3,7 @@ package menu;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 import game.gameOutput.GameViewBoundary.ScreenItem;
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;

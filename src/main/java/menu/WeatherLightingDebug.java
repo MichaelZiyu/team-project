@@ -6,9 +6,9 @@ import game.interactor.gameModel.LiveWeatherInteractor;
 import game.interactor.World;
 import game.interactor.gameModel.daynight.DayClock;
 import game.interactor.gameModel.daynight.SunPosition;
-import game.interactor.gameModel.scene.Caves;
-import game.interactor.gameModel.scene.Filter;
-import game.interactor.gameModel.scene.GameMap;
+import game.interactor.gameModel.scene.cave.Caves;
+import game.interactor.gameModel.scene.FilterScene;
+import game.interactor.gameModel.scene.GameMapScene;
 import game.interactor.gameModel.terrain.CaveEntrance;
 import game.interactor.gameModel.terrain.Terrain;
 import game.interactor.gameModel.terrain.TerrainCoordinates;
@@ -50,7 +50,7 @@ public final class WeatherLightingDebug {
     private static final int TREE_SEARCH_BLOCKS = 150;
     private static final int MINUTES_PER_DAY = 24 * 60;
 
-    private static final double[] DAY_SECONDS = {0, Filter.DAY_SECONDS, 120, 30};
+    private static final double[] DAY_SECONDS = {0, FilterScene.DAY_SECONDS, 120, 30};
     private static final String[] DAY_LENGTHS = {
         "Day length: stopped",
         "Day length: 10 minutes (the game's)",
@@ -85,7 +85,7 @@ public final class WeatherLightingDebug {
                 new LiveWeatherInteractor(
                         new OnlineWeatherDataAccess(),
                         livePresenter(weather, liveStatus),
-                        new Filter()));
+                        new FilterScene()));
 
         JComboBox<String> liveMode = new JComboBox<>(new String[] {
             "Live weather: off", "Live weather: a city...", "Live weather: guess from internet"
@@ -147,7 +147,7 @@ public final class WeatherLightingDebug {
             if (syncing[0]) {
                 return;
             }
-            Filter filter = filterOf(worldSupplier.get());
+            FilterScene filter = filterOf(worldSupplier.get());
             if (filter != null) {
                 filter.requestWeather((Weather) weather.getSelectedItem());
             }
@@ -239,7 +239,7 @@ public final class WeatherLightingDebug {
             if (syncing[0]) {
                 return;
             }
-            Filter filter = filterOf(worldSupplier.get());
+            FilterScene filter = filterOf(worldSupplier.get());
             if (filter != null) {
                 filter.requestTimeOfDay(time.getValue() / (double) MINUTES_PER_DAY);
             }
@@ -263,7 +263,7 @@ public final class WeatherLightingDebug {
             if (syncing[0]) {
                 return;
             }
-            Filter filter = filterOf(worldSupplier.get());
+            FilterScene filter = filterOf(worldSupplier.get());
             if (filter != null) {
                 filter.setGoldenHourStrength(golden.getValue() / 100.0);
             }
@@ -273,7 +273,7 @@ public final class WeatherLightingDebug {
             if (syncing[0]) {
                 return;
             }
-            Filter filter = filterOf(worldSupplier.get());
+            FilterScene filter = filterOf(worldSupplier.get());
             if (filter != null) {
                 filter.setDayLengthSeconds(DAY_SECONDS[dayLength.getSelectedIndex()]);
             }
@@ -354,7 +354,7 @@ public final class WeatherLightingDebug {
                 }
                 return;
             }
-            Filter filter = world.getFilter();
+            FilterScene filter = world.getFilter();
             if (filter == null) {
                 return;
             }
@@ -409,7 +409,7 @@ public final class WeatherLightingDebug {
                 caveButton.setText(inCave ? "Leave cave" : "Enter nearest cave");
 
                 double[] at = world.getPlayerLocation();
-                GameMap map = world.getMap();
+                GameMapScene map = world.getMap();
                 if (at != null && map != null) {
                     caveLabel.setText(inCave
                             ? "In a cave: press Leave cave to go back up"
@@ -515,12 +515,12 @@ public final class WeatherLightingDebug {
         }
     }
 
-    private static Filter filterOf(World world) {
+    private static FilterScene filterOf(World world) {
         return world != null ? world.getFilter() : null;
     }
 
     private static WeatherLayer weatherLayerOf(World world) {
-        Filter filter = filterOf(world);
+        FilterScene filter = filterOf(world);
         return filter != null ? filter.weatherLayer() : null;
     }
 

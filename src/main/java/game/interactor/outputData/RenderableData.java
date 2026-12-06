@@ -1,6 +1,6 @@
 package game.interactor.outputData;
 
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;

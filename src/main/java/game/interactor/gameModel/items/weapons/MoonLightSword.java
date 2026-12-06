@@ -2,8 +2,8 @@ package game.interactor.gameModel.items.weapons;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.DamageType;
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.bullets.BulletType;
+import game.interactor.gameModel.core.Sound;
+import game.interactor.gameModel.combat.bullets.BulletType;
 import game.interactor.gameModel.entities.ChargeSpec;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entityStates.EntityStateMachine;

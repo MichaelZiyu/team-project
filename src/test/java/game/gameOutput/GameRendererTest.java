@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import game.gameOutput.GameViewBoundary.Loop;
 import game.gameOutput.GameViewBoundary.OneShot;
 import game.gameOutput.GameViewBoundary.ScreenItem;
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import game.interactor.outputData.RenderableData;
 import game.interactor.outputData.RenderableData.Layer;
 import game.interactor.outputData.RenderableData.LoopingSound;

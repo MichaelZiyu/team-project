@@ -4,7 +4,7 @@
 
 **Goal:** Visitors see the host's lightning strikes, at the same moment, with the same flash.
 
-**Architecture:** `LightningFlash` plans each flash from a seed of its own and can follow another's lightning (`follow`); `WeatherLayer`/`Filter` pass that through; `World.getSky`/`applySky` carry it in the sky string; `GameController` sends the sky every loop.
+**Architecture:** `LightningFlash` plans each flash from a seed of its own and can follow another's lightning (`follow`); `WeatherLayer`/`FilterScene` pass that through; `World.getSky`/`applySky` carry it in the sky string; `GameController` sends the sky every loop.
 
 **Tech Stack:** Java 26, JUnit 5, Maven (`JAVA_HOME=/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home mvn -o`).
 
@@ -52,5 +52,5 @@
 
 ### Task 4: Full suite, diagram, try it
 
-- [ ] Mark `LightningFlash`, `WeatherLayer`, `Filter`, `World` and `GameController` changes in `uml/sourcefile/InnerCA.drawio` as before (reset last PR's blue).
+- [ ] Mark `LightningFlash`, `WeatherLayer`, `FilterScene`, `World` and `GameController` changes in `uml/sourcefile/InnerCA.drawio` as before (reset last PR's blue).
 - [ ] `mvn -o test`: only `PlayerRenderingIntegrationTest` may fail. Launch two games, host a thunderstorm, join, watch strikes match.

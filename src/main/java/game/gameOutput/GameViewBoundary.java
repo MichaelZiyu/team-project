@@ -1,6 +1,6 @@
 package game.gameOutput;
 
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import java.util.List;
 
 /**

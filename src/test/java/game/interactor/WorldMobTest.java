@@ -11,7 +11,7 @@ import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.robots.Mob;
 import game.interactor.gameModel.entities.robots.Zombie;
-import game.interactor.gameModel.scene.Entities;
+import game.interactor.gameModel.scene.EntityScene;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
 import game.settings.GameSettings;
@@ -23,12 +23,12 @@ import org.junit.jupiter.api.Test;
 
 class WorldMobTest {
 
-  private static Entities characters(World world) throws ReflectiveOperationException {
+  private static EntityScene characters(World world) throws ReflectiveOperationException {
     var scenes = World.class.getDeclaredField("sceneList");
     scenes.setAccessible(true);
     return ((List<?>) scenes.get(world)).stream()
-        .filter(Entities.class::isInstance)
-        .map(Entities.class::cast)
+        .filter(EntityScene.class::isInstance)
+        .map(EntityScene.class::cast)
         .findFirst()
         .orElseThrow();
   }

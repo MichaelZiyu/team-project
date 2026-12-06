@@ -12,6 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
+
+import game.interactor.gameModel.core.Sound;
 import org.junit.jupiter.api.Test;
 
 /** Every skin has every animation and sound the default one has, and plays them for as long. */

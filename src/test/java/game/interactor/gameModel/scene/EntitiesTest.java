@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.outputData.RenderableData.RenderableItem;
 import java.awt.image.BufferedImage;
@@ -21,7 +21,7 @@ class EntitiesTest {
 
   @Test
   void thingsStandingAmongTheCharactersAreSortedWithThemByDepth() {
-    Entities entities = new Entities();
+    EntityScene entities = new EntityScene();
     Player player = new Player("me", new TextureFactory());
     player.loadTexture();
     entities.addEntity(player);

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.terrain.Biome;
 import game.interactor.gameModel.terrain.BlockPos;
 import game.interactor.gameModel.terrain.BlockType;

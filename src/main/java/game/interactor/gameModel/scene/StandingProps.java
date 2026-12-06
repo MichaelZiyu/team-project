@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Things that stand in the world among the characters, such as trees, and are drawn together with
  * them, sorted by depth: whatever stands further up the screen is drawn first, behind.
- * {@link GameMap} gives its trees this way, and {@link Entities} sorts them in with the characters.
+ * {@link GameMapScene} gives its trees this way, and {@link EntityScene} sorts them in with the characters.
  */
 public interface StandingProps {
 

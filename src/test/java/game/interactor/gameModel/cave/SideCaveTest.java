@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+
+import game.interactor.gameModel.scene.cave.SideCave;
 import org.junit.jupiter.api.Test;
 import game.interactor.gameModel.terrain.BlockPos;
 

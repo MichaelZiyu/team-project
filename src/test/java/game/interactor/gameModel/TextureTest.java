@@ -8,6 +8,7 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
+import game.interactor.gameModel.core.Texture;
 import org.junit.jupiter.api.Test;
 
 /**

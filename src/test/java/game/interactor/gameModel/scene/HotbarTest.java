@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class HotbarTest {
 
   private static RenderableData.Layer draw(Player player, int width, int height) {
-    Hotbar hotbar = new Hotbar(() -> player, new TextureFactory(), width, height);
+    HotbarScene hotbar = new HotbarScene(() -> player, new TextureFactory(), width, height);
     hotbar.loadTexture();
     List<RenderableData.Layer> layers = hotbar.getRenderableLayers(0, 0, List.of());
     assertEquals(1, layers.size());

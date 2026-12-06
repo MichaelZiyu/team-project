@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 class StatusEffectsTest {
 
   private final Player player = new Player("me", new TextureFactory());
-  private final StatusEffects effects =
-      new StatusEffects(() -> List.of(player), new TextureFactory());
+  private final StatusEffectScene effects =
+      new StatusEffectScene(() -> List.of(player), new TextureFactory());
 
   /** Another status that can be seen. */
   private static final class Dizzy extends NegativeStatus {

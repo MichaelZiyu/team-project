@@ -7,7 +7,7 @@ import static game.interactor.wiki.Units.seconds;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.wiki.WikiPage.Section;
 import game.interactor.wiki.WikiPage.Stat;

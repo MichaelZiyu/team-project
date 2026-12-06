@@ -1,5 +1,7 @@
 package game.interactor.gameModel.entityStates;
 
+import game.interactor.gameModel.scene.StatusEffectScene;
+
 import java.io.Serializable;
 
 /**
@@ -113,7 +115,7 @@ public abstract sealed class StatusState implements Serializable
 
     /**
      * Returns the texture folder of the effect seen over the entity, which still looks as it does
-     * otherwise; null for none. {@link game.interactor.gameModel.scene.StatusEffects} says how
+     * otherwise; null for none. {@link StatusEffectScene} says how
      * the effect's transparent images fit the entity.
      */
     public String getTexturePath() {

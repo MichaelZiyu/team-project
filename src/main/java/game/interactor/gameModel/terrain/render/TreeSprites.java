@@ -1,6 +1,6 @@
 package game.interactor.gameModel.terrain.render;
 
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.terrain.TerrainCoordinates;
 import game.interactor.gameModel.terrain.Tree;
 import game.interactor.gameModel.terrain.Trees;

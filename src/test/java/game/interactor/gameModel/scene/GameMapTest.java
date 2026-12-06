@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Test;
 
 class GameMapTest {
 
-  private final Filter filter = new Filter(1);
-  private final GameMap map =
-      new GameMap(42L, new TextureFactory(), filter::terrainLight, 800, 600);
+  private final FilterScene filter = new FilterScene(1);
+  private final GameMapScene map =
+      new GameMapScene(42L, new TextureFactory(), filter::terrainLight, 800, 600);
 
   /** Asks for the map's layer until its first chunks have been painted in the background. */
   private Layer paintedLayer() throws InterruptedException {

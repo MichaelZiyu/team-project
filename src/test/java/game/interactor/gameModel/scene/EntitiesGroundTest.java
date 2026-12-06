@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.weather.Ground;
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Texture;
 import game.interactor.outputData.RenderableData;
 import java.awt.image.BufferedImage;
 import java.util.List;
@@ -22,14 +22,14 @@ class EntitiesGroundTest {
     return player;
   }
 
-  private static int drawnY(Entities entities) {
+  private static int drawnY(EntityScene entities) {
     List<RenderableData.Layer> layers = entities.getRenderableLayers(0, 0, List.of());
     return layers.get(0).items().get(0).y();
   }
 
   @Test
   void drawsCharactersLiftedByTheirGround() {
-    Entities entities = new Entities();
+    EntityScene entities = new EntityScene();
     entities.addEntity(player());
     entities.standOn(ONE_UP);
     entities.tick(null);
@@ -38,7 +38,7 @@ class EntitiesGroundTest {
 
   @Test
   void newcomersGetTheGround() {
-    Entities entities = new Entities();
+    EntityScene entities = new EntityScene();
     entities.standOn(ONE_UP);
     entities.addEntity(player());
     entities.tick(null);
@@ -48,7 +48,7 @@ class EntitiesGroundTest {
   @Test
   void coveringsAreDrawnJustOverTheirCharacter() {
     Texture piece = new Texture(new BufferedImage(7, 7, BufferedImage.TYPE_INT_ARGB), 7, 7);
-    Entities entities = new Entities();
+    EntityScene entities = new EntityScene();
     entities.standAmong(new StandingProps() {
       @Override
       public List<Prop> propsAround(

@@ -4,6 +4,7 @@ import game.data.GamePersistenceBoundary;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.daynight.SunPosition;
+import game.interactor.gameModel.scene.cave.Caves;
 import game.interactor.gameModel.systems.inventorysystem.Inventory;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.robots.Mob;
@@ -150,7 +151,7 @@ public class World implements GameWorldBoundary, Serializable {
      * generated ones, unless the host does.
      */
     private void updateEntities() {
-        Entities characters = entities();
+        EntityScene characters = entities();
         List<Mob.Offspring> born = new ArrayList<>();
         for (Entity entity : characters.getEntities()) {
             entity.updateDead();
@@ -220,7 +221,7 @@ public class World implements GameWorldBoundary, Serializable {
         });
 
         // Other computers' entities that are no longer listed have died or left.
-        Entities characters = entities();
+        EntityScene characters = entities();
         for (Entity entity : characters.getEntities()) {
             if (!entity.isLocal() && !others.containsKey(entity.getId())) {
                 characters.removeEntity(entity);
@@ -293,7 +294,7 @@ public class World implements GameWorldBoundary, Serializable {
 
     @Override
     public String getSky() {
-        Filter filter = filter();
+        FilterScene filter = filter();
         WeatherLayer.LightningState lightning = filter.lightningState();
         return filter.clock().timeOfDay() + "," + filter.getWeather().name()
                 + "," + lightning.strikes() + "," + lightning.secondsUntilStrike()
@@ -323,7 +324,7 @@ public class World implements GameWorldBoundary, Serializable {
         } catch (IllegalArgumentException notASky) {
             return;
         }
-        Filter filter = filter();
+        FilterScene filter = filter();
         double apart = Math.abs(filter.clock().timeOfDay() - timeOfDay);
         if (Math.min(apart, 1 - apart) > SKY_TIME_TOLERANCE) {
             filter.clock().setTimeOfDay(timeOfDay);
@@ -348,9 +349,9 @@ public class World implements GameWorldBoundary, Serializable {
     }
 
     /** Returns the scene that holds the time of day and the weather. */
-    private Filter filter() {
+    private FilterScene filter() {
         for (Scene scene : sceneList) {
-            if (scene instanceof Filter filter) {
+            if (scene instanceof FilterScene filter) {
                 return filter;
             }
         }
@@ -358,8 +359,8 @@ public class World implements GameWorldBoundary, Serializable {
     }
 
     /** Returns the world's filter scene, or null before initialization. */
-    public Filter getFilter() {
-        return sceneOf(Filter.class);
+    public FilterScene getFilter() {
+        return sceneOf(FilterScene.class);
     }
 
     /** Returns the world's caves scene, or null before initialization. */
@@ -368,8 +369,8 @@ public class World implements GameWorldBoundary, Serializable {
     }
 
     /** Returns the world's map scene, or null before initialization. */
-    public GameMap getMap() {
-        return sceneOf(GameMap.class);
+    public GameMapScene getMap() {
+        return sceneOf(GameMapScene.class);
     }
 
     /**
@@ -387,8 +388,8 @@ Player getLocalPlayer() {
 }
 
 /** Returns the hotbar scene, or null before initialization. */
-public Hotbar getHotbar() {
-    return sceneOf(Hotbar.class);
+public HotbarScene getHotbar() {
+    return sceneOf(HotbarScene.class);
 }
 
 /**
@@ -482,10 +483,10 @@ public double getPlayerElevation() {
             this.sceneList = world.sceneList;
             this.seed = world.seed;
 
-            Filter filter = sceneList.stream().filter(Filter.class::isInstance)
-                    .map(Filter.class::cast).findFirst().orElseThrow();
-            GameMap map = sceneList.stream().filter(GameMap.class::isInstance)
-                    .map(GameMap.class::cast).findFirst().orElseThrow();
+            FilterScene filter = sceneList.stream().filter(FilterScene.class::isInstance)
+                    .map(FilterScene.class::cast).findFirst().orElseThrow();
+            GameMapScene map = sceneList.stream().filter(GameMapScene.class::isInstance)
+                    .map(GameMapScene.class::cast).findFirst().orElseThrow();
 
             map.initialize(
                     seed,
@@ -509,14 +510,14 @@ public double getPlayerElevation() {
             this.seed = data.seed();
             // The map's terrain is lit by the filter's sun and weather, and the weather's rain
             // and snow land on the map's terrain.
-            Filter filter = new Filter();
-            GameMap map = new GameMap(data.seed(), textureLoader, filter::terrainLight, filter,
+            FilterScene filter = new FilterScene();
+            GameMapScene map = new GameMapScene(data.seed(), textureLoader, filter::terrainLight, filter,
                     GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
             filter.initialize(map.ground());
             // The tint and weather cover the whole view, however big the window is.
             filter.setViewSize(GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
 
-            Entities characters = new Entities();
+            EntityScene characters = new EntityScene();
             characters.standAmong(map);
             characters.standOn(map.ground());
 
@@ -535,17 +536,17 @@ public double getPlayerElevation() {
      * Puts the world's scenes in order, from the front to the back: caves are drawn over the
      * world, what is known of entities over them, and the hotbar over everything.
      */
-    private List<Scene> arrangeScenes(Filter filter, Entities characters, GameMap map) {
+    private List<Scene> arrangeScenes(FilterScene filter, EntityScene characters, GameMapScene map) {
         return List.of(
-                new Hotbar(() -> player, textureLoader,
+                new HotbarScene(() -> player, textureLoader,
                         GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT),
                 new EntityStatsBars(this::entitiesInView),
-                new StatusEffects(this::entitiesInView, textureLoader),
+                new StatusEffectScene(this::entitiesInView, textureLoader),
                 new Caves(map.terrain(), textureLoader, () -> player,
                         GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT),
                 filter,
-                new HeldItems(this::entitiesInView, textureLoader),
-                new Marks(this::entitiesInView, textureLoader),
+                new HeldItemsScene(this::entitiesInView, textureLoader),
+                new MarkScene(this::entitiesInView, textureLoader),
                 new Effects(),
                 characters,
                 map
@@ -588,9 +589,9 @@ public double getPlayerElevation() {
     }
 
     /** Returns the scene that holds the characters. */
-    private Entities entities() {
+    private EntityScene entities() {
         for (Scene scene : sceneList) {
-            if (scene instanceof Entities entities) {
+            if (scene instanceof EntityScene entities) {
                 return entities;
             }
         }
@@ -605,7 +606,7 @@ public double getPlayerElevation() {
     }
 
     private void loadTexture() {
-        Entities entities = entities();
+        EntityScene entities = entities();
         entities.setTextureLoader(textureLoader);
         for (Scene scene : sceneList) {
             scene.loadTexture();
@@ -641,7 +642,7 @@ public double getPlayerElevation() {
 
             layers.addAll(sceneLayers);
 
-            if (scene instanceof Entities) {
+            if (scene instanceof EntityScene) {
                 for (RenderableData.Layer layer : sceneLayers) {
                     characters.addAll(layer.items());
                 }
@@ -650,7 +651,7 @@ public double getPlayerElevation() {
 
         // The frame's sound: the weather's rain loops and its thunder, from the filter.
         // Then the sounds of what entities do, as the player hears them.
-        Filter filter = getFilter();
+        FilterScene filter = getFilter();
         List<RenderableData.SoundEvent> sounds = new ArrayList<>(filter.soundEvents());
         sounds.addAll(InteractiveSystem.getSoundEvents(player));
         return new RenderableData(

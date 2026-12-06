@@ -2,8 +2,8 @@ package game.interactor.gameModel.entities;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.Texture;
+import game.interactor.gameModel.core.Sound;
+import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
 import game.interactor.gameModel.entityStates.InWaterState;
 import game.interactor.gameModel.entityStates.StatusState;

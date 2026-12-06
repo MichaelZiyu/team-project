@@ -4,7 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.cave.SideCave;
+import game.interactor.gameModel.scene.cave.SideCave;
+import game.interactor.gameModel.scene.cave.render.SideCaveScene;
 import game.interactor.outputData.RenderableData.RenderableItem;
 import java.util.List;
 import org.junit.jupiter.api.Test;
