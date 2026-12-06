@@ -155,7 +155,7 @@ public class GameSettings {
     /** How high a shot throws its archer up from where they are, in pixels: two blocks. */
     public static final double ELECTRO_BOW_LEAP_HEIGHT = 2 * 64;
     public static final int ELECTRO_ARROW_DAMAGE = 8;
-    public static final double ELECTRO_ARROW_KNOCKBACK = 80;
+    public static final double ELECTRO_ARROW_KNOCKBACK = 30;
     /** How far an arrow flies before it sticks in the ground, in pixels: twelve blocks. */
     public static final int ELECTRO_ARROW_RANGE = 12 * 64;
     public static final double ELECTRO_ARROW_SPEED = 40;
