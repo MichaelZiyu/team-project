@@ -3,13 +3,15 @@ package game.interactor.gameModel.bullets;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.gameModel.systems.systemBoundaries.Team;
 import game.settings.GameSettings;
 import java.awt.geom.Point2D;
 
 /**
  * A fire spear called back: it flies back into its thrower's hand half as fast again as it was
- * thrown, seen only by the laser it leaves, turning after them, and on through everyone it touches
- * on the way, striking down every enemy bullet along it.
+ * thrown, seen only by the laser it leaves, turning after them, striking down every enemy bullet
+ * along its way. It hits everyone within a block of its way, and pulls them hard towards its
+ * thrower, players aside.
  */
 final class ReturningSpear extends Shot {
     private static final long serialVersionUID = 1L;
@@ -41,6 +43,20 @@ final class ReturningSpear extends Shot {
             caught = true;
             end();
         }
+    }
+
+    /** It pulls whom it hits towards its thrower; a player it only hurts. */
+    @Override
+    protected double[] knockbackWay(InteractiveEntity target) {
+        if (target.getTeam() == Team.PLAYERS) {
+            return new double[] {0, 0};
+        }
+        Point2D from = middleOf(target);
+        Point2D to = middleOf(getOwner());
+        double x = to.getX() - from.getX();
+        double y = to.getY() - from.getY();
+        double length = Math.max(Math.hypot(x, y), Double.MIN_NORMAL);
+        return new double[] {x / length, y / length};
     }
 
     @Override
@@ -75,7 +91,7 @@ final class ReturningSpear extends Shot {
 
     @Override
     protected double getTouchRadius() {
-        return GameSettings.SPEAR_TOUCH_RADIUS;
+        return GameSettings.RETURNING_SPEAR_HIT_RADIUS;
     }
 
     @Override
@@ -85,7 +101,7 @@ final class ReturningSpear extends Shot {
 
     @Override
     protected double getKnockback() {
-        return GameSettings.SPEAR_KNOCKBACK;
+        return GameSettings.RETURNING_SPEAR_KNOCKBACK;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package game.interactor.gameModel.bullets;
 
+import game.interactor.gameModel.Sound;
 import game.interactor.gameModel.Texture;
 import game.interactor.gameModel.entities.PhysicsBody;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
@@ -95,6 +96,36 @@ public abstract class Bullet extends PhysicsBody {
      */
     public final List<InteractiveEntity> passThrough(List<InteractiveEntity> touched) {
         return touched.stream().filter(struck::add).toList();
+    }
+
+    /**
+     * Returns whether it sticks in the first it hits, going on as it does then, rather than
+     * exploding on them or flying on through them.
+     */
+    public boolean sticks() {
+        return false;
+    }
+
+    /**
+     * Sticks in someone it hits, if its kind {@link #sticks}. Every computer has it stick.
+     *
+     * @return what hitting them does
+     */
+    public List<HitCommand> stickInto(InteractiveEntity target) {
+        throw new UnsupportedOperationException(getType() + " does not stick");
+    }
+
+    /**
+     * Returns whether it explodes now by itself, touching anyone or not, as one set off to
+     * burst a while later does. Most never do.
+     */
+    public boolean explodesNow() {
+        return false;
+    }
+
+    /** Returns the sound of it hitting someone: by default, of its exploding. */
+    public Sound getHitSound() {
+        return getType().getExplosionSound();
     }
 
     /** Returns how far its kind flies before it vanishes, in pixels. */

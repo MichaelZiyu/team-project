@@ -1,6 +1,7 @@
 package game.interactor.interactions;
 
 import game.interactor.gameModel.entityStates.Direction;
+import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.gameModel.systems.systemBoundaries.Team;
@@ -17,9 +18,16 @@ import java.util.List;
  * @param range how far ahead it lands, in pixels
  * @param radius how far around that place it reaches, in pixels
  * @param knockback how far it knocks its targets back, in pixels
+ * @param inflicts the status it puts whom it hits under; null for none
+ * @param inflictTicks how long that status lasts
  */
-public record SplashAttack(int damage, int range, int radius, double knockback)
-        implements Attack {
+public record SplashAttack(int damage, int range, int radius, double knockback,
+        StatusType inflicts, int inflictTicks) implements Attack {
+
+    /** A splash that puts no one under a status. */
+    public SplashAttack(int damage, int range, int radius, double knockback) {
+        this(damage, range, radius, knockback, null, 0);
+    }
 
     /** Returns where the attack lands, in world pixels. */
     public double[] landingPlace(Collidable attacker, Direction direction) {
@@ -38,7 +46,7 @@ public record SplashAttack(int damage, int range, int radius, double knockback)
                 double[] away = attacker.directionTo(target);
                 hits.add(new HitCommand(target.getId(), attacker.getId(), damage,
                         away[0] * knockback, away[1] * knockback,
-                        target.getTeam() == Team.MOBS));
+                        target.getTeam() == Team.MOBS, inflicts, inflictTicks));
             }
         }
         return hits;
