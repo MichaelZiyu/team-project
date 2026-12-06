@@ -1,0 +1,451 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="01" name="01 - One controller frame">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1800" pageHeight="2360" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="01 - One controller frame" style="text;html=0;fontSize=28;fontStyle=1;align=left;" parent="1" vertex="1">
+          <mxGeometry x="40" y="20" width="1720" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="controller: GameController" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#64748b;fontSize=19;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="40" y="130" width="280" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=none;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="198" as="sourcePoint" />
+            <mxPoint x="180" y="2305" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" value="renderer: GameRendererBoundary" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f5f5f5;strokeColor=#64748b;fontSize=19;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="390" y="130" width="280" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=none;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="198" as="sourcePoint" />
+            <mxPoint x="530" y="2305" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7" value="world: World&#10;(via GameWorldBoundary)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#64748b;fontSize=19;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="740" y="130" width="280" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=none;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="880" y="198" as="sourcePoint" />
+            <mxPoint x="880" y="2305" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9" value="input: InputBuffer" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f5f5f5;strokeColor=#64748b;fontSize=19;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1090" y="130" width="280" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=none;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1230" y="198" as="sourcePoint" />
+            <mxPoint x="1230" y="2305" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="11" value="session: MultiplayerSession" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f5f5f5;strokeColor=#64748b;fontSize=19;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1440" y="130" width="280" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=none;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1580" y="198" as="sourcePoint" />
+            <mxPoint x="1580" y="2305" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="13" value="Precondition: initialized world; active frame (standsStill = false). Read top to bottom. Renderer and network internals are omitted." style="text;html=0;fontSize=18;align=left;" parent="1" vertex="1">
+          <mxGeometry x="40" y="77" width="1720" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="1. render() - publish the state BEFORE this frame advances" style="rounded=0;html=0;fillColor=#e2e8f0;strokeColor=none;fontSize=19;fontStyle=1;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="40" y="220" width="1720" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="render()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="290" as="sourcePoint" />
+            <mxPoint x="180" y="318" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="245" y="290" />
+              <mxPoint x="245" y="318" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="16" value="getSnapshot()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="365" as="sourcePoint" />
+            <mxPoint x="880" y="365" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="17" value="Build camera position; collect scene layers in reverse sceneList order; collect sound events." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=18;align=left;spacing=10;" parent="1" vertex="1">
+          <mxGeometry x="930" y="385" width="520" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="RenderableData" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="880" y="485" as="sourcePoint" />
+            <mxPoint x="180" y="485" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="19" value="submitSnapshot(snapshot)" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="540" as="sourcePoint" />
+            <mxPoint x="530" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" value="2. synchronize() - apply results from the previous tick / received state" style="rounded=0;html=0;fillColor=#e2e8f0;strokeColor=none;fontSize=19;fontStyle=1;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="40" y="590" width="1720" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="synchronize()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="655" as="sourcePoint" />
+            <mxPoint x="180" y="683" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="245" y="655" />
+              <mxPoint x="245" y="683" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="22" value="getLocalState()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="725" as="sourcePoint" />
+            <mxPoint x="880" y="725" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="23" value="Local player state + InteractiveSystem.getCommands() from the previous tick." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=18;align=left;spacing=10;" parent="1" vertex="1">
+          <mxGeometry x="930" y="740" width="520" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="24" value="local: WorldState" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="880" y="830" as="sourcePoint" />
+            <mxPoint x="180" y="830" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="25" value="setServerId(session == null ? null : session.playerId())" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="885" as="sourcePoint" />
+            <mxPoint x="880" y="885" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="26" value="alt [single-player]&#10;world.synchronize(local)&#10;&#10;[multiplayer]&#10;Send state / commands; host also sends sky / mobs.&#10;Read latest received state (network details omitted)." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=18;align=left;spacing=10;" parent="1" vertex="1">
+          <mxGeometry x="1130" y="915" width="610" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="27" value="[multiplayer] send / read session data (collapsed)" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1110" as="sourcePoint" />
+            <mxPoint x="1580" y="1110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="28" value="synchronize(local OR fetched WorldState)" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1170" as="sourcePoint" />
+            <mxPoint x="880" y="1170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="29" value="Parse entity states; remove missing remote entities; create / update remote entities.&#10;InteractiveSystem.execute(state.getCommands()).&#10;Local entities are not overwritten by remote snapshots." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=18;align=left;spacing=10;" parent="1" vertex="1">
+          <mxGeometry x="930" y="1190" width="770" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="30" value="[multiplayer visitor] applySky(session.latestSky())" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1335" as="sourcePoint" />
+            <mxPoint x="880" y="1335" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" value="3. handleCommand() - dispatch pending user actions" style="rounded=0;html=0;fillColor=#e2e8f0;strokeColor=none;fontSize=19;fontStyle=1;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="40" y="1385" width="1720" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="32" value="handleCommand() / handleLocalCommand()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1450" as="sourcePoint" />
+            <mxPoint x="180" y="1478" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="245" y="1450" />
+              <mxPoint x="245" y="1478" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="33" value="getInput().poll() [repeat until empty]" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1520" as="sourcePoint" />
+            <mxPoint x="1230" y="1520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="34" value="AWTEvent" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1230" y="1570" as="sourcePoint" />
+            <mxPoint x="180" y="1570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="35" value="translateCommand(event)" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1610" as="sourcePoint" />
+            <mxPoint x="180" y="1638" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="245" y="1610" />
+              <mxPoint x="245" y="1638" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="36" value="[valid non-menu command] handlePlayerCommand(command)" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1685" as="sourcePoint" />
+            <mxPoint x="880" y="1685" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="37" value="Dispatch movement to Player; item keys to ItemKeys; attack / shield / jump to Player.&#10;Also process requested EXIT / RESPAWN / skin changes. Menu callback stays outside World." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=18;align=left;spacing=10;" parent="1" vertex="1">
+          <mxGeometry x="930" y="1705" width="770" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="38" value="4. tick() - advance the simulation" style="rounded=0;html=0;fillColor=#e2e8f0;strokeColor=none;fontSize=19;fontStyle=1;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="40" y="1830" width="1720" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="39" value="tick()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1890" as="sourcePoint" />
+            <mxPoint x="180" y="1918" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="245" y="1890" />
+              <mxPoint x="245" y="1918" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="40" value="tick()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1960" as="sourcePoint" />
+            <mxPoint x="880" y="1960" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="41" value="ref 02 - World tick details&#10;Scene updates → interaction systems → entity lifecycle → camera." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=18;align=left;spacing=10;" parent="1" vertex="1">
+          <mxGeometry x="930" y="1975" width="770" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="42" value="5. checkDeath() and frame pacing" style="rounded=0;html=0;fillColor=#e2e8f0;strokeColor=none;fontSize=19;fontStyle=1;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="40" y="2070" width="1720" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="43" value="checkDeath(): isPlayerDead()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="2140" as="sourcePoint" />
+            <mxPoint x="880" y="2140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="44" value="dead" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="880" y="2190" as="sourcePoint" />
+            <mxPoint x="180" y="2190" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="45" value="If newly dead: queue onDeath on Swing EDT.&#10;Update frame deadline and parkNanos(remaining).&#10;Paused single-player: removeOthers() replaces synchronize(); applyRequests() replaces tick()." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=18;align=left;spacing=10;" parent="1" vertex="1">
+          <mxGeometry x="930" y="2210" width="770" height="100" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="02" name="02 - World tick details">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1800" pageHeight="2180" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="02 - World tick details" style="text;html=0;fontSize=28;fontStyle=1;align=left;" parent="1" vertex="1">
+          <mxGeometry x="40" y="20" width="1720" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="world: World" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#64748b;fontSize=19;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="40" y="130" width="280" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=none;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="198" as="sourcePoint" />
+            <mxPoint x="180" y="2125" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" value="scene: Scene&#10;(Entities when applicable)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f5f5f5;strokeColor=#64748b;fontSize=19;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="390" y="130" width="280" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=none;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="198" as="sourcePoint" />
+            <mxPoint x="530" y="2125" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7" value="entity: Entity&#10;(Player / Mob)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#64748b;fontSize=19;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="740" y="130" width="280" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=none;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="880" y="198" as="sourcePoint" />
+            <mxPoint x="880" y="2125" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9" value="InteractiveSystem" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f5f5f5;strokeColor=#64748b;fontSize=19;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1090" y="130" width="280" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=none;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1230" y="198" as="sourcePoint" />
+            <mxPoint x="1230" y="2125" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="11" value="Subsystems&#10;(ordered calls)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f5f5f5;strokeColor=#64748b;fontSize=19;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1440" y="130" width="280" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=none;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1580" y="198" as="sourcePoint" />
+            <mxPoint x="1580" y="2125" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="13" value="Expansion of page 01, step 4. Scene and subsystem calls are sequential on the game thread. Environment / rendering internals are collapsed." style="text;html=0;fontSize=18;align=left;" parent="1" vertex="1">
+          <mxGeometry x="40" y="77" width="1720" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="4.1 applyRequests() - no simulation time passes" style="rounded=0;html=0;fillColor=#e2e8f0;strokeColor=none;fontSize=19;fontStyle=1;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="40" y="220" width="1720" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="applyRequests()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="285" as="sourcePoint" />
+            <mxPoint x="180" y="313" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="245" y="285" />
+              <mxPoint x="245" y="313" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="16" value="applyRequests() [for each scene in sceneList order]" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="360" as="sourcePoint" />
+            <mxPoint x="530" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="17" value="4.2 Update scenes in sceneList order" style="rounded=0;html=0;fillColor=#e2e8f0;strokeColor=none;fontSize=19;fontStyle=1;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="40" y="410" width="1720" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="tick(this) [for each scene]" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="480" as="sourcePoint" />
+            <mxPoint x="530" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="19" value="Scene order: Hotbar, EntityStatsBars, StatusEffects, Caves, Filter,&#10;HeldItems, Marks, Effects, Entities, GameMap.&#10;Terrain / weather / UI internals omitted." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=18;align=left;spacing=10;" parent="1" vertex="1">
+          <mxGeometry x="1030" y="450" width="690" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="[scene is Entities] tick() [for each entity]" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="605" as="sourcePoint" />
+            <mxPoint x="880" y="605" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="21" value="Local: advance PhysicsBody; remote: interpolate movement / elevation.&#10;Update airborne state, status damage, state machine and movement velocity.&#10;Player / Mob overrides may perform additional behavior." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=18;align=left;spacing=10;" parent="1" vertex="1">
+          <mxGeometry x="930" y="630" width="790" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="return" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="880" y="770" as="sourcePoint" />
+            <mxPoint x="530" y="770" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="23" value="return (after all scene ticks)" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="815" as="sourcePoint" />
+            <mxPoint x="180" y="815" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="24" value="4.3 Update interaction systems" style="rounded=0;html=0;fillColor=#e2e8f0;strokeColor=none;fontSize=19;fontStyle=1;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="40" y="865" width="1720" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="25" value="tick()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="935" as="sourcePoint" />
+            <mxPoint x="1230" y="935" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="26" value="1. ROBOTS.tick(ENTITIES)" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1230" y="1005" as="sourcePoint" />
+            <mxPoint x="1580" y="1005" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="27" value="2. ENTITY_INTERACTIONS.tick(ENTITIES)" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1230" y="1070" as="sourcePoint" />
+            <mxPoint x="1580" y="1070" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="28" value="Clear previous commands; collect announced commands; resolve queued&#10;Interactions; advance bullets; remove finished bullets.&#10;Produces SystemCommands for subsequent synchronize()." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=18;align=left;spacing=10;" parent="1" vertex="1">
+          <mxGeometry x="420" y="1090" width="760" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="29" value="3. PHYSICS.tick(ENTITIES)" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1230" y="1240" as="sourcePoint" />
+            <mxPoint x="1580" y="1240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="30" value="4. InventorySystem.tick()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1230" y="1305" as="sourcePoint" />
+            <mxPoint x="1580" y="1305" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" value="5. tick effects; remove finished effects" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1230" y="1370" as="sourcePoint" />
+            <mxPoint x="1230" y="1398" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1295" y="1370" />
+              <mxPoint x="1295" y="1398" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="32" value="6. SOUNDS.tick()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1230" y="1460" as="sourcePoint" />
+            <mxPoint x="1580" y="1460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="33" value="return" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1230" y="1520" as="sourcePoint" />
+            <mxPoint x="180" y="1520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="34" value="4.4 Update entity lifecycle" style="rounded=0;html=0;fillColor=#e2e8f0;strokeColor=none;fontSize=19;fontStyle=1;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="40" y="1570" width="1720" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="35" value="updateEntities()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1635" as="sourcePoint" />
+            <mxPoint x="180" y="1663" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="245" y="1635" />
+              <mxPoint x="245" y="1663" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="36" value="updateDead(); [Mob] takeOffspring()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1710" as="sourcePoint" />
+            <mxPoint x="880" y="1710" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="37" value="[dead non-player] removeEntity(entity)" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1770" as="sourcePoint" />
+            <mxPoint x="530" y="1770" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="38" value="[not visiting] Add offspring; remove strays; generate and add new mobs.&#10;Dead players remain until respawn. Visitors skip local mob generation." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=18;align=left;spacing=10;" parent="1" vertex="1">
+          <mxGeometry x="930" y="1790" width="790" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="39" value="4.5 Follow ground and return" style="rounded=0;html=0;fillColor=#e2e8f0;strokeColor=none;fontSize=19;fontStyle=1;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="40" y="1910" width="1720" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="40" value="followGround()" style="html=0;fontSize=18;labelBackgroundColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;verticalAlign=bottom;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1975" as="sourcePoint" />
+            <mxPoint x="180" y="2003" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="245" y="1975" />
+              <mxPoint x="245" y="2003" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="41" value="Update cameraLift from the player's ground elevation.&#10;Return to controller → checkDeath().&#10;The next frame publishes the newly advanced world snapshot." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=18;align=left;spacing=10;" parent="1" vertex="1">
+          <mxGeometry x="420" y="2010" width="1050" height="100" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

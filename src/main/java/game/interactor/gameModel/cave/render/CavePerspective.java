@@ -1,9 +1,9 @@
-package game.interactor.gameModel.cave.render;
+package game.interactor.gamemodel.cave.render;
 
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.cave.CaveMover;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.cave.CaveMover;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.AlphaComposite;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;

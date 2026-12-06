@@ -1,15 +1,15 @@
-package game.interactor.gameModel;
+package game.interactor.gamemodel;
 
-import game.interactor.dataAccess.LiveWeatherDataAccessInterface;
-import game.interactor.dataAccess.LiveWeatherDataAccessInterface.Place;
-import game.interactor.dataAccess.LiveWeatherException;
-import game.interactor.gameModel.scene.Filter;
-import game.interactor.gameModel.weather.Weather;
-import game.interactor.gameModel.weather.WeatherCodes;
-import game.interactor.inputBoundaries.LiveWeatherInputBoundary;
-import game.interactor.inputData.LiveWeatherInputData;
-import game.interactor.outputBoundaries.LiveWeatherOutputBoundary;
-import game.interactor.outputData.LiveWeatherOutputData;
+import game.interactor.dataaccess.LiveWeatherDataAccessInterface;
+import game.interactor.dataaccess.LiveWeatherDataAccessInterface.Place;
+import game.interactor.dataaccess.LiveWeatherException;
+import game.interactor.gamemodel.scene.Filter;
+import game.interactor.gamemodel.weather.Weather;
+import game.interactor.gamemodel.weather.WeatherCodes;
+import game.interactor.inputboundaries.LiveWeatherInputBoundary;
+import game.interactor.inputdata.LiveWeatherInputData;
+import game.interactor.outputboundaries.LiveWeatherOutputBoundary;
+import game.interactor.outputdata.LiveWeatherOutputData;
 import java.util.Optional;
 
 /**

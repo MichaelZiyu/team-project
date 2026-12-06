@@ -1,21 +1,27 @@
-package game.interactor.gameModel.entityStates;
+package game.interactor.gamemodel.entitystates;
 
 import game.settings.GameSettings;
 
 /** Having just raised a shield: every attack is turned back on whoever makes it. */
 public final class ParryState extends PositiveStatus {
-    private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    public ParryState() {
-        this(GameSettings.PARRY_TICKS);
-    }
+  /** Creates a parry for {@link GameSettings#PARRY_TICKS} ticks. */
+  public ParryState() {
+    this(GameSettings.PARRY_TICKS);
+  }
 
-    public ParryState(int durationTicks) {
-        super(durationTicks);
-    }
+  /**
+   * Creates a parry.
+   *
+   * @param durationTicks how long it lasts, in ticks
+   */
+  public ParryState(int durationTicks) {
+    super(durationTicks);
+  }
 
-    @Override
-    public boolean parries() {
-        return true;
-    }
+  @Override
+  public boolean parries() {
+    return true;
+  }
 }

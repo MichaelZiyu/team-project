@@ -1,6 +1,6 @@
-package game.interactor.gameModel.entities;
+package game.interactor.gamemodel.entities;
 
-import game.interactor.gameModel.Skin;
+import game.interactor.gamemodel.Skin;
 
 /**
  * An entity that looks like a player in one of the players' skins, which every computer shows it
@@ -9,9 +9,9 @@ import game.interactor.gameModel.Skin;
  */
 public interface SkinWearer {
 
-    /** Returns the skin it wears. */
-    Skin getSkin();
+  /** Returns the skin it wears. */
+  Skin getSkin();
 
-    /** Puts it in a skin. */
-    void setSkin(Skin skin);
+  /** Puts it in a skin. */
+  void setSkin(Skin skin);
 }

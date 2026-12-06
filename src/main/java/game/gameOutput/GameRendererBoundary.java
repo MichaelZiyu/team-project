@@ -1,12 +1,17 @@
-package game.gameOutput;
+package game.gameoutput;
 
-import game.interactor.outputData.RenderableData;
+import game.interactor.outputdata.RenderableData;
 
 /**
- * game renderer boundary that provides method to update the render data
- * for more information of rendering please see GameRenderer
+ * Game renderer boundary that provides method to update the render data.
+ * For more information of rendering please see GameRenderer.
  */
 public interface GameRendererBoundary {
 
-    void submitSnapshot(RenderableData snapshot);
+  /**
+   * Hands over the latest frame of the game to be drawn.
+   *
+   * @param snapshot what to draw
+   */
+  void submitSnapshot(RenderableData snapshot);
 }

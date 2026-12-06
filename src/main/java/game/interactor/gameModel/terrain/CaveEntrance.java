@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 import java.io.Serializable;
 
@@ -16,9 +16,9 @@ import java.io.Serializable;
  * @param heightBlocks how many rows of tiles it covers
  * @param seed seeds the cave this entrance leads to, and the opening's exact shape
  */
-public record CaveEntrance(int minX, int minY, int widthBlocks, int heightBlocks, long seed) implements Serializable {
+public record CaveEntrance(int minX, int minY, int widthBlocks, int heightBlocks,
+    long seed) implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /**
    * Creates an entrance.

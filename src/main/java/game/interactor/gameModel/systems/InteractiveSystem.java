@@ -1,17 +1,16 @@
-package game.interactor.gameModel.systems;
+package game.interactor.gamemodel.systems;
 
 import game.data.LoadTextureBoundary;
-import game.interactor.gameModel.Effect;
-import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.bullets.Bullet;
-import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
-import game.interactor.gameModel.systems.systemBoundaries.Collidable;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.gamemodel.Effect;
+import game.interactor.gamemodel.Skin;
+import game.interactor.gamemodel.Sound;
+import game.interactor.gamemodel.bullets.Bullet;
+import game.interactor.gamemodel.systems.inventorysystem.InventorySystem;
+import game.interactor.gamemodel.systems.systemboundaries.Collidable;
+import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
 import game.interactor.interactions.Interaction;
-import game.interactor.outputData.RenderableData.SoundEvent;
-import game.interactor.outputData.commands.SystemCommand;
-
+import game.interactor.outputdata.RenderableData.SoundEvent;
+import game.interactor.outputdata.commands.SystemCommand;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -22,117 +21,122 @@ import java.util.concurrent.CopyOnWriteArraySet;
  * being played. The world and its entities use only this class; it
  * hands the work, and the registered entities, to its subsystems.
  *
- * Entities register when they are created and unregister when they
+ * <p>Entities register when they are created and unregister when they
  * die or leave.
  */
 public final class InteractiveSystem {
 
-    /** Safe to change during a tick, such as when an entity dies of an attack. */
-    private static final Set<InteractiveEntity> ENTITIES = new CopyOnWriteArraySet<>();
+  /** Safe to change during a tick, such as when an entity dies of an attack. */
+  private static final Set<InteractiveEntity> ENTITIES = new CopyOnWriteArraySet<>();
 
-    private static final PhysicsSystem PHYSICS = new PhysicsSystem();
+  private static final PhysicsSystem PHYSICS = new PhysicsSystem();
 
-    private static final SoundSystem SOUNDS = new SoundSystem();
+  private static final SoundSystem SOUNDS = new SoundSystem();
 
-    private static final EntityInteractionSystem ENTITY_INTERACTIONS =
-            new EntityInteractionSystem(PHYSICS, SOUNDS);
+  private static final EntityInteractionSystem ENTITY_INTERACTIONS =
+      new EntityInteractionSystem(PHYSICS, SOUNDS);
 
-    private static final RobotInteractionSystem ROBOTS = new RobotInteractionSystem();
+  private static final RobotInteractionSystem ROBOTS = new RobotInteractionSystem();
 
-    /** The effects seen now, such as a hammer's splash. */
-    private static final List<Effect> EFFECTS = new ArrayList<>();
+  /** The effects seen now, such as a hammer's splash. */
+  private static final List<Effect> EFFECTS = new ArrayList<>();
 
-    private InteractiveSystem() {
-    }
+  private InteractiveSystem() {
+  }
 
-    /** Starts over with no entities, for a new world. */
-    public static void reset() {
-        ENTITIES.clear();
-        ENTITY_INTERACTIONS.clear();
-        PHYSICS.clear();
-        SOUNDS.clear();
-        EFFECTS.clear();
-    }
+  /** Starts over with no entities, for a new world. */
+  public static void reset() {
+    ENTITIES.clear();
+    ENTITY_INTERACTIONS.clear();
+    PHYSICS.clear();
+    SOUNDS.clear();
+    EFFECTS.clear();
+  }
 
-    /** Loads the images of every item and bullet. */
-    public static void loadTexture(LoadTextureBoundary loader) {
-        InventorySystem.loadTexture(loader);
-        ENTITY_INTERACTIONS.loadTexture(loader);
-    }
+  /** Loads the images of every item and bullet. */
+  public static void loadTexture(LoadTextureBoundary loader) {
+    InventorySystem.loadTexture(loader);
+    ENTITY_INTERACTIONS.loadTexture(loader);
+  }
 
-    /** Lets an entity interact with others. Registering it again changes nothing. */
-    public static void register(InteractiveEntity entity) {
-        ENTITIES.add(entity);
-    }
+  /** Lets an entity interact with others. Registering it again changes nothing. */
+  public static void register(InteractiveEntity entity) {
+    ENTITIES.add(entity);
+  }
 
-    public static void unregister(InteractiveEntity entity) {
-        ENTITIES.remove(entity);
-    }
+  /**
+   * Takes an entity out of the system.
+   *
+   * @param entity the entity
+   */
+  public static void unregister(InteractiveEntity entity) {
+    ENTITIES.remove(entity);
+  }
 
-    /** Returns those alive an entity may hurt within a distance, in pixels, the nearest first. */
-    public static List<InteractiveEntity> findEnemies(InteractiveEntity entity, double distance) {
-        return ENTITY_INTERACTIONS.findEnemies(entity, distance, ENTITIES);
-    }
+  /** Returns those alive an entity may hurt within a distance, in pixels, the nearest first. */
+  public static List<InteractiveEntity> findEnemies(InteractiveEntity entity, double distance) {
+    return ENTITY_INTERACTIONS.findEnemies(entity, distance, ENTITIES);
+  }
 
-    /** Announces an entity's attack on the others, to be settled this tick. */
-    public static void broadcast(Interaction interaction) {
-        ENTITY_INTERACTIONS.broadcast(interaction);
-    }
+  /** Announces an entity's attack on the others, to be settled this tick. */
+  public static void broadcast(Interaction interaction) {
+    ENTITY_INTERACTIONS.broadcast(interaction);
+  }
 
-    /** Announces something already settled, such as a summoned bullet, to every computer. */
-    public static void announce(SystemCommand command) {
-        ENTITY_INTERACTIONS.announce(command);
-    }
+  /** Announces something already settled, such as a summoned bullet, to every computer. */
+  public static void announce(SystemCommand command) {
+    ENTITY_INTERACTIONS.announce(command);
+  }
 
-    /** Shows an effect until its animation is over, on this computer only. */
-    public static void show(Effect effect) {
-        EFFECTS.add(effect);
-    }
+  /** Shows an effect until its animation is over, on this computer only. */
+  public static void show(Effect effect) {
+    EFFECTS.add(effect);
+  }
 
-    public static List<Effect> getEffects() {
-        return List.copyOf(EFFECTS);
-    }
+  public static List<Effect> getEffects() {
+    return List.copyOf(EFFECTS);
+  }
 
-    /**
-     * Makes a sound where a body is, on this computer only. Entities make the sounds that every
-     * computer has to be told about.
-     */
-    public static void play(Sound sound, Collidable source) {
-        play(sound, Skin.DEFAULT, source);
-    }
+  /**
+   * Makes a sound where a body is, on this computer only. Entities make the sounds that every
+   * computer has to be told about.
+   */
+  public static void play(Sound sound, Collidable source) {
+    play(sound, Skin.DEFAULT, source);
+  }
 
-    /** Makes a sound where a body is, as made with a skin, on this computer only. */
-    public static void play(Sound sound, Skin skin, Collidable source) {
-        SOUNDS.play(sound, skin, source);
-    }
+  /** Makes a sound where a body is, as made with a skin, on this computer only. */
+  public static void play(Sound sound, Skin skin, Collidable source) {
+    SOUNDS.play(sound, skin, source);
+  }
 
-    /** Returns the sounds of the last moment that a listener can hear. */
-    public static List<SoundEvent> getSoundEvents(Collidable listener) {
-        return SOUNDS.getEvents(listener);
-    }
+  /** Returns the sounds of the last moment that a listener can hear. */
+  public static List<SoundEvent> getSoundEvents(Collidable listener) {
+    return SOUNDS.getEvents(listener);
+  }
 
-    public static List<Bullet> getBullets() {
-        return ENTITY_INTERACTIONS.getBullets();
-    }
+  public static List<Bullet> getBullets() {
+    return ENTITY_INTERACTIONS.getBullets();
+  }
 
-    /** Returns what happened in the last tick, for every computer to be told. */
-    public static List<SystemCommand> getCommands() {
-        return ENTITY_INTERACTIONS.getCommands();
-    }
+  /** Returns what happened in the last tick, for every computer to be told. */
+  public static List<SystemCommand> getCommands() {
+    return ENTITY_INTERACTIONS.getCommands();
+  }
 
-    /** Carries out what this computer was told. */
-    public static void execute(List<SystemCommand> commands) {
-        ENTITY_INTERACTIONS.execute(commands, ENTITIES);
-    }
+  /** Carries out what this computer was told. */
+  public static void execute(List<SystemCommand> commands) {
+    ENTITY_INTERACTIONS.execute(commands, ENTITIES);
+  }
 
-    /** Advances every subsystem by one tick. */
-    public static void tick() {
-        ROBOTS.tick(ENTITIES);
-        ENTITY_INTERACTIONS.tick(ENTITIES);
-        PHYSICS.tick(ENTITIES);
-        InventorySystem.tick();
-        EFFECTS.forEach(Effect::tick);
-        EFFECTS.removeIf(Effect::isOver);
-        SOUNDS.tick();
-    }
+  /** Advances every subsystem by one tick. */
+  public static void tick() {
+    ROBOTS.tick(ENTITIES);
+    ENTITY_INTERACTIONS.tick(ENTITIES);
+    PHYSICS.tick(ENTITIES);
+    InventorySystem.tick();
+    EFFECTS.forEach(Effect::tick);
+    EFFECTS.removeIf(Effect::isOver);
+    SOUNDS.tick();
+  }
 }

@@ -1,15 +1,15 @@
-package game.gameOutput;
+package game.gameoutput;
 
-import game.gameOutput.GameViewBoundary.Loop;
-import game.gameOutput.GameViewBoundary.OneShot;
-import game.gameOutput.GameViewBoundary.ScreenItem;
 import common.GameThreads;
-import game.interactor.gameModel.Texture;
-import game.interactor.outputData.RenderableData;
-import game.interactor.outputData.RenderableData.Layer;
-import game.interactor.outputData.RenderableData.LoopingSound;
-import game.interactor.outputData.RenderableData.RenderableItem;
-import game.interactor.outputData.RenderableData.SoundEvent;
+import game.gameoutput.GameViewBoundary.Loop;
+import game.gameoutput.GameViewBoundary.OneShot;
+import game.gameoutput.GameViewBoundary.ScreenItem;
+import game.interactor.gamemodel.Texture;
+import game.interactor.outputdata.RenderableData;
+import game.interactor.outputdata.RenderableData.Layer;
+import game.interactor.outputdata.RenderableData.LoopingSound;
+import game.interactor.outputdata.RenderableData.RenderableItem;
+import game.interactor.outputdata.RenderableData.SoundEvent;
 import game.settings.GameSettings;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,9 +23,9 @@ import java.util.concurrent.locks.LockSupport;
 import javax.swing.SwingUtilities;
 
 /**
- * Draws the game: a steady {@link GameSettings#FPS} times a second, apart from the game, it takes the
- * latest frame the game has handed over ({@link #submitSnapshot}), works out where everything goes
- * on the screen, and passes that to the view.
+ * Draws the game: a steady {@link GameSettings#FPS} times a second, apart from the game, it takes
+ * the latest frame the game has handed over ({@link #submitSnapshot}), works out where everything
+ * goes on the screen, and passes that to the view.
  *
  * <p>Drawing does not wait for the game: if no new frame has arrived since the last draw, the same
  * one is drawn again, and if the view has not finished showing the last frame yet, this one is

@@ -1,8 +1,8 @@
 package game.interactor;
 
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.items.weapons.WeaponKind;
-import game.interactor.inputData.PlayerCommand.WeaponKeyCommandType;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.items.weapons.WeaponKind;
+import game.interactor.inputdata.PlayerCommand.WeaponKeyCommandType;
 
 /**
  * Reads the keys that choose items: Q takes up the ranged weapon and E the melee one, or the next
@@ -12,31 +12,31 @@ import game.interactor.inputData.PlayerCommand.WeaponKeyCommandType;
  */
 final class ItemKeys {
 
-    /** The kind whose weapon key is held, the last pressed; or null for neither. */
-    private WeaponKind held;
+  /** The kind whose weapon key is held, the last pressed; or null for neither. */
+  private WeaponKind held;
 
-    /** Takes up a kind's weapon as its key is pressed, or forgets the key as it is let go of. */
-    void weaponKey(WeaponKeyCommandType key, Player player) {
-        WeaponKind kind = key.ranged() ? WeaponKind.RANGED : WeaponKind.MELEE;
-        if (key.pressed()) {
-            held = kind;
-            player.takeUp(kind);
-        } else if (held == kind) {
-            held = null;
-        }
+  /** Takes up a kind's weapon as its key is pressed, or forgets the key as it is let go of. */
+  void weaponKey(WeaponKeyCommandType key, Player player) {
+    WeaponKind kind = key.ranged() ? WeaponKind.RANGED : WeaponKind.MELEE;
+    if (key.pressed()) {
+      held = kind;
+      player.takeUp(kind);
+    } else if (held == kind) {
+      held = null;
     }
+  }
 
-    /**
-     * Takes up the held weapon key's weapon of a number, if there is one, or else uses the item
-     * in the hotbar slot of that number.
-     *
-     * @param number from 0 (the first)
-     */
-    void numberKey(int number, Player player) {
-        if (held != null) {
-            player.takeUp(held, number);
-        } else {
-            player.useSlot(number);
-        }
+  /**
+   * Takes up the held weapon key's weapon of a number, if there is one, or else uses the item
+   * in the hotbar slot of that number.
+   *
+   * @param number from 0 (the first)
+   */
+  void numberKey(int number, Player player) {
+    if (held != null) {
+      player.takeUp(held, number);
+    } else {
+      player.useSlot(number);
     }
+  }
 }

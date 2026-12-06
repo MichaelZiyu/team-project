@@ -1,6 +1,6 @@
-package game.interactor.inputBoundaries;
+package game.interactor.inputboundaries;
 
-import game.interactor.inputData.LiveWeatherInputData;
+import game.interactor.inputdata.LiveWeatherInputData;
 
 /**
  * Matches the game's weather to the real weather somewhere, if the player wants that.

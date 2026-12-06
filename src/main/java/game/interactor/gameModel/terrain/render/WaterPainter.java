@@ -1,11 +1,11 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.Terrain;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.Terrain;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**
  * Paints the water's surface, coloured by how deep it is.
@@ -203,7 +203,8 @@ final class WaterPainter {
             int landX = blockX + east - firstX + SEARCH_BLOCKS;
             int landY = blockY + north - firstY + SEARCH_BLOCKS;
             if (land[landX][landY]) {
-              nearest = Math.min(nearest, squaredDistanceToTile(x, y, blockX + east, blockY + north));
+              nearest = Math.min(nearest, squaredDistanceToTile(x, y, blockX + east,
+                  blockY + north));
             }
           }
         }

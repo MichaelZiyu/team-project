@@ -1,8 +1,7 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
+import game.interactor.gamemodel.terrain.PerlinNoise;
 import java.io.Serializable;
-
-import game.interactor.gameModel.terrain.PerlinNoise;
 
 /**
  * How thick fog is at each point of the world: dense banks in some places, thin haze or clear
@@ -19,7 +18,6 @@ import game.interactor.gameModel.terrain.PerlinNoise;
  */
 final class FogField implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /** How wide the large fog banks are, roughly, in pixels. */
   static final double BANK_WIDTH_PX = 560;

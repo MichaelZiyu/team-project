@@ -1,4 +1,4 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -110,7 +110,7 @@ class LightningFlashTest {
   }
 
   @Test
-  void aboutOneFlashInThreeHasAContinuingCurrent() {
+  void aboutOneFlashInThreeHasContinuingCurrent() {
     int glowing = 0;
     for (List<LightningFlash.Stroke> strokes : planMany(5000)) {
       int glows = 0;
@@ -131,7 +131,7 @@ class LightningFlashTest {
   }
 
   @Test
-  void aStrokeJumpsToItsPeakHoldsThenFadesExponentially() {
+  void strokeJumpsToItsPeakHoldsThenFadesExponentially() {
     LightningFlash.Stroke stroke = new LightningFlash.Stroke(0.1, 0.8, 0.04, 0, 0);
     assertEquals(0, stroke.brightnessAt(0.09));
     assertEquals(0.8, stroke.brightnessAt(0.1), "straight to the peak");
@@ -143,7 +143,7 @@ class LightningFlashTest {
   }
 
   @Test
-  void aContinuingCurrentLingersThenFades() {
+  void continuingCurrentLingersThenFades() {
     LightningFlash.Stroke stroke = new LightningFlash.Stroke(0, 1, 0.03, 0.4, 0.2);
     double glowing = LightningFlash.PEAK_SECONDS + 0.15;
     assertEquals(0.4, stroke.brightnessAt(glowing), 1e-9, "the glow holds");
@@ -152,12 +152,12 @@ class LightningFlashTest {
   }
 
   @Test
-  void aFlashJumpsStraightToItsStrengthAndFlickersThroughItsStrokes() {
+  void flashJumpsStraightToItsStrengthAndFlickersThroughItsStrokes() {
     LightningFlash lightning = new LightningFlash(5);
     while (lightning.upcomingStrokes().size() < 3) {
       lightning.strikeNow();
     }
-    int strokes = lightning.upcomingStrokes().size();
+    final int strokes = lightning.upcomingStrokes().size();
     lightning.strikeNow();
     double full = lightning.strikeIntensity();
     assertEquals(full, lightning.brightness(), "full at once, no ramp up");
@@ -182,7 +182,7 @@ class LightningFlashTest {
   void eachFlashComesFromTheDirectionAndStrengthChosenAhead() {
     LightningFlash lightning = new LightningFlash(4);
     double angle = lightning.upcomingAngle();
-    double strength = lightning.upcomingIntensity();
+    final double strength = lightning.upcomingIntensity();
     assertTrue(angle >= 0 && angle < 2 * Math.PI);
     lightning.strikeNow();
     assertEquals(angle, lightning.strikeAngle());
@@ -209,7 +209,7 @@ class LightningFlashTest {
   }
 
   @Test
-  void aDueFlashWaitsUntilReady() {
+  void dueFlashWaitsUntilReady() {
     LightningFlash lightning = new LightningFlash(4);
     lightning.setActive(true);
     lightning.setReady(false);

@@ -1,9 +1,9 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**
  * One step of a terrace's front face: the strip of wall visible below a raised tile.
@@ -74,7 +74,6 @@ public final class FaceRenderable implements TerrainPiece {
     return imageFolder;
   }
 
-  
   /** Returns the face's centre, matching the tile above it. */
   @Override
   public int getX() {

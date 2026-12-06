@@ -1,13 +1,13 @@
-package game.gameOutput;
+package game.gameoutput;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
-import game.interactor.gameModel.Texture;
-import game.interactor.outputData.RenderableData;
-import game.interactor.outputData.RenderableData.Layer;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.Texture;
+import game.interactor.outputdata.RenderableData;
+import game.interactor.outputdata.RenderableData.Layer;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -38,8 +38,9 @@ class GameRendererIntegrationTest {
   private static final int RECT_HEIGHT = 80;
 
   @Test
-  void fakeTextureIsRenderedInARealWindow() throws Exception {
-    assumeFalse(GraphicsEnvironment.isHeadless(), "This test needs a desktop to display its window");
+  void fakeTextureIsRenderedInRealWindow() throws Exception {
+    assumeFalse(GraphicsEnvironment.isHeadless(),
+        "This test needs a desktop to display its window");
 
     Texture texture = blueRectangle();
     RenderableData snapshot = new RenderableData(

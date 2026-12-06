@@ -1,9 +1,9 @@
-package game.interactor.gameModel.bullets;
+package game.interactor.gamemodel.bullets;
 
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.interactor.gameModel.systems.systemBoundaries.Team;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.entitystates.StatusType;
+import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
+import game.interactor.gamemodel.systems.systemboundaries.Team;
 import game.settings.GameSettings;
 import java.awt.geom.Point2D;
 
@@ -14,103 +14,103 @@ import java.awt.geom.Point2D;
  * thrower, players aside.
  */
 final class ReturningSpear extends Shot {
-    private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    private boolean caught;
+  private boolean caught;
 
-    ReturningSpear(Texture texture, InteractiveEntity owner, double x, double y,
-            double directionX, double directionY, double range) {
-        super(texture, owner, x, y, directionX, directionY, range,
-                GameSettings.RETURNING_SPEAR_SPEED);
-        homeIn(owner);
+  ReturningSpear(Texture texture, InteractiveEntity owner, double x, double y,
+      double directionX, double directionY, double range) {
+    super(texture, owner, x, y, directionX, directionY, range,
+        GameSettings.RETURNING_SPEAR_SPEED);
+    homeIn(owner);
+  }
+
+  @Override
+  public BulletType getType() {
+    return BulletType.RETURNING_SPEAR;
+  }
+
+  /** Back in its thrower's hand, it is gone: caught as it flies past or into them. */
+  @Override
+  public void tick() {
+    Point2D hand = middleOf(getOwner());
+    if (hand.distance(getLocation()[0], getLocation()[1])
+        <= GameSettings.RETURNING_SPEAR_SPEED) {
+      turnTowards(hand); // Within a tick's flight: straight into the hand, not past it.
     }
-
-    @Override
-    public BulletType getType() {
-        return BulletType.RETURNING_SPEAR;
+    super.tick();
+    if (gapToSeen(getOwner()) < GameSettings.RETURNING_SPEAR_CATCH_DISTANCE) {
+      caught = true;
+      end();
     }
+  }
 
-    /** Back in its thrower's hand, it is gone: caught as it flies past or into them. */
-    @Override
-    public void tick() {
-        Point2D hand = middleOf(getOwner());
-        if (hand.distance(getLocation()[0], getLocation()[1])
-                <= GameSettings.RETURNING_SPEAR_SPEED) {
-            turnTowards(hand); // Within a tick's flight: straight into the hand, not past it.
-        }
-        super.tick();
-        if (gapToSeen(getOwner()) < GameSettings.RETURNING_SPEAR_CATCH_DISTANCE) {
-            caught = true;
-            end();
-        }
+  /** It pulls whom it hits towards its thrower; a player it only hurts. */
+  @Override
+  protected double[] knockbackWay(InteractiveEntity target) {
+    if (target.getTeam() == Team.PLAYERS) {
+      return new double[] {0, 0};
     }
+    Point2D from = middleOf(target);
+    Point2D to = middleOf(getOwner());
+    double x = to.getX() - from.getX();
+    double y = to.getY() - from.getY();
+    double length = Math.max(Math.hypot(x, y), Double.MIN_NORMAL);
+    return new double[] {x / length, y / length};
+  }
 
-    /** It pulls whom it hits towards its thrower; a player it only hurts. */
-    @Override
-    protected double[] knockbackWay(InteractiveEntity target) {
-        if (target.getTeam() == Team.PLAYERS) {
-            return new double[] {0, 0};
-        }
-        Point2D from = middleOf(target);
-        Point2D to = middleOf(getOwner());
-        double x = to.getX() - from.getX();
-        double y = to.getY() - from.getY();
-        double length = Math.max(Math.hypot(x, y), Double.MIN_NORMAL);
-        return new double[] {x / length, y / length};
-    }
+  @Override
+  public boolean strikesDown(Bullet other) {
+    return gapToSeen(other) <= GameSettings.SPEAR_CUT_RADIUS;
+  }
 
-    @Override
-    public boolean strikesDown(Bullet other) {
-        return gapToSeen(other) <= GameSettings.SPEAR_CUT_RADIUS;
-    }
+  @Override
+  public boolean isSeen() {
+    return false;
+  }
 
-    @Override
-    public boolean isSeen() {
-        return false;
-    }
+  @Override
+  public boolean isCaught() {
+    return caught;
+  }
 
-    @Override
-    public boolean isCaught() {
-        return caught;
-    }
+  @Override
+  protected double getTurnRate() {
+    return GameSettings.RETURNING_SPEAR_TURN_RATE;
+  }
 
-    @Override
-    protected double getTurnRate() {
-        return GameSettings.RETURNING_SPEAR_TURN_RATE;
-    }
+  @Override
+  public boolean pierces() {
+    return true;
+  }
 
-    @Override
-    public boolean pierces() {
-        return true;
-    }
+  @Override
+  protected double getRange() {
+    return GameSettings.RETURNING_SPEAR_RANGE;
+  }
 
-    @Override
-    protected double getRange() {
-        return GameSettings.RETURNING_SPEAR_RANGE;
-    }
+  @Override
+  protected double getTouchRadius() {
+    return GameSettings.RETURNING_SPEAR_HIT_RADIUS;
+  }
 
-    @Override
-    protected double getTouchRadius() {
-        return GameSettings.RETURNING_SPEAR_HIT_RADIUS;
-    }
+  @Override
+  protected int getDamage() {
+    return GameSettings.RETURNING_SPEAR_DAMAGE;
+  }
 
-    @Override
-    protected int getDamage() {
-        return GameSettings.RETURNING_SPEAR_DAMAGE;
-    }
+  @Override
+  protected double getKnockback() {
+    return GameSettings.RETURNING_SPEAR_KNOCKBACK;
+  }
 
-    @Override
-    protected double getKnockback() {
-        return GameSettings.RETURNING_SPEAR_KNOCKBACK;
-    }
+  @Override
+  protected StatusType getStatus() {
+    return null;
+  }
 
-    @Override
-    protected StatusType getStatus() {
-        return null;
-    }
-
-    @Override
-    protected int getStatusTicks() {
-        return 0;
-    }
+  @Override
+  protected int getStatusTicks() {
+    return 0;
+  }
 }

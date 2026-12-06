@@ -1,21 +1,21 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.interactor.gamemodel.terrain.Biome;
+import game.interactor.gamemodel.terrain.BlockPos;
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.Chunk;
+import game.interactor.gamemodel.terrain.OverworldTerrain;
+import game.interactor.gamemodel.terrain.Terrain;
 import java.awt.geom.Area;
 import java.awt.geom.Rectangle2D;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
-import game.interactor.gameModel.terrain.Biome;
-import game.interactor.gameModel.terrain.BlockPos;
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.Chunk;
-import game.interactor.gameModel.terrain.OverworldTerrain;
-import game.interactor.gameModel.terrain.Terrain;
 
 class SunShadowsTest {
 
@@ -60,7 +60,7 @@ class SunShadowsTest {
   }
 
   @Test
-  void oneLevelStepToTheRightShadesARightBandThatSlantsSouth() {
+  void oneLevelStepToTheRightShadesRightBandThatSlantsSouth() {
     // One level up: the shadow reaches 32 px left and 16 px south.
     Area shadow = new SunShadows(new FakeTerrain().set(1, 0, 2)).shadowOn(0, 0);
     assertTrue(shadow.contains(60, 60), "right edge, near the top, is shaded");

@@ -1,17 +1,17 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.interactor.gamemodel.terrain.BlockType;
 import java.awt.Graphics2D;
 import java.awt.geom.Area;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import game.interactor.gameModel.terrain.BlockType;
 
 class TileRenderableTest {
 
@@ -46,7 +46,7 @@ class TileRenderableTest {
   }
 
   @Test
-  void everyBlockTypeAndTheFaceHaveAPlaceholderImage() {
+  void everyBlockTypeAndTheFaceHavePlaceholderImage() {
     for (BlockType type : BlockType.values()) {
       TileRenderable tile = new TileRenderable(0, 0, type, 1);
       assertNotNull(image(tile), "no image for " + type);
@@ -235,7 +235,8 @@ class TileRenderableTest {
       assertEquals(occlusion.getWidth(), image(occlusion).getWidth(), edge.name());
       assertEquals(occlusion.getHeight(), image(occlusion).getHeight(), edge.name());
     }
-    assertThrows(IllegalArgumentException.class, () -> new OcclusionRenderable(0, 0, 1, Edge.FRONT));
+    assertThrows(IllegalArgumentException.class,
+        () -> new OcclusionRenderable(0, 0, 1, Edge.FRONT));
   }
 
   @Test
@@ -249,7 +250,6 @@ class TileRenderableTest {
     assertEquals(64, image(shade).getWidth());
     assertEquals(STEP, image(shade).getHeight());
   }
-
 
   /** Paints a piece into an image its own size, as a chunk would. */
   private static java.awt.image.BufferedImage image(TerrainPiece piece) {

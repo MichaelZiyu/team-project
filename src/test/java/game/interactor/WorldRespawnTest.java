@@ -5,13 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import common.InitializeGameData;
 import game.TestStorage;
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.entityStates.StunState;
-import game.interactor.inputData.PlayerCommand.OtherCommandType;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.entitystates.StunState;
+import game.interactor.inputdata.PlayerCommand.OtherCommandType;
 import game.settings.GameSettings;
-import common.InitializeGameData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +21,7 @@ class WorldRespawnTest {
   private World world;
 
   @BeforeEach
-  void startAWorld() {
+  void startWorld() {
     world = new World(saves, new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "me"));
   }
@@ -67,7 +67,7 @@ class WorldRespawnTest {
   }
 
   @Test
-  void aPlayerSavedDeadIsStillDeadWhenLoaded() throws ReflectiveOperationException {
+  void playerSavedDeadIsStillDeadWhenLoaded() throws ReflectiveOperationException {
     player(world).takeDamage(1000);
     World loaded = saves.saveAndLoad("dead", world);
     assertTrue(loaded.isPlayerDead());

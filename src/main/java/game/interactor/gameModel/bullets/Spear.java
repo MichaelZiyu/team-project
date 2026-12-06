@@ -1,8 +1,8 @@
-package game.interactor.gameModel.bullets;
+package game.interactor.gamemodel.bullets;
 
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.entitystates.StatusType;
+import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
 import game.settings.GameSettings;
 
 /**
@@ -13,91 +13,91 @@ import game.settings.GameSettings;
  * thrower calls it back.
  */
 final class Spear extends Shot {
-    private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    private boolean stuck;
+  private boolean stuck;
 
-    Spear(Texture texture, InteractiveEntity owner, double x, double y,
-            double directionX, double directionY, double range) {
-        super(texture, owner, x, y, directionX, directionY, range, GameSettings.SPEAR_SPEED);
+  Spear(Texture texture, InteractiveEntity owner, double x, double y,
+      double directionX, double directionY, double range) {
+    super(texture, owner, x, y, directionX, directionY, range, GameSettings.SPEAR_SPEED);
+  }
+
+  @Override
+  public BulletType getType() {
+    return BulletType.SPEAR;
+  }
+
+  @Override
+  public void tick() {
+    boolean flying = !stuck;
+    super.tick();
+    if (flying && getFlown() >= getReach()) {
+      stuck = true;
+      setVelocity(new double[] {0, 0});
     }
+  }
 
-    @Override
-    public BulletType getType() {
-        return BulletType.SPEAR;
-    }
+  /** Stuck in the ground, it stays put, glowing so its thrower sees where. */
+  @Override
+  protected boolean isResting() {
+    return stuck;
+  }
 
-    @Override
-    public void tick() {
-        boolean flying = !stuck;
-        super.tick();
-        if (flying && getFlown() >= getReach()) {
-            stuck = true;
-            setVelocity(new double[] {0, 0});
-        }
-    }
+  /** Seen as the spear only once it is stuck; flying, only its laser is. */
+  @Override
+  public boolean isSeen() {
+    return stuck;
+  }
 
-    /** Stuck in the ground, it stays put, glowing so its thrower sees where. */
-    @Override
-    protected boolean isResting() {
-        return stuck;
-    }
+  @Override
+  protected boolean vanishesAtItsReach() {
+    return false;
+  }
 
-    /** Seen as the spear only once it is stuck; flying, only its laser is. */
-    @Override
-    public boolean isSeen() {
-        return stuck;
-    }
+  @Override
+  public boolean pierces() {
+    return true;
+  }
 
-    @Override
-    protected boolean vanishesAtItsReach() {
-        return false;
-    }
+  /** Flying, it strikes down the bullets along its way. */
+  @Override
+  public boolean strikesDown(Bullet other) {
+    return !stuck && gapToSeen(other) <= GameSettings.SPEAR_CUT_RADIUS;
+  }
 
-    @Override
-    public boolean pierces() {
-        return true;
-    }
+  /** Stuck in the ground, it hurts no one. */
+  @Override
+  public boolean touches(InteractiveEntity target) {
+    return !stuck && super.touches(target);
+  }
 
-    /** Flying, it strikes down the bullets along its way. */
-    @Override
-    public boolean strikesDown(Bullet other) {
-        return !stuck && gapToSeen(other) <= GameSettings.SPEAR_CUT_RADIUS;
-    }
+  @Override
+  protected double getRange() {
+    return GameSettings.SPEAR_RANGE;
+  }
 
-    /** Stuck in the ground, it hurts no one. */
-    @Override
-    public boolean touches(InteractiveEntity target) {
-        return !stuck && super.touches(target);
-    }
+  @Override
+  protected double getTouchRadius() {
+    return GameSettings.SPEAR_TOUCH_RADIUS;
+  }
 
-    @Override
-    protected double getRange() {
-        return GameSettings.SPEAR_RANGE;
-    }
+  @Override
+  protected int getDamage() {
+    return GameSettings.SPEAR_DAMAGE;
+  }
 
-    @Override
-    protected double getTouchRadius() {
-        return GameSettings.SPEAR_TOUCH_RADIUS;
-    }
+  @Override
+  protected double getKnockback() {
+    return GameSettings.SPEAR_KNOCKBACK;
+  }
 
-    @Override
-    protected int getDamage() {
-        return GameSettings.SPEAR_DAMAGE;
-    }
+  @Override
+  protected StatusType getStatus() {
+    return StatusType.BURN;
+  }
 
-    @Override
-    protected double getKnockback() {
-        return GameSettings.SPEAR_KNOCKBACK;
-    }
-
-    @Override
-    protected StatusType getStatus() {
-        return StatusType.BURN;
-    }
-
-    @Override
-    protected int getStatusTicks() {
-        return GameSettings.SPEAR_BURN_TICKS;
-    }
+  @Override
+  protected int getStatusTicks() {
+    return GameSettings.SPEAR_BURN_TICKS;
+  }
 }

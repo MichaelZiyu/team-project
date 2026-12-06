@@ -1,7 +1,6 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 import java.io.Serializable;
-
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 
@@ -17,7 +16,6 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
  */
 public final class OverworldTerrain implements Terrain, Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /** How many chunks to keep in memory: a square far bigger than any screen. */
   static final int DEFAULT_CACHE_CHUNKS = 32 * 32;

@@ -1,4 +1,4 @@
-package game.interactor.gameModel.systems.inventorysystem;
+package game.interactor.gamemodel.systems.inventorysystem;
 
 import java.io.Serializable;
 
@@ -9,12 +9,12 @@ import java.io.Serializable;
  * @param count how many there are
  */
 public record ItemStack(String item, int count) implements Serializable {
-    private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    /** What an empty slot holds: none of the bare hands' item. */
-    static final ItemStack EMPTY = new ItemStack(InventorySystem.EMPTY_HANDS, 0);
+  /** What an empty slot holds: none of the bare hands' item. */
+  static final ItemStack EMPTY = new ItemStack(InventorySystem.EMPTY_HANDS, 0);
 
-    public boolean isEmpty() {
-        return count == 0;
-    }
+  public boolean isEmpty() {
+    return count == 0;
+  }
 }

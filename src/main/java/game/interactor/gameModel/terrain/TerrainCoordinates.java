@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 /**
  * Converts between pixel, block and chunk coordinates.

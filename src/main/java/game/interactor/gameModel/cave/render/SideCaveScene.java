@@ -1,10 +1,10 @@
-package game.interactor.gameModel.cave.render;
+package game.interactor.gamemodel.cave.render;
 
 import game.data.LoadTextureBoundary;
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.cave.SideCave;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.cave.SideCave;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -158,7 +158,8 @@ public final class SideCaveScene {
   /** Places a painted piece in the world, by its middle and its bottom edge. */
   private static RenderableItem piece(int pieceX, int pieceY, BufferedImage image) {
     return new RenderableItem(
-        new Texture(image, PIECE_PX, PIECE_PX), pieceX * PIECE_PX + PIECE_PX / 2, pieceY * PIECE_PX);
+        new Texture(image, PIECE_PX, PIECE_PX), pieceX * PIECE_PX + PIECE_PX / 2,
+        pieceY * PIECE_PX);
   }
 
   private static BufferedImage stoneImage(LoadTextureBoundary textures) {

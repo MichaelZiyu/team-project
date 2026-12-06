@@ -1,9 +1,8 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
+import game.interactor.outputdata.RenderableData;
+import game.interactor.outputdata.RenderableData.SoundEvent;
 import java.io.Serializable;
-
-import game.interactor.outputData.RenderableData;
-import game.interactor.outputData.RenderableData.SoundEvent;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
@@ -27,7 +26,6 @@ import java.util.Random;
  */
 public final class ThunderSound implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /** The thunder sounds, named by their files under the sound folder; each starts at its clap. */
   static final List<String> SOUNDS = List.of("weather/thunder-close", "weather/thunder-rumble");

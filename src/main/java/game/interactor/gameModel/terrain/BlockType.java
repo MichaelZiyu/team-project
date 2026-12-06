@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 /**
  * A kind of block that terrain can contain.

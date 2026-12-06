@@ -1,4 +1,4 @@
-package game.interactor.inputData;
+package game.interactor.inputdata;
 
 /**
  * What the player chose for live weather: none, a city's, or wherever they seem to be.

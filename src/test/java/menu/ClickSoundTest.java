@@ -32,7 +32,7 @@ class ClickSoundTest {
   }
 
   @Test
-  void releasingAHeldButtonClicks() {
+  void releasingHeldButtonClicks() {
     assertTrue(clicks(held(new JButton("Start")), MouseEvent.MOUSE_RELEASED));
   }
 
@@ -43,7 +43,7 @@ class ClickSoundTest {
   }
 
   @Test
-  void pressingADropdownClicks() {
+  void pressingDropdownClicks() {
     assertTrue(clicks(new JComboBox<>(new String[] {"a", "b"}), MouseEvent.MOUSE_PRESSED));
   }
 
@@ -62,7 +62,7 @@ class ClickSoundTest {
   }
 
   @Test
-  void notOnADisabledButtonOrDropdown() {
+  void notOnDisabledButtonOrDropdown() {
     JButton button = held(new JButton("Delete World"));
     button.setEnabled(false);
     assertFalse(clicks(button, MouseEvent.MOUSE_RELEASED));

@@ -9,12 +9,12 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
-import menu.use_case.settings.DynamicSettingsCommand;
-import menu.use_case.settings.Settings;
-import menu.use_case.settings.Settings.FrameSize;
-import menu.use_case.settings.SettingsCommand;
-import menu.use_case.settings.SettingsResult;
-import menu.use_case.settings.SettingsResult.Outcome;
+import menu.usecase.settings.DynamicSettingsCommand;
+import menu.usecase.settings.Settings;
+import menu.usecase.settings.Settings.FrameSize;
+import menu.usecase.settings.SettingsCommand;
+import menu.usecase.settings.SettingsResult;
+import menu.usecase.settings.SettingsResult.Outcome;
 import menu.view.SettingsMenuPanel;
 import org.junit.jupiter.api.Test;
 

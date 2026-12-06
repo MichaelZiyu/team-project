@@ -1,9 +1,22 @@
-package game.serverAccess;
+package game.serveraccess;
 
+/** Sends to the server. */
 public interface ServerSenderBoundary {
-    void sendMessage(ServerSenderData data);
-    void closeConnection(int statusCode, String reason);
+  /**
+   * Sends a world's state to the server.
+   *
+   * @param data the state
+   */
+  void sendMessage(ServerSenderData data);
 
-    /** Sends a text message to the server as it is. */
-    void sendText(String text);
+  /**
+   * Closes the connection.
+   *
+   * @param statusCode the WebSocket close code
+   * @param reason why it is closed
+   */
+  void closeConnection(int statusCode, String reason);
+
+  /** Sends a text message to the server as it is. */
+  void sendText(String text);
 }

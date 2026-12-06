@@ -1,8 +1,9 @@
-package game.gameOutput;
+package game.gameoutput;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import common.InitializeGameData;
 import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.World;
@@ -10,7 +11,6 @@ import game.settings.GameSettings;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import javax.imageio.ImageIO;
-import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 /** Draws a real game world, to check how its player is seen. */
@@ -24,7 +24,7 @@ class PlayerRenderingIntegrationTest {
       List.of("000-180.png", "001-8.png", "002-15.png", "003-8.png");
 
   @Test
-  void aNewPlayerRestsInTheMiddleOfTheScreen() throws Exception {
+  void newPlayerRestsInTheMiddleOfTheScreen() throws Exception {
     World world = new World(new TestStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, "integration-test", 42L, "test-player"));
 

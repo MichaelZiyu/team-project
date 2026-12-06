@@ -4,15 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.TestStorage;
 import common.InitializeGameData;
+import game.TestStorage;
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.items.weapons.WeaponKind;
-import game.interactor.gameModel.systems.inventorysystem.Inventory;
-import game.interactor.gameModel.systems.inventorysystem.Wielding;
-import game.interactor.inputData.PlayerCommand;
-import game.interactor.outputData.RenderableData;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.items.weapons.WeaponKind;
+import game.interactor.gamemodel.systems.inventorysystem.Inventory;
+import game.interactor.gamemodel.systems.inventorysystem.Wielding;
+import game.interactor.inputdata.PlayerCommand;
+import game.interactor.outputdata.RenderableData;
 import game.settings.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -44,7 +44,7 @@ class WorldHotbarTest {
   }
 
   @Test
-  void aPlayerStartsWithTheMeleeWeaponInHandAndPotionsInTheFirstSlot() {
+  void playerStartsWithTheMeleeWeaponInHandAndPotionsInTheFirstSlot() {
     World world = newWorld();
     assertEquals(new Wielding("spear", "sword", WeaponKind.MELEE), player(world).getWielding());
     Inventory inventory = world.getPlayerInventory();
@@ -55,7 +55,7 @@ class WorldHotbarTest {
   }
 
   @Test
-  void qTakesUpTheRangedWeaponAndETheMeleeOne() {
+  void qkeyTakesUpTheRangedWeaponAndEkeyTheMeleeOne() {
     World world = newWorld();
     press(world, "+q", "-q");
     assertEquals("spear", held(world));
@@ -64,7 +64,7 @@ class WorldHotbarTest {
   }
 
   @Test
-  void pressedAgainWithItsKindInHandQOrETakesUpTheNextOfThatKindRoundAndRound() {
+  void pressedAgainWithItsKindInHandQkeyOrEkeyTakesUpTheNextOfThatKindRoundAndRound() {
     World world = newWorld();
     for (String weapon : new String[] {"hammer", "moonlightsword", "sword", "hammer"}) {
       press(world, "+e", "-e");
@@ -81,7 +81,7 @@ class WorldHotbarTest {
   }
 
   @Test
-  void aNumberKeyWithQOrEHeldPicksThatKindsWeaponOfItsNumber() {
+  void numberKeyWithQkeyOrEkeyHeldPicksThatKindsWeaponOfItsNumber() {
     World world = newWorld();
     press(world, "+q", "+2", "-2", "-q");
     assertEquals("staff", held(world));
@@ -94,14 +94,14 @@ class WorldHotbarTest {
   }
 
   @Test
-  void aNumberOutOfTheRackIsLikeQAlone() {
+  void numberOutOfTheRackIsLikeQkeyAlone() {
     World world = newWorld();
     press(world, "+q", "+9", "-9", "-q");
     assertEquals("spear", held(world));
   }
 
   @Test
-  void aNumberKeyAloneUsesItsSlotLeavingTheWeaponInHand() {
+  void numberKeyAloneUsesItsSlotLeavingTheWeaponInHand() {
     World world = newWorld();
     player(world).getStats().setHp(5);
     press(world, "+1", "-1");
@@ -130,7 +130,7 @@ class WorldHotbarTest {
   }
 
   @Test
-  void aSavedWorldKeepsItsWeapons() {
+  void savedWorldKeepsItsWeapons() {
     World world = newWorld();
     press(world, "+q", "+2", "-2", "-q");
 

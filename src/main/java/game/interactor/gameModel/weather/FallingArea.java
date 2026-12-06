@@ -1,7 +1,6 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 import java.io.Serializable;
-
 import java.util.Random;
 
 /**
@@ -20,7 +19,6 @@ import java.util.Random;
  */
 final class FallingArea implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /**
    * The highest anything can be, in pixels: almost at the camera. Things start lower than this,

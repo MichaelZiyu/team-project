@@ -1,4 +1,4 @@
-package game.interactor.gameModel.entities;
+package game.interactor.gamemodel.entities;
 
 /**
  * A place a mob marks, which every computer shows: where it aims, or where it is about to be.
@@ -17,22 +17,22 @@ package game.interactor.gameModel.entities;
  */
 public record Mark(Kind kind, double x, double y, double height, double width) {
 
-    /** A mark of a place, or of a line to it. */
-    public Mark(Kind kind, double x, double y, double height) {
-        this(kind, x, y, height, 0);
-    }
+  /** A mark of a place, or of a line to it. */
+  public Mark(Kind kind, double x, double y, double height) {
+    this(kind, x, y, height, 0);
+  }
 
-    /** What a mark means. */
-    public enum Kind {
-        /** Aiming at the place, still following its target: a thin line to it. */
-        AIM,
-        /** Aim locked the way of the place: a line that thickens, as far as the shot reaches. */
-        LOCK,
-        /** A beam fired the way of the place, as far as it reaches. */
-        BEAM,
-        /** A shadow on the place, where the mob is about to appear. */
-        SHADOW,
-        /** A thrust the way of the place, hitting everyone as far and as wide as it is drawn. */
-        THRUST
-    }
+  /** What a mark means. */
+  public enum Kind {
+    /** Aiming at the place, still following its target: a thin line to it. */
+    AIM,
+    /** Aim locked the way of the place: a line that thickens, as far as the shot reaches. */
+    LOCK,
+    /** A beam fired the way of the place, as far as it reaches. */
+    BEAM,
+    /** A shadow on the place, where the mob is about to appear. */
+    SHADOW,
+    /** A thrust the way of the place, hitting everyone as far and as wide as it is drawn. */
+    THRUST
+  }
 }

@@ -1,5 +1,7 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
+import game.interactor.gamemodel.terrain.Tree;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -11,8 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
-import game.interactor.gameModel.terrain.Tree;
 
 /**
  * Paints trees, block by block, the way the terrain is painted: each block shows its top, a

@@ -1,13 +1,13 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.CaveEntrance;
+import game.interactor.gamemodel.terrain.Terrain;
+import game.interactor.gamemodel.terrain.Trees;
 import java.awt.geom.Area;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.CaveEntrance;
-import game.interactor.gameModel.terrain.Terrain;
-import game.interactor.gameModel.terrain.Trees;
 
 /**
  * Works out every drawable piece of one tile, in drawing order, from the terrain around it.

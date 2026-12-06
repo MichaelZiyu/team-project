@@ -16,7 +16,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
-import menu.interface_adapter.new_world.NewWorldViewModel;
+import menu.interfaceadapter.newworld.NewWorldViewModel;
 
 /**
  * The New World screen: a world name, a seed with a Randomize seed button, and Back and Create

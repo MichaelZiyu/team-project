@@ -6,13 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
-import menu.use_case.settings.DynamicSettingsCommand;
-import menu.use_case.settings.Settings;
-import menu.use_case.settings.Settings.FrameSize;
-import menu.use_case.settings.SettingsAccess;
-import menu.use_case.settings.SettingsInteractor;
-import menu.use_case.settings.SettingsResult;
-import menu.use_case.settings.SettingsResult.Outcome;
+import menu.usecase.settings.DynamicSettingsCommand;
+import menu.usecase.settings.Settings;
+import menu.usecase.settings.Settings.FrameSize;
+import menu.usecase.settings.SettingsAccess;
+import menu.usecase.settings.SettingsInteractor;
+import menu.usecase.settings.SettingsResult;
+import menu.usecase.settings.SettingsResult.Outcome;
 import org.junit.jupiter.api.Test;
 
 class SettingsFullscreenTest {
@@ -26,7 +26,7 @@ class SettingsFullscreenTest {
   }
 
   @Test
-  void theChoiceSurvivesAChangeOfWindowSize() {
+  void theChoiceSurvivesChangeOfWindowSize() {
     Settings settings = new Settings(STANDARD).withFullscreen(true).withFrameSize(WIDE);
     assertTrue(settings.fullscreen());
     assertEquals(WIDE, settings.frameSize());

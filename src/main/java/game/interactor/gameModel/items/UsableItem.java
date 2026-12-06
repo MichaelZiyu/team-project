@@ -1,6 +1,6 @@
-package game.interactor.gameModel.items;
+package game.interactor.gamemodel.items;
 
-import game.interactor.gameModel.entities.Entity;
+import game.interactor.gamemodel.entities.Entity;
 
 /**
  * An item kept in the hotbar and used straight from there with its slot's key, such as a potion;
@@ -8,10 +8,10 @@ import game.interactor.gameModel.entities.Entity;
  */
 public abstract class UsableItem extends Item {
 
-    /**
-     * Uses one, if its user can now.
-     *
-     * @return whether it was used up, so that there is one fewer
-     */
-    public abstract boolean useBy(Entity user);
+  /**
+   * Uses one, if its user can now.
+   *
+   * @return whether it was used up, so that there is one fewer
+   */
+  public abstract boolean useBy(Entity user);
 }

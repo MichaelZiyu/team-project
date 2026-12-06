@@ -1,4 +1,4 @@
-package game.interactor.gameModel.scene;
+package game.interactor.gamemodel.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.gameModel.weather.Weather;
-import game.interactor.gameModel.weather.WeatherSound;
-import game.interactor.outputData.RenderableData.Layer;
+import game.interactor.gamemodel.weather.Weather;
+import game.interactor.gamemodel.weather.WeatherSound;
+import game.interactor.outputdata.RenderableData.Layer;
 import game.settings.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,7 @@ class FilterTest {
   }
 
   @Test
-  void eachTickMovesTheDayOnAndADayLastsTenMinutes() {
+  void eachTickMovesTheDayOnAndDayLastsTenMinutes() {
     Filter filter = filter();
     double start = filter.clock().timeOfDay();
     filter.tick(null);
@@ -43,7 +43,7 @@ class FilterTest {
   }
 
   @Test
-  void aClearMiddayHasNothingToLayOverTheView() {
+  void clearMiddayHasNothingToLayOverTheView() {
     Filter filter = filter();
     filter.clock().setTimeOfDay(NOON);
     Layer layer = filter.layer(0, 0, List.of());
@@ -100,7 +100,7 @@ class FilterTest {
   }
 
   @Test
-  void aNewViewSizeKeepsTheWeather() {
+  void newViewSizeKeepsTheWeather() {
     Filter filter = filter();
     filter.setWeather(Weather.SNOW);
     filter.setViewSize(1280, 720);
@@ -130,7 +130,7 @@ class FilterTest {
   }
 
   @Test
-  void aTimeOfDayAskedForIsSetWhenRequestsAreCarriedOutAndOnlyThen() {
+  void timeOfDayAskedForIsSetWhenRequestsAreCarriedOutAndOnlyThen() {
     Filter filter = new Filter(1);
     double before = filter.clock().timeOfDay();
     filter.requestTimeOfDay(NOON);

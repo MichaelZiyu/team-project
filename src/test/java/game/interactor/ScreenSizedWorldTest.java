@@ -3,17 +3,17 @@ package game.interactor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import common.InitializeGameData;
 import game.TestStorage;
 import game.data.TextureFactory;
-import game.interactor.outputData.RenderableData;
+import game.interactor.outputdata.RenderableData;
 import game.settings.GameSettings;
-import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class ScreenSizedWorldTest {
 
   @Test
-  void aWorldBuiltForAMacScreenDrawsAFrame() {
+  void worldBuiltForMacScreenDrawsFrame() {
     int width = GameSettings.FRAME_WIDTH;
     int height = GameSettings.FRAME_HEIGHT;
     try {
@@ -54,7 +54,7 @@ class ScreenSizedWorldTest {
   }
 
   @Test
-  void theTintCoversTheWholeViewOfANewOrLoadedWorld() throws Exception {
+  void theTintCoversTheWholeViewOfNewOrLoadedWorld() throws Exception {
     int width = GameSettings.FRAME_WIDTH;
     int height = GameSettings.FRAME_HEIGHT;
     try {

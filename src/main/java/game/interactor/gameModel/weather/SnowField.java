@@ -1,7 +1,6 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 import java.io.Serializable;
-
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -26,7 +25,6 @@ import java.util.Random;
  */
 public final class SnowField implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   /** How long a landed flake stays visible, fading away, in seconds. */
   static final double REST_SECONDS = 1.2;

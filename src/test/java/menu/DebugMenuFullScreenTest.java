@@ -61,7 +61,7 @@ class DebugMenuFullScreenTest {
   }
 
   @Test
-  void inAWindowTheMenuIsAWindowOfItsOwn() throws Exception {
+  void inWindowTheMenuIsWindowOfItsOwn() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
       JFrame owner = new JFrame();
       owner.setSize(1200, 900);

@@ -1,4 +1,4 @@
-package game.interactor.gameModel.daynight;
+package game.interactor.gamemodel.daynight;
 
 import java.awt.Color;
 

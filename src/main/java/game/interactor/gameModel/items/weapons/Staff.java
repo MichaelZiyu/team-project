@@ -1,18 +1,18 @@
-package game.interactor.gameModel.items.weapons;
+package game.interactor.gamemodel.items.weapons;
 
-import game.interactor.gameModel.DamageType;
 import game.data.LoadTextureBoundary;
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.bullets.BulletType;
-import game.interactor.gameModel.entities.ChargeSpec;
-import game.interactor.gameModel.entities.Entity;
-import game.interactor.gameModel.systems.InteractiveSystem;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.gamemodel.DamageType;
+import game.interactor.gamemodel.Sound;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.bullets.BulletType;
+import game.interactor.gamemodel.entities.ChargeSpec;
+import game.interactor.gamemodel.entities.Entity;
+import game.interactor.gamemodel.systems.InteractiveSystem;
+import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.SummonAttack;
-import game.interactor.outputData.commands.SummonCommand;
-import game.interactor.outputData.commands.SystemCommand;
+import game.interactor.outputdata.commands.SummonCommand;
+import game.interactor.outputdata.commands.SystemCommand;
 import game.settings.GameSettings;
 import java.util.Collections;
 import java.util.List;
@@ -27,101 +27,102 @@ import java.util.WeakHashMap;
  */
 public final class Staff extends ChargedWeapon {
 
-    /** Names the animations of striking with a charged staff. */
-    private static final String CHARGED = "chargedstaff";
+  /** Names the animations of striking with a charged staff. */
+  private static final String CHARGED = "chargedstaff";
 
-    private static final ChargeSpec CHARGE = new ChargeSpec(
-            GameSettings.STAFF_CHARGE_TICKS, GameSettings.STAFF_CHARGE_WALKING_SHARE,
-            GameSettings.STAFF_LOCK_RANGE, true);
+  private static final ChargeSpec CHARGE = new ChargeSpec(
+      GameSettings.STAFF_CHARGE_TICKS, GameSettings.STAFF_CHARGE_WALKING_SHARE,
+      GameSettings.STAFF_LOCK_RANGE, true);
 
-    /** Whose staffs are charged, as everyone shares this object. */
-    private final Set<Entity> charged = Collections.newSetFromMap(new WeakHashMap<>());
+  /** Whose staffs are charged, as everyone shares this object. */
+  private final Set<Entity> charged = Collections.newSetFromMap(new WeakHashMap<>());
 
-    private Texture chargedTexture;
+  private Texture chargedTexture;
 
-    public Staff() {
-        super(Sound.PUNCH,
-                GameSettings.ARCANE_PULSE_DAMAGE,
-                GameSettings.CHARGED_STAFF_RANGE,
-                GameSettings.ARCANE_PULSE_KNOCKBACK,
-                GameSettings.STAFF_ATTACK_INTERVAL,
-                CHARGE);
+  /** Creates a staff. */
+  public Staff() {
+    super(Sound.PUNCH,
+        GameSettings.ARCANE_PULSE_DAMAGE,
+        GameSettings.CHARGED_STAFF_RANGE,
+        GameSettings.ARCANE_PULSE_KNOCKBACK,
+        GameSettings.STAFF_ATTACK_INTERVAL,
+        CHARGE);
+  }
+
+  @Override
+  public void loadTexture(LoadTextureBoundary loader) {
+    super.loadTexture(loader);
+    chargedTexture = loader.loadTexture(
+        getTexturePath() + "/charged", GameSettings.ITEM_SIZE, GameSettings.ITEM_SIZE);
+  }
+
+  /** Its bullet's explosion is magic. */
+  @Override
+  public DamageType getDamageType() {
+    return DamageType.MAGIC;
+  }
+
+  @Override
+  public void tick() {
+    super.tick();
+    if (chargedTexture != null) {
+      chargedTexture.tick();
     }
+  }
 
-    @Override
-    public void loadTexture(LoadTextureBoundary loader) {
-        super.loadTexture(loader);
-        chargedTexture = loader.loadTexture(
-                getTexturePath() + "/charged", GameSettings.ITEM_SIZE, GameSettings.ITEM_SIZE);
-    }
+  @Override
+  public Texture getTexture(Entity user) {
+    return charged.contains(user) ? chargedTexture : super.getTexture(user);
+  }
 
-    /** Its bullet's explosion is magic. */
-    @Override
-    public DamageType getDamageType() {
-        return DamageType.MAGIC;
+  /** Strikes with the charge kept in it, if there is one; otherwise starts charging it. */
+  @Override
+  protected void wield(Entity user) {
+    if (charged.contains(user)) {
+      swing(user, CHARGED);
+    } else if (startCharging(user, () -> user.makeSound(Sound.STAFF_CHARGED))) {
+      user.makeSound(Sound.STAFF_CHARGE);
     }
+  }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (chargedTexture != null) {
-            chargedTexture.tick();
-        }
-    }
+  /** Held down, a staff with a charge kept in it strikes again once it can. */
+  @Override
+  public boolean isUsedRepeatedly() {
+    return true;
+  }
 
-    @Override
-    public Texture getTexture(Entity user) {
-        return charged.contains(user) ? chargedTexture : super.getTexture(user);
-    }
+  /** Strikes with a charged staff, which loses its charge if it hits anyone. */
+  @Override
+  protected void strike(Entity user) {
+    Attack explosion = new SummonAttack(BulletType.ARCANE_BURST, getRange());
+    attack(user, (attacker, direction, targets) -> {
+      List<? extends SystemCommand> summoned = explosion.hit(attacker, direction, targets);
+      if (!summoned.isEmpty()) {
+        charged.remove(user);
+      }
+      return summoned;
+    });
+  }
 
-    /** Strikes with the charge kept in it, if there is one; otherwise starts charging it. */
-    @Override
-    protected void wield(Entity user) {
-        if (charged.contains(user)) {
-            swing(user, CHARGED);
-        } else if (startCharging(user, () -> user.makeSound(Sound.STAFF_CHARGED))) {
-            user.makeSound(Sound.STAFF_CHARGE);
-        }
-    }
+  @Override
+  protected void fire(Entity user, double x, double y, double[] way, InteractiveEntity target) {
+    user.makeSound(Sound.STAFF_FIRE);
+    InteractiveSystem.announce(new SummonCommand(BulletType.ARCANE_PULSE, user.getId(),
+        x, y, way[0], way[1], 0, target == null ? null : target.getId()));
+  }
 
-    /** Held down, a staff with a charge kept in it strikes again once it can. */
-    @Override
-    public boolean isUsedRepeatedly() {
-        return true;
+  /**
+   * Keeps the charge in the staff, if it is being held charged; or lets a charge kept in it go,
+   * so that the key charges it anew.
+   */
+  @Override
+  public void transform(Entity user) {
+    if (user.getStateMachine().isCharged()) {
+      user.getStateMachine().cancelCharge();
+      charged.add(user);
+      user.makeSound(Sound.STAFF_TRANSFORM);
+    } else if (charged.remove(user)) {
+      user.makeSound(Sound.STAFF_TRANSFORM);
     }
-
-    /** Strikes with a charged staff, which loses its charge if it hits anyone. */
-    @Override
-    protected void strike(Entity user) {
-        Attack explosion = new SummonAttack(BulletType.ARCANE_BURST, getRange());
-        attack(user, (attacker, direction, targets) -> {
-            List<? extends SystemCommand> summoned = explosion.hit(attacker, direction, targets);
-            if (!summoned.isEmpty()) {
-                charged.remove(user);
-            }
-            return summoned;
-        });
-    }
-
-    @Override
-    protected void fire(Entity user, double x, double y, double[] way, InteractiveEntity target) {
-        user.makeSound(Sound.STAFF_FIRE);
-        InteractiveSystem.announce(new SummonCommand(BulletType.ARCANE_PULSE, user.getId(),
-                x, y, way[0], way[1], 0, target == null ? null : target.getId()));
-    }
-
-    /**
-     * Keeps the charge in the staff, if it is being held charged; or lets a charge kept in it go,
-     * so that the key charges it anew.
-     */
-    @Override
-    public void transform(Entity user) {
-        if (user.getStateMachine().isCharged()) {
-            user.getStateMachine().cancelCharge();
-            charged.add(user);
-            user.makeSound(Sound.STAFF_TRANSFORM);
-        } else if (charged.remove(user)) {
-            user.makeSound(Sound.STAFF_TRANSFORM);
-        }
-    }
+  }
 }

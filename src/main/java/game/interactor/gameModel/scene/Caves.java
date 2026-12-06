@@ -1,19 +1,19 @@
-package game.interactor.gameModel.scene;
+package game.interactor.gamemodel.scene;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.World;
-import game.interactor.gameModel.cave.CaveMover;
-import game.interactor.gameModel.cave.SideCave;
-import game.interactor.gameModel.cave.render.CaveDarkness;
-import game.interactor.gameModel.cave.render.CavePlayerSprite;
-import game.interactor.gameModel.cave.render.SideCaveScene;
-import game.interactor.gameModel.entities.Entity;
-import game.interactor.gameModel.entityStates.EntityStateMachine;
-import game.interactor.gameModel.terrain.CaveEntrance;
-import game.interactor.gameModel.terrain.Terrain;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
-import game.interactor.outputData.RenderableData;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.cave.CaveMover;
+import game.interactor.gamemodel.cave.SideCave;
+import game.interactor.gamemodel.cave.render.CaveDarkness;
+import game.interactor.gamemodel.cave.render.CavePlayerSprite;
+import game.interactor.gamemodel.cave.render.SideCaveScene;
+import game.interactor.gamemodel.entities.Entity;
+import game.interactor.gamemodel.entitystates.EntityStateMachine;
+import game.interactor.gamemodel.terrain.CaveEntrance;
+import game.interactor.gamemodel.terrain.Terrain;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
+import game.interactor.outputdata.RenderableData;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import game.settings.GameSettings;
 import java.util.ArrayList;
 import java.util.List;
@@ -159,7 +159,7 @@ public class Caves extends Scene {
   }
 
   @Override
-  public void loadTexture(){}
+  public void loadTexture() {}
 
   /** Takes the player down into the cave below an entrance, onto its spawn ledge. */
   private void enter(CaveEntrance entrance, Entity body) {

@@ -1,4 +1,4 @@
-package game.serverAccess;
+package game.serveraccess;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -238,7 +238,8 @@ public final class MultiplayerSession {
     for (JsonNode world : list) {
       worlds.add(
           new WorldInfo(
-              world.path("id").asText(), world.path("name").asText(), world.path("players").asInt()));
+              world.path("id").asText(), world.path("name").asText(),
+              world.path("players").asInt()));
     }
     return worlds;
   }

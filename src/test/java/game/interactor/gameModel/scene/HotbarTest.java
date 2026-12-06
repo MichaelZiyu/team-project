@@ -1,11 +1,11 @@
-package game.interactor.gameModel.scene;
+package game.interactor.gamemodel.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.outputData.RenderableData;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.outputdata.RenderableData;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -40,8 +40,9 @@ class HotbarTest {
   }
 
   @Test
-  void centresOnAWiderView() {
-    RenderableData.RenderableItem bar = bar(draw(new Player("me", new TextureFactory()), 1600, 900));
+  void centresOnWiderView() {
+    RenderableData.RenderableItem bar = bar(
+        draw(new Player("me", new TextureFactory()), 1600, 900));
     assertEquals(619, bar.x());
     assertEquals(854, bar.y());
   }

@@ -1,16 +1,16 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.interactor.gamemodel.terrain.Biome;
+import game.interactor.gamemodel.terrain.BlockPos;
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.Chunk;
+import game.interactor.gamemodel.terrain.Terrain;
+import game.interactor.gamemodel.terrain.Tree;
+import game.interactor.gamemodel.terrain.Trees;
 import org.junit.jupiter.api.Test;
-import game.interactor.gameModel.terrain.Biome;
-import game.interactor.gameModel.terrain.BlockPos;
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.Chunk;
-import game.interactor.gameModel.terrain.Terrain;
-import game.interactor.gameModel.terrain.Tree;
-import game.interactor.gameModel.terrain.Trees;
 
 class TreeShadowsTest {
 

@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -34,7 +34,7 @@ class TerrainLightTest {
   }
 
   @Test
-  void aStrikeHasSharpDarkShadowsGlowingTopsAndDarkFaces() {
+  void strikeHasSharpDarkShadowsGlowingTopsAndDarkFaces() {
     TerrainLight strike = TerrainLight.lightningStrike(Math.PI / 2);
     assertEquals(0, strike.dxPerLevel(), 1e-9);
     assertEquals(TerrainLight.STRIKE_SHADOW_PER_LEVEL_PX, strike.dyPerLevel(), 1e-9);
@@ -119,7 +119,7 @@ class TerrainLightTest {
   }
 
   @Test
-  void edgesFacingDownCatchAQuarterOfTheGlowWhereverTheSunIs() {
+  void edgesFacingDownCatchQuarterOfTheGlowWhereverTheSunIs() {
     assertEquals(0.25, LOW_EVENING_SUN.withGolden(1).edgeGlow(Edge.FRONT), 1e-9);
     assertEquals(0.2, LOW_EVENING_SUN.withGolden(0.8).edgeGlow(Edge.FRONT), 1e-9);
     TerrainLight morning = new TerrainLight(-90, 0, 0.15, 0.15, true, 0, 0).withGolden(1);
@@ -134,7 +134,7 @@ class TerrainLightTest {
   }
 
   @Test
-  void theGlowDoesNotFadeWithTheWeakLightOfALowSun() {
+  void theGlowDoesNotFadeWithTheWeakLightOfLowSun() {
     TerrainLight golden = LOW_EVENING_SUN.withGolden(0.8);
     assertEquals(0.15, golden.edgeLight(Edge.LEFT), 1e-9);
     assertEquals(0.8, golden.edgeGlow(Edge.LEFT), 1e-9);

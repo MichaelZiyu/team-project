@@ -1,11 +1,11 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,7 +64,7 @@ class LightningTerrainTest {
   }
 
   @Test
-  void movingOutOfThePictureNeedsANewOne() {
+  void movingOutOfThePictureNeedsNewOne() {
     LightningTerrain lightning = delayed();
     TerrainLight strike = TerrainLight.lightningStrike(1);
     lightning.prepare(strike, 0, 0);
@@ -88,7 +88,7 @@ class LightningTerrainTest {
     assertEquals(1, shown.size());
     RenderableItem picture = shown.get(0);
     int width = picture.texture().getWidth();
-    int height = picture.texture().getHeight();
+    final int height = picture.texture().getHeight();
     assertTrue(picture.x() - width / 2 <= 1000 - VIEW_WIDTH / 2);
     assertTrue(picture.x() + width / 2 >= 1000 + VIEW_WIDTH / 2);
     assertTrue(picture.y() <= -700 - VIEW_HEIGHT / 2);

@@ -6,16 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.items.weapons.WeaponKind;
-import game.interactor.gameModel.systems.inventorysystem.Wielding;
-import game.interactor.gameModel.Sound;
-import game.interactor.gameModel.entities.EntityType;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.entityStates.EntityStateMachine;
-import game.interactor.inputData.WorldState;
-import game.interactor.outputData.commands.SoundCommand;
-import game.interactor.outputData.commands.SystemCommand;
+import game.interactor.gamemodel.Skin;
+import game.interactor.gamemodel.Sound;
+import game.interactor.gamemodel.entities.EntityType;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.entitystates.EntityStateMachine;
+import game.interactor.gamemodel.items.weapons.WeaponKind;
+import game.interactor.gamemodel.systems.inventorysystem.Wielding;
+import game.interactor.inputdata.WorldState;
+import game.interactor.outputdata.commands.SoundCommand;
+import game.interactor.outputdata.commands.SystemCommand;
 import game.settings.GameSettings;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -37,7 +37,7 @@ class WorldStateFormatTest {
   }
 
   @Test
-  void aPlayersStateSaysWhatWeaponsTheyCarryAndWhichIsInHand() {
+  void playersStateSaysWhatWeaponsTheyCarryAndWhichIsInHand() {
     Player player = new Player("me", new TextureFactory());
     player.takeStartingItems();
     player.takeUp(WeaponKind.RANGED, 1);
@@ -48,29 +48,32 @@ class WorldStateFormatTest {
   }
 
   @Test
-  void aStateReadsBackEvenWithNegativeCoordinates() {
+  void stateReadsBackEvenWithNegativeCoordinates() {
     assertEquals(
-        new WorldState.EntityState(-12.5, -3.0, "rest", 17, EntityType.ZOMBIE, null, Wielding.BARE_HANDS, 0, 0, Skin.DEFAULT),
+        new WorldState.EntityState(-12.5, -3.0, "rest", 17, EntityType.ZOMBIE, null,
+        Wielding.BARE_HANDS, 0, 0, Skin.DEFAULT),
         WorldState.parse(WorldState.format(-12.5, -3.0, "rest", 17, EntityType.ZOMBIE)));
   }
 
   @Test
-  void aStateOfAMobInTheAirSaysHowHigh() {
+  void stateOfMobInTheAirSaysHowHigh() {
     assertEquals(
-        new WorldState.EntityState(-12.5, -3.0, "moveleft", 5, EntityType.ZOMBIE, 13.2, Wielding.BARE_HANDS, 0, 0, Skin.DEFAULT),
+        new WorldState.EntityState(-12.5, -3.0, "moveleft", 5, EntityType.ZOMBIE, 13.2,
+        Wielding.BARE_HANDS, 0, 0, Skin.DEFAULT),
         WorldState.parse("-12.5--3.0,moveleft,5,ZOMBIE,13.2"));
     assertNull(WorldState.parse("1.0-130.5,moveleft,5,ZOMBIE,high"));
   }
 
   @Test
-  void aStateFromAnOlderVersionIsAPlayerWithoutHp() {
+  void stateFromAnOlderVersionIsPlayerWithoutHp() {
     assertEquals(
-        new WorldState.EntityState(1.0, 130.5, "moveleft", null, EntityType.PLAYER, null, Wielding.BARE_HANDS, 0, 0, Skin.DEFAULT),
+        new WorldState.EntityState(1.0, 130.5, "moveleft", null, EntityType.PLAYER, null,
+        Wielding.BARE_HANDS, 0, 0, Skin.DEFAULT),
         WorldState.parse("1.0-130.5,moveleft"));
   }
 
   @Test
-  void somethingThatIsNotAStateReadsAsNothing() {
+  void somethingThatIsNotStateReadsAsNothing() {
     assertNull(WorldState.parse("hello"));
     assertNull(WorldState.parse("1.0-130.5,moveleft,99999999999"));
     assertNull(WorldState.parse("1.0-130.5,moveleft,17,DRAGON"));
@@ -94,7 +97,7 @@ class WorldStateFormatTest {
   }
 
   @Test
-  void aSkinIsPartOfAPlayersStateOnlyWhenItIsNotTheDefault() {
+  void skinIsPartOfPlayersStateOnlyWhenItIsNotTheDefault() {
     Player player = new Player("me", new TextureFactory());
     WorldState plain = new WorldState();
     plain.addEntity(player);
@@ -111,7 +114,7 @@ class WorldStateFormatTest {
   }
 
   @Test
-  void aSoundSaysWhoseSkinMadeIt() {
+  void soundSaysWhoseSkinMadeIt() {
     SoundCommand sound = new SoundCommand(Sound.SWORD, Skin.GPT, 1.5, -2);
     assertEquals(sound, SystemCommand.parse(sound.format()));
     SoundCommand plain = new SoundCommand(Sound.SWORD, Skin.DEFAULT, 1.5, -2);

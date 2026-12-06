@@ -1,7 +1,6 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 import java.io.Serializable;
-
 import java.util.Arrays;
 import java.util.Objects;
 
@@ -15,7 +14,6 @@ import java.util.Objects;
  */
 public final class Chunk implements Serializable {
   private static final long serialVersionUID = 1L;
-
 
   private static final int SIZE = TerrainCoordinates.CHUNK_SIZE;
 

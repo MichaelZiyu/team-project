@@ -1,6 +1,6 @@
-package game.interactor.outputBoundaries;
+package game.interactor.outputboundaries;
 
-import game.interactor.outputData.LiveWeatherOutputData;
+import game.interactor.outputdata.LiveWeatherOutputData;
 
 /** Tells the player what live weather is doing. */
 public interface LiveWeatherOutputBoundary {

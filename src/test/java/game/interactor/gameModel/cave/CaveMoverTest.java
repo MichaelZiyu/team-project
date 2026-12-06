@@ -1,4 +1,4 @@
-package game.interactor.gameModel.cave;
+package game.interactor.gamemodel.cave;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -100,7 +100,8 @@ class CaveMoverTest {
     CaveMover againstTwo = standingOn(new Rock().wall(2, 2), 96);
     run(againstTwo, UP, 0.05);
     run(againstTwo, RIGHT, 1.5);
-    assertTrue(againstTwo.feetX() < 2 * BLOCK, "stopped by a two-block wall: " + againstTwo.feetX());
+    assertTrue(againstTwo.feetX() < 2 * BLOCK,
+        "stopped by a two-block wall: " + againstTwo.feetX());
   }
 
   @Test
@@ -154,7 +155,8 @@ class CaveMoverTest {
     run(mover, NONE, 1);
     assertTrue(mover.isGrounded(), "standing on top");
     assertEquals(4 * BLOCK, mover.feetY(), 1e-9);
-    assertTrue(mover.feetX() > 2 * BLOCK && mover.feetX() < 5 * BLOCK, "on the ledge: " + mover.feetX());
+    assertTrue(mover.feetX() > 2 * BLOCK && mover.feetX() < 5 * BLOCK,
+        "on the ledge: " + mover.feetX());
   }
 
   @Test

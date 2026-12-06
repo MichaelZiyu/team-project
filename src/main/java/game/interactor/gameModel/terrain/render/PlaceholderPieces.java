@@ -1,9 +1,9 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.CaveEntrance;
 import java.awt.geom.Area;
 import java.util.List;
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.CaveEntrance;
 
 /** Creates the standard terrain pieces, showing the images in {@code textures/topdown/terrain}. */
 final class PlaceholderPieces implements TileFactory {

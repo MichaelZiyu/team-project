@@ -3,21 +3,21 @@ package game.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
+import common.InitializeGameData;
 import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.World;
-import game.interactor.inputData.PlayerCommand;
+import game.interactor.inputdata.PlayerCommand;
 import java.awt.event.KeyEvent;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.SwingUtilities;
-import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class MenuKeyTest {
 
   @Test
-  void mOpensTheMenu() {
+  void mkeyOpensTheMenu() {
     assertEquals(
         PlayerCommand.OtherCommandType.MENU,
         PlayerCommand.getCommand("+" + GameController.keyName(KeyEvent.VK_M)));

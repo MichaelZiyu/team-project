@@ -1,10 +1,10 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;

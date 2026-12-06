@@ -1,4 +1,4 @@
-package game.interactor.dataAccess;
+package game.interactor.dataaccess;
 
 /** Live weather, or the place it is for, could not be found. */
 public class LiveWeatherException extends Exception {

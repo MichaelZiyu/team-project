@@ -1,12 +1,12 @@
-package game.interactor.gameModel.scene;
+package game.interactor.gamemodel.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;

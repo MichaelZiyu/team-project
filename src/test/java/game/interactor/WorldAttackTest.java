@@ -3,15 +3,15 @@ package game.interactor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import common.InitializeGameData;
 import game.TestStorage;
 import game.WorldGenerator;
 import game.data.TextureFactory;
-import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.inputData.PlayerCommand;
-import game.interactor.inputData.WorldState;
+import game.interactor.gamemodel.Skin;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.inputdata.PlayerCommand;
+import game.interactor.inputdata.WorldState;
 import java.util.Map;
-import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class WorldAttackTest {
@@ -35,7 +35,8 @@ class WorldAttackTest {
 
   @Test
   void thePlayerAttacksTheWayTheyFace() {
-    Map.of("w", "attackup-sword", "s", "attackdown-sword", "a", "attackleft-sword", "d", "attackright-sword")
+    Map.of("w", "attackup-sword", "s", "attackdown-sword", "a", "attackleft-sword", "d",
+        "attackright-sword")
         .forEach(
             (key, animation) -> {
               World world = newWorld();
@@ -60,7 +61,8 @@ class WorldAttackTest {
       world.tick();
       press(world, "+j"); // Attacking again has to wait.
       assertEquals(
-          new WorldState.EntityState(start.x(), start.y(), "attackright-sword", start.hp(), start.type(), null, start.wielding(), 0, 0, Skin.DEFAULT), me(world));
+          new WorldState.EntityState(start.x(), start.y(), "attackright-sword", start.hp(),
+          start.type(), null, start.wielding(), 0, 0, Skin.DEFAULT), me(world));
     }
     world.tick();
     assertEquals("moveright", me(world).animation());
@@ -113,7 +115,7 @@ class WorldAttackTest {
   }
 
   @Test
-  void aSavedWorldWithTwoPlayersInOnePlaceLoadsAndPlays() {
+  void savedWorldWithTwoPlayersInOnePlaceLoadsAndPlays() {
     TestStorage saves = new TestStorage();
     World world = saves.saveAndLoad("two", WorldGenerator.generate(saves));
     press(world, "+j");

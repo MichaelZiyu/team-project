@@ -1,8 +1,8 @@
-package game.interactor.gameModel.entities;
+package game.interactor.gamemodel.entities;
 
-import game.interactor.gameModel.entityStates.EntityStateMachine;
-import game.interactor.gameModel.entityStates.ParryState;
-import game.interactor.gameModel.entityStates.ShieldState;
+import game.interactor.gamemodel.entitystates.EntityStateMachine;
+import game.interactor.gamemodel.entitystates.ParryState;
+import game.interactor.gamemodel.entitystates.ShieldState;
 import game.settings.GameSettings;
 
 /**
@@ -12,60 +12,60 @@ import game.settings.GameSettings;
  */
 final class ShieldSkill {
 
-    private static final String POSE = "shield";
+  private static final String POSE = "shield";
 
-    private final EntityStateMachine user;
+  private final EntityStateMachine user;
 
-    /** What the raised shield does; null while it is not raised. */
-    private ShieldState shield;
-    private ParryState parry;
+  /** What the raised shield does; null while it is not raised. */
+  private ShieldState shield;
+  private ParryState parry;
 
-    private int cooldown;
+  private int cooldown;
 
-    ShieldSkill(EntityStateMachine user) {
-        this.user = user;
+  ShieldSkill(EntityStateMachine user) {
+    this.user = user;
+  }
+
+  /**
+   * Raises the shield, ending any attack, unless something keeps the user from acting or it is
+   * still resting from the last time.
+   *
+   * @return whether it was raised
+   */
+  boolean raise() {
+    if (shield != null || cooldown > 0 || !user.canUseShield() || !user.takePose(POSE)) {
+      return false;
     }
+    shield = new ShieldState();
+    parry = new ParryState();
+    user.addStatus(shield);
+    user.addStatus(parry);
+    return true;
+  }
 
-    /**
-     * Raises the shield, ending any attack, unless something keeps the user from acting or it is
-     * still resting from the last time.
-     *
-     * @return whether it was raised
-     */
-    boolean raise() {
-        if (shield != null || cooldown > 0 || !user.canUseShield() || !user.takePose(POSE)) {
-            return false;
-        }
-        shield = new ShieldState();
-        parry = new ParryState();
-        user.addStatus(shield);
-        user.addStatus(parry);
-        return true;
+  /** Lowers the shield, if it is raised. */
+  void lower() {
+    if (shield != null) {
+      user.removeStatus(shield);
+      user.removeStatus(parry);
+      user.endPose();
+      shield = null;
+      cooldown = GameSettings.SHIELD_COOLDOWN;
     }
+  }
 
-    /** Lowers the shield, if it is raised. */
-    void lower() {
-        if (shield != null) {
-            user.removeStatus(shield);
-            user.removeStatus(parry);
-            user.endPose();
-            shield = null;
-            cooldown = GameSettings.SHIELD_COOLDOWN;
-        }
-    }
+  /** Lowers the shield after a parry, ready to raise again at once. */
+  void endParried() {
+    lower();
+    cooldown = 0;
+  }
 
-    /** Lowers the shield after a parry, ready to raise again at once. */
-    void endParried() {
-        lower();
-        cooldown = 0;
+  void tick() {
+    if (cooldown > 0) {
+      cooldown--;
     }
-
-    void tick() {
-        if (cooldown > 0) {
-            cooldown--;
-        }
-        if (shield != null && shield.isOver()) {
-            lower();
-        }
+    if (shield != null && shield.isOver()) {
+      lower();
     }
+  }
 }

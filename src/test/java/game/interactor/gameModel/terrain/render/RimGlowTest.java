@@ -1,13 +1,13 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.interactor.gamemodel.terrain.BlockType;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import org.junit.jupiter.api.Test;
-import game.interactor.gameModel.terrain.BlockType;
 
 class RimGlowTest {
 
@@ -21,13 +21,13 @@ class RimGlowTest {
   }
 
   @Test
-  void aFullyGildedRimIsGoldenOrangeYellow() {
+  void fullyGildedRimIsGoldenOrangeYellow() {
     RimRenderable rim = new RimRenderable(0, 0, BlockType.GRASS, 1, Edge.LEFT, 0.2, 1);
     assertEquals(RimRenderable.GOLDEN.getRGB(), paintedColour(rim));
   }
 
   @Test
-  void aPartlyGildedRimLeansOrange() {
+  void partlyGildedRimLeansOrange() {
     int plain = paintedColour(new RimRenderable(0, 0, BlockType.GRASS, 1, Edge.LEFT, 0.2, 0));
     int half = paintedColour(new RimRenderable(0, 0, BlockType.GRASS, 1, Edge.LEFT, 0.2, 0.5));
     assertTrue((half >> 16 & 0xFF) > (plain >> 16 & 0xFF), "redder");

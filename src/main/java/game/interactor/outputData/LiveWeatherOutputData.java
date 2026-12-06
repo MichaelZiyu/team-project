@@ -1,4 +1,4 @@
-package game.interactor.outputData;
+package game.interactor.outputdata;
 
 /**
  * The live weather the game now shows.

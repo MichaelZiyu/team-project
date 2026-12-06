@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 /** A region of the world with its own kind of landscape. */
 public enum Biome {

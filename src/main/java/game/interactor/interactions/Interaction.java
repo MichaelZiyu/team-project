@@ -1,7 +1,7 @@
 package game.interactor.interactions;
 
-import game.interactor.gameModel.entityStates.Direction;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.gamemodel.entitystates.Direction;
+import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
 
 /**
  * What an entity broadcasts when it attacks the others.

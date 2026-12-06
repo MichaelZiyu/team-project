@@ -1,4 +1,4 @@
-package game.interactor.gameModel.systems.systemBoundaries;
+package game.interactor.gamemodel.systems.systemboundaries;
 
 /**
  * How high a body is: in the air, on the ground or under it. Bodies at different altitudes do
@@ -15,7 +15,7 @@ package game.interactor.gameModel.systems.systemBoundaries;
  * change their altitude: a jumping mob is still on the ground's level.
  */
 public enum Altitude {
-    UNDERGROUND,
-    GROUND,
-    AIR
+  UNDERGROUND,
+  GROUND,
+  AIR
 }

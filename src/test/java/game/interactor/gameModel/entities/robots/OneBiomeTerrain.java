@@ -1,10 +1,10 @@
-package game.interactor.gameModel.entities.robots;
+package game.interactor.gamemodel.entities.robots;
 
-import game.interactor.gameModel.terrain.Biome;
-import game.interactor.gameModel.terrain.BlockPos;
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.Chunk;
-import game.interactor.gameModel.terrain.Terrain;
+import game.interactor.gamemodel.terrain.Biome;
+import game.interactor.gamemodel.terrain.BlockPos;
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.Chunk;
+import game.interactor.gamemodel.terrain.Terrain;
 
 /** Terrain of one biome everywhere, at one height: 0 for water. Only that can be asked of it. */
 record OneBiomeTerrain(Biome biome, int height) implements Terrain {

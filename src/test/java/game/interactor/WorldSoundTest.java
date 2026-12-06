@@ -5,14 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import common.InitializeGameData;
 import game.TestStorage;
 import game.data.TextureFactory;
-import game.interactor.gameModel.weather.Weather;
-import game.interactor.gameModel.weather.WeatherSound;
-import game.interactor.outputData.RenderableData;
+import game.interactor.gamemodel.weather.Weather;
+import game.interactor.gamemodel.weather.WeatherSound;
+import game.interactor.outputdata.RenderableData;
 import game.settings.GameSettings;
 import java.util.List;
-import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class WorldSoundTest {
@@ -24,7 +24,7 @@ class WorldSoundTest {
   }
 
   @Test
-  void aClearDayIsSilent() {
+  void clearDayIsSilent() {
     assertTrue(newWorld().getSnapshot().loopingSounds().isEmpty());
   }
 

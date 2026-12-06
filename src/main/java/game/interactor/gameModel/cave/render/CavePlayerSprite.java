@@ -1,10 +1,10 @@
-package game.interactor.gameModel.cave.render;
+package game.interactor.gamemodel.cave.render;
 
 import game.data.LoadTextureBoundary;
-import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.cave.CaveMover;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.Skin;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.cave.CaveMover;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import game.settings.GameSettings;
 
 /**

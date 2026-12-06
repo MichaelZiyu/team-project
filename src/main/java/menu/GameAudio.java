@@ -1,7 +1,7 @@
 package menu;
 
-import game.gameOutput.GameViewBoundary.Loop;
-import game.gameOutput.GameViewBoundary.OneShot;
+import game.gameoutput.GameViewBoundary.Loop;
+import game.gameoutput.GameViewBoundary.OneShot;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;

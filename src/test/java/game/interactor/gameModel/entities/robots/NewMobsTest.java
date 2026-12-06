@@ -1,24 +1,24 @@
-package game.interactor.gameModel.entities.robots;
+package game.interactor.gamemodel.entities.robots;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.bullets.Bullet;
-import game.interactor.gameModel.bullets.BulletType;
-import game.interactor.gameModel.entities.Entity;
-import game.interactor.gameModel.entities.EntityType;
-import game.interactor.gameModel.entities.Mark;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.entityStates.BindState;
-import game.interactor.gameModel.entityStates.Direction;
-import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.systems.InteractiveSystem;
-import game.interactor.gameModel.systems.systemBoundaries.Altitude;
-import game.interactor.gameModel.weather.Ground;
-import game.interactor.inputData.WorldState;
+import game.interactor.gamemodel.Skin;
+import game.interactor.gamemodel.bullets.Bullet;
+import game.interactor.gamemodel.bullets.BulletType;
+import game.interactor.gamemodel.entities.Entity;
+import game.interactor.gamemodel.entities.EntityType;
+import game.interactor.gamemodel.entities.Mark;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.entitystates.BindState;
+import game.interactor.gamemodel.entitystates.Direction;
+import game.interactor.gamemodel.entitystates.StatusType;
+import game.interactor.gamemodel.systems.InteractiveSystem;
+import game.interactor.gamemodel.systems.systemboundaries.Altitude;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.inputdata.WorldState;
 import game.settings.GameSettings;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -65,10 +65,11 @@ class NewMobsTest {
   }
 
   @Test
-  void aSlimeHopsOnceEveryThreeSeconds() {
+  void slimeHopsOnceEveryThreeSeconds() {
     player.setLocation(0, 0);
     // Within its sight, so that it hops after the player rather than about at random.
-    Slime slime = at(new Slime("slime", new TextureFactory()), GameSettings.SLIME_SIGHT_RANGE - 50, 0);
+    Slime slime = at(new Slime("slime", new TextureFactory()), GameSettings.SLIME_SIGHT_RANGE - 50,
+        0);
     int hops = 0;
     boolean wasUp = false;
     for (int i = 0; i < 3 * GameSettings.SLIME_HOP_TICKS; i++) {
@@ -83,7 +84,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aSlimeKilledSplitsIntoFourSmallSlimesUnlessItWasStunned() {
+  void slimeKilledSplitsIntoFourSmallSlimesUnlessItWasStunned() {
     Slime slime = at(new Slime("slime", new TextureFactory()), 0, 0);
     slime.getStats().setHp(0);
     slime.updateDead();
@@ -101,7 +102,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aSmallSlimeSplitsNoFurtherAndIsWorthNothing() {
+  void smallSlimeSplitsNoFurtherAndIsWorthNothing() {
     SmallSlime small = new SmallSlime("small", new TextureFactory());
     assertEquals(GameSettings.SMALL_SLIME_HP, small.getStats().getHp());
     small.getStats().setHp(0);
@@ -111,7 +112,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aFissionBeastTearsIntoEightMaggotsOnlyWhenAPlayerComesNear() {
+  void fissionBeastTearsIntoEightMaggotsOnlyWhenPlayerComesNear() {
     FissionBeast near = at(new FissionBeast("near", new TextureFactory()),
         GameSettings.FISSION_BEAST_SIGHT_RANGE - 20, 0);
     FissionBeast far = at(new FissionBeast("far", new TextureFactory()),
@@ -126,7 +127,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aSandwormBreathesWhilePlayersAreFarHidesNearerAndComesOutClose() {
+  void sandwormBreathesWhilePlayersAreFarHidesNearerAndComesOutClose() {
     Sandworm worm = at(new Sandworm("worm", new TextureFactory()), 0, 0);
     player.setLocation(GameSettings.SANDWORM_BREATHE_RANGE + 200, 0);
     run(120, player, worm);
@@ -148,7 +149,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aLaserSniperAimsLocksAndThenFiresThroughThePlayer() {
+  void laserSniperAimsLocksAndThenFiresThroughThePlayer() {
     LaserSniper sniper = at(new LaserSniper("sniper", new TextureFactory()), 0, 0);
     player.setLocation(400, 0);
     List<Mark.Kind> seen = new ArrayList<>();
@@ -175,7 +176,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aLaserSniperKeepsHerDistanceWhileHerRifleCoolsDown() {
+  void laserSniperKeepsHerDistanceWhileHerRifleCoolsDown() {
     LaserSniper sniper = at(new LaserSniper("sniper", new TextureFactory()), 0, 0);
     player.setLocation(400, 0);
     for (int i = 0; i < 400 && sniper.getMark() == null
@@ -202,7 +203,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aShadowMageComesNearerAPlayerTooFarAndBacksAwayFromOneTooNear() {
+  void shadowMageComesNearerPlayerTooFarAndBacksAwayFromOneTooNear() {
     ShadowMage mage = at(new ShadowMage("mage", new TextureFactory()), 0, 0);
     player.setLocation(6 * 64, 0);
     run(400, player, mage); // Past her shadow's thrust.
@@ -219,7 +220,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aLaserSniperStopsAimingAtWhoeverLeavesHerSight() {
+  void laserSniperStopsAimingAtWhoeverLeavesHerSight() {
     LaserSniper sniper = at(new LaserSniper("sniper", new TextureFactory()), 0, 0);
     player.setLocation(400, 0);
     run(60, player, sniper);
@@ -229,7 +230,7 @@ class NewMobsTest {
   }
 
   @Test
-  void statusesLastTwiceAsLongOnALaserSniper() {
+  void statusesLastTwiceAsLongOnLaserSniper() {
     player.setLocation(1e6, 0);
     LaserSniper sniper = at(new LaserSniper("sniper", new TextureFactory()), 0, 0);
     sniper.addStatus(StatusType.STUN.create());
@@ -240,7 +241,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aBatFliesOutOfReachOfSwordsAndBindsThePlayerWithItsWeb() {
+  void batFliesOutOfReachOfSwordsAndBindsThePlayerWithItsWeb() {
     Bat bat = at(new Bat("bat", new TextureFactory()), 300, 0);
     run(2, bat);
     assertEquals(Altitude.AIR, bat.getAltitude());
@@ -278,7 +279,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aBatsWebGoesAfterThePlayerWhileTheyAreInTheBatsReach() {
+  void batsWebGoesAfterThePlayerWhileTheyAreInTheBatsReach() {
     Bat bat = at(new Bat("bat", new TextureFactory()), 300, 0);
     spitWeb(bat);
     player.setLocation(0, 150); // Out of its first way.
@@ -289,7 +290,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aBatsWebGoesAfterThePlayerEvenOutOfTheBatsReach() {
+  void batsWebGoesAfterThePlayerEvenOutOfTheBatsReach() {
     Bat bat = at(new Bat("bat", new TextureFactory()), 300, 0);
     spitWeb(bat);
     player.setLocation(300, GameSettings.BAT_SHOOT_RANGE + 200); // Behind the bat, out of reach.
@@ -300,9 +301,9 @@ class NewMobsTest {
   }
 
   @Test
-  void aBatsWebThatHitsNoOneVanishesAfterThreeSeconds() {
+  void batsWebThatHitsNoOneVanishesAfterThreeSeconds() {
     Bat bat = at(new Bat("bat", new TextureFactory()), 300, 0);
-    Bullet web = spitWeb(bat);
+    final Bullet web = spitWeb(bat);
     player.setLocation(300, 1e5); // Too far to catch.
     run(GameSettings.BAT_WEB_LIFE_TICKS - 2, player);
     assertFalse(isBound());
@@ -312,7 +313,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aBatDartsFastToPlacesItPicksAndHangsBetween() {
+  void batDartsFastToPlacesItPicksAndHangsBetween() {
     player.setLocation(1e6, 0);
     Bat bat = at(new Bat("bat", new TextureFactory()), 0, 0);
     double fastest = 0;
@@ -330,7 +331,7 @@ class NewMobsTest {
   }
 
   @Test
-  void everyDartOfABatTakesItFiveBlocksAwayAtLeast() {
+  void everyDartOfBatTakesItFiveBlocksAwayAtLeast() {
     for (double[] seen : new double[][] {{0, 0}, {1e6, 0}}) { // Near a player, and alone.
       player.setLocation(seen[0], seen[1]);
       Bat bat = at(new Bat("bat", new TextureFactory()), 300, 0);
@@ -355,7 +356,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aBatSeeingAPlayerDartsAroundThemNeitherNearNorFarAndStaysPutBetween() {
+  void batSeeingPlayerDartsAroundThemNeitherNearNorFarAndStaysPutBetween() {
     Bat bat = at(new Bat("bat", new TextureFactory()), 300, 0);
     player.setCollidable(true);
     int moving = 0;
@@ -376,7 +377,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aGolemWindsUpAndThenSlamsForItsFullAttack() {
+  void golemWindsUpAndThenSlamsForItsFullAttack() {
     Golem golem = at(new Golem("golem", new TextureFactory()), 60, 0);
     run(GameSettings.GOLEM_WINDUP_TICKS - 2, player, golem);
     assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp(), "still winding up");
@@ -388,7 +389,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aShadowMagesShadowComesBeforeSheDoes() {
+  void shadowMagesShadowComesBeforeSheDoes() {
     player.getStats().setHp(10_000);
     ShadowMage mage = at(new ShadowMage("mage", new TextureFactory()), 500, 0);
     boolean shadow = false;
@@ -406,7 +407,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aShadowMagesThrustShowsHowFarAndWideItHitsUntilSheIsBack() {
+  void shadowMagesThrustShowsHowFarAndWideItHitsUntilSheIsBack() {
     player.getStats().setHp(10_000);
     ShadowMage mage = at(new ShadowMage("mage", new TextureFactory()), 500, 0);
     Mark thrust = null;
@@ -429,7 +430,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aShadowMagesThrustReachesFarAheadAndToEachSide() {
+  void shadowMagesThrustReachesFarAheadAndToEachSide() {
     ShadowMage mage = at(new ShadowMage("mage", new TextureFactory()), 0, 0);
     var area = mage.getAttack().area(mage, Direction.RIGHT);
     double front = GameSettings.PLAYER_WIDTH / 2.0;
@@ -446,7 +447,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aCreeperWearsTheSkinOfAPlayer() {
+  void creeperWearsTheSkinOfPlayer() {
     Set<Skin> worn = new HashSet<>();
     for (int i = 0; i < 100; i++) {
       worn.add(new Creeper("creeper " + i, new TextureFactory()).getSkin());
@@ -456,7 +457,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aMobsMarkAndACreepersSkinReachTheOtherPlayers() {
+  void mobsMarkAndCreepersSkinReachTheOtherPlayers() {
     LaserSniper sniper = at(new LaserSniper("sniper", new TextureFactory()), 0, 0);
     sniper.showMark(new Mark(Mark.Kind.LOCK, -12.5, 3e-5, 64.0));
     ShadowMage mage = at(new ShadowMage("mage", new TextureFactory()), 0, 0);
@@ -482,7 +483,7 @@ class NewMobsTest {
   }
 
   @Test
-  void aSnipersLineReachesHerTargetOnTheTerraceItStandsOn() {
+  void snipersLineReachesHerTargetOnTheTerraceItStandsOn() {
     player.setGround((blockX, blockY) -> 2);
     player.setLocation(400, 0);
     run(2, player);

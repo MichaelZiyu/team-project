@@ -1,7 +1,7 @@
-package game.interactor.outputData.commands;
+package game.interactor.outputdata.commands;
 
-import game.interactor.gameModel.Skin;
-import game.interactor.gameModel.Sound;
+import game.interactor.gamemodel.Skin;
+import game.interactor.gamemodel.Sound;
 
 /**
  * A sound is heard around a place, even if whoever made it is gone by then.
@@ -13,14 +13,14 @@ import game.interactor.gameModel.Sound;
  */
 public record SoundCommand(Sound sound, Skin skin, double x, double y) implements SystemCommand {
 
-    @Override
-    public String format() {
-        return "sound," + sound + "," + x + "," + y
-                + (skin == Skin.DEFAULT ? "" : "," + skin.getId());
-    }
+  @Override
+  public String format() {
+    return "sound," + sound + "," + x + "," + y
+        + (skin == Skin.DEFAULT ? "" : "," + skin.getId());
+  }
 
-    @Override
-    public SoundCommand rename(String from, String to) {
-        return this;
-    }
+  @Override
+  public SoundCommand rename(String from, String to) {
+    return this;
+  }
 }

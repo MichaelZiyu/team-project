@@ -1,26 +1,32 @@
-package game.interactor.gameModel.entityStates;
+package game.interactor.gamemodel.entitystates;
 
 import game.settings.GameSettings;
 
 /** Standing behind a raised shield, which takes some of the damage. */
 public final class ShieldState extends SystemStatus {
-    private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    public ShieldState() {
-        this(GameSettings.PARRY_TICKS + GameSettings.SHIELD_TICKS);
-    }
+  /** Creates the state for as long as a parry and a raised shield last together. */
+  public ShieldState() {
+    this(GameSettings.PARRY_TICKS + GameSettings.SHIELD_TICKS);
+  }
 
-    public ShieldState(int durationTicks) {
-        super(durationTicks);
-    }
+  /**
+   * Creates the state.
+   *
+   * @param durationTicks how long it lasts, in ticks
+   */
+  public ShieldState(int durationTicks) {
+    super(durationTicks);
+  }
 
-    @Override
-    public boolean preventsMoving() {
-        return true;
-    }
+  @Override
+  public boolean preventsMoving() {
+    return true;
+  }
 
-    @Override
-    public double getDamageShare() {
-        return GameSettings.SHIELD_DAMAGE_SHARE;
-    }
+  @Override
+  public double getDamageShare() {
+    return GameSettings.SHIELD_DAMAGE_SHARE;
+  }
 }

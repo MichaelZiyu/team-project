@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.dataAccess.LiveWeatherDataAccessInterface.Place;
-import game.interactor.dataAccess.LiveWeatherException;
+import game.interactor.dataaccess.LiveWeatherDataAccessInterface.Place;
+import game.interactor.dataaccess.LiveWeatherException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;

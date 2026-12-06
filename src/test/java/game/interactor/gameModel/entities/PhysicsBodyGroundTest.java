@@ -1,9 +1,9 @@
-package game.interactor.gameModel.entities;
+package game.interactor.gamemodel.entities;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.gameModel.weather.Ground;
+import game.interactor.gamemodel.weather.Ground;
 import org.junit.jupiter.api.Test;
 
 class PhysicsBodyGroundTest {
@@ -66,9 +66,8 @@ class PhysicsBodyGroundTest {
     assertEquals(0, crate.getElevation());
   }
 
-
   @Test
-  void slidesAlongAWall() {
+  void slidesAlongWall() {
     Crate crate = on(stepUpTo(1), 20, 10);
     crate.setVelocity(new double[] {2, 2});
     ticks(crate, 10);
@@ -76,9 +75,8 @@ class PhysicsBodyGroundTest {
     assertEquals(30, crate.getLocation()[1], 1e-9);
   }
 
-
   @Test
-  void aJumpClimbsOneLevel() {
+  void jumpClimbsOneLevel() {
     Crate crate = on(stepUpTo(1), 20, 10);
     crate.setVelocity(new double[] {2, 0});
     crate.jump();
@@ -87,9 +85,8 @@ class PhysicsBodyGroundTest {
     assertEquals(32, crate.getElevation());
   }
 
-
   @Test
-  void aJumpNeverClimbsTwo() {
+  void jumpNeverClimbsTwo() {
     Crate crate = on(stepUpTo(2), 20, 10);
     crate.setVelocity(new double[] {2, 0});
     crate.jump();
@@ -99,7 +96,7 @@ class PhysicsBodyGroundTest {
   }
 
   @Test
-  void aJumpPeaksAtOneAndAQuarterLevels() {
+  void jumpPeaksAtOneAndQuarterLevels() {
     Crate crate = on(Ground.FLAT, 10, 10);
     crate.jump();
     double peak = 0;
@@ -109,7 +106,6 @@ class PhysicsBodyGroundTest {
     }
     assertEquals(1.25 * Ground.STEP_PX, peak, 0.5);
   }
-
 
   @Test
   void peakClearsOneLevelOnly() {
@@ -149,7 +145,6 @@ class PhysicsBodyGroundTest {
     assertEquals(0, crate.getElevation());
   }
 
-
   @Test
   void knockbackCannotClimb() {
     Crate crate = on(stepUpTo(1), 20, 10);
@@ -158,9 +153,8 @@ class PhysicsBodyGroundTest {
     assertTrue(crate.getLocation()[0] <= 44);
   }
 
-
   @Test
-  void inACaveTheGroundIsIgnored() {
+  void inCaveTheGroundIsIgnored() {
     Crate crate = on(stepUpTo(1), 100, 10);
     crate.setCollidable(false);
     crate.tick();
@@ -177,7 +171,6 @@ class PhysicsBodyGroundTest {
     Crate crate = on(stepUpTo(1), 50, 10);
     assertEquals(32, crate.getElevation());
   }
-
 
   @Test
   void movesOnItsFirstTickOnHighGround() {

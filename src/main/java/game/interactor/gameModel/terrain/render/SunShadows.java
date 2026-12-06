@@ -1,5 +1,9 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.Terrain;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
+import game.interactor.gamemodel.terrain.Tree;
+import game.interactor.gamemodel.terrain.Trees;
 import java.awt.geom.Area;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
@@ -10,10 +14,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
-import game.interactor.gameModel.terrain.Terrain;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
-import game.interactor.gameModel.terrain.Tree;
-import game.interactor.gameModel.terrain.Trees;
 
 /**
  * Works out the shadows raised terrain casts for a position of the sun.

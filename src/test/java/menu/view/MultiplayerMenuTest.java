@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.serveraccess.MultiplayerSession.WorldInfo;
 import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayList;
@@ -11,16 +12,16 @@ import java.util.List;
 import java.util.stream.Stream;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import menu.interface_adapter.start_menu.StartMenuViewModel;
-import game.serverAccess.MultiplayerSession.WorldInfo;
 import javax.swing.JList;
+import menu.interfaceadapter.startmenu.StartMenuViewModel;
 import org.junit.jupiter.api.Test;
 
 class MultiplayerMenuTest {
 
   private static Stream<Component> all(Container in) {
     return Stream.of(in.getComponents())
-        .flatMap(c -> Stream.concat(Stream.of(c), c instanceof Container k ? all(k) : Stream.empty()));
+        .flatMap(c -> Stream.concat(Stream.of(c),
+        c instanceof Container k ? all(k) : Stream.empty()));
   }
 
   private static List<String> buttons(Container in) {
@@ -36,7 +37,8 @@ class MultiplayerMenuTest {
   }
 
   private static boolean shows(Container in, String text) {
-    return all(in).anyMatch(c -> c instanceof JLabel l && l.isVisible() && text.equals(l.getText()));
+    return all(in).anyMatch(c -> c instanceof JLabel l && l.isVisible()
+        && text.equals(l.getText()));
   }
 
   @Test
@@ -58,7 +60,8 @@ class MultiplayerMenuTest {
   @Test
   void theListSaysThereIsNothingToJoinAndHasBack() {
     List<String> pressed = new ArrayList<>();
-    MultiplayerMenuPanel list = new MultiplayerMenuPanel(() -> pressed.add("back"), id -> pressed.add("join " + id));
+    MultiplayerMenuPanel list = new MultiplayerMenuPanel(() -> pressed.add("back"),
+        id -> pressed.add("join " + id));
 
     assertTrue(shows(list, "No worlds to join yet."));
     assertFalse(shows(list, "Could not connect to the server."), "nothing has failed yet");
@@ -87,10 +90,13 @@ class MultiplayerMenuTest {
     assertFalse(shows(list, "No worlds to join yet."));
     @SuppressWarnings("unchecked")
     JList<WorldInfo> worlds =
-        all(list).filter(JList.class::isInstance).map(c -> (JList<WorldInfo>) c).findFirst().orElseThrow();
+        all(list).filter(JList.class::isInstance).map(c -> (JList<WorldInfo>) c).findFirst()
+        .orElseThrow();
     assertEquals(2, worlds.getModel().getSize());
-    assertEquals("fakeworld · 2 players", MultiplayerMenuPanel.describe(worlds.getModel().getElementAt(0)));
-    assertEquals("lake · 1 player", MultiplayerMenuPanel.describe(worlds.getModel().getElementAt(1)));
+    assertEquals("fakeworld · 2 players", MultiplayerMenuPanel.describe(
+        worlds.getModel().getElementAt(0)));
+    assertEquals("lake · 1 player", MultiplayerMenuPanel.describe(
+        worlds.getModel().getElementAt(1)));
     assertFalse(join.isEnabled(), "nothing chosen yet");
     worlds.setSelectedIndex(0);
     assertTrue(join.isEnabled());
@@ -99,7 +105,7 @@ class MultiplayerMenuTest {
   }
 
   @Test
-  void aNoteCanBeShownSuchAsTheHostLeaving() {
+  void noteCanBeShownSuchAsTheHostLeaving() {
     MultiplayerMenuPanel list = new MultiplayerMenuPanel(() -> {}, id -> {});
     list.showNote("The host left the world.");
     assertTrue(shows(list, "The host left the world."));

@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import menu.interface_adapter.save_list.SaveListViewModel;
+import menu.interfaceadapter.savelist.SaveListViewModel;
 import org.junit.jupiter.api.Test;
 
 class SaveMenuButtonsTest {

@@ -1,10 +1,10 @@
-package game.interactor.inputBoundaries;
+package game.interactor.inputboundaries;
 
 import common.InitializeGameData;
 
 /** Port for initializing a world from menu-provided session data. */
 public interface InitializeWorldBoundary {
 
-    /** Initializes world state from the session options supplied by the menu. */
-    void initialize(InitializeGameData data);
+  /** Initializes world state from the session options supplied by the menu. */
+  void initialize(InitializeGameData data);
 }

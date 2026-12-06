@@ -1,4 +1,4 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -132,7 +132,7 @@ class SnowFieldTest {
   }
 
   @Test
-  void shapesAreAPlusAndAnX() {
+  void shapesArePlusAndAnX() {
     String plus = picture(SnowflakeShape.PLUS);
     String cross = picture(SnowflakeShape.CROSS);
     assertEquals(".#.###.#.", plus);
@@ -150,7 +150,7 @@ class SnowFieldTest {
   }
 
   @Test
-  void aBlizzardStaysEvenlySpreadAcrossTheScreen() {
+  void blizzardStaysEvenlySpreadAcrossTheScreen() {
     SnowField field = field();
     field.setStyle(SnowStyle.BLIZZARD);
     run(field, 20);

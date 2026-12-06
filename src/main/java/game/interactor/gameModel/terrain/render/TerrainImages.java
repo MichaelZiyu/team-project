@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import game.data.LoadTextureBoundary;
 import java.awt.image.BufferedImage;

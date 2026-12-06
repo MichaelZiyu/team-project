@@ -1,4 +1,4 @@
-package game.interactor.gameModel.inventorysystem;
+package game.interactor.gamemodel.inventorysystem;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -8,14 +8,14 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.items.weapons.WeaponKind;
-import game.interactor.gameModel.systems.inventorysystem.Arsenal;
-import game.interactor.gameModel.systems.inventorysystem.Inventory;
-import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
-import game.interactor.gameModel.systems.inventorysystem.ItemStack;
-import game.interactor.gameModel.systems.inventorysystem.WeaponRack;
-import game.interactor.gameModel.systems.inventorysystem.Wielding;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.items.weapons.WeaponKind;
+import game.interactor.gamemodel.systems.inventorysystem.Arsenal;
+import game.interactor.gamemodel.systems.inventorysystem.Inventory;
+import game.interactor.gamemodel.systems.inventorysystem.InventorySystem;
+import game.interactor.gamemodel.systems.inventorysystem.ItemStack;
+import game.interactor.gamemodel.systems.inventorysystem.WeaponRack;
+import game.interactor.gamemodel.systems.inventorysystem.Wielding;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -33,13 +33,13 @@ class InventoryTest {
   }
 
   @Test
-  void aSlotOutsideTheBarIsEmpty() {
+  void slotOutsideTheBarIsEmpty() {
     assertTrue(new Inventory().getStack(Inventory.HOTBAR_SIZE).isEmpty());
     assertTrue(new Inventory().getStack(-1).isEmpty());
   }
 
   @Test
-  void aRackKeepsItsChoiceWhenAskedForAWeaponItDoesNotHave() {
+  void rackKeepsItsChoiceWhenAskedForWeaponItDoesNotHave() {
     WeaponRack rack = new WeaponRack();
     assertNull(rack.getChosen());
     rack.add("sword");
@@ -93,7 +93,7 @@ class InventoryTest {
   }
 
   @Test
-  void aFullInventoryTakesNoOtherItem() {
+  void fullInventoryTakesNoOtherItem() {
     Inventory inventory = new Inventory();
     for (int slot = 0; slot < Inventory.HOTBAR_SIZE; slot++) {
       inventory.put(slot, "sword", 1);
@@ -102,7 +102,7 @@ class InventoryTest {
   }
 
   @Test
-  void aPlayerAlwaysHasAnInventory() {
+  void playerAlwaysHasAnInventory() {
     Player player = new Player("p", new TextureFactory());
     assertNotNull(player.getInventory());
     assertSame(player.getInventory(), player.getInventory());

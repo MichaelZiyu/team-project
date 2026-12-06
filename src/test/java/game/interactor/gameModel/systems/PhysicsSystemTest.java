@@ -1,12 +1,12 @@
-package game.interactor.gameModel.systems;
+package game.interactor.gamemodel.systems;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.PhysicsBody;
-import game.interactor.gameModel.entities.Player;
+import game.interactor.gamemodel.entities.PhysicsBody;
+import game.interactor.gamemodel.entities.Player;
 import game.settings.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -85,7 +85,7 @@ class PhysicsSystemTest {
   }
 
   @Test
-  void aBodyOutOfReachTouchesNothing() {
+  void bodyOutOfReachTouchesNothing() {
     Crate crate = new Crate(0, 0);
     crate.setCollidable(false);
     assertEquals(0, afterOneTick(crate, new Crate(20, 0))[0]);

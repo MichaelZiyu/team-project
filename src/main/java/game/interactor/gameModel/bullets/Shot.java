@@ -1,10 +1,10 @@
-package game.interactor.gameModel.bullets;
+package game.interactor.gamemodel.bullets;
 
-import game.interactor.gameModel.DamageType;
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.interactor.outputData.commands.HitCommand;
+import game.interactor.gamemodel.DamageType;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.entitystates.StatusType;
+import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
+import game.interactor.outputdata.commands.HitCommand;
 import java.util.List;
 
 /**
@@ -12,55 +12,55 @@ import java.util.List;
  * a status. Aimed at a place, it vanishes there if it touches no one on the way.
  */
 abstract class Shot extends Bullet {
-    private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    Shot(Texture texture, InteractiveEntity owner, double x, double y,
-            double directionX, double directionY, double range, double speed) {
-        super(texture, owner, x, y, directionX * speed, directionY * speed, range);
-    }
+  Shot(Texture texture, InteractiveEntity owner, double x, double y,
+      double directionX, double directionY, double range, double speed) {
+    super(texture, owner, x, y, directionX * speed, directionY * speed, range);
+  }
 
-    /** Returns how much hp it takes from whom it hits. */
-    protected abstract int getDamage();
+  /** Returns how much hp it takes from whom it hits. */
+  protected abstract int getDamage();
 
-    /** Returns how far it knocks whom it hits along the way it flies, in pixels. */
-    protected abstract double getKnockback();
+  /** Returns how far it knocks whom it hits along the way it flies, in pixels. */
+  protected abstract double getKnockback();
 
-    /** Returns what kind of harm it does: physical, unless it is magic. */
-    protected DamageType getDamageType() {
-        return DamageType.PHYSICAL;
-    }
+  /** Returns what kind of harm it does: physical, unless it is magic. */
+  protected DamageType getDamageType() {
+    return DamageType.PHYSICAL;
+  }
 
-    /** Returns the status it puts whom it hits under, or null for none. */
-    protected abstract StatusType getStatus();
+  /** Returns the status it puts whom it hits under, or null for none. */
+  protected abstract StatusType getStatus();
 
-    /** Returns how long that status lasts, in ticks. */
-    protected abstract int getStatusTicks();
+  /** Returns how long that status lasts, in ticks. */
+  protected abstract int getStatusTicks();
 
-    /**
-     * Returns which way it knocks someone it hits, for a length of 1: by default, the way it
-     * flies.
-     */
-    protected double[] knockbackWay(InteractiveEntity target) {
-        return getHeading();
-    }
+  /**
+   * Returns which way it knocks someone it hits, for a length of 1: by default, the way it
+   * flies.
+   */
+  protected double[] knockbackWay(InteractiveEntity target) {
+    return getHeading();
+  }
 
-    @Override
-    public List<HitCommand> explode(List<InteractiveEntity> targets) {
-        return targets.stream()
-                .filter(this::touches)
-                .map(target -> {
-                    double[] way = knockbackWay(target);
-                    return new HitCommand(
-                            target.getId(),
-                            getOwner().getId(),
-                            getDamage(),
-                            way[0] * getKnockback(),
-                            way[1] * getKnockback(),
-                            false,
-                            getStatus(),
-                            getStatusTicks(),
-                            getDamageType());
-                })
-                .toList();
-    }
+  @Override
+  public List<HitCommand> explode(List<InteractiveEntity> targets) {
+    return targets.stream()
+        .filter(this::touches)
+        .map(target -> {
+          double[] way = knockbackWay(target);
+          return new HitCommand(
+              target.getId(),
+              getOwner().getId(),
+              getDamage(),
+              way[0] * getKnockback(),
+              way[1] * getKnockback(),
+              false,
+              getStatus(),
+              getStatusTicks(),
+              getDamageType());
+        })
+        .toList();
+  }
 }

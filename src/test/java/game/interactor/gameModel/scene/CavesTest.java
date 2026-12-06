@@ -1,14 +1,14 @@
-package game.interactor.gameModel.scene;
+package game.interactor.gamemodel.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.terrain.CaveEntrance;
-import game.interactor.gameModel.terrain.OverworldTerrain;
-import game.interactor.outputData.RenderableData;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.terrain.CaveEntrance;
+import game.interactor.gamemodel.terrain.OverworldTerrain;
+import game.interactor.outputdata.RenderableData;
 import game.settings.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -35,7 +35,7 @@ class CavesTest {
   }
 
   @Test
-  void outsideACaveNothingHappensAndNothingIsDrawn() {
+  void outsideCaveNothingHappensAndNothingIsDrawn() {
     player.setLocation(0.5, 0.5);
     caves.tick(null);
     assertFalse(caves.isInCave());
@@ -56,7 +56,7 @@ class CavesTest {
   }
 
   @Test
-  void inACaveThePlayersKeysMoveTheirBodyThere() {
+  void inCaveThePlayersKeysMoveTheirBodyThere() {
     standInAnEntrance();
     caves.tick(null);
     tick(GameSettings.FPS);
@@ -68,7 +68,7 @@ class CavesTest {
 
   @Test
   void walkingLeftAtTheEndOfTheLedgeLeadsBackOutSouthOfTheEntrance() {
-    CaveEntrance entrance = standInAnEntrance();
+    final CaveEntrance entrance = standInAnEntrance();
     caves.tick(null);
     player.startMovingLeft();
     tick(10 * GameSettings.FPS);
@@ -81,13 +81,13 @@ class CavesTest {
   }
 
   @Test
-  void attackingInACaveIsShownAndKeepsThePlayerInPlace() {
+  void attackingInCaveIsShownAndKeepsThePlayerInPlace() {
     player.loadTexture();
     standInAnEntrance();
     caves.tick(null);
     assertFalse(player.isCollidable(), "the others are up in the overworld");
     tick(GameSettings.FPS);
-    double before = player.getLocation()[0];
+    final double before = player.getLocation()[0];
     player.startMovingRight();
     player.attack();
     player.getStateMachine().tick();

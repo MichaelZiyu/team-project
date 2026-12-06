@@ -1,4 +1,4 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -222,7 +222,7 @@ class RainFieldTest {
   }
 
   @Test
-  void spotsHiddenBehindATallerTileInFrontGetNoSplash() {
+  void spotsHiddenBehindTallerTileInFrontGetNoSplash() {
     // Flat ground at height 0, with a tall row (height 6) at block row y = -1, just south of
     // the player's row: it is drawn lifted up the screen and hides the row behind it.
     RainField field = field();
@@ -289,7 +289,7 @@ class RainFieldTest {
   }
 
   @Test
-  void windBlownDropsFallInStraightLinesEvenWithAVanishingOval() {
+  void windBlownDropsFallInStraightLinesEvenWithVanishingOval() {
     RainPerspective wide = new RainPerspective(800, 600);
     wide.setVanishingOffset(0.12);
     wide.setOvalWidth(0.45);

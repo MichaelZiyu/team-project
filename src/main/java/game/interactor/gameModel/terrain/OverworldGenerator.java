@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 import java.io.Serializable;
 
@@ -16,7 +16,6 @@ import java.io.Serializable;
  */
 public final class OverworldGenerator implements ChunkGenerator, Serializable {
   private static final long serialVersionUID = 1L;
-
 
   private static final int SIZE = TerrainCoordinates.CHUNK_SIZE;
 

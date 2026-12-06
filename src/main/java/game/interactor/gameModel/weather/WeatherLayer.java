@@ -1,7 +1,7 @@
-package game.interactor.gameModel.weather;
+package game.interactor.gamemodel.weather;
 
-import game.interactor.gameModel.Texture;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.Texture;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;

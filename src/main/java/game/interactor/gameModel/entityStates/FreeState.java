@@ -1,4 +1,4 @@
-package game.interactor.gameModel.entityStates;
+package game.interactor.gamemodel.entitystates;
 
 import java.util.function.Supplier;
 
@@ -8,28 +8,28 @@ import java.util.function.Supplier;
  */
 final class FreeState implements EntityState {
 
-    private final MovementRequests movement;
-    private final Supplier<String> stance;
+  private final MovementRequests movement;
+  private final Supplier<String> stance;
 
-    FreeState(MovementRequests movement, Supplier<String> stance) {
-        this.movement = movement;
-        this.stance = stance;
-    }
+  FreeState(MovementRequests movement, Supplier<String> stance) {
+    this.movement = movement;
+    this.stance = stance;
+  }
 
-    @Override
-    public String getAnimation() {
-        String plain =
-                movement.isResting() ? Animation.REST : Animation.moving(movement.getFacing());
-        return Animation.inStance(plain, stance.get());
-    }
+  @Override
+  public String getAnimation() {
+    String plain =
+        movement.isResting() ? Animation.REST : Animation.moving(movement.getFacing());
+    return Animation.inStance(plain, stance.get());
+  }
 
-    @Override
-    public boolean isBusy() {
-        return false;
-    }
+  @Override
+  public boolean isBusy() {
+    return false;
+  }
 
-    @Override
-    public EntityState tick() {
-        return this;
-    }
+  @Override
+  public EntityState tick() {
+    return this;
+  }
 }

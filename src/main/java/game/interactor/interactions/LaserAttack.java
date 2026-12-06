@@ -1,9 +1,8 @@
 package game.interactor.interactions;
 
-import game.interactor.gameModel.entityStates.Direction;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.interactor.outputData.commands.HitCommand;
-
+import game.interactor.gamemodel.entitystates.Direction;
+import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
+import game.interactor.outputdata.commands.HitCommand;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
 
@@ -20,32 +19,32 @@ import java.util.List;
  * @param knockback how far it knocks its targets along it, in pixels
  */
 public record LaserAttack(
-        double directionX, double directionY, double length, double halfWidth,
-        int damage, double knockback) implements Attack {
+    double directionX, double directionY, double length, double halfWidth,
+    int damage, double knockback) implements Attack {
 
-    @Override
-    public List<HitCommand> hit(
-            InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
-        Rectangle2D from = attacker.getBox();
-        return targets.stream()
-                .filter(target -> isInWay(from.getCenterX(), from.getCenterY(), target))
-                .map(target -> new HitCommand(target.getId(), attacker.getId(), damage,
-                        directionX * knockback, directionY * knockback, false))
-                .toList();
-    }
+  @Override
+  public List<HitCommand> hit(
+      InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
+    Rectangle2D from = attacker.getBox();
+    return targets.stream()
+        .filter(target -> isInWay(from.getCenterX(), from.getCenterY(), target))
+        .map(target -> new HitCommand(target.getId(), attacker.getId(), damage,
+            directionX * knockback, directionY * knockback, false))
+        .toList();
+  }
 
-    /** Returns whether a target's box is close enough to the beam from a place. */
-    boolean isInWay(double startX, double startY, InteractiveEntity target) {
-        Rectangle2D box = target.getBox();
-        double toX = box.getCenterX() - startX;
-        double toY = box.getCenterY() - startY;
-        double along = toX * directionX + toY * directionY;
-        // Half the box's smaller side counts as touching the beam.
-        double slack = Math.min(box.getWidth(), box.getHeight()) / 2;
-        if (along < -slack || along > length + slack) {
-            return false;
-        }
-        double across = Math.abs(toX * directionY - toY * directionX);
-        return across <= halfWidth + slack;
+  /** Returns whether a target's box is close enough to the beam from a place. */
+  boolean isInWay(double startX, double startY, InteractiveEntity target) {
+    Rectangle2D box = target.getBox();
+    double toX = box.getCenterX() - startX;
+    double toY = box.getCenterY() - startY;
+    double along = toX * directionX + toY * directionY;
+    // Half the box's smaller side counts as touching the beam.
+    double slack = Math.min(box.getWidth(), box.getHeight()) / 2;
+    if (along < -slack || along > length + slack) {
+      return false;
     }
+    double across = Math.abs(toX * directionY - toY * directionX);
+    return across <= halfWidth + slack;
+  }
 }

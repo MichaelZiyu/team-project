@@ -1,18 +1,18 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.terrain.Biome;
-import game.interactor.gameModel.terrain.BlockPos;
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.Chunk;
-import game.interactor.gameModel.terrain.Terrain;
-import game.interactor.gameModel.terrain.Tree;
-import game.interactor.gameModel.terrain.Trees;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.terrain.Biome;
+import game.interactor.gamemodel.terrain.BlockPos;
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.Chunk;
+import game.interactor.gamemodel.terrain.Terrain;
+import game.interactor.gamemodel.terrain.Tree;
+import game.interactor.gamemodel.terrain.Trees;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -95,7 +95,7 @@ class TreeSpritesTest {
   }
 
   @Test
-  void aTreeCoveringSomeoneBehindItFadesToSeeThroughThenBack() {
+  void treeCoveringSomeoneBehindItFadesToSeeThroughThenBack() {
     List<RenderableItem> behind = List.of(character(trunkX, trunkY + 40));
     TreeSprites.Sprite sprite = ours(behind);
     for (int i = 0; i < 60; i++) {
@@ -117,7 +117,7 @@ class TreeSpritesTest {
   }
 
   @Test
-  void aTreeThatCoversNobodyStaysSolid() {
+  void treeThatCoversNobodyStaysSolid() {
     List<RenderableItem> aside = List.of(character(trunkX + 600, trunkY + 40));
     TreeSprites.Sprite sprite = ours(aside);
     for (int i = 0; i < 60; i++) {
@@ -138,7 +138,7 @@ class TreeSpritesTest {
   }
 
   @Test
-  void treesGreyUnderACloudySky() {
+  void treesGreyUnderCloudySky() {
     TreeSprites.Sprite sprite =
         sprites.around(trunkX, trunkY, List.of(), 0, FRAME).stream()
             .filter(s -> s.depthY() == trunkY && s.item().x() == trunkX)

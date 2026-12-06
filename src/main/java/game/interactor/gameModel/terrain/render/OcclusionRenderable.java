@@ -1,7 +1,7 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.util.Locale;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**
  * Ambient occlusion at the foot of a wall: a soft dark gradient on a tile's top along an edge
@@ -54,7 +54,6 @@ public final class OcclusionRenderable implements TerrainPiece {
     return imageFolder;
   }
 
-  
   /** Returns the gradient's centre: mid-tile for the back edge, else hugging that side. */
   @Override
   public int getX() {

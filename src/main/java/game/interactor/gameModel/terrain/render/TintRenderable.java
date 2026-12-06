@@ -1,8 +1,8 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
 
 /**
  * A see-through colour laid over part of a tile: its whole top, or one step of its face. Used for
@@ -79,7 +79,6 @@ public final class TintRenderable implements TerrainPiece {
     g.fillRect(x, y, BLOCK, height);
   }
 
-  
   @Override
   public int getX() {
     return centreX;

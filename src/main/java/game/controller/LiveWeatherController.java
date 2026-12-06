@@ -1,7 +1,7 @@
 package game.controller;
 
-import game.interactor.inputBoundaries.LiveWeatherInputBoundary;
-import game.interactor.inputData.LiveWeatherInputData;
+import game.interactor.inputboundaries.LiveWeatherInputBoundary;
+import game.interactor.inputdata.LiveWeatherInputData;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;

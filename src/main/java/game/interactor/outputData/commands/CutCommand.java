@@ -1,4 +1,4 @@
-package game.interactor.outputData.commands;
+package game.interactor.outputdata.commands;
 
 /**
  * Someone struck down a bullet, which vanishes without exploding.
@@ -9,13 +9,13 @@ package game.interactor.outputData.commands;
  */
 public record CutCommand(String ownerId, double x, double y) implements SystemCommand {
 
-    @Override
-    public String format() {
-        return "cut," + ownerId + "," + x + "," + y;
-    }
+  @Override
+  public String format() {
+    return "cut," + ownerId + "," + x + "," + y;
+  }
 
-    @Override
-    public CutCommand rename(String from, String to) {
-        return ownerId.equals(from) ? new CutCommand(to, x, y) : this;
-    }
+  @Override
+  public CutCommand rename(String from, String to) {
+    return ownerId.equals(from) ? new CutCommand(to, x, y) : this;
+  }
 }

@@ -1,11 +1,11 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,7 @@ class RippleTilesTest {
   }
 
   @Test
-  void theTilesCoverTheViewWithAMarginOnTheWorldsGrid() {
+  void theTilesCoverTheViewWithMarginOnTheWorldsGrid() {
     List<RenderableItem> items = ready().around(1000.4, -250.6, 0);
     int left = Integer.MAX_VALUE;
     int right = Integer.MIN_VALUE;

@@ -1,4 +1,4 @@
-package game.interactor.gameModel.systems.systemBoundaries;
+package game.interactor.gamemodel.systems.systemboundaries;
 
 /**
  * A force on a body, for the physics system to apply.

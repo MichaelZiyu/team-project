@@ -1,4 +1,4 @@
-package game.interactor.gameModel.entityStates;
+package game.interactor.gamemodel.entitystates;
 
 /**
  * One of the game's own rules about an entity, such as being slowed in water or held still behind a
@@ -6,14 +6,19 @@ package game.interactor.gameModel.entityStates;
  * when it runs out or no longer holds.
  */
 public abstract non-sealed class SystemStatus extends StatusState {
-    private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-    protected SystemStatus(int durationTicks) {
-        super(durationTicks);
-    }
+  /**
+   * Creates the status.
+   *
+   * @param durationTicks how long it lasts, in ticks
+   */
+  protected SystemStatus(int durationTicks) {
+    super(durationTicks);
+  }
 
-    @Override
-    public final boolean isHarmful() {
-        return false;
-    }
+  @Override
+  public final boolean isHarmful() {
+    return false;
+  }
 }

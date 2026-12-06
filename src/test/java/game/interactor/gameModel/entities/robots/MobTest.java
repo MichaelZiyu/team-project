@@ -1,4 +1,4 @@
-package game.interactor.gameModel.entities.robots;
+package game.interactor.gamemodel.entities.robots;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -6,14 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.Entity;
-import game.interactor.gameModel.entities.EntityType;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.systems.InteractiveSystem;
-import game.interactor.gameModel.terrain.Biome;
-import game.interactor.gameModel.terrain.Terrain;
-import game.interactor.gameModel.weather.Ground;
-import game.interactor.outputData.commands.HitCommand;
+import game.interactor.gamemodel.entities.Entity;
+import game.interactor.gamemodel.entities.EntityType;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.systems.InteractiveSystem;
+import game.interactor.gamemodel.terrain.Biome;
+import game.interactor.gamemodel.terrain.Terrain;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.outputdata.commands.HitCommand;
 import game.settings.GameSettings;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -57,7 +57,7 @@ class MobTest {
   }
 
   @Test
-  void aZombieFollowsThePlayerOnlyWithinItsSight() {
+  void zombieFollowsThePlayerOnlyWithinItsSight() {
     Zombie near = zombieAt(GameSettings.ZOMBIE_SIGHT_RANGE - 1, 0);
     Zombie far = zombieAt(0, GameSettings.ZOMBIE_SIGHT_RANGE + 200);
     run(60, player, near, far);
@@ -68,7 +68,7 @@ class MobTest {
   }
 
   @Test
-  void aMobWithNothingToDoWalksAboutAndRests() {
+  void mobWithNothingToDoWalksAboutAndRests() {
     player.setLocation(1e6, 0);
     Creeper creeper = new Creeper("creeper", new TextureFactory());
     for (Mob mob : List.of(zombieAt(0, 0), creeper)) {
@@ -86,7 +86,7 @@ class MobTest {
   }
 
   @Test
-  void aZombieAttacksFromEverySideButWaitsBetweenAttacks() {
+  void zombieAttacksFromEverySideButWaitsBetweenAttacks() {
     for (double[] place : new double[][] {{60, 0}, {-60, 0}, {0, 60}, {0, -60}, {44, 44}}) {
       startWithOnlyThePlayer();
       Zombie zombie = zombieAt(place[0], place[1]);
@@ -100,7 +100,7 @@ class MobTest {
   }
 
   @Test
-  void aZombieFollowsTheNearestPlayerWhoeverTheyAre() {
+  void zombieFollowsTheNearestPlayerWhoeverTheyAre() {
     Player friend = new Player("friend", new TextureFactory());
     friend.follow(400, 0);
     Zombie zombie = zombieAt(250, 0);
@@ -112,7 +112,7 @@ class MobTest {
   }
 
   @Test
-  void aZombieAnotherComputerDecidesAboutDoesNotActHere() {
+  void zombieAnotherComputerDecidesAboutDoesNotActHere() {
     Zombie zombie = zombieAt(0, 0);
     zombie.follow(60, 0);
     run(GameSettings.ZOMBIE_ATTACK_COOLDOWN, player, zombie);
@@ -126,7 +126,7 @@ class MobTest {
   }
 
   @Test
-  void aZombieJumpsOntoATerraceInItsWay() {
+  void zombieJumpsOntoTerraceInItsWay() {
     player.setLocation(400, 0);
     Zombie zombie = zombieAt(0, 0);
     zombie.setGround(stepUpTo(1));
@@ -136,7 +136,7 @@ class MobTest {
   }
 
   @Test
-  void aZombieJumpsOntoATerraceWhicheverWayItWalks() {
+  void zombieJumpsOntoTerraceWhicheverWayItWalks() {
     for (double[] place : new double[][] {{400, 0}, {-400, 0}, {0, 400}, {0, -400}, {300, 300}}) {
       startWithOnlyThePlayer();
       player.setLocation(place[0], place[1]);
@@ -150,7 +150,7 @@ class MobTest {
   }
 
   @Test
-  void aTerraceTooHighToClimbStopsAZombieWithoutAJump() {
+  void terraceTooHighToClimbStopsZombieWithoutJump() {
     player.setLocation(400, 0);
     Zombie zombie = zombieAt(0, 0);
     zombie.setGround(stepUpTo(2));
@@ -178,7 +178,7 @@ class MobTest {
   }
 
   @Test
-  void waterStopsAZombieAtItsEdgeLikeAWallWithoutAJump() {
+  void waterStopsZombieAtItsEdgeLikeWallWithoutJump() {
     player.setLocation(400, 0);
     player.setGround(new WaterFrom(1));
     Zombie zombie = zombieAt(0, 0);
@@ -194,7 +194,7 @@ class MobTest {
   }
 
   @Test
-  void aZombieInWaterCannotMoveButStillAttacks() {
+  void zombieInWaterCannotMoveButStillAttacks() {
     Zombie far = zombieAt(200, 0);
     Zombie near = zombieAt(60, 0);
     for (Entity entity : List.of(player, far, near)) {
@@ -206,7 +206,7 @@ class MobTest {
   }
 
   @Test
-  void aHitCannotKnockAZombieIntoWater() {
+  void hitCannotKnockZombieIntoWater() {
     Zombie zombie = zombieAt(0, 0);
     zombie.setGround(new WaterFrom(1));
     zombie.knockBack(500, 0);
@@ -218,7 +218,7 @@ class MobTest {
   }
 
   @Test
-  void aZombieDoesNotJumpWhereNothingIsInItsWay() {
+  void zombieDoesNotJumpWhereNothingIsInItsWay() {
     player.setLocation(400, 0);
     Zombie zombie = zombieAt(0, 0);
     zombie.setGround(Ground.FLAT);
@@ -229,7 +229,7 @@ class MobTest {
   }
 
   @Test
-  void aZombieAnotherComputerDecidesAboutJumpsOnlyWhenItSaysSo() {
+  void zombieAnotherComputerDecidesAboutJumpsOnlyWhenItSaysSo() {
     player.setLocation(400, 0);
     Zombie zombie = zombieAt(0, 0);
     zombie.setGround(stepUpTo(1));
@@ -249,7 +249,7 @@ class MobTest {
   }
 
   @Test
-  void zombiesLeaveAPlayerInACaveAlone() {
+  void zombiesLeavePlayerInCaveAlone() {
     Zombie zombie = zombieAt(60, 0);
     player.setCollidable(false);
     run(120, player, zombie);
@@ -261,8 +261,8 @@ class MobTest {
     player.getStateMachine().startMovingRight();
     player.getStateMachine().stopMovingRight();
     Zombie ahead = zombieAt(70, 0);
-    Zombie behind = zombieAt(-50, 0);
-    Zombie alsoAhead = zombieAt(80, 10);
+    final Zombie behind = zombieAt(-50, 0);
+    final Zombie alsoAhead = zombieAt(80, 10);
     player.attack();
     InteractiveSystem.tick();
     assertEquals(GameSettings.ZOMBIE_HP, ahead.getStats().getHp(), "only once told");
@@ -288,10 +288,10 @@ class MobTest {
   }
 
   @Test
-  void aHitKnocksAZombieBackTheWayThePlayerAttacks() {
+  void hitKnocksZombieBackTheWayThePlayerAttacks() {
     player.getStateMachine().startMovingForward();
     player.getStateMachine().stopMovingForward();
-    Zombie zombie = zombieAt(-30, 100);
+    final Zombie zombie = zombieAt(-30, 100);
     player.attack();
     InteractiveSystem.tick();
     InteractiveSystem.execute(InteractiveSystem.getCommands());
@@ -351,7 +351,7 @@ class MobTest {
   }
 
   @Test
-  void batsComeOneOrTwoAtATime() {
+  void batsComeOneOrTwoAtTime() {
     player.setLocation(5000, -3000);
     List<List<Mob>> bats = attempts(300, List.of(), true, new OneBiomeTerrain(Biome.DESERT))
         .stream().filter(group -> !group.isEmpty() && group.getFirst() instanceof Bat).toList();
@@ -416,7 +416,7 @@ class MobTest {
   }
 
   @Test
-  void aKindOfWhichTooManyAreAroundIsGeneratedLessSoOthersCome() {
+  void kindOfWhichTooManyAreAroundIsGeneratedLessSoOthersCome() {
     List<Entity> zombies = new ArrayList<>();
     for (int i = 0; i < 6; i++) {
       zombies.add(zombieAt(100, 100));
@@ -428,7 +428,7 @@ class MobTest {
   }
 
   @Test
-  void noMobsAreGeneratedByDayOrWhileThePlayerIsInACave() {
+  void noMobsAreGeneratedByDayOrWhileThePlayerIsInCave() {
     assertTrue(attempts(100, List.of(), false).stream().allMatch(List::isEmpty));
     player.setCollidable(false);
     assertTrue(attempts(100, List.of(), true).stream().allMatch(List::isEmpty));
@@ -448,7 +448,7 @@ class MobTest {
   }
 
   @Test
-  void noMobIsLetGoWhileAPlayerIsInACave() {
+  void noMobIsLetGoWhilePlayerIsInCave() {
     Zombie far = zombieAt(GameSettings.MOB_DESPAWN_DISTANCE + 100, 0);
     player.setCollidable(false);
     assertTrue(new MobGenerator().strays(List.of(player, far)).isEmpty());

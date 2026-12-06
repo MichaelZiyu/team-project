@@ -1,18 +1,30 @@
-package game.serverAccess;
+package game.serveraccess;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import game.interactor.inputData.WorldState;
+import game.interactor.inputdata.WorldState;
 
+/** A world's state, to be sent to the server. */
 public class ServerSenderData {
-    private WorldState worldState;
+  private WorldState worldState;
 
-    public ServerSenderData(WorldState state){
-        worldState = state;
-    }
+  /**
+   * Wraps a state.
+   *
+   * @param state the state
+   */
+  public ServerSenderData(WorldState state) {
+    worldState = state;
+  }
 
-    public String toJson() throws JsonProcessingException {
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.writeValueAsString(worldState.getState());
-    }
+  /**
+   * Returns the state as JSON.
+   *
+   * @return the JSON text
+   * @throws JsonProcessingException if the state cannot be written
+   */
+  public String toJson() throws JsonProcessingException {
+    ObjectMapper mapper = new ObjectMapper();
+    return mapper.writeValueAsString(worldState.getState());
+  }
 }

@@ -1,4 +1,4 @@
-package game.interactor.gameModel.cave.render;
+package game.interactor.gamemodel.cave.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -76,7 +76,7 @@ class StonePaintTest {
   }
 
   @Test
-  void aWallsSideRunsUpItsColumn() {
+  void wallsSideRunsUpItsColumn() {
     // A wall's side along the world column x = 256, seen from a camera at (32, 200).
     StonePaint paint = new StonePaint(markedStone(), SIZE, false, 256, 32, 200, CENTRE_X,
         CENTRE_Y, DISTANCE, DEPTH, 1, 1, NO_TINT);

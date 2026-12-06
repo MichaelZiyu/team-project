@@ -1,4 +1,4 @@
-package game.interactor.gameModel.terrain;
+package game.interactor.gamemodel.terrain;
 
 /** A test terrain: the same block, biome and height everywhere. */
 final class FlatTerrain implements Terrain {

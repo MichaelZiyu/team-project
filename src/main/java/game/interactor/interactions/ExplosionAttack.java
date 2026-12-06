@@ -1,9 +1,8 @@
 package game.interactor.interactions;
 
-import game.interactor.gameModel.entityStates.Direction;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.interactor.outputData.commands.HitCommand;
-
+import game.interactor.gamemodel.entitystates.Direction;
+import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
+import game.interactor.outputdata.commands.HitCommand;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,28 +17,28 @@ import java.util.List;
  * @param stepDistance how long a step is, in pixels
  */
 public record ExplosionAttack(
-        int damage, int damageDecay, double knockback, double knockbackDecay,
-        double stepDistance) implements Attack {
+    int damage, int damageDecay, double knockback, double knockbackDecay,
+    double stepDistance) implements Attack {
 
-    @Override
-    public boolean hurtsEveryone() {
-        return true;
-    }
+  @Override
+  public boolean hurtsEveryone() {
+    return true;
+  }
 
-    @Override
-    public List<HitCommand> hit(
-            InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
-        List<HitCommand> hits = new ArrayList<>();
-        for (InteractiveEntity target : targets) {
-            int steps = (int) (attacker.gapTo(target) / stepDistance);
-            int hurt = Math.max(0, damage - steps * damageDecay);
-            double push = Math.max(0, knockback - steps * knockbackDecay);
-            if (hurt > 0 || push > 0) {
-                double[] away = attacker.directionTo(target);
-                hits.add(new HitCommand(target.getId(), attacker.getId(), hurt,
-                        away[0] * push, away[1] * push, false));
-            }
-        }
-        return hits;
+  @Override
+  public List<HitCommand> hit(
+      InteractiveEntity attacker, Direction direction, List<InteractiveEntity> targets) {
+    List<HitCommand> hits = new ArrayList<>();
+    for (InteractiveEntity target : targets) {
+      int steps = (int) (attacker.gapTo(target) / stepDistance);
+      int hurt = Math.max(0, damage - steps * damageDecay);
+      double push = Math.max(0, knockback - steps * knockbackDecay);
+      if (hurt > 0 || push > 0) {
+        double[] away = attacker.directionTo(target);
+        hits.add(new HitCommand(target.getId(), attacker.getId(), hurt,
+            away[0] * push, away[1] * push, false));
+      }
     }
+    return hits;
+  }
 }

@@ -6,19 +6,19 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import common.InitializeGameData;
 import game.TestStorage;
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.Entity;
-import game.interactor.gameModel.entities.robots.Mob;
-import game.interactor.gameModel.entities.robots.Zombie;
-import game.interactor.gameModel.scene.Entities;
-import game.interactor.inputData.WorldState;
-import game.interactor.outputData.RenderableData;
+import game.interactor.gamemodel.entities.Entity;
+import game.interactor.gamemodel.entities.robots.Mob;
+import game.interactor.gamemodel.entities.robots.Zombie;
+import game.interactor.gamemodel.scene.Entities;
+import game.interactor.inputdata.WorldState;
+import game.interactor.outputdata.RenderableData;
 import game.settings.GameSettings;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 
 class WorldMobTest {
@@ -67,7 +67,7 @@ class WorldMobTest {
   }
 
   @Test
-  void aVisitorsMobsAreTheHostsOnly() throws ReflectiveOperationException {
+  void visitorsMobsAreTheHostsOnly() throws ReflectiveOperationException {
     World world = new World(new TestStorage(), new TextureFactory());
     world.initialize(new InitializeGameData(false, null, 42L, "visitor"));
     world.setVisiting(true);
@@ -89,7 +89,7 @@ class WorldMobTest {
   }
 
   @Test
-  void aVisitorSeesTheHostsMobJump() throws ReflectiveOperationException {
+  void visitorSeesTheHostsMobJump() throws ReflectiveOperationException {
     World host = new World(new TestStorage(), new TextureFactory());
     host.initialize(new InitializeGameData(false, null, 42L, "host"));
     Zombie zombie = new Zombie("zombie-1", new TextureFactory());

@@ -1,11 +1,11 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.interactor.gameModel.Texture;
-import game.interactor.gameModel.weather.Ground;
-import game.interactor.outputData.RenderableData.RenderableItem;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.outputdata.RenderableData.RenderableItem;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -42,8 +42,9 @@ class TerraceCoverTest {
   }
 
   @Test
-  void coversACharacterBehindARaisedTile() {
-    List<RenderableItem> covers = TerraceCover.over(character(100, 70), 0, rowsInFront(0, 1), CHUNKS);
+  void coversCharacterBehindRaisedTile() {
+    List<RenderableItem> covers = TerraceCover.over(character(100, 70), 0, rowsInFront(0, 1),
+        CHUNKS);
     assertEquals(1, covers.size());
     RenderableItem cover = covers.get(0);
     assertEquals(40, cover.texture().getWidth());
@@ -71,7 +72,8 @@ class TerraceCoverTest {
 
   @Test
   void findsHighTerracesFurtherInFront() {
-    List<RenderableItem> covers = TerraceCover.over(character(100, 150), 0, rowsInFront(0, 3), CHUNKS);
+    List<RenderableItem> covers = TerraceCover.over(character(100, 150), 0, rowsInFront(0, 3),
+        CHUNKS);
     assertEquals(1, covers.size());
     assertEquals(150, covers.get(0).y());
     assertEquals(10, covers.get(0).texture().getHeight());
@@ -79,7 +81,8 @@ class TerraceCoverTest {
 
   @Test
   void eachColumnSeparately() {
-    List<RenderableItem> covers = TerraceCover.over(character(64, 70), 0, rowsInFront(0, 1), CHUNKS);
+    List<RenderableItem> covers = TerraceCover.over(character(64, 70), 0, rowsInFront(0, 1),
+        CHUNKS);
     assertEquals(2, covers.size());
     for (RenderableItem cover : covers) {
       assertEquals(20, cover.texture().getWidth());
@@ -87,7 +90,7 @@ class TerraceCoverTest {
   }
 
   @Test
-  void nothingWithoutAPaintedChunk() {
+  void nothingWithoutPaintedChunk() {
     assertTrue(TerraceCover.over(character(100, 70), 0, rowsInFront(0, 1), List.of()).isEmpty());
   }
 
@@ -102,7 +105,8 @@ class TerraceCoverTest {
     List<RenderableItem> covers =
         TerraceCover.over(character(100, 70), 0, rowsInFront(0, 1), chunks);
     assertEquals(2, covers.size());
-    assertEquals(PAINTED.getRGB(80, CHUNK_HEIGHT - 96), covers.get(0).texture().getImage().getRGB(0, 0));
+    assertEquals(PAINTED.getRGB(80, CHUNK_HEIGHT - 96),
+        covers.get(0).texture().getImage().getRGB(0, 0));
     assertEquals(below.getRGB(80, 128 - 96), covers.get(1).texture().getImage().getRGB(0, 0));
   }
 }

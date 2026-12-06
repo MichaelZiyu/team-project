@@ -1,4 +1,4 @@
-package game.interactor.gameModel.cave;
+package game.interactor.gamemodel.cave;
 
 /**
  * Moves a body through a side-view cave: walking, falling, jumping, and climbing walls.

@@ -1,4 +1,4 @@
-package game.interactor.gameModel.entities;
+package game.interactor.gamemodel.entities;
 
 /**
  * Moves a body to where another computer says it is.

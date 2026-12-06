@@ -1,26 +1,26 @@
-package game.gameOutput;
+package game.gameoutput;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import game.gameOutput.GameViewBoundary.Loop;
-import game.gameOutput.GameViewBoundary.OneShot;
-import game.gameOutput.GameViewBoundary.ScreenItem;
-import game.interactor.gameModel.Texture;
-import game.interactor.outputData.RenderableData;
-import game.interactor.outputData.RenderableData.Layer;
-import game.interactor.outputData.RenderableData.LoopingSound;
-import game.interactor.outputData.RenderableData.RenderableItem;
-import game.interactor.outputData.RenderableData.SoundEvent;
+import game.gameoutput.GameViewBoundary.Loop;
+import game.gameoutput.GameViewBoundary.OneShot;
+import game.gameoutput.GameViewBoundary.ScreenItem;
+import game.interactor.gamemodel.Texture;
+import game.interactor.outputdata.RenderableData;
+import game.interactor.outputdata.RenderableData.Layer;
+import game.interactor.outputdata.RenderableData.LoopingSound;
+import game.interactor.outputdata.RenderableData.RenderableItem;
+import game.interactor.outputdata.RenderableData.SoundEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
-import java.util.concurrent.Executor;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executor;
 import org.junit.jupiter.api.Test;
 
 class GameRendererTest {
@@ -173,7 +173,7 @@ class GameRendererTest {
   }
 
   @Test
-  void theLatestFrameIsDrawnAgainUntilANewOneArrives() {
+  void theLatestFrameIsDrawnAgainUntilNewOneArrives() {
     FakeView view = new FakeView();
     GameRenderer renderer = renderer(view, Runnable::run);
     Texture first = texture(10, 10);
@@ -189,7 +189,7 @@ class GameRendererTest {
   }
 
   @Test
-  void aFrameIsSkippedWhileTheViewIsStillBusyWithTheLastOne() {
+  void frameIsSkippedWhileTheViewIsStillBusyWithTheLastOne() {
     FakeView view = new FakeView();
     Queue<Runnable> swing = new ArrayDeque<>();
     GameRenderer renderer = renderer(view, swing::add);
@@ -205,7 +205,7 @@ class GameRendererTest {
   }
 
   @Test
-  void aViewThatFailsOnceDoesNotStopDrawing() {
+  void viewThatFailsOnceDoesNotStopDrawing() {
     List<List<ScreenItem>> shown = new ArrayList<>();
     boolean[] failed = {false};
     GameViewBoundary flaky =
@@ -230,9 +230,9 @@ class GameRendererTest {
     renderer.submitSnapshot(world(0, 0, new RenderableItem(texture(10, 10), 0, 0)));
     renderer.start();
     Thread.sleep(500);
-    int afterHalfASecond = view.shown.size();
+    int afterHalfSecond = view.shown.size();
     // About 30 frames at 60 a second; allow a slow test machine plenty of room either way.
-    assertTrue(afterHalfASecond >= 10 && afterHalfASecond <= 40, "drew " + afterHalfASecond);
+    assertTrue(afterHalfSecond >= 10 && afterHalfSecond <= 40, "drew " + afterHalfSecond);
     renderer.pause();
     assertTrue(renderer.isPaused());
     Thread.sleep(100);
@@ -280,7 +280,7 @@ class GameRendererTest {
   }
 
   @Test
-  void aSoundEventInAFrameThatWasNeverDrawnIsStillPlayedFromTheNext() {
+  void soundEventInFrameThatWasNeverDrawnIsStillPlayedFromTheNext() {
     FakeAudio audio = new FakeAudio();
     GameRenderer renderer =
         new GameRenderer(audio, WIDTH, HEIGHT, Runnable::run);
@@ -323,7 +323,7 @@ class GameRendererTest {
   }
 
   @Test
-  void aFailingSoundDoesNotStopTheDrawing() {
+  void failingSoundDoesNotStopTheDrawing() {
     List<List<ScreenItem>> shown = new ArrayList<>();
     GameViewBoundary broken =
         new GameViewBoundary() {

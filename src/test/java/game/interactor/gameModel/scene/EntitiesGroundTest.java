@@ -1,12 +1,12 @@
-package game.interactor.gameModel.scene;
+package game.interactor.gamemodel.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.Player;
-import game.interactor.gameModel.weather.Ground;
-import game.interactor.gameModel.Texture;
-import game.interactor.outputData.RenderableData;
+import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.entities.Player;
+import game.interactor.gamemodel.weather.Ground;
+import game.interactor.outputdata.RenderableData;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -75,7 +75,8 @@ class EntitiesGroundTest {
 
     List<RenderableData.RenderableItem> drawn =
         entities.getRenderableLayers(0, 0, List.of()).get(0).items();
-    assertEquals(List.of(200, 200, 50), drawn.stream().map(RenderableData.RenderableItem::y).toList());
+    assertEquals(List.of(200, 200, 50), drawn.stream().map(RenderableData.RenderableItem::y)
+        .toList());
     assertEquals(7, drawn.get(1).texture().getWidth(), "the covering, between the two");
   }
 }

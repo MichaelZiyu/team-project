@@ -1,12 +1,12 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.interactor.gamemodel.terrain.OverworldTerrain;
+import game.interactor.gamemodel.terrain.Terrain;
 import java.awt.image.BufferedImage;
 import org.junit.jupiter.api.Test;
-import game.interactor.gameModel.terrain.OverworldTerrain;
-import game.interactor.gameModel.terrain.Terrain;
 
 class ChunkPainterTest {
 
@@ -17,7 +17,8 @@ class ChunkPainterTest {
 
   @Test
   void chunkImageIsTallEnoughForItsHighestTile() {
-    ChunkImage chunk = new ChunkPainter(terrain, new TerrainImages(new game.data.TextureFactory())).paint(-2, 3, TerrainLight.DEFAULT);
+    ChunkImage chunk = new ChunkPainter(terrain, new TerrainImages(new game.data.TextureFactory()))
+        .paint(-2, 3, TerrainLight.DEFAULT);
     int maxHeight = 0;
     for (int x = -32; x < -16; x++) {
       for (int y = 48; y < 64; y++) {
@@ -33,7 +34,8 @@ class ChunkPainterTest {
 
   @Test
   void raisedTilesLeaveTransparentSpaceAboveLowerOnes() {
-    ChunkImage chunk = new ChunkPainter(terrain, new TerrainImages(new game.data.TextureFactory())).paint(0, 0, TerrainLight.DEFAULT);
+    ChunkImage chunk = new ChunkPainter(terrain, new TerrainImages(new game.data.TextureFactory()))
+        .paint(0, 0, TerrainLight.DEFAULT);
     BufferedImage image = chunk.image();
     int transparent = 0;
     for (int x = 0; x < image.getWidth(); x += 4) {

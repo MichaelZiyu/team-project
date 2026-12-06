@@ -1,7 +1,7 @@
-package game.interactor.gameModel.terrain.render;
+package game.interactor.gamemodel.terrain.render;
 
-import game.interactor.gameModel.terrain.BlockType;
-import game.interactor.gameModel.terrain.TerrainCoordinates;
+import game.interactor.gamemodel.terrain.BlockType;
+import game.interactor.gamemodel.terrain.TerrainCoordinates;
 
 /**
  * The top surface of one terrain tile, adapted so the game's renderer can draw it like any
@@ -55,7 +55,6 @@ public final class TileRenderable implements TerrainPiece {
     return imageFolder;
   }
 
-  
   /** Returns the tile's centre, since the renderer's camera positions sprites by their centre. */
   @Override
   public int getX() {

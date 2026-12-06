@@ -1,4 +1,4 @@
-package game.interactor.gameModel.entities;
+package game.interactor.gamemodel.entities;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,7 +23,7 @@ class RemoteMotionTest {
   }
 
   @Test
-  void itGlidesToANewPositionAndStops() {
+  void itGlidesToNewPositionAndStops() {
     Player player = player();
     player.follow(0, 0);
     player.follow(60, 0);
