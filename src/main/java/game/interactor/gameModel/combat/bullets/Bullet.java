@@ -3,12 +3,13 @@ package game.interactor.gameModel.combat.bullets;
 import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.core.PhysicsBody;
-import game.interactor.gameModel.systems.systemBoundaries.Collidable;
+import game.interactor.gameModel.systems.systemBoundaries.Damageable;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.outputData.commands.HitCommand;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.IdentityHashMap;
@@ -30,7 +31,6 @@ public abstract class Bullet extends PhysicsBody {
     private final transient Texture texture;
     /** How it looks once it comes to rest, if otherwise than flying; or null. */
     private transient Texture restingTexture;
-    private final transient InteractiveEntity owner;
     private transient boolean exploded;
 
     /** Whom a bullet that pierces has hit already. */
@@ -57,7 +57,6 @@ public abstract class Bullet extends PhysicsBody {
      * Creates a bullet.
      *
      * @param texture its animation, which no one else may be playing
-     * @param owner who summons it
      * @param x its middle, as drawn, in world pixels
      * @param y its middle, as drawn, in world pixels
      * @param velocityX how fast it flies to the right, in pixels per tick
@@ -66,10 +65,9 @@ public abstract class Bullet extends PhysicsBody {
      *     kind does
      */
     protected Bullet(
-            Texture texture, InteractiveEntity owner, double x, double y,
+            Texture texture, double x, double y,
             double velocityX, double velocityY, double range) {
         this.texture = texture;
-        this.owner = owner;
         this.range = range;
         this.velocityX = velocityX;
         this.velocityY = velocityY;
@@ -109,9 +107,11 @@ public abstract class Bullet extends PhysicsBody {
     /**
      * Sticks in someone it hits, if its kind {@link #sticks}. Every computer has it stick.
      *
+     * @param owner who summoned it
+     * @param target whom it hits
      * @return what hitting them does
      */
-    public List<HitCommand> stickInto(InteractiveEntity target) {
+    public List<HitCommand> stickInto(InteractiveEntity owner, InteractiveEntity target) {
         throw new UnsupportedOperationException(getType() + " does not stick");
     }
 
@@ -145,9 +145,18 @@ public abstract class Bullet extends PhysicsBody {
     /**
      * Returns what its explosion does.
      *
+     * @param owner who summoned it
      * @param targets everyone its owner may hurt, wherever they are
      */
-    public abstract List<HitCommand> explode(List<InteractiveEntity> targets);
+    public abstract List<HitCommand> explode(
+              InteractiveEntity owner, List<InteractiveEntity> targets);
+
+    /** Stops homing in on whom it does, if they are not among those given, as in a cave. */
+    public final void forgetTargetUnlessAmong(Collection<?> present) {
+        if (target != null && !present.contains(target)) {
+            target = null;
+        }
+    }
 
     /** Makes it home in on someone, if its kind does. */
     public void homeIn(InteractiveEntity target) {
@@ -171,6 +180,16 @@ public abstract class Bullet extends PhysicsBody {
     /** Returns whether it has come to rest, such as stuck in the ground: then it stays put. */
     protected boolean isResting() {
         return false;
+    }
+
+    /**
+     * Flies on for a tick. Kinds that fly after who summoned them, as a spear called back does,
+     * look where they are.
+     *
+     * @param owner who summoned it
+     */
+    public void fly(InteractiveEntity owner) {
+        tick();
     }
 
     @Override
@@ -213,10 +232,10 @@ public abstract class Bullet extends PhysicsBody {
             target = null;
         }
         if (target == null || getTurnRate() <= 0
-                || !target.isCollidable() || target.getStats().getHp() <= 0) {
+                || target instanceof Damageable damageable && !damageable.isAlive()) {
             return;
         }
-        Point2D aim = middleOf(target);
+        Point2D aim = target.getSeenMiddle();
         double wanted = Math.atan2(aim.getY() - getLocation()[1], aim.getX() - getLocation()[0]);
         double heading = Math.atan2(velocityY, velocityX);
         double turn = Math.IEEEremainder(wanted - heading, 2 * Math.PI);
@@ -240,15 +259,14 @@ public abstract class Bullet extends PhysicsBody {
 
     /** Returns whether it touches someone, as they are drawn. */
     public boolean touches(InteractiveEntity target) {
-        return gapToSeen(target) < getTouchRadius();
+        return gapTo(target.getSeenBox()) < getTouchRadius();
     }
 
     /**
-     * Returns how near its middle came to someone's body, as it is drawn, in pixels, along the way
-     * it went in the last tick: a fast bullet does not fly past anyone unseen.
+     * Returns how near its middle came to a box, such as where someone's body is drawn, in pixels,
+     * along the way it went in the last tick: a fast bullet does not fly past anyone unseen.
      */
-    protected final double gapToSeen(Collidable target) {
-        Rectangle2D body = target.getSeenBox();
+    protected final double gapTo(Rectangle2D body) {
         double[] to = getLocation();
         double length = Math.hypot(to[0] - from[0], to[1] - from[1]);
         int steps = Math.max(1, (int) Math.ceil(length / SWEEP_STEP));
@@ -279,23 +297,15 @@ public abstract class Bullet extends PhysicsBody {
         return false;
     }
 
-    /** Returns the middle of someone's body, as it is drawn, in world pixels. */
-    protected static Point2D middleOf(Collidable target) {
-        Rectangle2D body = target.getSeenBox();
-        return new Point2D.Double(body.getCenterX(), body.getCenterY());
-    }
 
     /** Makes it vanish, because it exploded or was struck down. */
     public void end() {
         exploded = true;
     }
 
-    /**
-     * Returns whether it has vanished: it exploded, it has flown as far as it goes, or its owner
-     * left for a cave.
-     */
+    /** Returns whether it has vanished: it exploded, or it has flown as far as it goes. */
     public boolean isOver() {
-        return exploded || !owner.isCollidable() || vanishesAtItsReach() && flown > getReach();
+        return exploded || vanishesAtItsReach() && flown > getReach();
     }
 
     /** Returns how far it flies, in pixels: as far as it was aimed, or as far as its kind does. */
@@ -306,10 +316,6 @@ public abstract class Bullet extends PhysicsBody {
     /** Returns whether it vanishes once it has flown as far as it goes; otherwise it stays. */
     protected boolean vanishesAtItsReach() {
         return true;
-    }
-
-    public InteractiveEntity getOwner() {
-        return owner;
     }
 
     /** Returns how it looks now: flying, or at rest. */

@@ -7,6 +7,7 @@ import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.outputData.commands.SystemCommand;
 
 import java.util.List;
+import java.util.Map;
 
 /** A way of attacking: whom it hits, and what it does to each of them. */
 public interface Attack {
@@ -28,11 +29,11 @@ public interface Attack {
      * @param attacker who attacks
      * @param direction the way they attack
      * @param targets everyone the attacker may hurt, wherever they are
-     * @param bullets the bullets in the air that may hurt the attacker
+     * @param bullets the bullets in the air that may hurt the attacker, each with its owner
      * @return what happens to those it hits
      */
     default List<? extends SystemCommand> hit(InteractiveEntity attacker, Direction direction,
-            List<InteractiveEntity> targets, List<Bullet> bullets) {
+            List<InteractiveEntity> targets, Map<Bullet, InteractiveEntity> bullets) {
         return hit(attacker, direction, targets);
     }
 

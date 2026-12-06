@@ -11,7 +11,7 @@ import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.outputData.commands.SoundCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.awt.image.BufferedImage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

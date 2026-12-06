@@ -16,7 +16,7 @@ import game.interactor.gameModel.systems.systemBoundaries.Team;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.Interaction;
 import game.interactor.outputData.commands.SummonCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -222,8 +222,7 @@ public abstract class Mob extends Entity implements Robot {
 
     /** Returns whether an entity is within a distance, in pixels, and not out of reach. */
     protected boolean isNear(InteractiveEntity other, double distance) {
-        return other.isCollidable()
-                && Math.hypot(distanceRight(other), distanceUp(other)) <= distance;
+        return Math.hypot(distanceRight(other), distanceUp(other)) <= distance;
     }
 
     /**

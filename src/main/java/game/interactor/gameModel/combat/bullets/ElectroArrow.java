@@ -5,7 +5,7 @@ import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.outputData.commands.HitCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.awt.geom.Point2D;
 import java.util.List;
 
@@ -33,9 +33,9 @@ final class ElectroArrow extends Bullet {
     /** How many ticks until it bursts, once set off; negative before. */
     private int fuse = -1;
 
-    ElectroArrow(Texture texture, InteractiveEntity owner, double x, double y,
+    ElectroArrow(Texture texture, double x, double y,
             double directionX, double directionY, double range) {
-        super(texture, owner, x, y,
+        super(texture, x, y,
                 directionX * GameSettings.ELECTRO_ARROW_SPEED,
                 directionY * GameSettings.ELECTRO_ARROW_SPEED,
                 range);
@@ -52,7 +52,7 @@ final class ElectroArrow extends Bullet {
             fuse--;
         }
         if (stuckIn != null) {
-            Point2D middle = middleOf(stuckIn);
+            Point2D middle = stuckIn.getSeenMiddle();
             setLocation(middle.getX() + offset[0], middle.getY() + offset[1]);
         }
         boolean flying = !isResting();
@@ -89,16 +89,16 @@ final class ElectroArrow extends Bullet {
 
     /** Sticks in someone, hurting them and knocking them on the way it flew, and is set off. */
     @Override
-    public List<HitCommand> stickInto(InteractiveEntity target) {
+    public List<HitCommand> stickInto(InteractiveEntity owner, InteractiveEntity target) {
         double[] heading = getHeading();
-        Point2D middle = middleOf(target);
+        Point2D middle = target.getSeenMiddle();
         offset = new double[] {
             Math.max(-SINK, Math.min(SINK, getLocation()[0] - middle.getX())),
             Math.max(-SINK, Math.min(SINK, getLocation()[1] - middle.getY()))};
         stuckIn = target;
         setVelocity(new double[] {0, 0});
         fuse = GameSettings.ELECTRO_ARROW_FUSE_TICKS;
-        return List.of(new HitCommand(target.getId(), getOwner().getId(),
+        return List.of(new HitCommand(target.getId(), owner.getId(),
                 GameSettings.ELECTRO_ARROW_DAMAGE,
                 heading[0] * GameSettings.ELECTRO_ARROW_KNOCKBACK,
                 heading[1] * GameSettings.ELECTRO_ARROW_KNOCKBACK,
@@ -118,10 +118,11 @@ final class ElectroArrow extends Bullet {
 
     /** Its blast: it hurts and shocks everyone within its radius, knocking no one away. */
     @Override
-    public List<HitCommand> explode(List<InteractiveEntity> targets) {
+    public List<HitCommand> explode(
+            InteractiveEntity owner, List<InteractiveEntity> targets) {
         return targets.stream()
-                .filter(target -> gapToSeen(target) <= GameSettings.ELECTRO_BLAST_RADIUS)
-                .map(target -> new HitCommand(target.getId(), getOwner().getId(),
+                .filter(target -> gapTo(target.getSeenBox()) <= GameSettings.ELECTRO_BLAST_RADIUS)
+                .map(target -> new HitCommand(target.getId(), owner.getId(),
                         GameSettings.ELECTRO_BLAST_DAMAGE, 0, 0, false,
                         StatusType.SHOCK, GameSettings.SHOCK_TICKS))
                 .toList();

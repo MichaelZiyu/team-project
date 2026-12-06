@@ -10,7 +10,7 @@ import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
 import game.interactor.gameModel.systems.inventorysystem.Wielding;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.outputData.RenderableData;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;

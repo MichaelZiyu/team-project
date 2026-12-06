@@ -42,3 +42,4 @@ build/
 src/main/java/game/serverAccess/Multiplayer/multiplayer/node_modules
 
 *.bkp
+/src/main/java/TestMain.java

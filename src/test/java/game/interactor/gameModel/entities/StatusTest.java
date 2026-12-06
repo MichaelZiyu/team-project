@@ -16,7 +16,7 @@ import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.weather.Ground;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,10 +55,11 @@ class StatusTest {
   }
 
   @Test
-  void stunBindAndDrainAreHarmfulAndTheOthersAreNot() {
+  void stunBindDrainBurnAndShockAreHarmfulAndTheOthersAreNot() {
     for (StatusType type : StatusType.values()) {
       boolean harmful = type == StatusType.STUN || type == StatusType.BIND
-          || type == StatusType.DRAIN || type == StatusType.BURN;
+          || type == StatusType.DRAIN || type == StatusType.BURN
+          || type == StatusType.SHOCK;
       assertEquals(harmful, type.create().isHarmful(), type.name());
     }
   }
@@ -168,7 +169,7 @@ class StatusTest {
     player.addStatus(StatusType.PURIFY.create());
     assertEquals(2, statuses().size(), statuses().toString());
     assertTrue(statuses().stream().noneMatch(StatusState::isHarmful));
-    assertTrue(player.isInvincible());
+    assertTrue(player.getStateMachine().isInvincible());
 
     player.addStatus(StatusType.BIND.create());
     assertTrue(statuses().stream().noneMatch(StatusState::isHarmful), "none stays on");
@@ -187,7 +188,7 @@ class StatusTest {
     assertEquals(0, player.getElevation());
 
     player.raiseShield();
-    assertFalse(player.isParrying());
+    assertFalse(player.getStateMachine().isParrying());
     player.lowerShield();
 
     player.takeUp(WeaponKind.MELEE, 0);

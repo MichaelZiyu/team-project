@@ -10,7 +10,7 @@ import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.ExplosionAttack;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 import java.util.List;
 

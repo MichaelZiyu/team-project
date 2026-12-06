@@ -10,7 +10,7 @@ import game.data.TextureFactory;
 import game.interactor.gameModel.weather.Weather;
 import game.interactor.gameModel.weather.WeatherSound;
 import game.interactor.outputData.RenderableData;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.List;
 import common.InitializeGameData;
 import org.junit.jupiter.api.Test;

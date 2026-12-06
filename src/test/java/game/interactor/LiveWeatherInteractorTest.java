@@ -86,9 +86,9 @@ class LiveWeatherInteractorTest {
   private final LiveWeatherInteractor interactor =
       new LiveWeatherInteractor(dataAccess, presenter, filter);
 
-  /** The filter's weather after the next game tick, when asked-for weather takes effect. */
+  /** The filter's weather once the weather asked for has been carried out. */
   private Weather weatherAfterTick() {
-    filter.tick(null);
+    filter.applyRequests();
     return filter.getWeather();
   }
 

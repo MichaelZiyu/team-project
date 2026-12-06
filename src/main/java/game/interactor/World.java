@@ -22,7 +22,7 @@ import game.interactor.inputData.PlayerCommand;
 import game.interactor.inputData.SkinCommand;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import common.InitializeGameData;
 
 import java.io.Serializable;
@@ -198,7 +198,7 @@ public class World implements GameWorldBoundary, Serializable {
 
     /** Returns everyone in view: in a cave, only the player, whom nobody else can reach there. */
     private List<Entity> entitiesInView() {
-        return player.isCollidable() ? entities().getEntities() : List.of(player);
+        return getCaves().isInCave() ? List.of(player) : entities().getEntities();
     }
 
     /**

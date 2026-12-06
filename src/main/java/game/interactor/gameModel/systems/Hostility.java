@@ -15,8 +15,6 @@ final class Hostility {
 
     /** Returns whether an attacker can reach a target at all, whatever their teams. */
     static boolean canReach(InteractiveEntity attacker, InteractiveEntity target) {
-        return target != attacker
-                && attacker.isCollidable()
-                && target.isCollidable();
+        return target != attacker;
     }
 }

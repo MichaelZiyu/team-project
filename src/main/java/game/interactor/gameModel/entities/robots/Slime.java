@@ -7,7 +7,7 @@ import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.TouchAttack;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * A slime: it moves only by hopping, after a player it sees or anywhere, and hurts whoever it
@@ -55,8 +55,7 @@ public class Slime extends Mob {
 
     @Override
     public void act(InteractiveEntity player) {
-        if (canAttack() && player.isCollidable()
-                && gapTo(player) <= GameSettings.SLIME_TOUCH_RANGE) {
+        if (canAttack() && gapTo(player) <= GameSettings.SLIME_TOUCH_RANGE) {
             makeSound(Sound.SLIME_LAND);
             strike();
             startCooldown();

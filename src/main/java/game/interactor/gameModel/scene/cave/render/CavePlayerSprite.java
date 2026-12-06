@@ -5,7 +5,7 @@ import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.scene.cave.CaveMover;
 import game.interactor.outputData.RenderableData.RenderableItem;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * The player in a side-view cave: walking left or right as they move, facing the viewer while

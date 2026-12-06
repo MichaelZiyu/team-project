@@ -106,9 +106,9 @@ public class WorldState {
 
     /**
      * Adds an entity's state: its position, the animation it shows, its hp and its kind, and how
-     * high it is if it is a mob in the air, what it holds and its progress if it is a player, its
-     * skin if it wears one, and what it marks if it is a mob that does. Players' jumps are not
-     * shared.
+     * high it is if it is in the air, what it holds and its progress if it is a player, its
+     * skin if it wears one, and what it marks if it is a mob that does. How high it is is sent
+     * while it is in the air, so that others see players' jumps and mobs' leaps.
      *
      * @param entity the entity, named by its ID
      */
@@ -120,7 +120,7 @@ public class WorldState {
                 entity.getStateMachine().getAnimationName(),
                 entity.getStats().getHp(),
                 entity.getType());
-        if (entity instanceof Mob && !entity.isOnGround()) {
+        if (!entity.isOnGround()) {
             state += "," + entity.getElevation();
         }
         if (entity instanceof Player player) {

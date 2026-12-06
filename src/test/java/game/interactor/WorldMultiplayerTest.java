@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import game.data.TextureFactory;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData.RenderableItem;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.List;
 import java.util.Map;
 import common.InitializeGameData;

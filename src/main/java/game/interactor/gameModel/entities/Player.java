@@ -13,14 +13,15 @@ import game.interactor.gameModel.systems.inventorysystem.Inventory;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
 import game.interactor.gameModel.systems.inventorysystem.Wielding;
 import game.interactor.gameModel.systems.systemBoundaries.Altitude;
+import game.interactor.gameModel.systems.systemBoundaries.ExperienceGainer;
 import game.interactor.gameModel.systems.systemBoundaries.Team;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
 
 /** A player: the one played on this computer, or another. */
-public class Player extends Entity implements SkinWearer {
+public class Player extends Entity implements SkinWearer, ExperienceGainer {
     private static final long serialVersionUID = 1L;
 
     /** Names the animation of gaining a level. */
@@ -194,7 +195,7 @@ public class Player extends Entity implements SkinWearer {
      * for a moment; then the parry ends at once, and the shield is ready to raise again.
      */
     @Override
-    public void parried() {
+    protected void parried() {
         giveStatus(StatusType.INVINCIBLE, GameSettings.PARRY_REWARD_TICKS);
         giveStatus(StatusType.PURIFY, GameSettings.PARRY_REWARD_TICKS);
         shield.endParried();

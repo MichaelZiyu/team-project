@@ -1,7 +1,7 @@
 package game.interactor.wiki;
 
 import game.interactor.gameModel.weather.Ground;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.Locale;
 
 /** Puts the game's figures, kept in pixels and ticks, in words a player understands. */

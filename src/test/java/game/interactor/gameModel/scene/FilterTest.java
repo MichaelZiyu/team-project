@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import game.interactor.gameModel.weather.Weather;
 import game.interactor.gameModel.weather.WeatherSound;
 import game.interactor.outputData.RenderableData.Layer;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

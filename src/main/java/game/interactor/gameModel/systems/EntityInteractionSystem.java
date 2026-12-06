@@ -3,11 +3,16 @@ package game.interactor.gameModel.systems;
 import game.interactor.gameModel.systems.systemBoundaries.Altitude;
 import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.entityStates.StatusType;
+import game.interactor.gameModel.systems.systemBoundaries.Damageable;
+import game.interactor.gameModel.systems.systemBoundaries.ExperienceGainer;
+import game.interactor.gameModel.systems.systemBoundaries.HitOutcome;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.gameModel.systems.systemBoundaries.StatusHolder;
 import game.interactor.gameModel.systems.systemBoundaries.PhysicsCommand;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.Interaction;
 import game.interactor.outputData.commands.CutCommand;
+import game.interactor.outputData.commands.EffectCommand;
 import game.interactor.outputData.commands.HitCommand;
 import game.interactor.outputData.commands.KillCommand;
 import game.interactor.outputData.commands.SoundCommand;
@@ -96,7 +101,8 @@ final class EntityInteractionSystem {
     List<InteractiveEntity> findEnemies(
             InteractiveEntity entity, double distance, Collection<InteractiveEntity> entities) {
         return entities.stream()
-                .filter(other -> Hostility.canHurt(entity, other) && other.getStats().getHp() > 0)
+                .filter(other -> other instanceof Damageable damageable && damageable.isAlive())
+                .filter(other -> Hostility.canHurt(entity, other))
                 .filter(other -> other.getAltitude() != Altitude.UNDERGROUND)
                 .filter(other -> entity.distanceTo(other) <= distance)
                 .sorted(Comparator.comparingDouble(entity::distanceTo))
@@ -112,15 +118,22 @@ final class EntityInteractionSystem {
     void execute(List<SystemCommand> received, Collection<InteractiveEntity> entities) {
         for (SystemCommand command : received) {
             switch (command) {
-                case HitCommand hit -> find(hit.targetId(), entities)
+                case HitCommand hit -> find(hit.targetId(), entities, Damageable.class)
                         .forEach(target -> takeHit(target, hit));
-                case KillCommand kill -> find(kill.killerId(), entities).stream()
+                case KillCommand kill -> find(kill.killerId(), entities, ExperienceGainer.class)
+                        .stream()
                         .filter(InteractiveEntity::isLocal)
                         .forEach(killer -> killer.gainExp(kill.exp()));
-                case StatusCommand given -> find(given.targetId(), entities)
+                case StatusCommand given -> find(given.targetId(), entities, StatusHolder.class)
                         .forEach(target -> target.addStatus(given.status().create(given.ticks())));
                 case SummonCommand summon -> bullets.summon(summon, entities);
                 case CutCommand cut -> bullets.cut(cut);
+                case EffectCommand shown -> {
+                    // Whoever made it saw it at once; the others see it now.
+                    if (find(shown.sourceId(), entities).stream().noneMatch(InteractiveEntity::isLocal)) {
+                        InteractiveSystem.showLook(shown.look(), shown.x(), shown.y());
+                    }
+                }
                 case SoundCommand made ->
                         sounds.play(made.sound(), made.skin(), made.x(), made.y());
             }
@@ -129,39 +142,41 @@ final class EntityInteractionSystem {
 
     private static List<InteractiveEntity> find(
             String id, Collection<InteractiveEntity> entities) {
-        return entities.stream().filter(entity -> entity.getId().equals(id)).toList();
+        return find(id, entities, InteractiveEntity.class);
+    }
+
+    /** Returns those of an ID that can do what a command asks of them. */
+    private static <T extends InteractiveEntity> List<T> find(
+            String id, Collection<InteractiveEntity> entities, Class<T> able) {
+        return entities.stream()
+                .filter(entity -> entity.getId().equals(id))
+                .filter(able::isInstance)
+                .map(able::cast)
+                .toList();
     }
 
     /**
-     * Hurts and knocks back an entity this computer decides about, if it is in reach, as much as
-     * it does not resist. One that parries is left alone, and its attacker stunned instead. Its
-     * attacker is told if it dies.
+     * Has an entity this computer decides about, if it is in reach, take a hit: it decides what
+     * comes of it. Hurt, it is knocked back; killed, its attacker is told; parrying, its attacker
+     * is stunned instead.
      */
-    private void takeHit(InteractiveEntity target, HitCommand hit) {
-        if (!target.isLocal() || !target.isCollidable()) {
+    private void takeHit(Damageable target, HitCommand hit) {
+        if (!target.isLocal()) {
             return;
         }
-        if (target.isParrying()) {
-            target.makeSound(Sound.PARRY);
-            announce(new StatusCommand(StatusType.STUN, hit.attackerId()));
-            target.parried();
-            return;
+        HitOutcome outcome =
+                target.takeHit(hit.damage(), hit.type(), hit.inflicts(), hit.inflictTicks());
+        switch (outcome) {
+            case PARRIED -> announce(new StatusCommand(StatusType.STUN, hit.attackerId()));
+            case IGNORED -> { }
+            case HURT, KILLED -> {
+                if (outcome == HitOutcome.KILLED) {
+                    announce(new KillCommand(hit.attackerId(), target.getKillExp()));
+                }
+                physics.submit(new PhysicsCommand(
+                        target, hit.knockbackX(), hit.knockbackY(), hit.launch()));
+            }
         }
-        if (target.isInvincible()) {
-            return;
-        }
-        boolean blocked = target.isBlocking();
-        boolean wasAlive = target.getStats().getHp() > 0;
-        target.takeDamage(hit.type().against(
-                hit.damage(), target.getDefense(), target.getMagicResist()));
-        if (wasAlive && target.getStats().getHp() == 0) {
-            announce(new KillCommand(hit.attackerId(), target.getKillExp()));
-        }
-        if (hit.inflicts() != null && !blocked) {
-            target.giveStatus(hit.inflicts(), hit.inflictTicks());
-        }
-        physics.submit(new PhysicsCommand(
-                target, hit.knockbackX(), hit.knockbackY(), hit.launch()));
     }
 
     /** Forgets everything not settled yet. */

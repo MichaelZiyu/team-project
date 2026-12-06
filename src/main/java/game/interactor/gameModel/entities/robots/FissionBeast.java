@@ -8,7 +8,7 @@ import game.interactor.gameModel.entityStates.StatusState;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.TouchAttack;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * A black bear eaten through by maggots. It never attacks: once a player comes near, it tears

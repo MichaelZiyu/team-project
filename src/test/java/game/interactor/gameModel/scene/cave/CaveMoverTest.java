@@ -1,4 +1,4 @@
-package game.interactor.gameModel.cave;
+package game.interactor.gameModel.scene.cave;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

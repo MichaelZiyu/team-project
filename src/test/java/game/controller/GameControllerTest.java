@@ -5,7 +5,7 @@ import common.InputBuffer;
 import game.data.TextureFactory;
 import game.gameOutput.GameRenderer;
 import game.interactor.World;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import menu.GameAudio;
 import menu.GamePanel;
 import menu.GameView;

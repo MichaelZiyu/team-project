@@ -6,7 +6,7 @@ import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.outputData.RenderableData;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 import java.awt.Color;
 import java.awt.Font;

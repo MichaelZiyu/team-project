@@ -11,7 +11,7 @@ import game.interactor.gameModel.items.weapons.Spear;
 import game.interactor.gameModel.items.weapons.Staff;
 import game.interactor.gameModel.items.weapons.Sword;
 import game.interactor.gameModel.items.weapons.Weapon;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 import java.util.List;
 import java.util.Map;

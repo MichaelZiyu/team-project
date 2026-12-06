@@ -7,7 +7,7 @@ import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.outputData.commands.SummonCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * An electromagnetic bow, which shoots an electromagnetic arrow once charged and let go of: it

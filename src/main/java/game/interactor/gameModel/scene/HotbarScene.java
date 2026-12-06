@@ -8,7 +8,7 @@ import game.interactor.gameModel.systems.inventorysystem.Inventory;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
 import game.interactor.gameModel.systems.inventorysystem.ItemStack;
 import game.interactor.outputData.RenderableData;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 import java.awt.Color;
 import java.awt.Font;

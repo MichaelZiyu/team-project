@@ -16,7 +16,7 @@ import game.interactor.outputData.RenderableData.Layer;
 import game.interactor.outputData.RenderableData.LoopingSound;
 import game.interactor.outputData.RenderableData.RenderableItem;
 import game.interactor.outputData.RenderableData.SoundEvent;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;

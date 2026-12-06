@@ -1,5 +1,6 @@
 package game.interactor.gameModel.entities.robots;
 
+import game.interactor.gameModel.systems.InteractiveSystem;
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.EntityType;
@@ -7,7 +8,7 @@ import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.terrain.Biome;
 import game.interactor.gameModel.terrain.Terrain;
 import game.interactor.gameModel.terrain.TerrainCoordinates;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -109,7 +110,8 @@ public final class MobGenerator {
         List<Mob> mobs = new ArrayList<>();
         for (Entity entity : entities) {
             // In a cave, a player's place is not one in the world.
-            if (night && entity instanceof Player player && player.isCollidable()) {
+            if (night && entity instanceof Player player
+                    && InteractiveSystem.isPresent(player)) {
                 mobs.addAll(generateGroup(player, entities, terrain, textureLoader));
             }
         }
@@ -206,7 +208,7 @@ public final class MobGenerator {
                 .filter(Player.class::isInstance)
                 .map(Player.class::cast)
                 .toList();
-        if (players.isEmpty() || players.stream().anyMatch(player -> !player.isCollidable())) {
+        if (players.isEmpty() || players.stream().anyMatch(player -> !InteractiveSystem.isPresent(player))) {
             return List.of();
         }
         return entities.stream()

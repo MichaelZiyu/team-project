@@ -2,16 +2,15 @@ package game.interactor.gameModel.combat.bullets;
 
 import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /** A rock a golem throws, which stuns whom it hits. */
 final class Rock extends Shot {
     private static final long serialVersionUID = 1L;
 
-    Rock(Texture texture, InteractiveEntity owner, double x, double y,
+    Rock(Texture texture, double x, double y,
             double directionX, double directionY, double range) {
-        super(texture, owner, x, y, directionX, directionY, range, GameSettings.GOLEM_ROCK_SPEED);
+        super(texture, x, y, directionX, directionY, range, GameSettings.GOLEM_ROCK_SPEED);
     }
 
     @Override

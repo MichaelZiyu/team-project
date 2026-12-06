@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entities;
 
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;

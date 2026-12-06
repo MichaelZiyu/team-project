@@ -2,8 +2,7 @@ package game.interactor.gameModel.combat.bullets;
 
 import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * A sticky web a bat spits, which binds whom it hits. It turns after the player it was spat at
@@ -15,9 +14,9 @@ final class Web extends Shot {
     /** How many ticks it has flown. */
     private int age;
 
-    Web(Texture texture, InteractiveEntity owner, double x, double y,
+    Web(Texture texture, double x, double y,
             double directionX, double directionY, double range) {
-        super(texture, owner, x, y, directionX, directionY, range, GameSettings.BAT_WEB_SPEED);
+        super(texture, x, y, directionX, directionY, range, GameSettings.BAT_WEB_SPEED);
     }
 
     @Override

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.World;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import javax.imageio.ImageIO;

@@ -2,7 +2,7 @@ package game.interactor.gameModel.items;
 
 import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.items.weapons.MeleeWeapon;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /** Holding nothing: attacking with bare hands. */
 public final class Empty extends MeleeWeapon {

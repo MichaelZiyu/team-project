@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entityStates;
 
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /** Being unable to do anything, with stars circling over the head. */
 public final class StunState extends NegativeStatus {

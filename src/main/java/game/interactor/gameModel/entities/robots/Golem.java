@@ -8,7 +8,7 @@ import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.SplashAttack;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * A stone colossus overgrown with moss, a quiet guardian: slow, and so heavy that blows hardly
@@ -114,9 +114,7 @@ public class Golem extends Mob {
         if (stateManager.isBusy()) {
             return;
         }
-        if (player.isCollidable()) {
-            shoot(BulletType.ROCK, player, 0.75);
-        }
+        shoot(BulletType.ROCK, player, 0.75);
         throwCooldown = GameSettings.GOLEM_THROW_COOLDOWN;
         command = Command.TRACK;
     }

@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entityStates;
 
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * Wading in water: the entity moves slower. It lasts a single tick, and is given again every tick

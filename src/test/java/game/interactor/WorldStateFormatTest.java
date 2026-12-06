@@ -14,9 +14,10 @@ import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
 import game.interactor.inputData.WorldState;
+import game.interactor.outputData.commands.EffectCommand;
 import game.interactor.outputData.commands.SoundCommand;
 import game.interactor.outputData.commands.SystemCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -117,5 +118,14 @@ class WorldStateFormatTest {
     SoundCommand plain = new SoundCommand(Sound.SWORD, Skin.DEFAULT, 1.5, -2);
     assertEquals(plain, SystemCommand.parse(plain.format()));
     assertEquals(4, plain.format().split(",").length, "as older versions write it");
+  }
+
+  @Test
+  void anEffectIsReadBackAndFollowsItsMakerRenamed() {
+    EffectCommand effect = new EffectCommand("me", "hammer-jumpsplash", 12.5, -3.0);
+    assertEquals(effect, SystemCommand.parse(effect.format()));
+    assertEquals(new EffectCommand("p2", "hammer-jumpsplash", 12.5, -3.0),
+        effect.rename("me", "p2"));
+    assertEquals(effect, effect.rename("other", "p2"));
   }
 }

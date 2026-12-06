@@ -11,7 +11,7 @@ import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.wiki.WikiPage.Section;
 import game.interactor.wiki.WikiPage.Stat;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.List;
 
 /**

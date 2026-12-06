@@ -12,7 +12,7 @@ import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.outputData.commands.CutCommand;
 import game.interactor.outputData.commands.SummonCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.awt.geom.Rectangle2D;
 import java.util.HashMap;
 import java.util.Map;
@@ -117,8 +117,7 @@ public final class Spear extends ChargedWeapon {
      * @param kind thrown, or called back; null for either
      */
     private static Optional<Bullet> findSpear(Entity user, BulletType kind) {
-        return InteractiveSystem.getBullets().stream()
-                .filter(bullet -> bullet.getOwner() == user && !bullet.isOver())
+        return InteractiveSystem.getBulletsOf(user).stream()
                 .filter(bullet -> kind == null
                         ? bullet.getType() == BulletType.SPEAR
                                 || bullet.getType() == BulletType.RETURNING_SPEAR

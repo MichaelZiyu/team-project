@@ -2,7 +2,7 @@ package game.interactor.gameModel.entities.robots;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.entities.EntityType;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /** A small slime, out of a big one: weaker, it hops shorter, and killing it is worth nothing. */
 public class SmallSlime extends Slime {

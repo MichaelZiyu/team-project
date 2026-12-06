@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entityStates;
 
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /** Being shocked by an electromagnetic blast: sparks crackle over the body, and it moves slowly. */
 public final class ShockState extends NegativeStatus {

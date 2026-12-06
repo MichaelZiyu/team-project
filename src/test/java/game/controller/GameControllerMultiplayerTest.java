@@ -15,7 +15,7 @@ import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData.Layer;
 import game.serverAccess.MultiplayerSession;
 import game.serverAccess.ServerInputBoundary;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;

@@ -12,8 +12,6 @@ class TargetLockTest {
         public int getWidth() { return 20; }
         public int getHeight() { return 20; }
         public double getElevation() { return elevation; }
-        public boolean isCollidable() { return true; }
-        public boolean isLocal() { return true; }
         public void push(double x, double y) { }
         public void knockBack(double x, double y) { }
         public void launch() { }

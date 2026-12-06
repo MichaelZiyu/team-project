@@ -12,7 +12,7 @@ import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.commands.HitCommand;
 import game.interactor.outputData.commands.SoundCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -107,7 +107,7 @@ class LevelTest {
     assertEquals(0, player.getLocation()[0], "nor knocks them back");
 
     run(20);
-    assertFalse(player.isInvincible());
+    assertFalse(player.getStateMachine().isInvincible());
     hit("me", "zombie", 9);
     assertEquals(GameSettings.PLAYER_HP - (9 - GameSettings.PLAYER_DEFENSE),
         player.getStats().getHp());

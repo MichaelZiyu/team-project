@@ -1,76 +1,20 @@
 package game.interactor.gameModel.systems.systemBoundaries;
 
-import game.interactor.gameModel.core.Sound;
-import game.interactor.gameModel.entities.EntityStats;
-import game.interactor.gameModel.entityStates.StatusState;
-import game.interactor.gameModel.entityStates.StatusType;
-
 /**
- * Everything the interaction systems may know about an entity.
- * The systems depend on this, not on any kind of entity.
+ * Anything that takes part in interactions: it has a body, a name the whole game knows it by,
+ * and a side. What else it can do, such as be hurt, it says by the other boundaries it has.
  */
 public interface InteractiveEntity extends Collidable {
 
-    /** Returns the ID that names the entity in the whole game. */
+    /** Returns the ID that names it in the whole game. */
     String getId();
 
-    /** Returns the entity's statistics. */
-    EntityStats getStats();
-
-    /** Returns whose side the entity is on. */
+    /** Returns whose side it is on. */
     Team getTeam();
 
-    /** Returns how many hp the entity takes off every physical hit; it still loses at least 1. */
-    default int getDefense() {
-        return 0;
-    }
-
-    /** Returns what percentage of every magic hit the entity takes off. */
-    default int getMagicResist() {
-        return 0;
-    }
-
-    /** Hurts the entity, less if something such as a shield protects it. */
-    void takeDamage(int damage);
-
-    /** Returns whether the entity turns attacks back on whoever makes them. */
-    boolean isParrying();
-
-    /** Returns whether attacks do nothing to the entity. */
-    boolean isInvincible();
-
-    /** Returns whether something such as a shield takes some of the damage done to the entity. */
-    default boolean isBlocking() {
-        return false;
-    }
-
-    /** Rewards the entity for killing another. */
-    void gainExp(int amount);
-
-    /** Returns how much experience killing the entity is worth: its maximum hp, usually. */
-    default int getKillExp() {
-        return getStats().getMaxHp();
-    }
-
     /**
-     * Rewards the entity for parrying an attack. The attacker is stunned whatever the entity
-     * does here.
+     * Returns whether this computer decides what happens to it. Another computer decides about
+     * its own player, and the host about the mobs.
      */
-    default void parried() {
-    }
-
-    /** Puts the entity under a status, along with those it is under already. */
-    void addStatus(StatusState status);
-
-    /**
-     * Puts the entity under a status at once here, and tells every other computer to, as it
-     * takes them a while to hear.
-     *
-     * @param type the kind of status
-     * @param ticks how long it lasts
-     */
-    void giveStatus(StatusType type, int ticks);
-
-    /** Makes a sound, which everyone near hears, on every computer. */
-    void makeSound(Sound sound);
+    boolean isLocal();
 }

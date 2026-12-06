@@ -15,7 +15,7 @@ import game.interactor.wiki.OperationPages;
 import game.interactor.wiki.StatusPages;
 import game.interactor.wiki.WeaponPages;
 import game.interactor.wiki.WikiPage;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import common.InitializeGameData;
 
 import game.data.GameStorage;

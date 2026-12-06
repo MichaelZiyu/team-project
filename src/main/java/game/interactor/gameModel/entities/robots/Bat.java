@@ -8,7 +8,7 @@ import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.TouchAttack;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * A bat. It flies, out of reach of blows from the ground: only what flies, such as the staff's

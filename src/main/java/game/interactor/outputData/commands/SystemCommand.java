@@ -11,7 +11,8 @@ import game.interactor.gameModel.entityStates.StatusType;
  * and each carries out what it decides about.
  */
 public sealed interface SystemCommand
-        permits HitCommand, KillCommand, StatusCommand, SummonCommand, CutCommand, SoundCommand {
+        permits HitCommand, KillCommand, StatusCommand, SummonCommand, CutCommand, SoundCommand,
+        EffectCommand {
 
     /** Writes the command as text for the server, such as "status,STUN,p2". */
     String format();
@@ -64,6 +65,9 @@ public sealed interface SystemCommand
                         parts.length > 4 ? Skin.of(parts[4]) : Skin.DEFAULT,
                         Double.parseDouble(parts[2]),
                         Double.parseDouble(parts[3]));
+                case "effect" -> new EffectCommand(
+                        parts[1], parts[2],
+                        Double.parseDouble(parts[3]), Double.parseDouble(parts[4]));
                 default -> null;
             };
         } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException notACommand) {

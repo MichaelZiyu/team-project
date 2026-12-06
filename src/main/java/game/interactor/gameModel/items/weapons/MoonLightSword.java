@@ -10,7 +10,7 @@ import game.interactor.gameModel.entityStates.EntityStateMachine;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.interactions.SlashAttack;
 import game.interactor.outputData.commands.SummonCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.awt.geom.Rectangle2D;
 
 /**
@@ -44,9 +44,9 @@ public final class MoonLightSword extends MeleeWeapon {
     @Override
     public void loadTexture(LoadTextureBoundary loader) {
         super.loadTexture(loader);
-        slashes.load(loader, getTexturePath(), getRange());
+        slashes.load(loader, getTexturePath(), getRange(), getName() + "-slash");
         chargedSlashes.load(loader, getTexturePath(),
-                GameSettings.MOONLIGHT_SWORD_CHARGED_RANGE);
+                GameSettings.MOONLIGHT_SWORD_CHARGED_RANGE, getName() + "-chargedslash");
     }
 
     /** A heavy blade, seen floating twice as big as in the hotbar. */

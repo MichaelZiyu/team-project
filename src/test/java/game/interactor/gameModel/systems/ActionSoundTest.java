@@ -13,7 +13,7 @@ import game.interactor.gameModel.items.weapons.WeaponKind;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.RenderableData.SoundEvent;
 import game.interactor.outputData.commands.HitCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -75,7 +75,8 @@ class ActionSoundTest {
 
   @Test
   void everyItemSoundsWhenUsed() {
-    Sound[] melee = {Sound.SWORD, Sound.HAMMER, Sound.MOONLIGHT_SWORD};
+    // On the ground the hammer is charged as the key is held, and smashes as it is let go of.
+    Sound[][] melee = {{Sound.SWORD}, {Sound.HAMMER_CHARGE, Sound.HAMMER}, {Sound.MOONLIGHT_SWORD}};
     for (int index = 0; index < melee.length; index++) {
       player.takeUp(WeaponKind.MELEE, index);
       player.attack();
@@ -100,7 +101,8 @@ class ActionSoundTest {
     player.takeUp(WeaponKind.MELEE, 1);
     player.attack();
     player.stopAttacking();
-    assertEquals(List.of(Sound.HAMMER.getFile(Skin.CLAUDE)), listen(60));
+    assertEquals(
+        List.of(Sound.HAMMER_CHARGE.getFile(), Sound.HAMMER.getFile(Skin.CLAUDE)), listen(60));
     player.jump();
     player.attack();
     assertEquals(
@@ -175,7 +177,7 @@ class ActionSoundTest {
     assertEquals(1, InteractiveSystem.getSoundEvents(player).size(), "at once, heard as one");
     assertEquals(1, InteractiveSystem.getSoundEvents(player).get(0).volume());
 
-    player.setCollidable(false); // In a cave.
+    InteractiveSystem.unregister(player); // In a cave.
     assertTrue(InteractiveSystem.getSoundEvents(player).isEmpty());
     player.makeSound(Sound.SWORD);
     assertEquals(1, InteractiveSystem.getSoundEvents(player).size(), "their own");

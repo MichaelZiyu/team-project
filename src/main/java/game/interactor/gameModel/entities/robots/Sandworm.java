@@ -8,7 +8,7 @@ import game.interactor.gameModel.systems.systemBoundaries.Altitude;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.SweepAttack;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * A sandworm, which lives under the ground, wherever that is. While no player is near, it puts

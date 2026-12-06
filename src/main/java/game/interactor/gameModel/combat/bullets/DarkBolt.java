@@ -3,16 +3,15 @@ package game.interactor.gameModel.combat.bullets;
 import game.interactor.gameModel.combat.DamageType;
 import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.entityStates.StatusType;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /** A bolt of a shadow mage's dark magic, which drains the life of whom it hits. */
 final class DarkBolt extends Shot {
     private static final long serialVersionUID = 1L;
 
-    DarkBolt(Texture texture, InteractiveEntity owner, double x, double y,
+    DarkBolt(Texture texture, double x, double y,
             double directionX, double directionY, double range) {
-        super(texture, owner, x, y, directionX, directionY, range, GameSettings.DARK_BOLT_SPEED);
+        super(texture, x, y, directionX, directionY, range, GameSettings.DARK_BOLT_SPEED);
     }
 
     @Override

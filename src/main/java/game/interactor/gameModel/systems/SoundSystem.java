@@ -5,10 +5,11 @@ import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.outputData.RenderableData;
 import game.interactor.outputData.RenderableData.SoundEvent;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /** Keeps the sounds made in the last moment, and how loud they are to whoever listens. */
 final class SoundSystem {
@@ -19,8 +20,8 @@ final class SoundSystem {
     /** Where a sound is made. The same coordinates are another place in a cave. */
     private record Place(double x, double y, boolean inCave) {
 
-        double loudnessTo(Collidable listener) {
-            if (inCave == listener.isCollidable()) {
+        double loudnessTo(Collidable listener, boolean listenerInCave) {
+            if (inCave != listenerInCave) {
                 return 0;
             }
             double[] ears = listener.getLocation();
@@ -47,10 +48,22 @@ final class SoundSystem {
 
     private final List<Noise> noises = new ArrayList<>();
 
+    /** Whether a body is among the others; one that is not is in a cave, where it hears apart. */
+    private final Predicate<Collidable> present;
+
+    /**
+     * Creates the system.
+     *
+     * @param present whether a body is among the others, rather than somewhere such as a cave
+     */
+    SoundSystem(Predicate<Collidable> present) {
+        this.present = present;
+    }
+
     /** Makes a sound where a body is, as made with a skin. */
     void play(Sound sound, Skin skin, Collidable source) {
         double[] location = source.getLocation();
-        play(sound, skin, new Place(location[0], location[1], !source.isCollidable()));
+        play(sound, skin, new Place(location[0], location[1], !present.test(source)));
     }
 
     /** Makes a sound at a place outside caves, as made with a skin. */
@@ -79,9 +92,10 @@ final class SoundSystem {
     /** Returns the sounds of the last moment that a listener can hear, oldest first. */
     List<SoundEvent> getEvents(Collidable listener) {
         List<SoundEvent> events = new ArrayList<>();
+        boolean inCave = !present.test(listener);
         for (Noise noise : noises) {
             double volume = noise.places.stream()
-                    .mapToDouble(place -> place.loudnessTo(listener))
+                    .mapToDouble(place -> place.loudnessTo(listener, inCave))
                     .max().orElse(0);
             if (volume > 0) {
                 events.add(new SoundEvent(noise.number, noise.file, volume));

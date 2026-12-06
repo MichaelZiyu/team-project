@@ -13,7 +13,7 @@ import game.interactor.interactions.Attack;
 import game.interactor.interactions.SummonAttack;
 import game.interactor.outputData.commands.SummonCommand;
 import game.interactor.outputData.commands.SystemCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;

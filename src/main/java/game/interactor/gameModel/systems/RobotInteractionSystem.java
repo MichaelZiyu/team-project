@@ -2,6 +2,7 @@ package game.interactor.gameModel.systems;
 
 import game.interactor.gameModel.entities.robots.Robot;
 
+import game.interactor.gameModel.systems.systemBoundaries.Damageable;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.gameModel.systems.systemBoundaries.Team;
 
@@ -20,12 +21,11 @@ final class RobotInteractionSystem {
         }
     }
 
-    /** Finds the nearest player, choosing one out of reach only if all of them are. */
+    /** Finds the nearest player among the others. */
     private static Optional<InteractiveEntity> findNearestPlayer(
             InteractiveEntity robot, Collection<InteractiveEntity> entities) {
         return entities.stream()
-                .filter(entity -> entity.getTeam() == Team.PLAYERS)
-                .min(Comparator.comparing(InteractiveEntity::isCollidable, Comparator.reverseOrder())
-                        .thenComparingDouble(robot::distanceTo));
+                .filter(entity -> entity instanceof Damageable && entity.getTeam() == Team.PLAYERS)
+                .min(Comparator.comparingDouble(robot::distanceTo));
     }
 }

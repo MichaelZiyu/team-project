@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entityStates;
 
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * Being on fire: the entity loses one hp every {@link GameSettings#BURN_TICKS_PER_HP} ticks, and

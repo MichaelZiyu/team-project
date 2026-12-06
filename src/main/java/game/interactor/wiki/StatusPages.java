@@ -9,7 +9,7 @@ import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.scene.StatusEffectScene;
 import game.interactor.wiki.WikiPage.Section;
 import game.interactor.wiki.WikiPage.Stat;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;

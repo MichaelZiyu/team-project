@@ -1,5 +1,7 @@
 package game.interactor.gameModel.scene.cave;
 
+import game.interactor.gameModel.weather.Ground;
+import game.interactor.gameModel.systems.InteractiveSystem;
 import game.data.LoadTextureBoundary;
 import game.interactor.World;
 import game.interactor.gameModel.scene.Scene;
@@ -13,7 +15,7 @@ import game.interactor.gameModel.terrain.Terrain;
 import game.interactor.gameModel.terrain.TerrainCoordinates;
 import game.interactor.outputData.RenderableData;
 import game.interactor.outputData.RenderableData.RenderableItem;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -47,6 +49,9 @@ public class Caves extends Scene {
 
   /** The cave the player is in, and everything to do with it; null in the overworld. */
   private transient Visit visit;
+
+  /** The ground the player stood on before going down, given back as they come up. */
+  private transient Ground groundAbove;
   private transient volatile boolean toggleRequested;
   private transient volatile double toggleMaxDistancePx;
 
@@ -94,7 +99,9 @@ public class Caves extends Scene {
   /** Ends the player's visit to a cave, if any, leaving it to the caller where they go. */
   public void leave() {
     if (visit != null) {
-      player.get().setCollidable(true);
+      // Back among the others, who can reach them again.
+      player.get().setGround(groundAbove);
+      InteractiveSystem.register(player.get());
       visit = null;
     }
   }
@@ -180,8 +187,12 @@ public class Caves extends Scene {
             new CaveDarkness(viewWidthPx, viewHeightPx),
             entrance.centreX(),
             entrance.minY() * (double) block - RETURN_SOUTH_PX);
-    // The others are in the overworld, where the same coordinates are another place.
-    body.setCollidable(false);
+    // The others are in the overworld, where the same coordinates are another place: nothing
+    // there interacts with the player, and the overworld's ground is not under them.
+    InteractiveSystem.unregister(body);
+    groundAbove = body.getGround();
+    body.setGround(null);
+    body.knockBack(0, 0);
     stand(body);
   }
 

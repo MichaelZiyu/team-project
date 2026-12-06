@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entityStates;
 
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /** Being safe from every attack, with golden light streaming from the body. */
 public final class InvincibleState extends PositiveStatus {

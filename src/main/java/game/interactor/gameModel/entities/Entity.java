@@ -13,14 +13,17 @@ import game.interactor.gameModel.entityStates.TargetLock;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.systems.inventorysystem.Inventory;
 import game.interactor.gameModel.systems.systemBoundaries.Altitude;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
+import game.interactor.gameModel.combat.DamageType;
+import game.interactor.gameModel.systems.systemBoundaries.Damageable;
+import game.interactor.gameModel.systems.systemBoundaries.HitOutcome;
+import game.interactor.gameModel.systems.systemBoundaries.StatusHolder;
 import game.interactor.outputData.commands.SoundCommand;
 import game.interactor.outputData.commands.StatusCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.io.Serializable;
 
 /** Physics body with inventory, statistics and a movement/status state manager. */
-public abstract class Entity extends PhysicsBody implements Serializable, InteractiveEntity {
+public abstract class Entity extends PhysicsBody implements Serializable, Damageable, StatusHolder {
     private static final long serialVersionUID = 1L;
 
     protected EntityStats stats;
@@ -97,9 +100,9 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         return started;
     }
 
-    @Override
+    /** Makes a sound, which everyone near hears, on every computer. */
     public void makeSound(Sound sound) {
-        if (isCollidable()) {
+        if (InteractiveSystem.isPresent(this)) {
             double[] location = getLocation();
             InteractiveSystem.announce(new SoundCommand(sound, getSkin(), location[0], location[1]));
         } else {
@@ -135,7 +138,7 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         return stateManager.isHovering();
     }
 
-    @Override
+    /** Hurts the entity, less if something such as a shield protects it. */
     public void takeDamage(int damage) {
         if (damage > 0 && stats.getHp() > 0) {
             makeSound(stateManager.getDamageShare() < 1 ? Sound.BLOCK : Sound.HURT);
@@ -143,24 +146,53 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         stats.takeDamage(damage * stateManager.getDamageShare());
     }
 
+    /**
+     * Takes a hit as the entity is now: parrying, it turns the hit back; while nothing can hurt
+     * it, it ignores it; otherwise it is hurt as much as it does not resist, and put under the
+     * hit's status unless it blocks it.
+     */
     @Override
-    public boolean isParrying() {
-        return stateManager.isParrying();
+    public HitOutcome takeHit(int damage, DamageType type, StatusType inflicts, int inflictTicks) {
+        if (stateManager.isParrying()) {
+            makeSound(Sound.PARRY);
+            parried();
+            return HitOutcome.PARRIED;
+        }
+        if (stateManager.isInvincible()) {
+            return HitOutcome.IGNORED;
+        }
+        boolean blocked = stateManager.getDamageShare() < 1;
+        boolean wasAlive = isAlive();
+        takeDamage(type.against(damage, getDefense(), getMagicResist()));
+        if (inflicts != null && !blocked) {
+            giveStatus(inflicts, inflictTicks);
+        }
+        return wasAlive && !isAlive() ? HitOutcome.KILLED : HitOutcome.HURT;
+    }
+
+    /** Rewards the entity for parrying a hit; most get nothing but the attacker stunned. */
+    protected void parried() {
     }
 
     @Override
-    public boolean isInvincible() {
-        return stateManager.isInvincible();
+    public boolean isAlive() {
+        return stats.getHp() > 0;
     }
 
-    @Override
-    public boolean isBlocking() {
-        return stateManager.getDamageShare() < 1;
+    /** Returns how many hp the entity takes off every physical hit; it still loses at least 1. */
+    public int getDefense() {
+        return 0;
     }
 
-    /** Does nothing: only players gain experience. */
+    /** Returns what percentage of every magic hit the entity takes off. */
+    public int getMagicResist() {
+        return 0;
+    }
+
+    /** Returns how much experience killing the entity is worth: its maximum hp, usually. */
     @Override
-    public void gainExp(int amount) {
+    public int getKillExp() {
+        return stats.getMaxHp();
     }
 
     @Override
@@ -169,7 +201,13 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         applyMovementState();
     }
 
-    @Override
+    /**
+     * Puts the entity under a status at once here, and tells every other computer to, as it
+     * takes them a while to hear.
+     *
+     * @param type the kind of status
+     * @param ticks how long it lasts
+     */
     public void giveStatus(StatusType type, int ticks) {
         addStatus(type.create(ticks));
         InteractiveSystem.announce(new StatusCommand(type, getId(), ticks));
@@ -291,7 +329,7 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
             stateManager.addStatus(new InWaterState());
         }
         applyMovementState();
-        if (isCollidable()) { // In a cave, it moves another way.
+        if (InteractiveSystem.isPresent(this)) { // In a cave, it moves another way.
             soundSteps(isOnGround() && (stateManager.getHorizontalDirection() != 0
                     || stateManager.getVerticalDirection() != 0));
         }
@@ -301,7 +339,7 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
     private void loseHp() {
         double loss = stateManager.getHpLossPerTick();
         // Its own computer decides; the others are told its hp.
-        if (loss > 0 && isLocal() && !isInvincible()) {
+        if (loss > 0 && isLocal() && !stateManager.isInvincible()) {
             stats.takeDamage(loss);
         }
     }
@@ -359,7 +397,6 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
         return null;
     }
 
-    @Override
     public EntityStats getStats() {
         return stats;
     }

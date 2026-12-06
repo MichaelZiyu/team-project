@@ -4,8 +4,7 @@ import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.EightWays;
 import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.core.Texture;
-import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -58,7 +57,7 @@ public enum BulletType {
     /** Creates a bullet of one kind. */
     @FunctionalInterface
     private interface Constructor {
-        Bullet create(Texture texture, InteractiveEntity owner, double x, double y,
+        Bullet create(Texture texture, double x, double y,
                 double directionX, double directionY, double range);
     }
 
@@ -157,15 +156,14 @@ public enum BulletType {
      * Creates a bullet.
      *
      * @param texture its animation, which no one else may be playing
-     * @param owner who summons it
      * @param x its middle, as drawn, in world pixels
      * @param y its middle, as drawn, in world pixels
      * @param directionX how much of the way it flies is to the right, from -1 to 1
      * @param directionY how much of the way it flies is up, from -1 to 1
      * @param range how far it flies, in pixels; 0 for as far as its kind does
      */
-    public Bullet create(Texture texture, InteractiveEntity owner, double x, double y,
+    public Bullet create(Texture texture, double x, double y,
             double directionX, double directionY, double range) {
-        return constructor.create(texture, owner, x, y, directionX, directionY, range);
+        return constructor.create(texture, x, y, directionX, directionY, range);
     }
 }

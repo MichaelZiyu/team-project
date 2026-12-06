@@ -1,4 +1,4 @@
-package game.settings;
+package game.interactor.gameModel.core;
 
 /**
  * Shared mutable game settings. Configure before starting the simulation and renderer.

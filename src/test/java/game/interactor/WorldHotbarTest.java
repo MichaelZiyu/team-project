@@ -13,7 +13,7 @@ import game.interactor.gameModel.systems.inventorysystem.Inventory;
 import game.interactor.gameModel.systems.inventorysystem.Wielding;
 import game.interactor.inputData.PlayerCommand;
 import game.interactor.outputData.RenderableData;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -72,7 +72,7 @@ class WorldHotbarTest {
     }
     press(world, "+q", "-q");
     assertEquals("spear", held(world), "first it only switches to the ranged one");
-    for (String weapon : new String[] {"staff", "spear"}) {
+    for (String weapon : new String[] {"staff", "electrobow", "spear"}) {
       press(world, "+q", "-q");
       assertEquals(weapon, held(world));
     }

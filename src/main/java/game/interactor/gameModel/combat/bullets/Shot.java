@@ -14,9 +14,9 @@ import java.util.List;
 abstract class Shot extends Bullet {
     private static final long serialVersionUID = 1L;
 
-    Shot(Texture texture, InteractiveEntity owner, double x, double y,
+    Shot(Texture texture, double x, double y,
             double directionX, double directionY, double range, double speed) {
-        super(texture, owner, x, y, directionX * speed, directionY * speed, range);
+        super(texture, x, y, directionX * speed, directionY * speed, range);
     }
 
     /** Returns how much hp it takes from whom it hits. */
@@ -40,19 +40,20 @@ abstract class Shot extends Bullet {
      * Returns which way it knocks someone it hits, for a length of 1: by default, the way it
      * flies.
      */
-    protected double[] knockbackWay(InteractiveEntity target) {
+    protected double[] knockbackWay(InteractiveEntity owner, InteractiveEntity target) {
         return getHeading();
     }
 
     @Override
-    public List<HitCommand> explode(List<InteractiveEntity> targets) {
+    public List<HitCommand> explode(
+            InteractiveEntity owner, List<InteractiveEntity> targets) {
         return targets.stream()
                 .filter(this::touches)
                 .map(target -> {
-                    double[] way = knockbackWay(target);
+                    double[] way = knockbackWay(owner, target);
                     return new HitCommand(
                             target.getId(),
-                            getOwner().getId(),
+                            owner.getId(),
                             getDamage(),
                             way[0] * getKnockback(),
                             way[1] * getKnockback(),

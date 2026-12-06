@@ -7,14 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Entity;
-import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.terrain.Biome;
 import game.interactor.gameModel.terrain.Terrain;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.commands.HitCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -106,7 +105,7 @@ class MobTest {
     Zombie zombie = zombieAt(250, 0);
     run(10, player, friend, zombie);
     assertTrue(zombie.getLocation()[0] > 250, "towards the friend");
-    friend.setCollidable(false);
+    InteractiveSystem.unregister(friend); // Gone into a cave.
     run(20, player, friend, zombie);
     assertTrue(zombie.getLocation()[0] < 250, "the friend is out of reach");
   }
@@ -251,7 +250,7 @@ class MobTest {
   @Test
   void zombiesLeaveAPlayerInACaveAlone() {
     Zombie zombie = zombieAt(60, 0);
-    player.setCollidable(false);
+    InteractiveSystem.unregister(player); // Gone into a cave.
     run(120, player, zombie);
     assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
   }
@@ -430,7 +429,7 @@ class MobTest {
   @Test
   void noMobsAreGeneratedByDayOrWhileThePlayerIsInACave() {
     assertTrue(attempts(100, List.of(), false).stream().allMatch(List::isEmpty));
-    player.setCollidable(false);
+    InteractiveSystem.unregister(player); // Gone into a cave.
     assertTrue(attempts(100, List.of(), true).stream().allMatch(List::isEmpty));
   }
 
@@ -450,7 +449,7 @@ class MobTest {
   @Test
   void noMobIsLetGoWhileAPlayerIsInACave() {
     Zombie far = zombieAt(GameSettings.MOB_DESPAWN_DISTANCE + 100, 0);
-    player.setCollidable(false);
+    InteractiveSystem.unregister(player); // Gone into a cave.
     assertTrue(new MobGenerator().strays(List.of(player, far)).isEmpty());
   }
 }

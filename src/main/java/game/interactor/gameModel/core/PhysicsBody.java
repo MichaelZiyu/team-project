@@ -2,7 +2,6 @@ package game.interactor.gameModel.core;
 
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.gameModel.weather.Ground;
-import game.settings.GameSettings;
 
 import java.io.Serializable;
 
@@ -43,9 +42,6 @@ public abstract class PhysicsBody implements Serializable, Collidable {
     /** How much of a knockback is still to come, in pixels. */
     private transient double knockbackX;
     private transient double knockbackY;
-
-    /** Not saved: a loaded body can be collided with. */
-    private transient boolean outOfReach;
 
     /** The ground it stands on; null for level ground. Given again after a load. */
     private transient Ground ground;
@@ -284,6 +280,11 @@ public abstract class PhysicsBody implements Serializable, Collidable {
         this.ground = ground;
     }
 
+    /** Returns the ground the body stands on, or null for level ground. */
+    public Ground getGround() {
+        return ground;
+    }
+
     @Override
     public double getElevation() {
         return elevation;
@@ -300,9 +301,9 @@ public abstract class PhysicsBody implements Serializable, Collidable {
         verticalSpeed = 0;
     }
 
-    /** In a cave, or with no ground, everything is level. */
+    /** With no ground, everything is level. */
     private boolean ignoresGround() {
-        return ground == null || outOfReach;
+        return ground == null;
     }
 
     private boolean canStandAt(double x, double y) {
@@ -356,26 +357,6 @@ public abstract class PhysicsBody implements Serializable, Collidable {
         pushY += y / getHeaviness();
     }
 
-    @Override
-    public boolean isLocal() {
-        return true;
-    }
-
-    @Override
-    public boolean isCollidable() {
-        return !outOfReach;
-    }
-
-    /**
-     * Sets whether the body can touch others. It cannot while it is
-     * somewhere they are not, such as in a cave.
-     */
-    public void setCollidable(boolean collidable) {
-        outOfReach = !collidable;
-        pushX = 0;
-        pushY = 0;
-        knockBack(0, 0);
-    }
 
     public void setVelocity(double[] velocity) {
         this.velocity = velocity;

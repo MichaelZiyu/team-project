@@ -4,7 +4,7 @@ import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.entities.Entity;
 import game.interactor.interactions.SlashAttack;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * A one-handed sword, which hits harder than bare hands, and slashes through a fan in front of
@@ -24,7 +24,7 @@ public final class Sword extends MeleeWeapon {
     @Override
     public void loadTexture(LoadTextureBoundary loader) {
         super.loadTexture(loader);
-        slashes.load(loader, getTexturePath(), getRange());
+        slashes.load(loader, getTexturePath(), getRange(), getName() + "-slash");
     }
 
     @Override

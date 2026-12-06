@@ -30,7 +30,7 @@ import game.interactor.outputData.commands.SoundCommand;
 import game.interactor.outputData.commands.StatusCommand;
 import game.interactor.outputData.commands.SummonCommand;
 import game.interactor.outputData.commands.SystemCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -234,7 +234,8 @@ class CombatTest {
     Zombie behind = zombieAt(-30, 0);
     Zombie far = zombieAt(200, 0);
     take("hammer");
-    player.attack();
+    player.attack(); // On the ground it charges as the key is held,
+    player.stopAttacking(); // and smashes as it is let go of.
     assertEquals(1, InteractiveSystem.getEffects().size());
     run(2, player);
     assertEquals(GameSettings.ZOMBIE_HP - (GameSettings.HAMMER_DAMAGE - GameSettings.ZOMBIE_DEFENSE),
@@ -817,11 +818,11 @@ class CombatTest {
       assertEquals(height, player.getElevation(), 1e-9);
       assertTrue(player.getStateMachine().getStatusTicksLeft(StatusType.INVINCIBLE) > 0,
           "invincible while they charge up there, golden light and all");
-      assertTrue(player.isInvincible());
+      assertTrue(player.getStateMachine().isInvincible());
       player.transformItem(); // Puts the charge away.
       player.stopAttacking();
       run(GameSettings.HOVER_INVINCIBLE_TICKS, player);
-      assertFalse(player.isInvincible(), "until the charge is over");
+      assertFalse(player.getStateMachine().isInvincible(), "until the charge is over");
     }
   }
 
@@ -1109,7 +1110,7 @@ class CombatTest {
     Zombie other = zombieAt(400, 100);
     player.raiseShield();
     hitPlayer(one.getId(), 3);
-    assertFalse(player.isParrying(), "a parry ends as soon as it succeeds");
+    assertFalse(player.getStateMachine().isParrying(), "a parry ends as soon as it succeeds");
     hitPlayer(other.getId(), 3);
     assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
     run(2, player);
@@ -1129,20 +1130,20 @@ class CombatTest {
     player.addStatus(StatusType.DRAIN.create());
     player.raiseShield();
     hitPlayer(zombie.getId(), 3);
-    assertTrue(player.isInvincible());
+    assertTrue(player.getStateMachine().isInvincible());
     assertTrue(player.getStateMachine().getStatuses().stream()
         .noneMatch(StatusState::isHarmful), "purified");
     player.addStatus(StatusType.BIND.create());
     assertTrue(player.getStateMachine().getStatuses().stream()
         .noneMatch(StatusState::isHarmful), "and kept pure");
-    assertFalse(player.isParrying());
+    assertFalse(player.getStateMachine().isParrying());
     player.lowerShield();
     player.raiseShield();
-    assertTrue(player.isParrying(), "no cooldown after a parry");
+    assertTrue(player.getStateMachine().isParrying(), "no cooldown after a parry");
 
     player.lowerShield();
     run(GameSettings.PARRY_REWARD_TICKS + 1, player);
-    assertFalse(player.isInvincible());
+    assertFalse(player.getStateMachine().isInvincible());
     player.addStatus(StatusType.BIND.create());
     assertTrue(player.getStateMachine().getStatuses().stream()
         .anyMatch(StatusState::isHarmful), "pure no longer");
@@ -1181,7 +1182,7 @@ class CombatTest {
     run(2, player);
     assertTrue(player.getStateMachine().isBusy());
     player.raiseShield();
-    assertTrue(player.isParrying());
+    assertTrue(player.getStateMachine().isParrying());
     assertEquals("shieldright", player.getStateMachine().getAnimationName());
     player.lowerShield();
     player.stopAttacking();
@@ -1191,7 +1192,7 @@ class CombatTest {
     player.attack();
     run(2, player);
     player.raiseShield();
-    assertTrue(player.isParrying());
+    assertTrue(player.getStateMachine().isParrying());
     assertNull(player.getStateMachine().getAim(), "no longer charging");
   }
 
@@ -1200,7 +1201,7 @@ class CombatTest {
     player.raiseShield();
     player.attack();
     assertEquals("attackright-sword", player.getStateMachine().getAnimationName());
-    assertFalse(player.isParrying());
+    assertFalse(player.getStateMachine().isParrying());
     player.lowerShield();
     run(30, player);
     player.raiseShield();

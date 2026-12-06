@@ -10,7 +10,7 @@ import game.interactor.gameModel.entities.Mark;
 import game.interactor.gameModel.entityStates.Direction;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.interactions.SweepAttack;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 import java.awt.geom.Rectangle2D;
 

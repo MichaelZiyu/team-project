@@ -12,7 +12,7 @@ import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.entities.robots.Mob;
 import game.interactor.wiki.WikiPage.Section;
 import game.interactor.wiki.WikiPage.Stat;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;

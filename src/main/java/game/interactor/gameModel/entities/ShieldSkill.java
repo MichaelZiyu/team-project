@@ -3,7 +3,7 @@ package game.interactor.gameModel.entities;
 import game.interactor.gameModel.entityStates.EntityStateMachine;
 import game.interactor.gameModel.entityStates.ParryState;
 import game.interactor.gameModel.entityStates.ShieldState;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * The skill of holding up a shield: it turns attacks back at first, then only takes some of their

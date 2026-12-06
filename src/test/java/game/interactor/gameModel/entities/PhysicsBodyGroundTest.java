@@ -161,9 +161,9 @@ class PhysicsBodyGroundTest {
 
 
   @Test
-  void inACaveTheGroundIsIgnored() {
+  void withNoGroundEverythingIsLevel() {
     Crate crate = on(stepUpTo(1), 100, 10);
-    crate.setCollidable(false);
+    crate.setGround(null);
     crate.tick();
     assertEquals(0, crate.getElevation());
     crate.setLocation(20, 10);

@@ -15,11 +15,12 @@ import game.interactor.outputData.commands.HitCommand;
 import game.interactor.outputData.commands.SummonCommand;
 import game.interactor.outputData.commands.SystemCommand;
 
-import java.awt.geom.Rectangle2D;
+import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -53,8 +54,14 @@ final class BulletSystem {
 
     private final SoundSystem sounds;
 
-    /** The bullets in the air. */
-    private final List<Bullet> bullets = new ArrayList<>();
+    /** Those among the others, who can be reached. */
+    private final Collection<? extends InteractiveEntity> present;
+
+    /**
+     * The bullets in the air, each with who summoned it, in the order they were summoned: every
+     * computer flies them in the same order.
+     */
+    private final Map<Bullet, InteractiveEntity> owners = new LinkedHashMap<>();
 
     /** What the bullets did in the last tick, for every computer to be told. */
     private final List<SystemCommand> commands = new ArrayList<>();
@@ -63,9 +70,11 @@ final class BulletSystem {
      * Creates the system.
      *
      * @param sounds makes the sounds of bullets hitting and exploding
+     * @param present those among the others; a bullet whose owner is not, as in a cave, vanishes
      */
-    BulletSystem(SoundSystem sounds) {
+    BulletSystem(SoundSystem sounds, Collection<? extends InteractiveEntity> present) {
         this.sounds = sounds;
+        this.present = present;
     }
 
     void loadTexture(LoadTextureBoundary loader) {
@@ -90,17 +99,29 @@ final class BulletSystem {
     /** Moves every bullet on, and forgets those that are over. */
     void tick(Collection<InteractiveEntity> entities) {
         commands.clear();
-        for (Bullet bullet : bullets) {
+        for (Bullet bullet : owners.keySet()) {
             fly(bullet, entities);
         }
-        bullets.removeIf(Bullet::isOver);
+        owners.keySet().removeIf(this::isOver);
     }
 
-    /** Returns the bullets still in the air that an entity may be hurt by. */
-    List<Bullet> flyingAt(InteractiveEntity target) {
-        return bullets.stream()
-                .filter(bullet -> !bullet.isOver() && Hostility.canHurt(bullet.getOwner(), target))
-                .toList();
+    /**
+     * Returns whether a bullet has vanished: by itself, or because who summoned it left for
+     * somewhere others are not, such as a cave.
+     */
+    private boolean isOver(Bullet bullet) {
+        return bullet.isOver() || !present.contains(owners.get(bullet));
+    }
+
+    /** Returns the bullets still in the air that an entity may be hurt by, with their owners. */
+    Map<Bullet, InteractiveEntity> flyingAt(InteractiveEntity target) {
+        Map<Bullet, InteractiveEntity> flying = new LinkedHashMap<>();
+        owners.forEach((bullet, owner) -> {
+            if (!isOver(bullet) && Hostility.canHurt(owner, target)) {
+                flying.put(bullet, owner);
+            }
+        });
+        return flying;
     }
 
     /**
@@ -108,31 +129,33 @@ final class BulletSystem {
      * its owner's decides whom it hurts.
      */
     private void fly(Bullet bullet, Collection<InteractiveEntity> entities) {
-        if (bullet.isOver()) {
+        if (isOver(bullet)) {
             return; // Struck down this tick, before its turn to fly.
         }
-        bullet.tick();
+        InteractiveEntity owner = owners.get(bullet);
+        bullet.forgetTargetUnlessAmong(present);
+        bullet.fly(owner);
         leaveTrail(bullet);
         if (bullet.isCaught()) {
-            showCatch(bullet);
+            showCatch(bullet, owner);
             return;
         }
         // Bullets fly: they reach those in the air too, but not those under the ground.
         List<InteractiveEntity> targets = entities.stream()
                 .filter(target -> target.getAltitude() != Altitude.UNDERGROUND)
-                .filter(target -> Hostility.canHurt(bullet.getOwner(), target))
+                .filter(target -> Hostility.canHurt(owner, target))
                 .toList();
         if (bullet.explodesNow()) {
             burst(bullet);
-            if (bullet.getOwner().isLocal()) {
-                commands.addAll(bullet.explode(targets));
+            if (owner.isLocal()) {
+                commands.addAll(bullet.explode(owner, targets));
             }
             return;
         }
         // Every computer sees the same bullets fly, so each strikes them down for itself.
-        bullets.stream()
-                .filter(other -> other != bullet && !other.isOver()
-                        && Hostility.canHurt(bullet.getOwner(), other.getOwner())
+        owners.keySet().stream()
+                .filter(other -> other != bullet && !isOver(other)
+                        && Hostility.canHurt(owner, owners.get(other))
                         && bullet.strikesDown(other))
                 .toList()
                 .forEach(this::burst);
@@ -144,15 +167,13 @@ final class BulletSystem {
             // Into the first it reached on its way, on every computer.
             double[] from = bullet.getLastLocation();
             InteractiveEntity hit = touched.stream()
-                    .min(Comparator.comparingDouble(target -> {
-                        Rectangle2D body = target.getSeenBox();
-                        return Math.hypot(body.getCenterX() - from[0],
-                                body.getCenterY() - from[1]);
-                    }))
+                    .min(Comparator.comparingDouble(target -> target.getSeenMiddle()
+                            .distance(from[0], from[1])))
                     .orElseThrow();
-            List<HitCommand> hits = bullet.stickInto(hit);
-            sounds.play(bullet.getHitSound(), Skin.DEFAULT, bullet);
-            if (bullet.getOwner().isLocal()) {
+            List<HitCommand> hits = bullet.stickInto(owner, hit);
+            sounds.play(bullet.getHitSound(), Skin.DEFAULT,
+                bullet.getLocation()[0], bullet.getLocation()[1]); // Where its owner is.
+            if (owner.isLocal()) {
                 commands.addAll(hits);
             }
             return;
@@ -163,17 +184,18 @@ final class BulletSystem {
             if (touched.isEmpty()) {
                 return;
             }
-            sounds.play(bullet.getType().getExplosionSound(), Skin.DEFAULT, bullet);
+            sounds.play(bullet.getType().getExplosionSound(), Skin.DEFAULT,
+                bullet.getLocation()[0], bullet.getLocation()[1]); // Where its owner is.
             for (InteractiveEntity hit : touched) {
-                Rectangle2D body = hit.getSeenBox();
-                showExplosion(bullet, body.getCenterX(), body.getCenterY());
+                Point2D middle = hit.getSeenMiddle();
+                showExplosion(bullet, middle.getX(), middle.getY());
             }
         } else {
             bullet.end();
             showExplosion(bullet);
         }
-        if (bullet.getOwner().isLocal()) {
-            commands.addAll(bullet.explode(bullet.pierces() ? touched : targets));
+        if (owner.isLocal()) {
+            commands.addAll(bullet.explode(owner, bullet.pierces() ? touched : targets));
         }
     }
 
@@ -190,12 +212,12 @@ final class BulletSystem {
     }
 
     /** Shows and sounds a bullet caught back by its owner bursting in their hand. */
-    private void showCatch(Bullet bullet) {
-        sounds.play(Sound.SPEAR_CATCH, Skin.DEFAULT, bullet.getOwner());
+    private void showCatch(Bullet bullet, InteractiveEntity owner) {
+        sounds.play(Sound.SPEAR_CATCH, Skin.DEFAULT, owner);
         Texture burst = CATCH_TEXTURES.get(bullet.getType());
         if (burst != null) {
-            Rectangle2D body = bullet.getOwner().getSeenBox();
-            InteractiveSystem.show(new Effect(burst.copy(), body.getCenterX(), body.getCenterY()));
+            Point2D hand = owner.getSeenMiddle();
+            InteractiveSystem.show(new Effect(burst.copy(), hand.getX(), hand.getY()));
         }
     }
 
@@ -207,7 +229,8 @@ final class BulletSystem {
 
     /** Shows and sounds a bullet exploding where it is. */
     private void showExplosion(Bullet bullet) {
-        sounds.play(bullet.getType().getExplosionSound(), Skin.DEFAULT, bullet);
+        sounds.play(bullet.getType().getExplosionSound(), Skin.DEFAULT,
+                bullet.getLocation()[0], bullet.getLocation()[1]); // Where its owner is.
         double[] location = bullet.getLocation();
         showExplosion(bullet, location[0], location[1]);
     }
@@ -217,7 +240,7 @@ final class BulletSystem {
         InteractiveSystem.show(new Effect(EXPLOSION_TEXTURES.get(bullet.getType()).copy(), x, y));
     }
 
-    /** Summons a bullet, for its owner, if they are here. */
+    /** Summons a bullet, registered as its owner's, if they are here. */
     void summon(SummonCommand summon, Collection<InteractiveEntity> entities) {
         find(summon.ownerId(), entities).forEach(owner -> summon(owner, summon, entities));
     }
@@ -228,7 +251,7 @@ final class BulletSystem {
                 .pick(BULLET_TEXTURES.get(summon.bullet()), summon.directionX(), summon.directionY())
                 .copy();
         Bullet bullet = summon.bullet().create(
-                texture, owner, summon.x(), summon.y(),
+                texture, summon.x(), summon.y(),
                 summon.directionX(), summon.directionY(), summon.range());
         if (summon.targetId() != null) {
             find(summon.targetId(), entities).forEach(bullet::homeIn);
@@ -237,7 +260,7 @@ final class BulletSystem {
         if (resting != null) {
             bullet.setRestingTexture(resting.copy());
         }
-        bullets.add(bullet);
+        owners.put(bullet, owner);
     }
 
     /**
@@ -245,9 +268,10 @@ final class BulletSystem {
      * may have flown on since. It is gone already on the computer of whoever struck it.
      */
     void cut(CutCommand cut) {
-        bullets.stream()
-                .filter(bullet -> !bullet.isOver()
-                        && bullet.getOwner().getId().equals(cut.ownerId()))
+        owners.entrySet().stream()
+                .filter(entry -> !isOver(entry.getKey())
+                        && entry.getValue().getId().equals(cut.ownerId()))
+                .map(Map.Entry::getKey)
                 .filter(bullet -> distance(bullet, cut) <= CUT_REACH)
                 .min(Comparator.comparingDouble(bullet -> distance(bullet, cut)))
                 .ifPresent(this::burst);
@@ -268,12 +292,20 @@ final class BulletSystem {
     }
 
     List<Bullet> getBullets() {
-        return List.copyOf(bullets);
+        return List.copyOf(owners.keySet());
+    }
+
+    /** Returns the bullets an entity summoned that are still in the air. */
+    List<Bullet> getBulletsOf(InteractiveEntity owner) {
+        return owners.entrySet().stream()
+                .filter(entry -> entry.getValue() == owner && !isOver(entry.getKey()))
+                .map(Map.Entry::getKey)
+                .toList();
     }
 
     /** Forgets every bullet and what they did. */
     void clear() {
-        bullets.clear();
+        owners.clear();
         commands.clear();
     }
 }

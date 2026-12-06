@@ -42,6 +42,20 @@ class WorldJumpTest {
   }
 
   @Test
+  void othersAreToldHowHighAJumpingPlayerIsAndNothingOnceItLands() {
+    World world = newWorld();
+    world.handlePlayerCommand(PlayerCommand.getCommand("+space"));
+    ticks(world, 10);
+    WorldState.EntityState jumping =
+        WorldState.parse((String) world.getLocalState().getState().get("me"));
+    assertEquals(world.getPlayerElevation(), jumping.elevation());
+    ticks(world, 30);
+    WorldState.EntityState landed =
+        WorldState.parse((String) world.getLocalState().getState().get("me"));
+    assertEquals(null, landed.elevation());
+  }
+
+  @Test
   void theCameraStaysAtTheGroundWhileThePlayerJumpsSoThatTheJumpIsSeen() {
     World world = newWorld();
     ticks(world, 1);

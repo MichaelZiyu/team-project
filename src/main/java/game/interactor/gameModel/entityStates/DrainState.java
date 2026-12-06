@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entityStates;
 
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /** Losing life to dark magic: one hp every {@link GameSettings#DRAIN_TICKS_PER_HP} ticks. */
 public final class DrainState extends NegativeStatus {

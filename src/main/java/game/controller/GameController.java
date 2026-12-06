@@ -12,7 +12,7 @@ import game.interactor.inputData.WorldState;
 import game.interactor.outputData.commands.SystemCommand;
 import game.serverAccess.MultiplayerSession;
 import game.gameOutput.GameRendererBoundary;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import common.InitializeGameData;
 
 import javax.swing.SwingUtilities;

@@ -14,7 +14,7 @@ import game.interactor.gameModel.entities.robots.Zombie;
 import game.interactor.gameModel.scene.EntityScene;
 import game.interactor.inputData.WorldState;
 import game.interactor.outputData.RenderableData;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

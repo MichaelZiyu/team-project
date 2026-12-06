@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.outputData.RenderableData;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import common.InitializeGameData;
 import org.junit.jupiter.api.Test;
 

@@ -5,12 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.interactor.gameModel.systems.InteractiveSystem;
 import game.TestStorage;
 import game.data.TextureFactory;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.entityStates.StunState;
 import game.interactor.inputData.PlayerCommand.OtherCommandType;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import common.InitializeGameData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -62,7 +63,7 @@ class WorldRespawnTest {
     world.handlePlayerCommand(OtherCommandType.RESPAWN);
     world.tick();
     assertFalse(world.getCaves().isInCave());
-    assertTrue(player(world).isCollidable());
+    assertTrue(InteractiveSystem.isPresent(player(world)));
     assertArrayEquals(new double[] {0, 0}, player(world).getLocation());
   }
 

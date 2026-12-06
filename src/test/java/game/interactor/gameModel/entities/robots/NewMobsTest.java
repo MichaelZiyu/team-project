@@ -19,7 +19,7 @@ import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.systems.systemBoundaries.Altitude;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.inputData.WorldState;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -357,7 +357,6 @@ class NewMobsTest {
   @Test
   void aBatSeeingAPlayerDartsAroundThemNeitherNearNorFarAndStaysPutBetween() {
     Bat bat = at(new Bat("bat", new TextureFactory()), 300, 0);
-    player.setCollidable(true);
     int moving = 0;
     int ticks = 20 * GameSettings.BAT_DECIDE_TICKS;
     for (int i = 0; i < ticks; i++) {

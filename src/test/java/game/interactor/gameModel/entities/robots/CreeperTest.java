@@ -10,7 +10,7 @@ import game.interactor.gameModel.entities.Entity;
 import game.interactor.gameModel.entities.Player;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.weather.Ground;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

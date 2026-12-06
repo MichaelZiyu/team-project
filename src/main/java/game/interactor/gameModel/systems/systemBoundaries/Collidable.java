@@ -1,5 +1,6 @@
 package game.interactor.gameModel.systems.systemBoundaries;
 
+import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 
 /** A body that takes up room in the world, as the physics system needs to know it. */
@@ -14,19 +15,11 @@ public interface Collidable {
     /** Returns the height of the collision box, up from the feet, in pixels. */
     int getHeight();
 
-    /** Returns whether the body can touch others at all. */
-    boolean isCollidable();
-
     /** Returns how high the body is: on the ground, unless it flies or burrows. */
     default Altitude getAltitude() {
         return Altitude.GROUND;
     }
 
-    /**
-     * Returns whether this computer decides what happens to the body.
-     * Other players' own computers decide what happens to them.
-     */
-    boolean isLocal();
 
     /**
      * Adds to the speed the body is pushed at during its next tick.
@@ -65,6 +58,12 @@ public interface Collidable {
         Rectangle2D box = getBox();
         return new Rectangle2D.Double(
                 box.getX(), box.getY() + getElevation(), box.getWidth(), box.getHeight());
+    }
+
+    /** Returns the middle of the body, where it is drawn, in world pixels. */
+    default Point2D getSeenMiddle() {
+        Rectangle2D box = getSeenBox();
+        return new Point2D.Double(box.getCenterX(), box.getCenterY());
     }
 
     /** Returns how far this body's feet are from another's, in pixels. */

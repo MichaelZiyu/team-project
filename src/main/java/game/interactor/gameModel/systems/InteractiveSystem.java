@@ -4,15 +4,19 @@ import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.Effect;
 import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.core.Sound;
+import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.combat.bullets.Bullet;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.interactions.Interaction;
 import game.interactor.outputData.RenderableData.SoundEvent;
+import game.interactor.outputData.commands.EffectCommand;
 import game.interactor.outputData.commands.SystemCommand;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
@@ -32,9 +36,9 @@ public final class InteractiveSystem {
 
     private static final PhysicsSystem PHYSICS = new PhysicsSystem();
 
-    private static final SoundSystem SOUNDS = new SoundSystem();
+    private static final SoundSystem SOUNDS = new SoundSystem(ENTITIES::contains);
 
-    private static final BulletSystem BULLETS = new BulletSystem(SOUNDS);
+    private static final BulletSystem BULLETS = new BulletSystem(SOUNDS, ENTITIES);
 
     private static final EntityInteractionSystem ENTITY_INTERACTIONS =
             new EntityInteractionSystem(PHYSICS, SOUNDS, BULLETS);
@@ -43,6 +47,9 @@ public final class InteractiveSystem {
 
     /** The effects seen now, such as a hammer's splash. */
     private static final List<Effect> EFFECTS = new ArrayList<>();
+
+    /** The animations of effects every computer is told about, by the names they are told by. */
+    private static final Map<String, Texture> LOOKS = new HashMap<>();
 
     private InteractiveSystem() {
     }
@@ -68,8 +75,17 @@ public final class InteractiveSystem {
         ENTITIES.add(entity);
     }
 
+    /**
+     * Stops an entity interacting with others, as when it dies, leaves, or goes somewhere they are
+     * not, such as a cave: nothing reaches it, and nothing it does reaches them.
+     */
     public static void unregister(InteractiveEntity entity) {
         ENTITIES.remove(entity);
+    }
+
+    /** Returns whether an entity is registered: among the others, interacting with them. */
+    public static boolean isPresent(Collidable body) {
+        return ENTITIES.contains(body);
     }
 
     /** Returns those alive an entity may hurt within a distance, in pixels, the nearest first. */
@@ -79,6 +95,9 @@ public final class InteractiveSystem {
 
     /** Announces an entity's attack on the others, to be settled this tick. */
     public static void broadcast(Interaction interaction) {
+        if (!isPresent(interaction.actor())) {
+            return; // Somewhere the others are not, it reaches none of them.
+        }
         ENTITY_INTERACTIONS.broadcast(interaction);
     }
 
@@ -90,6 +109,43 @@ public final class InteractiveSystem {
     /** Shows an effect until its animation is over, on this computer only. */
     public static void show(Effect effect) {
         EFFECTS.add(effect);
+    }
+
+    /**
+     * Registers an effect's animation under a name, so that every computer can be told to show
+     * it. Each computer registers the same ones as it loads its items.
+     *
+     * @param look its name, which holds no comma
+     * @param texture its animation; null, as when it could not be loaded, for none
+     */
+    public static void registerLook(String look, Texture texture) {
+        if (texture != null) {
+            LOOKS.put(look, texture);
+        }
+    }
+
+    /**
+     * Shows a registered effect here at once, and on every other computer too, unless whoever
+     * made it is somewhere nobody else is, such as a cave.
+     *
+     * @param source who made it
+     * @param look the name it is registered under
+     * @param x its middle, as drawn in the world, in pixels
+     * @param y its middle, as drawn in the world, in pixels
+     */
+    public static void showEverywhere(InteractiveEntity source, String look, double x, double y) {
+        showLook(look, x, y);
+        if (isPresent(source)) {
+            announce(new EffectCommand(source.getId(), look, x, y));
+        }
+    }
+
+    /** Shows a registered effect on this computer, if it is registered. */
+    static void showLook(String look, double x, double y) {
+        Texture texture = LOOKS.get(look);
+        if (texture != null) {
+            show(new Effect(texture.copy(), x, y));
+        }
     }
 
     public static List<Effect> getEffects() {
@@ -116,6 +172,11 @@ public final class InteractiveSystem {
 
     public static List<Bullet> getBullets() {
         return BULLETS.getBullets();
+    }
+
+    /** Returns the bullets an entity summoned that are still in the air. */
+    public static List<Bullet> getBulletsOf(InteractiveEntity owner) {
+        return BULLETS.getBulletsOf(owner);
     }
 
     /** Returns what happened in the last tick, for every computer to be told. */

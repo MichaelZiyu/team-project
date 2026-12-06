@@ -12,6 +12,7 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -57,26 +58,26 @@ public record SlashAttack(
     /** It is made its own way, whichever way the attacker faces. */
     @Override
     public List<? extends SystemCommand> hit(InteractiveEntity attacker, Direction direction,
-            List<InteractiveEntity> targets, List<Bullet> bullets) {
+            List<InteractiveEntity> targets, Map<Bullet, InteractiveEntity> bullets) {
         // A bullet flies across the picture, so it is looked for from where the attacker is drawn.
         Point2D seen = middle(attacker.getSeenBox());
         if (sweeping) {
             List<SystemCommand> all = new ArrayList<>(hit(attacker, direction, targets));
-            bullets.stream()
-                    .filter(flying -> reaches(seen, flying.getBox()))
-                    .map(flying -> new CutCommand(flying.getOwner().getId(),
-                            flying.getLocation()[0], flying.getLocation()[1]))
+            bullets.entrySet().stream()
+                    .filter(flying -> reaches(seen, flying.getKey().getBox()))
+                    .map(flying -> new CutCommand(flying.getValue().getId(),
+                            flying.getKey().getLocation()[0], flying.getKey().getLocation()[1]))
                     .forEach(all::add);
             return all;
         }
         Optional<InteractiveEntity> target = nearest(attacker, targets);
-        Optional<Bullet> bullet = bullets.stream()
+        Optional<Bullet> bullet = bullets.keySet().stream()
                 .filter(flying -> reaches(seen, flying.getBox()))
                 .min((a, b) -> Double.compare(gap(seen, a.getBox()), gap(seen, b.getBox())));
         if (bullet.isPresent() && (target.isEmpty() || gap(seen, bullet.get().getBox())
                 < gap(middle(attacker.getBox()), target.get().getBox()))) {
             double[] at = bullet.get().getLocation();
-            return List.of(new CutCommand(bullet.get().getOwner().getId(), at[0], at[1]));
+            return List.of(new CutCommand(bullets.get(bullet.get()).getId(), at[0], at[1]));
         }
         return target.map(found -> hit(attacker, found)).stream().toList();
     }

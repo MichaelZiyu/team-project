@@ -17,7 +17,7 @@ import game.interactor.gameModel.terrain.render.TreeSprites;
 import game.interactor.gameModel.weather.Ground;
 import game.interactor.outputData.RenderableData;
 import game.interactor.outputData.RenderableData.RenderableItem;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;

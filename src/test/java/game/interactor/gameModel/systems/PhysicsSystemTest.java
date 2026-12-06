@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import game.data.TextureFactory;
 import game.interactor.gameModel.core.PhysicsBody;
 import game.interactor.gameModel.entities.Player;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -84,10 +84,4 @@ class PhysicsSystemTest {
     assertArrayEquals(new double[] {10, 0}, friend.getLocation(), 0);
   }
 
-  @Test
-  void aBodyOutOfReachTouchesNothing() {
-    Crate crate = new Crate(0, 0);
-    crate.setCollidable(false);
-    assertEquals(0, afterOneTick(crate, new Crate(20, 0))[0]);
-  }
 }

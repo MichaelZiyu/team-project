@@ -14,7 +14,7 @@ import game.interactor.gameModel.items.weapons.Weapon;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.gameModel.systems.inventorysystem.InventorySystem;
 import game.interactor.wiki.WikiPage.Stat;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;

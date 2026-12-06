@@ -1,7 +1,6 @@
 package game.interactor.gameModel.items.weapons;
 
 import game.data.LoadTextureBoundary;
-import game.interactor.gameModel.Effect;
 import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.entities.ChargeSpec;
@@ -10,7 +9,7 @@ import game.interactor.gameModel.entityStates.EntityStateMachine;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.InteractiveSystem;
 import game.interactor.interactions.SplashAttack;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -56,6 +55,8 @@ public final class Hammer extends MeleeWeapon {
         super.loadTexture(loader);
         splash = loadSplash(loader, GameSettings.HAMMER_SPLASH_RADIUS);
         jumpSplash = loadSplash(loader, GameSettings.HAMMER_JUMP_SPLASH_RADIUS);
+        InteractiveSystem.registerLook(splashLook(false), splash);
+        InteractiveSystem.registerLook(splashLook(true), jumpSplash);
         chargedTexture = loader.loadTexture(
                 getTexturePath() + "/charged", GameSettings.ITEM_SIZE, GameSettings.ITEM_SIZE);
     }
@@ -152,8 +153,12 @@ public final class Hammer extends MeleeWeapon {
         attack(user, attack);
 
         double[] landing = attack.landingPlace(user, user.getStateMachine().getFacing());
-        InteractiveSystem.show(new Effect(
-                (jumping ? jumpSplash : splash).copy(),
-                landing[0], landing[1] + user.getGroundElevation()));
+        InteractiveSystem.showEverywhere(user, splashLook(jumping),
+                landing[0], landing[1] + user.getGroundElevation());
+    }
+
+    /** Names its splash, from the air or not, as every computer is told to show it. */
+    private String splashLook(boolean jumping) {
+        return getName() + (jumping ? "-jumpsplash" : "-splash");
     }
 }

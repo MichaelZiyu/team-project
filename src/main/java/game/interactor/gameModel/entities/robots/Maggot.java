@@ -4,7 +4,7 @@ import game.data.LoadTextureBoundary;
 import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.gameModel.entities.EntityType;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /** A maggot out of a fission beast: small and quick, it crawls after a player and bites. */
 public class Maggot extends Brawler {

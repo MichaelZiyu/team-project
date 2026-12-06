@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entityStates;
 
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.util.function.IntFunction;
 
 /** The kinds of statuses, for a computer to put entities under the ones it is told about. */

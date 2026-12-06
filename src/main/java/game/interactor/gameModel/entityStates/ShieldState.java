@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entityStates;
 
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /** Standing behind a raised shield, which takes some of the damage. */
 public final class ShieldState extends SystemStatus {

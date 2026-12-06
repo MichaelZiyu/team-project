@@ -3,7 +3,7 @@ package game.interactor.gameModel.combat.bullets;
 import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * A fire spear thrown: it flies as fast as a bolt of orange light, seen only by the laser it
@@ -17,9 +17,9 @@ final class Spear extends Shot {
 
     private boolean stuck;
 
-    Spear(Texture texture, InteractiveEntity owner, double x, double y,
+    Spear(Texture texture, double x, double y,
             double directionX, double directionY, double range) {
-        super(texture, owner, x, y, directionX, directionY, range, GameSettings.SPEAR_SPEED);
+        super(texture, x, y, directionX, directionY, range, GameSettings.SPEAR_SPEED);
     }
 
     @Override
@@ -62,7 +62,7 @@ final class Spear extends Shot {
     /** Flying, it strikes down the bullets along its way. */
     @Override
     public boolean strikesDown(Bullet other) {
-        return !stuck && gapToSeen(other) <= GameSettings.SPEAR_CUT_RADIUS;
+        return !stuck && gapTo(other.getSeenBox()) <= GameSettings.SPEAR_CUT_RADIUS;
     }
 
     /** Stuck in the ground, it hurts no one. */

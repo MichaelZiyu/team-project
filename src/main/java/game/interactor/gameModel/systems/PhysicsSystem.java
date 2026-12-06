@@ -2,8 +2,9 @@ package game.interactor.gameModel.systems;
 
 import game.interactor.gameModel.systems.systemBoundaries.Altitude;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
+import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.gameModel.systems.systemBoundaries.PhysicsCommand;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 import java.util.ArrayDeque;
 import java.util.Collection;
@@ -53,9 +54,6 @@ final class PhysicsSystem {
     }
 
     private void collide(Collidable a, Collidable b) {
-        if (!a.isCollidable() || !b.isCollidable()) {
-            return;
-        }
         // In the air, on the ground and under it, bodies pass each other by.
         if (a.getAltitude() != b.getAltitude() || a.getAltitude() == Altitude.UNDERGROUND) {
             return;
@@ -78,12 +76,17 @@ final class PhysicsSystem {
         double pushX = x / distance * speed;
         double pushY = y / distance * speed;
 
-        if (a.isLocal()) {
+        if (isDecidedHere(a)) {
             a.push(pushX, pushY);
         }
-        if (b.isLocal()) {
+        if (isDecidedHere(b)) {
             b.push(-pushX, -pushY);
         }
+    }
+
+    /** Returns whether this computer moves a body: any but an entity another computer decides about. */
+    private static boolean isDecidedHere(Collidable body) {
+        return !(body instanceof InteractiveEntity entity) || entity.isLocal();
     }
 
     /** Returns the full speed times the share of the smaller box that is overlapped. */

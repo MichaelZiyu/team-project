@@ -4,7 +4,7 @@ import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.gameModel.systems.systemBoundaries.Team;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.awt.geom.Point2D;
 
 /**
@@ -18,11 +18,10 @@ final class ReturningSpear extends Shot {
 
     private boolean caught;
 
-    ReturningSpear(Texture texture, InteractiveEntity owner, double x, double y,
+    ReturningSpear(Texture texture, double x, double y,
             double directionX, double directionY, double range) {
-        super(texture, owner, x, y, directionX, directionY, range,
+        super(texture, x, y, directionX, directionY, range,
                 GameSettings.RETURNING_SPEAR_SPEED);
-        homeIn(owner);
     }
 
     @Override
@@ -30,16 +29,20 @@ final class ReturningSpear extends Shot {
         return BulletType.RETURNING_SPEAR;
     }
 
-    /** Back in its thrower's hand, it is gone: caught as it flies past or into them. */
+    /**
+     * Turns after its thrower, and is gone back in their hand: caught as it flies past or into
+     * them.
+     */
     @Override
-    public void tick() {
-        Point2D hand = middleOf(getOwner());
+    public void fly(InteractiveEntity owner) {
+        homeIn(owner);
+        Point2D hand = owner.getSeenMiddle();
         if (hand.distance(getLocation()[0], getLocation()[1])
                 <= GameSettings.RETURNING_SPEAR_SPEED) {
             turnTowards(hand); // Within a tick's flight: straight into the hand, not past it.
         }
         super.tick();
-        if (gapToSeen(getOwner()) < GameSettings.RETURNING_SPEAR_CATCH_DISTANCE) {
+        if (gapTo(owner.getSeenBox()) < GameSettings.RETURNING_SPEAR_CATCH_DISTANCE) {
             caught = true;
             end();
         }
@@ -47,12 +50,12 @@ final class ReturningSpear extends Shot {
 
     /** It pulls whom it hits towards its thrower; a player it only hurts. */
     @Override
-    protected double[] knockbackWay(InteractiveEntity target) {
+    protected double[] knockbackWay(InteractiveEntity owner, InteractiveEntity target) {
         if (target.getTeam() == Team.PLAYERS) {
             return new double[] {0, 0};
         }
-        Point2D from = middleOf(target);
-        Point2D to = middleOf(getOwner());
+        Point2D from = target.getSeenMiddle();
+        Point2D to = owner.getSeenMiddle();
         double x = to.getX() - from.getX();
         double y = to.getY() - from.getY();
         double length = Math.max(Math.hypot(x, y), Double.MIN_NORMAL);
@@ -61,7 +64,7 @@ final class ReturningSpear extends Shot {
 
     @Override
     public boolean strikesDown(Bullet other) {
-        return gapToSeen(other) <= GameSettings.SPEAR_CUT_RADIUS;
+        return gapTo(other.getSeenBox()) <= GameSettings.SPEAR_CUT_RADIUS;
     }
 
     @Override

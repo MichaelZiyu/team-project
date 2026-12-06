@@ -5,7 +5,7 @@ import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.entities.EntityStats;
 import game.interactor.gameModel.entities.EntityType;
 import game.interactor.gameModel.systems.InteractiveSystem;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 
 /**
  * A mob that follows the player it sees, jumping onto terraces in its way, and attacks them from

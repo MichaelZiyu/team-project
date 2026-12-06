@@ -4,7 +4,7 @@ import game.interactor.gameModel.combat.DamageType;
 import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
-import game.settings.GameSettings;
+import game.interactor.gameModel.core.GameSettings;
 import java.awt.geom.Rectangle2D;
 
 /**
@@ -16,9 +16,9 @@ import java.awt.geom.Rectangle2D;
 final class SwordWave extends Shot {
     private static final long serialVersionUID = 1L;
 
-    SwordWave(Texture texture, InteractiveEntity owner, double x, double y,
+    SwordWave(Texture texture, double x, double y,
             double directionX, double directionY, double range) {
-        super(texture, owner, x, y, directionX, directionY, range, GameSettings.SWORD_WAVE_SPEED);
+        super(texture, x, y, directionX, directionY, range, GameSettings.SWORD_WAVE_SPEED);
     }
 
     @Override
