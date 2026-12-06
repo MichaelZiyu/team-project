@@ -34,7 +34,7 @@ public final class InteractiveSystem {
     /** Safe to change during a tick, such as when an entity dies of an attack. */
     private static final Set<InteractiveEntity> ENTITIES = new CopyOnWriteArraySet<>();
 
-    private static final PhysicsSystem PHYSICS = new PhysicsSystem();
+    private static final PhysicSystem PHYSICS = new PhysicSystem();
 
     private static final SoundSystem SOUNDS = new SoundSystem(ENTITIES::contains);
 

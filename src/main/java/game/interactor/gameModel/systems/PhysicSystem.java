@@ -15,7 +15,7 @@ import java.util.Queue;
  * Applies forces to bodies: the ones it is told of, and those that push apart bodies whose
  * collision boxes overlap (the more they overlap, the faster).
  */
-final class PhysicsSystem {
+final class PhysicSystem {
 
     /** What it was told since the last tick. */
     private final Queue<PhysicsCommand> commands = new ArrayDeque<>();

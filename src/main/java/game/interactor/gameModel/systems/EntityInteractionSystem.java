@@ -1,7 +1,6 @@
 package game.interactor.gameModel.systems;
 
 import game.interactor.gameModel.systems.systemBoundaries.Altitude;
-import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.systemBoundaries.Damageable;
 import game.interactor.gameModel.systems.systemBoundaries.ExperienceGainer;
@@ -30,7 +29,7 @@ import java.util.Queue;
 /** Decides what entities' attacks do to other entities, and what hits do to those they hit. */
 final class EntityInteractionSystem {
 
-    private final PhysicsSystem physics;
+    private final PhysicSystem physics;
     private final SoundSystem sounds;
     private final BulletSystem bullets;
 
@@ -50,7 +49,7 @@ final class EntityInteractionSystem {
      * @param sounds makes the sounds it is told about
      * @param bullets the bullets in the air, which attacks may strike down
      */
-    EntityInteractionSystem(PhysicsSystem physics, SoundSystem sounds, BulletSystem bullets) {
+    EntityInteractionSystem(PhysicSystem physics, SoundSystem sounds, BulletSystem bullets) {
         this.physics = physics;
         this.sounds = sounds;
         this.bullets = bullets;

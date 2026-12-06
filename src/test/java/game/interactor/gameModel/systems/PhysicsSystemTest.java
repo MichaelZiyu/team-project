@@ -31,7 +31,7 @@ class PhysicsSystemTest {
   }
 
   private static double[] afterOneTick(PhysicsBody body, PhysicsBody other) {
-    new PhysicsSystem().tick(List.of(body, other));
+    new PhysicSystem().tick(List.of(body, other));
     body.tick();
     other.tick();
     return body.getLocation();
