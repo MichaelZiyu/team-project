@@ -196,13 +196,15 @@ public final class MobPages {
                                     + blocksPerSecond(GameSettings.BAT_DART_SPEED)
                                     + " to a new place " + blocks(GameSettings.BAT_KEEP_NEAR)
                                     + " to " + blocks(GameSettings.BAT_KEEP_FAR)
-                                    + " from you. Its speed above is its average."),
+                                    + " from you, always at least "
+                                    + blocks(GameSettings.BAT_MIN_DART)
+                                    + " from where it was. Its speed above is its average."),
                     new Section("Web",
                             "Hanging within " + blocks(GameSettings.BAT_SHOOT_RANGE)
                                     + " of you, it stops to spit a web, once every "
                                     + seconds(GameSettings.BAT_ATTACK_COOLDOWN)
-                                    + ". The web turns after you while you are within that "
-                                    + "range of the bat, and vanishes after "
+                                    + ". The web turns after you wherever you go, until it "
+                                    + "hits or vanishes after "
                                     + seconds(GameSettings.BAT_WEB_LIFE_TICKS) + ". If it hits, "
                                     + "it does " + GameSettings.BAT_ATTACK
                                     + " physical damage and binds you for "

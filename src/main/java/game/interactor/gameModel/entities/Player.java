@@ -93,11 +93,14 @@ public class Player extends Entity implements SkinWearer {
         return arsenal;
     }
 
-    /** Carries what the arsenal has at hand; a charge stops if the weapon in hand changes. */
+    /**
+     * Carries what the arsenal has at hand. A weapon being charged as another is taken in hand
+     * keeps its charge, to go on with when it is charged again.
+     */
     private void takeUpFromArsenal() {
         Wielding next = arsenal.getWielding();
         if (!next.held().equals(wielding.held())) {
-            stateManager.cancelCharge();
+            stateManager.keepChargeAside();
         }
         wield(next);
     }

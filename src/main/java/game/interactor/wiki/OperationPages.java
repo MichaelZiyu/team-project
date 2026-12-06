@@ -146,7 +146,11 @@ public final class OperationPages {
                                 + "of that number: Q and 2 takes up your second ranged "
                                 + "weapon."),
                 new Section("Charges",
-                        "Taking up another weapon puts away any charge of the one you held. "
+                        "Taking up another weapon never wastes a charge: the one you were "
+                                + "charging keeps it, and when you take it up again and hold "
+                                + "J, it goes on from where it was, or is ready at once if it "
+                                + "was charged. So you can charge a weapon ahead and switch "
+                                + "to it when the moment comes. "
                                 + "The weapon kept at hand is what everyone else sees you "
                                 + "carry.")));
     }

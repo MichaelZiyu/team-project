@@ -127,6 +127,11 @@ final class ChargeState implements EntityState {
         return remainingTicks <= 0;
     }
 
+    /** Returns how many more ticks it takes to charge: 0 or less once it is charged. */
+    int getRemainingTicks() {
+        return remainingTicks;
+    }
+
     String getItem() {
         return item;
     }

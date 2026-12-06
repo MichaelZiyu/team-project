@@ -605,6 +605,34 @@ class CombatTest {
     assertTrue(InteractiveSystem.getEffects().isEmpty());
   }
 
+  @Test
+  void aWeaponTakenOutOfHandWhileChargingKeepsItsCharge() {
+    take("staff");
+    player.attack();
+    int half = GameSettings.STAFF_CHARGE_TICKS / 2;
+    run(half, player);
+    take("sword"); // Mid-charge.
+    player.stopAttacking();
+    assertFalse(player.getStateMachine().isCharged());
+    run(30, player);
+    take("staff");
+    player.attack();
+    run(GameSettings.STAFF_CHARGE_TICKS - half - 1, player);
+    assertFalse(player.getStateMachine().isCharged(), "not before its time");
+    run(1, player);
+    assertTrue(player.getStateMachine().isCharged(), "went on from where it was");
+
+    take("sword"); // Charged.
+    player.stopAttacking();
+    take("staff");
+    player.attack();
+    run(1, player);
+    assertTrue(player.getStateMachine().isCharged(), "ready again at once");
+    player.stopAttacking();
+    run(2, player);
+    assertEquals(1, InteractiveSystem.getBullets().size(), "and fires");
+  }
+
   /** Charges the staff, keeps the charge in it, and lets go of the keys. */
   private void keepCharge() {
     take("staff");

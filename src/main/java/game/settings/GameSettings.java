@@ -420,7 +420,7 @@ public class GameSettings {
     /** How fast a maggot crawls, in pixels per tick: as fast as a creeper runs. */
     public static final double MAGGOT_WALKING_SPEED = 4.8;
     public static final int MAGGOT_SIGHT_RANGE = 8 * 64;
-    public static final int MAGGOT_ATTACK_RANGE = 40;
+    public static final int MAGGOT_ATTACK_RANGE = 43;
     public static final int MAGGOT_WIDTH = 28;
     public static final int MAGGOT_HEIGHT = 18;
 
@@ -432,17 +432,25 @@ public class GameSettings {
     public static final int BAT_MAGIC_RESIST = 10;
     /** How much hp its web takes. */
     public static final int BAT_ATTACK = 4;
-    /** How many ticks a bat waits between webs: ten seconds. */
-    public static final int BAT_ATTACK_COOLDOWN = 600;
+    /** How many ticks a bat waits between webs: 8.3 seconds, 1.7 less than ten. */
+    public static final int BAT_ATTACK_COOLDOWN = 10 * FPS - (int) Math.round(1.7 * FPS);
     /** How fast it darts to the place it picked, in pixels per tick: 1.6 times a player's sprint. */
     public static final double BAT_DART_SPEED =
             1.6 * PLAYER_WALKING_SPEED * PLAYER_RUN_COEFFICIENT;
-    /** How many ticks apart it chooses whether to dart or hang: half as long as a slime's hops. */
-    public static final int BAT_DECIDE_TICKS = SLIME_HOP_TICKS / 2;
+    /**
+     * How many ticks apart it chooses whether to dart or hang: 20% shorter than half a slime's
+     * hops.
+     */
+    public static final int BAT_DECIDE_TICKS = (int) Math.round(SLIME_HOP_TICKS / 2 * 0.8);
     /** How likely it is to hang where it is, rather than dart, each time it chooses. */
     public static final double BAT_REST_CHANCE = 0.4;
-    /** How far from where it is it picks a place to dart to while it sees no player, in pixels. */
-    public static final int BAT_ROAM_DISTANCE = 3 * 64;
+    /** How far from where it is, at least, every place it darts to is, in pixels: 5 blocks. */
+    public static final int BAT_MIN_DART = 5 * 64;
+    /**
+     * How far from where it is, at most, it picks a place to dart to while it sees no player, in
+     * pixels: 7 blocks.
+     */
+    public static final int BAT_ROAM_DISTANCE = 7 * 64;
     /** How far away it notices a player, in pixels: 10 blocks. */
     public static final int BAT_SIGHT_RANGE = 10 * 64;
     /** How close it has to be to spit, in pixels: 7 blocks. */

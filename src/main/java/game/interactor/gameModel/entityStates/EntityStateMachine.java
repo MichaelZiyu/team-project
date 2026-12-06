@@ -7,8 +7,10 @@ import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -37,6 +39,11 @@ public class EntityStateMachine implements Serializable {
     private transient EntityState state;
     private transient AnimationPlayer animations;
     private transient LoadTextureBoundary textureLoader;
+    /**
+     * How many more ticks each item put away while charging still takes to charge, by its name:
+     * charging it again goes on from there. Lost with a saved game, like what the entity does.
+     */
+    private transient Map<String, Integer> putAwayCharges;
 
     /** Whether the entity is in the air, such as jumping. */
     private transient boolean airborne;
@@ -266,9 +273,31 @@ public class EntityStateMachine implements Serializable {
         if (!canStartUsing(hovers)) {
             return false;
         }
-        state = new ChargeState(
-                movement, lock, item, chargeTicks, hovers ? 0 : walkingShare, hovers, onCharged);
+        Integer left = putAwayCharges().remove(item);
+        state = new ChargeState(movement, lock, item,
+                left == null ? chargeTicks : Math.min(left, chargeTicks),
+                hovers ? 0 : walkingShare, hovers, onCharged);
         return true;
+    }
+
+    /**
+     * Puts away the item being charged, such as when another is taken in hand, keeping its
+     * charge: charged again, it goes on from where it was, and one already charged is charged
+     * again at once. Does nothing if nothing is being charged.
+     */
+    public void keepChargeAside() {
+        if (state instanceof ChargeState charge) {
+            // At least a tick, so that it is told when it is charged again.
+            putAwayCharges().put(charge.getItem(), Math.max(1, charge.getRemainingTicks()));
+            state = freeState;
+        }
+    }
+
+    private Map<String, Integer> putAwayCharges() {
+        if (putAwayCharges == null) {
+            putAwayCharges = new HashMap<>();
+        }
+        return putAwayCharges;
     }
 
     /** Returns whether the entity hangs in the air, charging an item there. */
@@ -421,6 +450,7 @@ public class EntityStateMachine implements Serializable {
         statusStateSet.clear();
         resetMovement();
         state = freeState;
+        putAwayCharges().clear();
     }
 
     /** Returns whether the entity turns attacks back on whoever makes them. */

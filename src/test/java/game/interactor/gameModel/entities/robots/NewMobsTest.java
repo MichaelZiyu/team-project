@@ -289,10 +289,21 @@ class NewMobsTest {
   }
 
   @Test
-  void aBatsWebFliesStraightOnOnceThePlayerIsOutOfReachAndVanishesAfterThreeSeconds() {
+  void aBatsWebGoesAfterThePlayerEvenOutOfTheBatsReach() {
+    Bat bat = at(new Bat("bat", new TextureFactory()), 300, 0);
+    spitWeb(bat);
+    player.setLocation(300, GameSettings.BAT_SHOOT_RANGE + 200); // Behind the bat, out of reach.
+    for (int i = 0; i < GameSettings.BAT_WEB_LIFE_TICKS && !isBound(); i++) {
+      run(1, player);
+    }
+    assertTrue(isBound(), "it turned all the way after them");
+  }
+
+  @Test
+  void aBatsWebThatHitsNoOneVanishesAfterThreeSeconds() {
     Bat bat = at(new Bat("bat", new TextureFactory()), 300, 0);
     Bullet web = spitWeb(bat);
-    player.setLocation(300, GameSettings.BAT_SHOOT_RANGE + 200);
+    player.setLocation(300, 1e5); // Too far to catch.
     run(GameSettings.BAT_WEB_LIFE_TICKS - 2, player);
     assertFalse(isBound());
     assertFalse(web.isOver(), "it flew on past where it was aimed");
@@ -316,6 +327,31 @@ class NewMobsTest {
     assertTrue(fastest > GameSettings.ZOMBIE_WALKING_SPEED * 1.5, "fast: " + fastest);
     assertTrue(fastest <= GameSettings.BAT_DART_SPEED * Math.sqrt(2) + 1e-9, "" + fastest);
     assertTrue(still > GameSettings.BAT_DECIDE_TICKS, "it hangs a while too");
+  }
+
+  @Test
+  void everyDartOfABatTakesItFiveBlocksAwayAtLeast() {
+    for (double[] seen : new double[][] {{0, 0}, {1e6, 0}}) { // Near a player, and alone.
+      player.setLocation(seen[0], seen[1]);
+      Bat bat = at(new Bat("bat", new TextureFactory()), 300, 0);
+      double[] start = null;
+      int darts = 0;
+      for (int i = 0; i < 20 * GameSettings.BAT_DECIDE_TICKS; i++) {
+        double[] before = bat.getLocation().clone();
+        run(1, bat);
+        boolean moved = !java.util.Arrays.equals(before, bat.getLocation());
+        if (moved && start == null) {
+          start = before;
+        } else if (!moved && start != null) {
+          double dart = Math.hypot(bat.getLocation()[0] - start[0],
+              bat.getLocation()[1] - start[1]);
+          assertTrue(dart >= GameSettings.BAT_MIN_DART - 1e-6, "dart of " + dart);
+          start = null;
+          darts++;
+        }
+      }
+      assertTrue(darts > 3, "it darts: " + darts);
+    }
   }
 
   @Test
