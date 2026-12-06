@@ -1,6 +1,6 @@
 package game.interactor.interactions;
 
-import game.interactor.gameModel.DamageType;
+import game.interactor.gameModel.combat.DamageType;
 import game.interactor.gameModel.entityStates.Direction;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;

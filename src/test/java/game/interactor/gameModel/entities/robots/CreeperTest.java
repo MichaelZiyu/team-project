@@ -1,6 +1,6 @@
 package game.interactor.gameModel.entities.robots;
 
-import game.interactor.gameModel.DamageType;
+import game.interactor.gameModel.combat.DamageType;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;

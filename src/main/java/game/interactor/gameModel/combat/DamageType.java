@@ -1,4 +1,4 @@
-package game.interactor.gameModel;
+package game.interactor.gameModel.combat;
 
 /**
  * What kind of harm a hit does. Defense takes a number of hp off physical harm, though every

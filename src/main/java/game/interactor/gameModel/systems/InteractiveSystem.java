@@ -18,8 +18,8 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
- * Runs everything that happens between entities, in the one world
- * being played. The world and its entities use only this class; it
+ * The system of all interactions happening between different program Entity.
+ * The world and its entities use only this class; it
  * hands the work, and the registered entities, to its subsystems.
  *
  * Entities register when they are created and unregister when they

@@ -1,6 +1,6 @@
 package game.interactor.gameModel.combat.bullets;
 
-import game.interactor.gameModel.DamageType;
+import game.interactor.gameModel.combat.DamageType;
 import game.interactor.gameModel.core.Texture;
 import game.interactor.gameModel.entityStates.StatusType;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;

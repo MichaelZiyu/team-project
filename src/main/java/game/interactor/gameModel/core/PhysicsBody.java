@@ -1,4 +1,4 @@
-package game.interactor.gameModel.entities;
+package game.interactor.gameModel.core;
 
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.gameModel.weather.Ground;

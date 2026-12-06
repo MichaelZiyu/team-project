@@ -2,7 +2,7 @@ package game.interactor.gameModel.combat.bullets;
 
 import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.core.Texture;
-import game.interactor.gameModel.entities.PhysicsBody;
+import game.interactor.gameModel.core.PhysicsBody;
 import game.interactor.gameModel.systems.systemBoundaries.Collidable;
 import game.interactor.gameModel.systems.systemBoundaries.InteractiveEntity;
 import game.interactor.outputData.commands.HitCommand;

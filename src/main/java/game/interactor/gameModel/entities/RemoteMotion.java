@@ -1,5 +1,7 @@
 package game.interactor.gameModel.entities;
 
+import game.interactor.gameModel.core.PhysicsBody;
+
 /**
  * Moves a body to where another computer says it is.
  *

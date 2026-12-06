@@ -3,6 +3,7 @@ package game.interactor.gameModel.entities;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import game.interactor.gameModel.core.PhysicsBody;
 import game.interactor.gameModel.weather.Ground;
 import org.junit.jupiter.api.Test;
 

@@ -95,11 +95,6 @@ public class Main {
     }
 }
 
-/**
- * a list of configurable constants(updated 11/1):
- * WindowManager.FRAME_WIDTH
- * WindowManager.FRAME_HEIGHT
- * GameController.FRAME_TIME
- */
+// TODO do we still add caves?
 
 

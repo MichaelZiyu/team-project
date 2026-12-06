@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.entities.PhysicsBody;
+import game.interactor.gameModel.core.PhysicsBody;
 import game.interactor.gameModel.entities.Player;
 import game.settings.GameSettings;
 import java.util.List;

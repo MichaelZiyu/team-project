@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gameModel.DamageType;
+import game.interactor.gameModel.combat.DamageType;
 import game.interactor.gameModel.Skin;
 import game.interactor.gameModel.core.Sound;
 import game.interactor.gameModel.core.Texture;
