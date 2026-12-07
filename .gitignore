@@ -42,3 +42,6 @@ build/
 src/main/java/game/serverAccess/Multiplayer/multiplayer/node_modules
 
 *.bkp
+
+### Game saves ###
+src/main/resources/saves/
