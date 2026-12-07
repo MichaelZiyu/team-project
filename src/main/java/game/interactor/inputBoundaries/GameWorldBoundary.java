@@ -6,5 +6,6 @@ public interface GameWorldBoundary extends GameCommandBoundary,
         GameSynchronizationBoundary,
         GameTickBoundary,
         InitializeWorldBoundary,
-        GameLifeCycleBooundary {
+        GameLifeCycleBooundary,
+        WorldMapBoundary {
 }

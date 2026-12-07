@@ -89,10 +89,10 @@ class WikiPagesTest {
   void everyStatusWithAnEffectHasPageWithItsEffectAndWhereItComesFrom() {
     List<WikiPage> pages = new StatusPages(textures).pages();
     assertEquals(Arrays.stream(StatusType.values())
-        .filter(type -> type.create().getTexturePath() != null).count(), pages.size());
+        .filter(type -> type.create(1).getTexturePath() != null).count(), pages.size());
     for (WikiPage page : pages) {
       assertNotNull(page.picture().getImage(), page.title());
-      assertEquals(List.of("Kind", "Usual duration", "Can move", "Can act", "Can raise shield",
+      assertEquals(List.of("Kind", "Can move", "Can act", "Can raise shield",
               "Speed", "HP loss", "Damage taken"),
           page.stats().stream().map(Stat::label).toList(), page.title());
       assertTrue(page.sections().stream()
@@ -124,8 +124,8 @@ class WikiPagesTest {
     assertNotNull(shield.picture().getImage());
     assertEquals(String.format(java.util.Locale.ROOT, "%.2f s",
         GameSettings.PARRY_TICKS / (double) GameSettings.FPS), stat(shield, "Parry window"));
-    assertEquals(String.format(java.util.Locale.ROOT, "%.0f%%",
-        (1 - GameSettings.SHIELD_DAMAGE_SHARE) * 100), stat(shield, "Damage blocked"));
+    assertEquals("+" + GameSettings.SHIELD_DEFENSE_BONUS + " defense, +"
+        + GameSettings.SHIELD_MAGIC_RESIST_BONUS + "% magic resist", stat(shield, "While raised"));
     assertTrue(text(shield).contains("Hold K"));
     assertTrue(shield.sections().stream().anyMatch(section -> section.heading().equals("Parry")));
   }

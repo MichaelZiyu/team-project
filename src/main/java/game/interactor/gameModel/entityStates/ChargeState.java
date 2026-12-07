@@ -21,6 +21,9 @@ final class ChargeState implements EntityState {
   private final double walkingShare;
   private final boolean hovers;
 
+  /** How many ticks it takes to charge from the start. */
+  private final int chargeTicks;
+
   /** How many ticks are left until it is charged; negative after that. */
   private int remainingTicks;
 
@@ -33,18 +36,20 @@ final class ChargeState implements EntityState {
    * @param movement aims the item
    * @param lock finds an enemy to aim at
    * @param item the item's name
-   * @param chargeTicks how many ticks it takes to charge
+   * @param chargeTicks how many ticks it takes to charge from the start
+   * @param ticksLeft how many of them are left, less if it was charged partly before
    * @param walkingShare how much of its usual speed the entity walks at meanwhile
    * @param hovers whether the entity hangs in the air meanwhile
    * @param onCharged run once it is charged
    */
   ChargeState(MovementRequests movement, TargetLock lock, String item, int chargeTicks,
-      double walkingShare, boolean hovers, Runnable onCharged) {
+      int ticksLeft, double walkingShare, boolean hovers, Runnable onCharged) {
     this.hovers = hovers;
     this.movement = movement;
     this.lock = lock;
     this.item = item;
-    this.remainingTicks = chargeTicks;
+    this.chargeTicks = chargeTicks;
+    this.remainingTicks = ticksLeft;
     this.walkingShare = walkingShare;
     this.onCharged = onCharged;
     aim(movement.getFacing().dx(), movement.getFacing().dy());
@@ -130,6 +135,14 @@ final class ChargeState implements EntityState {
   /** Returns how many more ticks it takes to charge: 0 or less once it is charged. */
   int getRemainingTicks() {
     return remainingTicks;
+  }
+
+  /** Returns how far it is charged: from 0 as it starts to 1 once charged, and 1 after that. */
+  double getProgress() {
+    if (chargeTicks <= 0) {
+      return 1;
+    }
+    return Math.min(1, Math.max(0, 1 - (double) remainingTicks / chargeTicks));
   }
 
   String getItem() {

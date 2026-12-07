@@ -2,6 +2,7 @@ package game.interactor.gamemodel.systems.systemboundaries;
 
 import game.interactor.gamemodel.Sound;
 import game.interactor.gamemodel.entities.EntityStats;
+import game.interactor.gamemodel.entitystates.Grab;
 import game.interactor.gamemodel.entitystates.StatusState;
 import game.interactor.gamemodel.entitystates.StatusType;
 
@@ -30,7 +31,7 @@ public interface InteractiveEntity extends Collidable {
     return 0;
   }
 
-  /** Hurts the entity, less if something such as a shield protects it. */
+  /** Hurts the entity by as much damage as got past its defense or magic resist. */
   void takeDamage(int damage);
 
   /** Returns whether the entity turns attacks back on whoever makes them. */
@@ -39,9 +40,20 @@ public interface InteractiveEntity extends Collidable {
   /** Returns whether attacks do nothing to the entity. */
   boolean isInvincible();
 
-  /** Returns whether something such as a shield takes some of the damage done to the entity. */
+  /**
+   * Returns whether something such as a raised shield blocks attacks on the entity: it is then
+   * harder to hurt, cannot be grabbed, and takes no status from a blow.
+   */
   default boolean isBlocking() {
     return false;
+  }
+
+  /**
+   * Returns whether the entity holds a shield up, to block or to parry, as every computer sees
+   * it: its own decides that by its statuses, the others by the shield they see it hold.
+   */
+  default boolean isShieldRaised() {
+    return isBlocking() || isParrying();
   }
 
   /** Rewards the entity for killing another. */
@@ -73,4 +85,24 @@ public interface InteractiveEntity extends Collidable {
 
   /** Makes a sound, which everyone near hears, on every computer. */
   void makeSound(Sound sound);
+
+  /**
+   * Is held fast by another's grab: put under the statuses the grab is made of, held in front of
+   * the holder, until it struggles free or they run out. One held already is held no more.
+   *
+   * @param holder who grabs it
+   * @param grab how
+   */
+  void grabbedBy(InteractiveEntity holder, Grab grab);
+
+  /** Returns whether another's grab holds the entity now. */
+  boolean isGrabbed();
+
+  /**
+   * Returns whether others may go after the entity, aim at it or attack it: only while it is
+   * alive and can be touched. No mob ever goes after one with no hp left.
+   */
+  default boolean isTargetable() {
+    return isCollidable() && getStats().getHp() > 0;
+  }
 }

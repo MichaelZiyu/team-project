@@ -7,6 +7,9 @@ import common.InputBuffer;
 import game.gameoutput.GameRendererBoundary;
 import game.interactor.gamemodel.Skin;
 import game.interactor.inputboundaries.GameWorldBoundary;
+import game.interactor.inputdata.TravelCommand;
+import game.interactor.outputdata.TravelOffer;
+import game.interactor.outputdata.WorldAtlas;
 import game.interactor.inputdata.CommandType;
 import game.interactor.inputdata.PlayerCommand;
 import game.interactor.inputdata.SkinCommand;
@@ -67,6 +70,12 @@ public class GameController implements GameControllerBoundary {
   /** The skin to put on at the loop's next command step, set from any thread; null for none. */
   private final AtomicReference<Skin> requestedSkin = new AtomicReference<>();
 
+  /** Shows the player maps: to look at, or to travel between save points. */
+  private final WorldMapScreens maps;
+
+  /** Where the player asked to travel to, until the loop's next command step; or null. */
+  private final AtomicReference<TravelCommand> requestedTravel = new AtomicReference<>();
+
   /** Whether the world stands still, unless it is shared. */
   private volatile boolean paused;
 
@@ -124,14 +133,8 @@ public class GameController implements GameControllerBoundary {
   }
 
   /**
-   * Constructs a controller that also tells the outer application
-   * when the player dies.
+   * Creates a controller with no maps to show.
    *
-   * @param world the local game world
-   * @param gameRenderer the renderer receiving world snapshots
-   * @param inputListener the queue containing local input events
-   * @param onGameExit the callback executed when the game loop ends
-   * @param onMenu the callback executed when the player asks for the menu
    * @param onDeath the callback executed when the player dies, or starts the game dead
    */
   public GameController(GameWorldBoundary world,
@@ -140,6 +143,28 @@ public class GameController implements GameControllerBoundary {
               Runnable onGameExit,
               Runnable onMenu,
               Runnable onDeath) {
+    this(world, gameRenderer, inputListener, onGameExit, onMenu, onDeath, WorldMapScreens.NONE);
+  }
+
+  /**
+   * Constructs a controller that also tells the outer application
+   * when the player dies, and shows them maps.
+   *
+   * @param world the local game world
+   * @param gameRenderer the renderer receiving world snapshots
+   * @param inputListener the queue containing local input events
+   * @param onGameExit the callback executed when the game loop ends
+   * @param onMenu the callback executed when the player asks for the menu
+   * @param onDeath the callback executed when the player dies, or starts the game dead
+   * @param maps shows the player a map as they ask for one, or to travel between save points
+   */
+  public GameController(GameWorldBoundary world,
+              GameRendererBoundary gameRenderer,
+              InputBuffer inputListener,
+              Runnable onGameExit,
+              Runnable onMenu,
+              Runnable onDeath,
+              WorldMapScreens maps) {
 
     this.world = Objects.requireNonNull(world);
     this.gameRenderer = Objects.requireNonNull(gameRenderer);
@@ -147,6 +172,7 @@ public class GameController implements GameControllerBoundary {
     this.onGameExit = Objects.requireNonNull(onGameExit);
     this.onMenu = Objects.requireNonNull(onMenu);
     this.onDeath = Objects.requireNonNull(onDeath);
+    this.maps = Objects.requireNonNull(maps);
   }
 
   /**
@@ -241,6 +267,26 @@ public class GameController implements GameControllerBoundary {
     if (skin != null) {
       world.handlePlayerCommand(new SkinCommand(skin));
     }
+    TravelCommand travel = requestedTravel.getAndSet(null);
+    if (travel != null) {
+      world.handlePlayerCommand(travel);
+    }
+  }
+
+  /** Offers the player to travel between save points, each time they ask. */
+  private void checkTravel() {
+    TravelOffer offer = world.takeTravelOffer();
+    if (offer != null) {
+      SwingUtilities.invokeLater(() -> maps.offerTravel(offer));
+    }
+  }
+
+  /** Shows the player a map of the world around them, made here, on the game's thread. */
+  private void openMap() {
+    WorldAtlas atlas = world.openAtlas();
+    if (atlas != null) {
+      SwingUtilities.invokeLater(() -> maps.showMap(atlas));
+    }
   }
 
   /** Checks whether the player is dead, and reports each death once. */
@@ -260,6 +306,11 @@ public class GameController implements GameControllerBoundary {
   @Override
   public void requestRespawn() {
     respawnRequested = true;
+  }
+
+  @Override
+  public void requestTravel(double arrivalX, double arrivalY) {
+    requestedTravel.set(new TravelCommand(arrivalX, arrivalY));
   }
 
   @Override
@@ -285,6 +336,8 @@ public class GameController implements GameControllerBoundary {
       if (command == PlayerCommand.OtherCommandType.MENU) {
         // The menu belongs to the outer application, not the world.
         SwingUtilities.invokeLater(onMenu);
+      } else if (command == PlayerCommand.OtherCommandType.MAP) {
+        openMap();
       } else if (command != null) {
         world.handlePlayerCommand(command);
       }
@@ -422,6 +475,7 @@ public class GameController implements GameControllerBoundary {
           tick();
         }
         checkDeath();
+        checkTravel();
 
         nextFrame += frameTime;
         remainder += frameRemainder;

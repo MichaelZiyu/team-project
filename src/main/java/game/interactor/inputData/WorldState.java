@@ -9,6 +9,7 @@ import game.interactor.gamemodel.entities.SkinWearer;
 import game.interactor.gamemodel.entities.robots.Mob;
 import game.interactor.gamemodel.items.weapons.WeaponKind;
 import game.interactor.gamemodel.systems.inventorysystem.Wielding;
+import game.interactor.gamemodel.systems.systemboundaries.WorldSpot;
 import game.interactor.outputdata.commands.SystemCommand;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,21 +37,57 @@ public class WorldState {
    * @param item the name of the item in its hand
    * @param level its level; 0 unless it is a player
    * @param exp its experience since then
-   * @param skin its skin; the default one unless it wears another, as players and creepers may
+   * @param skin its skin; the default one unless it wears another, as players may
    * @param mark the place it marks, which a mob may; null for none
+   * @param cooldown how much of the wait before a player's weapon in hand is ready again is
+   *     left, as a share of all of it; 0 once it is ready, and for anyone else
+   * @param charge how far a player's weapon in hand is charged, from 0 to 1; 0 while not
+   *     charging, and for anyone else
+   * @param respawnX where a player comes back to life, x in world pixels; 0, the world's origin,
+   *     until they light a save point, and for anyone else
+   * @param respawnY where a player comes back to life, y in world pixels, likewise
+   * @param litSavePoints the save points a player lit, by where they come back to life at each,
+   *     in the order lit; none for anyone else
    */
   public record EntityState(
       double x, double y, String animation, Integer hp, EntityType type,
       Double elevation, Wielding wielding, int level, int exp,
-      Skin skin, Mark mark) {
+      Skin skin, Mark mark, double cooldown, double charge, double respawnX, double respawnY,
+      List<WorldSpot> litSavePoints) {
 
-    /** A state that marks nothing. */
+    /** Keeps the save points as they are. */
+    public EntityState {
+      litSavePoints = List.copyOf(litSavePoints);
+    }
+
+    /** A state that marks nothing, with no weapon cooling down. */
     public EntityState(
         double x, double y, String animation, Integer hp, EntityType type,
         Double elevation, Wielding wielding, int level, int exp, Skin skin) {
       this(x, y, animation, hp, type, elevation, wielding, level, exp, skin, null);
     }
+
+    /** A state with no weapon cooling down. */
+    public EntityState(
+        double x, double y, String animation, Integer hp, EntityType type,
+        Double elevation, Wielding wielding, int level, int exp, Skin skin, Mark mark) {
+      this(x, y, animation, hp, type, elevation, wielding, level, exp, skin, mark, 0);
+    }
+
+    /** A state of someone not charging, who comes back to life at the world's origin. */
+    public EntityState(
+        double x, double y, String animation, Integer hp, EntityType type,
+        Double elevation, Wielding wielding, int level, int exp, Skin skin, Mark mark,
+        double cooldown) {
+      this(x, y, animation, hp, type, elevation, wielding, level, exp, skin, mark, cooldown,
+          0, 0, 0, List.of());
+    }
   }
+
+  /**
+   * How finely a cooldown or charge is sent: in hundredths, enough for a bar to fill smoothly.
+   */
+  private static final double BAR_PRECISION = 100;
 
   /** Every kind of mark, as alternatives. */
   private static final String MARKS = Arrays.stream(Mark.Kind.values())
@@ -60,20 +97,27 @@ public class WorldState {
   /** A number as Double.toString writes it, possibly negative or in E notation. */
   private static final String NUMBER = "-?\\d+(?:\\.\\d+)?(?:E-?\\d+)?";
 
+  /** A spot, its x then its y: say, where someone comes back to life at a save point. */
+  private static final String SPOT = NUMBER + ":" + NUMBER;
+
   /** Every kind of entity, as alternatives. */
   private static final String TYPES = Arrays.stream(EntityType.values())
       .map(EntityType::name)
       .collect(Collectors.joining("|"));
 
   /**
-   * The x, y, animation, then hp, kind, elevation, weapons, level and experience, skin and mark if
-   * sent: the y's own minus sign follows the separating one.
+   * The x, y, animation, then hp, kind, elevation, weapons, level and experience, cooldown,
+   * charge, respawn point, lit save points, skin and mark if sent: the y's own minus sign follows the separating one.
    */
   private static final Pattern STATE =
       Pattern.compile("(" + NUMBER + ")-(" + NUMBER + "),([A-Za-z]+(?:-[a-z]+)?)"
           + "(?:,(\\d{1,9}))?(?:,(" + TYPES + ")(?:,(" + NUMBER + "))?"
           + "(?:,holding-([a-z]+)-([a-z]+)-(ranged|melee))?"
           + "(?:,level-(\\d{1,9})-(\\d{1,9}))?"
+          + "(?:,cooldown-(" + NUMBER + "))?"
+          + "(?:,charge-(" + NUMBER + "))?"
+          + "(?:,respawn-(" + NUMBER + "):(" + NUMBER + "))?"
+          + "(?:,lit-(" + SPOT + "(?:_" + SPOT + ")*))?"
           + "(?:,skin-([a-z0-9]+))?"
           + "(?:,mark-(" + MARKS + ")-(" + NUMBER + "):(" + NUMBER + "):(" + NUMBER
           + "):(" + NUMBER + "))?)?");
@@ -105,9 +149,9 @@ public class WorldState {
 
   /**
    * Adds an entity's state: its position, the animation it shows, its hp and its kind, and how
-   * high it is if it is a mob in the air, what it holds and its progress if it is a player, its
-   * skin if it wears one, and what it marks if it is a mob that does. Players' jumps are not
-   * shared.
+   * high it is if it is a mob in the air, what it holds, its progress, how far its weapon in
+   * hand has cooled down and where it comes back to life if it is a player, its skin if it wears
+   * one, and what it marks if it is a mob that does. Players' jumps are not shared.
    *
    * @param entity the entity, named by its ID
    */
@@ -129,6 +173,26 @@ public class WorldState {
             + wielding.inHand().name().toLowerCase(Locale.ROOT);
       }
       state += ",level-" + entity.getStats().getLevel() + "-" + entity.getStats().getExp();
+      double cooldown = Math.ceil(player.getCooldownLeft() * BAR_PRECISION)
+          / BAR_PRECISION;
+      if (cooldown > 0) {
+        state += ",cooldown-" + cooldown;
+      }
+      // Down, so that it is full only once charged.
+      double charge = Math.floor(player.getChargeProgress() * BAR_PRECISION) / BAR_PRECISION;
+      if (charge > 0) {
+        state += ",charge-" + charge;
+      }
+      double[] respawn = player.getRespawnPoint();
+      if (respawn[0] != 0 || respawn[1] != 0) { // The world's origin goes without saying.
+        state += ",respawn-" + respawn[0] + ":" + respawn[1];
+      }
+      List<WorldSpot> lit = player.getLitSavePoints();
+      if (!lit.isEmpty()) {
+        state += ",lit-" + lit.stream()
+            .map(spot -> spot.x() + ":" + spot.y())
+            .collect(Collectors.joining("_"));
+      }
     }
     if (entity instanceof SkinWearer wearer && wearer.getSkin() != Skin.DEFAULT) {
       state += ",skin-" + wearer.getSkin().getId();
@@ -191,6 +255,10 @@ public class WorldState {
     String elevation = matcher.group(6);
     String ranged = matcher.group(7);
     String level = matcher.group(10);
+    String cooldown = matcher.group(12);
+    String charge = matcher.group(13);
+    String respawnX = matcher.group(14);
+    String lit = matcher.group(16);
     return new EntityState(
         Double.parseDouble(matcher.group(1)),
         Double.parseDouble(matcher.group(2)),
@@ -202,9 +270,26 @@ public class WorldState {
             WeaponKind.valueOf(matcher.group(9).toUpperCase(Locale.ROOT))),
         level == null ? 0 : Integer.parseInt(level),
         level == null ? 0 : Integer.parseInt(matcher.group(11)),
-        Skin.of(matcher.group(12)),
-        readMark(matcher.group(13), matcher.group(14), matcher.group(15),
-            matcher.group(16), matcher.group(17)));
+        Skin.of(matcher.group(17)),
+        readMark(matcher.group(18), matcher.group(19), matcher.group(20),
+            matcher.group(21), matcher.group(22)),
+        cooldown == null ? 0 : Double.parseDouble(cooldown),
+        charge == null ? 0 : Double.parseDouble(charge),
+        respawnX == null ? 0 : Double.parseDouble(respawnX),
+        respawnX == null ? 0 : Double.parseDouble(matcher.group(15)),
+        lit == null ? List.of() : readSpots(lit));
+  }
+
+  /** Reads spots written one after another, such as "1.0:-2.0_3.5:4.0". */
+  private static List<WorldSpot> readSpots(String written) {
+    List<WorldSpot> spots = new ArrayList<>();
+    for (String spot : written.split("_")) {
+      // The y's own minus sign follows the separating colon.
+      int colon = spot.indexOf(':', 1);
+      spots.add(new WorldSpot(Double.parseDouble(spot.substring(0, colon)),
+          Double.parseDouble(spot.substring(colon + 1))));
+    }
+    return spots;
   }
 
   private static Mark readMark(String kind, String x, String y, String height, String width) {

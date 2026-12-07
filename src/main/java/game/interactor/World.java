@@ -11,14 +11,29 @@ import game.interactor.gamemodel.entities.SkinWearer;
 import game.interactor.gamemodel.entities.robots.Mob;
 import game.interactor.gamemodel.entities.robots.MobGenerator;
 import game.interactor.gamemodel.scene.Caves;
+import game.interactor.gamemodel.scene.ShieldBars;
+import game.interactor.gamemodel.scene.WeaponBars;
+import game.interactor.gamemodel.systems.systemboundaries.WorldSpot;
+import game.interactor.gamemodel.worldmap.TerrainMapTiles;
+import game.interactor.gamemodel.worldmap.GeneratedAtlas;
+import game.interactor.inputdata.TravelCommand;
+import game.interactor.outputdata.TravelOffer;
+import game.interactor.outputdata.WorldAtlas;
 import game.interactor.gamemodel.scene.Effects;
 import game.interactor.gamemodel.scene.Entities;
 import game.interactor.gamemodel.scene.EntityStatsBars;
+import game.interactor.gamemodel.scene.ExperienceBar;
 import game.interactor.gamemodel.scene.Filter;
+import game.interactor.gamemodel.scene.Fixtures;
+import game.interactor.gamemodel.scene.GameInfo;
 import game.interactor.gamemodel.scene.GameMap;
+import game.interactor.gamemodel.scene.HealthBar;
 import game.interactor.gamemodel.scene.HeldItems;
 import game.interactor.gamemodel.scene.Hotbar;
+import game.interactor.gamemodel.scene.InteractPrompt;
+import game.interactor.gamemodel.scene.StrugglePrompt;
 import game.interactor.gamemodel.scene.Marks;
+import game.interactor.gamemodel.scene.Minimap;
 import game.interactor.gamemodel.scene.Scene;
 import game.interactor.gamemodel.scene.StatusEffects;
 import game.interactor.gamemodel.systems.InteractiveSystem;
@@ -98,6 +113,12 @@ public class World implements GameWorldBoundary, Serializable {
 
   /** Which weapon key is held, to read the number keys by. */
   private transient ItemKeys itemKeys;
+
+  /** Whether the key that shows the game's information is held: it toggles once a press. */
+  private transient boolean infoKeyHeld;
+
+  /** The pictures of the terrain that maps are drawn with, kept for as long as the map. */
+  private transient TerrainMapTiles mapTiles;
 
   private GamePersistenceBoundary gameLoader;
   private LoadTextureBoundary textureLoader;
@@ -262,6 +283,10 @@ public class World implements GameWorldBoundary, Serializable {
       entity.show(read.animation());
       if (entity instanceof Player other) {
         other.wield(read.wielding());
+        other.followCooldown(read.cooldown());
+        other.followCharge(read.charge());
+        other.setRespawnPoint(read.respawnX(), read.respawnY());
+        other.followLitSavePoints(read.litSavePoints());
         other.getStats().setProgress(read.level(), read.exp());
       }
       if (read.hp() != null) {
@@ -457,6 +482,8 @@ public class World implements GameWorldBoundary, Serializable {
       itemKeys.weaponKey(key, player);
     } else if (command instanceof SkinCommand change) {
       player.setSkin(change.skin());
+    } else if (command instanceof TravelCommand travel) {
+      travel(new WorldSpot(travel.arrivalX(), travel.arrivalY()));
     } else if (command instanceof PlayerCommand.OtherCommandType other) {
       switch (other) {
         case ATTACK -> player.attack();
@@ -465,6 +492,10 @@ public class World implements GameWorldBoundary, Serializable {
         case SHIELD -> player.raiseShield();
         case CANCEL_SHIELD -> player.lowerShield();
         case JUMP -> player.jump();
+        case INTERACT -> player.interact();
+        case CANCEL_INTERACT -> player.letGoOfInteract();
+        case TOGGLE_INFO -> toggleInfo();
+        case CANCEL_TOGGLE_INFO -> infoKeyHeld = false;
         case EXIT -> this.end = true;
         case RESPAWN -> respawn();
         default -> {
@@ -472,6 +503,51 @@ public class World implements GameWorldBoundary, Serializable {
         }
       }
     }
+  }
+
+  /** Shows the game's information if it is hidden and hides it if not, once a press. */
+  private void toggleInfo() {
+    if (!infoKeyHeld) {
+      sceneOf(GameInfo.class).toggle();
+    }
+    infoKeyHeld = true;
+  }
+
+  /**
+   * Takes the local player to a save point, if someone in the world lit it: they may travel only
+   * between lit save points, and never while dead.
+   */
+  private void travel(WorldSpot arrival) {
+    boolean lit = players(entities()).stream().anyMatch(someone -> someone.hasLit(arrival));
+    if (lit && !isPlayerDead()) {
+      getCaves().leave();
+      player.travelTo(arrival);
+    }
+  }
+
+  @Override
+  public TravelOffer takeTravelOffer() {
+    WorldSpot from = player == null ? null : player.takeTravelRequest();
+    if (from == null) {
+      return null;
+    }
+    GeneratedAtlas atlas = openAtlasNow();
+    return new TravelOffer(atlas, atlas.savePointArrivingAt(from));
+  }
+
+  @Override
+  public WorldAtlas openAtlas() {
+    return player == null ? null : openAtlasNow();
+  }
+
+  /** Opens a map of the world around the local player, in the overworld even from a cave. */
+  private GeneratedAtlas openAtlasNow() {
+    WorldSpot outside = getCaves().wayOut();
+    if (outside == null) {
+      double[] feet = player.getLocation();
+      outside = new WorldSpot(feet[0], feet[1]);
+    }
+    return GeneratedAtlas.of(seed, player, outside, players(entities()));
   }
 
   /** Brings the local player back to life, out of any cave they were in. */
@@ -517,12 +593,15 @@ public class World implements GameWorldBoundary, Serializable {
       filter.initialize(map.ground());
       // The tint and weather cover the view this game is drawn at, not the saved one.
       filter.setViewSize(GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
-      // The trees are not saved with the characters; stand them among them again.
-      entities().standAmong(map);
-      entities().standOn(map.ground());
-      entities().startInteracting();
+      Entities characters = entities();
+      Fixtures fixtures = createFixtures(map, characters);
+      // The trees and save points are not saved with the characters; stand them among them
+      // again.
+      characters.standAmong(map, fixtures);
+      characters.standOn(map.ground());
+      characters.startInteracting();
       // Only these three are saved whole; the other scenes are made again.
-      this.sceneList = arrangeScenes(filter, entities(), map);
+      this.sceneList = arrangeScenes(filter, characters, fixtures, map);
     } else {
       this.seed = data.seed();
       // The map's terrain is lit by the filter's sun and weather, and the weather's rain
@@ -535,10 +614,11 @@ public class World implements GameWorldBoundary, Serializable {
       filter.setViewSize(GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT);
 
       Entities characters = new Entities();
-      characters.standAmong(map);
+      Fixtures fixtures = createFixtures(map, characters);
+      characters.standAmong(map, fixtures);
       characters.standOn(map.ground());
 
-      this.sceneList = arrangeScenes(filter, characters, map);
+      this.sceneList = arrangeScenes(filter, characters, fixtures, map);
       this.player = addPlayer(data.playerId());
       cameraLift = Double.NaN; // Straight to where they are.
     }
@@ -550,14 +630,42 @@ public class World implements GameWorldBoundary, Serializable {
   }
 
   /**
-   * Puts the world's scenes in order, from the front to the back: caves are drawn over the
-   * world, what is known of entities over them, and the hotbar over everything.
+   * Creates the fixtures of the map, such as its save points, kept around the local player and
+   * lit by every player among the characters.
    */
-  private List<Scene> arrangeScenes(Filter filter, Entities characters, GameMap map) {
+  private Fixtures createFixtures(GameMap map, Entities characters) {
+    return new Fixtures(() -> player, () -> players(characters),
+        map.savePointSites(), map.ground(), textureLoader);
+  }
+
+  /** Returns every player among the characters. */
+  private static List<Player> players(Entities characters) {
+    return characters.getEntities().stream()
+        .filter(Player.class::isInstance)
+        .map(Player.class::cast)
+        .toList();
+  }
+
+  /**
+   * Puts the world's scenes in order, from the front to the back: caves are drawn over the
+   * world, what is known of entities over them, and the hotbar, the minimap, the local player's
+   * statistics and the game's information over everything, the weather's filter included. Fixtures lying flat are under the characters.
+   */
+  private List<Scene> arrangeScenes(
+      Filter filter, Entities characters, Fixtures fixtures, GameMap map) {
+    mapTiles = new TerrainMapTiles(map.terrain(), map.trees());
     return List.of(
         new Hotbar(() -> player, textureLoader,
             GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT),
-        new EntityStatsBars(this::entitiesInView),
+        new ExperienceBar(() -> player, GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT),
+        new Minimap(() -> player, () -> players(characters), mapTiles, map.savePointSites()),
+        new HealthBar(() -> player),
+        new GameInfo(() -> player),
+        new InteractPrompt(() -> player),
+        new StrugglePrompt(() -> player),
+        new EntityStatsBars(this::entitiesInView, () -> player),
+        new WeaponBars(this::entitiesInView),
+        new ShieldBars(() -> player),
         new StatusEffects(this::entitiesInView, textureLoader),
         new Caves(map.terrain(), textureLoader, () -> player,
             GameSettings.FRAME_WIDTH, GameSettings.FRAME_HEIGHT),
@@ -566,6 +674,7 @@ public class World implements GameWorldBoundary, Serializable {
         new Marks(this::entitiesInView, textureLoader),
         new Effects(),
         characters,
+        fixtures,
         map
     );
   }
@@ -672,16 +781,18 @@ public class World implements GameWorldBoundary, Serializable {
       }
     }
 
-    // The frame's sound: the weather's rain loops and its thunder, from the filter.
-    // Then the sounds of what entities do, as the player hears them.
+    // The frame's sound: the weather's rain loops and its thunder, from the filter, and the
+    // fixtures' own. Then the sounds of what entities do, as the player hears them.
     Filter filter = getFilter();
+    List<RenderableData.LoopingSound> loops = new ArrayList<>(filter.loopingSounds());
+    loops.addAll(sceneOf(Fixtures.class).loopingSounds());
     List<RenderableData.SoundEvent> sounds = new ArrayList<>(filter.soundEvents());
     sounds.addAll(InteractiveSystem.getSoundEvents(player));
     return new RenderableData(
         location[0],
         location[1],
         layers,
-        filter.loopingSounds(),
+        loops,
         sounds
     );
   }

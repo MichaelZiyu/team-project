@@ -22,7 +22,8 @@ import java.util.function.Supplier;
 
 /**
  * Shows entities' statistics above their heads: their hp, and players' level and experience under
- * it.
+ * it. The local player's own are not shown over them, but at the edges of the screen ({@link
+ * HealthBar}, {@link ExperienceBar}).
  */
 public class EntityStatsBars extends Scene {
   private static final long serialVersionUID = 1L;
@@ -37,6 +38,7 @@ public class EntityStatsBars extends Scene {
   private static final Font FONT = new Font(Font.SANS_SERIF, Font.BOLD, 10);
 
   private final transient Supplier<? extends Collection<Entity>> entities;
+  private final transient Supplier<? extends Entity> local;
 
   /** What a bar shows; every bar showing the same shares one picture. */
   private record Hp(int hp, int maxHp) {}
@@ -54,9 +56,12 @@ public class EntityStatsBars extends Scene {
    * Creates the bars.
    *
    * @param entities returns the entities in view, asked each frame
+   * @param local returns the local player, whose statistics are not shown, asked each frame
    */
-  public EntityStatsBars(Supplier<? extends Collection<Entity>> entities) {
+  public EntityStatsBars(Supplier<? extends Collection<Entity>> entities,
+      Supplier<? extends Entity> local) {
     this.entities = entities;
+    this.local = local;
   }
 
   @Override
@@ -74,8 +79,9 @@ public class EntityStatsBars extends Scene {
       List<RenderableData.RenderableItem> characters
   ) {
     List<RenderableData.RenderableItem> bars = new ArrayList<>();
+    Entity mine = local.get();
     for (Entity entity : entities.get()) {
-      if (entity.isConcealed()) {
+      if (entity.isConcealed() || entity == mine) {
         continue;
       }
       EntityStats stats = entity.getStats();

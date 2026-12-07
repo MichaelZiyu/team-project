@@ -23,6 +23,10 @@ public abstract sealed class StatusState implements Serializable
 
   private int remainingTicks;
 
+  /** Whether the entity had no hp left while under it, and has some again since. */
+  private boolean revived;
+  private boolean sawNoHp;
+
   /**
    * Creates the status.
    *
@@ -50,8 +54,23 @@ public abstract sealed class StatusState implements Serializable
     return remainingTicks;
   }
 
+  /** Returns whether it is over: it ran out, or it ends once revived and the entity was. */
   public final boolean isOver() {
-    return remainingTicks <= 0;
+    return remainingTicks <= 0 || revived;
+  }
+
+  /** Notes how much hp the entity has, which a status that ends once revived goes by. */
+  final void observeHp(int hp) {
+    if (hp <= 0) {
+      sawNoHp = true;
+    } else if (sawNoHp && endsOnRevival()) {
+      revived = true;
+    }
+  }
+
+  /** Returns whether it ends once the entity, having had no hp left, has some again. */
+  public boolean endsOnRevival() {
+    return false;
   }
 
   /** Returns whether this is harm that someone put on the entity, which purifying takes away. */
@@ -67,14 +86,50 @@ public abstract sealed class StatusState implements Serializable
     return false;
   }
 
-  /** Returns how much hp the entity loses each tick, which may be a part of one. */
+  /**
+   * Returns how much hp the entity loses this tick, which may be a part of one. Asked once a
+   * tick, before the status counts the tick down.
+   */
   public double getHpLossPerTick() {
     return 0;
+  }
+
+  /**
+   * Returns whether what it takes away always leaves the entity some hp: its harm never kills,
+   * whatever else it is under.
+   */
+  public boolean sparesLife() {
+    return false;
+  }
+
+  /** Returns whether the entity is not seen at all, such as while swallowed. */
+  public boolean hidesBody() {
+    return false;
+  }
+
+  /**
+   * Returns where the entity is kept, whatever else moves it, such as in a mouth holding it;
+   * null if it is not. Asked once a tick.
+   *
+   * @return the middle of its feet, in world pixels, or null
+   */
+  public double[] getAnchor() {
+    return null;
   }
 
   /** Returns whether the entity cannot walk or jump. */
   public boolean preventsMoving() {
     return false;
+  }
+
+  /** Returns whether the entity cannot run: whenever it cannot move, and maybe otherwise. */
+  public boolean preventsRunning() {
+    return preventsMoving();
+  }
+
+  /** Returns whether the entity cannot jump: whenever it cannot move, and maybe otherwise. */
+  public boolean preventsJumping() {
+    return preventsMoving();
   }
 
   /**
@@ -111,9 +166,19 @@ public abstract sealed class StatusState implements Serializable
     return false;
   }
 
-  /** Returns how much of the damage done to the entity gets through, from 0 to 1. */
-  public double getDamageShare() {
-    return 1;
+  /** Returns whether the entity blocks attacks, as behind a raised shield. */
+  public boolean blocks() {
+    return false;
+  }
+
+  /** Returns how much defense the status adds to the entity's own. */
+  public int getDefenseBonus() {
+    return 0;
+  }
+
+  /** Returns how much magic resist, in percent, the status adds to the entity's own. */
+  public int getMagicResistBonus() {
+    return 0;
   }
 
   /**

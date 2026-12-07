@@ -10,7 +10,7 @@ import game.interactor.interactions.SweepAttack;
  * A mob that follows the player it sees, jumping onto terraces in its way, and attacks them from
  * close by, such as a zombie. Each kind says how far it sees and reaches.
  */
-public abstract class Brawler extends Mob {
+public abstract class Brawler extends HostileMob {
   private static final long serialVersionUID = 1L;
 
   private enum Command {

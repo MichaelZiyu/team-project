@@ -62,6 +62,14 @@ public abstract class Weapon extends Item {
     }
   }
 
+  /**
+   * Returns how much of the wait before a user may use it again is left, as a share of all of
+   * it: 1 as it starts, 0 once they may.
+   */
+  public final double getCooldownLeft(Entity user) {
+    return cooldowns.shareLeft(user);
+  }
+
   /** Reacts to its user letting go of the attack key. */
   public final void release(Entity user) {
     if (canWield(user)) {

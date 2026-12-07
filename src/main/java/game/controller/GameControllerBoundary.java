@@ -32,6 +32,15 @@ public interface GameControllerBoundary {
   void requestRespawn();
 
   /**
+   * Asks for the player to travel to a lit save point, at the loop's next command step, even
+   * while the game is paused. Safe to call from any thread.
+   *
+   * @param arrivalX where they stand there, across, in world pixels
+   * @param arrivalY where they stand there, up, in world pixels
+   */
+  void requestTravel(double arrivalX, double arrivalY);
+
+  /**
    * Asks for the player to wear a skin, from the loop's next command step on, even while
    * the game is paused. Safe to call from any thread.
    */

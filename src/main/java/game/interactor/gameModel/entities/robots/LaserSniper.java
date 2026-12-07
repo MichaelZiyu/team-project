@@ -20,7 +20,7 @@ import java.awt.geom.Rectangle2D;
  * player runs: backing away, she steps aside now and then, either way at random, to dodge. Harmful
  * statuses last twice as long on her.
  */
-public class LaserSniper extends Mob {
+public class LaserSniper extends HostileMob {
   private static final long serialVersionUID = 1L;
 
   private static final String DRAW = "draw";
@@ -258,12 +258,12 @@ public class LaserSniper extends Mob {
   }
 
   @Override
-  public int getDefense() {
+  protected int getBaseDefense() {
     return GameSettings.LASER_SNIPER_DEFENSE;
   }
 
   @Override
-  public int getMagicResist() {
+  protected int getBaseMagicResist() {
     return GameSettings.LASER_SNIPER_MAGIC_RESIST;
   }
 }

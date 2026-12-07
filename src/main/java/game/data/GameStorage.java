@@ -74,8 +74,9 @@ public class GameStorage implements GamePersistenceBoundary {
         MODEL + "entities.Creeper", MODEL + "entities.robots.Creeper");
 
     /**
-     * Packages renamed to Google style's all-lowercase names, in the order they are applied:
-     * each pair is the part of a class's name that was saved, and what it is now.
+     * Packages renamed to Google style's all-lowercase names, and classes renamed, in the order
+     * they are applied: each pair is the part of a class's name that was saved, and what it is
+     * now.
      */
     private static final String[][] RENAMED = {
       {MODEL, "game.interactor.gamemodel."},
@@ -88,6 +89,8 @@ public class GameStorage implements GamePersistenceBoundary {
       {"game.interactor.outputData.", "game.interactor.outputdata."},
       {"game.gameOutput.", "game.gameoutput."},
       {"game.serverAccess.", "game.serveraccess."},
+      // Renamed once it showed charging too.
+      {".gamemodel.scene.CooldownBars", ".gamemodel.scene.WeaponBars"},
     };
 
     SaveInputStream(InputStream input) throws IOException {

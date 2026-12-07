@@ -38,8 +38,10 @@ public enum Sound {
   PARRY,
 
   ZOMBIE,
-  CREEPER_IGNITE,
-  CREEPER_EXPLODE,
+  /** A creeper bursting into goo. */
+  GOO_SPLAT,
+  /** A save point being lit, as it turns to gold. */
+  SAVE_POINT_LIGHT,
 
   /** A laser sniper drawing her rifle, then her aim locking, then the laser. */
   LASER_DRAW,
@@ -58,6 +60,8 @@ public enum Sound {
   SANDWORM_EMERGE,
   SANDWORM_BURROW,
   SANDWORM_BITE,
+  SANDWORM_SWALLOW,
+  BREAK_FREE,
   GOLEM_STEP,
   GOLEM_WINDUP,
   GOLEM_SLAM,

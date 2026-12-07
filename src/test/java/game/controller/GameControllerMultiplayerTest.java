@@ -105,24 +105,32 @@ class GameControllerMultiplayerTest {
 
   @Test
   void everyoneIsCalledByTheirServerIdWhileInMultiplayer() {
-    assertEquals(2, shownAboveHeads(), "only this player's hp and experience");
+    assertEquals(0, shownAboveHeads(), "nothing over this player's own head");
 
     controller.setMultiplayer(session, false);
     wire.listener.accept("{\"type\":\"welcome\",\"playerId\":\"p2\"}");
     wire.listener.accept(
         "{\"type\":\"world\",\"players\":{\"p1\":\"60.0-0.0,rest,20\"},\"sky\":null}");
     controller.synchronize();
-    assertEquals(6, shownAboveHeads(), "both players' hp, experience and IDs");
+    assertEquals(3, shownAboveHeads(), "the other player's hp, experience and ID");
 
     controller.setMultiplayer(null, false);
     controller.synchronize();
-    assertEquals(2, shownAboveHeads());
+    assertEquals(0, shownAboveHeads());
   }
 
-  /** Returns how much is shown above heads: the layer right under the hotbar. */
+  /**
+   * Returns how much is shown above heads: the frontmost layer placed in the world, as the
+   * hotbar, the minimap and the rest of what is fixed to the screen are over it.
+   */
   private int shownAboveHeads() {
     List<Layer> layers = world.getSnapshot().layers();
-    return layers.get(layers.size() - 2).items().size();
+    for (int i = layers.size() - 1; i >= 0; i--) {
+      if (!layers.get(i).screenFixed()) {
+        return layers.get(i).items().size();
+      }
+    }
+    return 0;
   }
 
   @Test

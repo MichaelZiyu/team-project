@@ -70,6 +70,7 @@ public class GameSettings {
 
   /** A fire spear: thrown, it sets whom it hits on fire, and sticks where it comes down. */
   public static final int SPEAR_DAMAGE = 7;
+  /** How long it sets whom it hits on fire: three seconds. */
   public static final int SPEAR_BURN_TICKS = 180;
   public static final int SPEAR_RANGE = 14 * 64;
   public static final double SPEAR_SPEED = 80;
@@ -106,6 +107,7 @@ public class GameSettings {
 
   /** A charged moonlight sword's wave. */
   public static final int SWORD_WAVE_DAMAGE = 15;
+  /** How long it stuns whom it hits: three seconds. */
   public static final int SWORD_WAVE_STUN_TICKS = 180;
   public static final double SWORD_WAVE_KNOCKBACK = 200;
   public static final double SWORD_WAVE_SPEED = 12;
@@ -141,17 +143,18 @@ public class GameSettings {
   public static final double HAMMER_CHARGE_WALKING_SHARE = 0.5;
   /** A charged hammer's smash from the air: three times as hard, stunning whom it hits. */
   public static final int CHARGED_HAMMER_DAMAGE = 3 * HAMMER_JUMP_DAMAGE;
+  /** How long it stuns whom it hits: three seconds. */
   public static final int CHARGED_HAMMER_STUN_TICKS = 3 * FPS;
 
   /** An electromagnetic bow, charged for half a second, and its arrow. */
-  public static final int ELECTRO_BOW_CHARGE_TICKS = (int) Math.round(0.5 * FPS);
+  public static final int ELECTRO_BOW_CHARGE_TICKS = (int) Math.round(0.3 * FPS);
   public static final double ELECTRO_BOW_CHARGE_WALKING_SHARE = 0.5;
   /** How far away a bow being charged turns to an enemy by itself: as far as the others. */
-  public static final int ELECTRO_BOW_LOCK_RANGE = 15 * 64;
+  public static final int ELECTRO_BOW_LOCK_RANGE = 10 * 64;
   /** A bow can be charged again as soon as its shot is over. */
   public static final int ELECTRO_BOW_ATTACK_INTERVAL = 0;
   /** How far a shot kicks its archer back, the other way from it, in pixels. */
-  public static final double ELECTRO_BOW_RECOIL = 500;
+  public static final double ELECTRO_BOW_RECOIL = 300;
   /** How high a shot throws its archer up from where they are, in pixels: two blocks. */
   public static final double ELECTRO_BOW_LEAP_HEIGHT = 2 * 64;
   public static final int ELECTRO_ARROW_DAMAGE = 8;
@@ -163,8 +166,13 @@ public class GameSettings {
   public static final int ELECTRO_ARROW_TOUCH_RADIUS = 14;
   /** How long after an arrow sticks, in someone or the ground, before it bursts: 0.7 seconds. */
   public static final int ELECTRO_ARROW_FUSE_TICKS = (int) Math.round(0.7 * FPS);
-  /** How far around an arrow its blast reaches, in pixels: two blocks. */
-  public static final int ELECTRO_BLAST_RADIUS = 2 * 64;
+  /** How long its electromagnetic blast shocks whom it catches: two seconds. */
+  public static final int ELECTRO_ARROW_SHOCK_TICKS = 2 * FPS;
+  /**
+   * How far around an arrow its blast reaches, in pixels: one and a half blocks. Whole pixels,
+   * as its explosion's picture is drawn twice as big each way.
+   */
+  public static final int ELECTRO_BLAST_RADIUS = 3 * 64 / 2;
   public static final int ELECTRO_BLAST_DAMAGE = 5;
 
   /** Staff charge time: 70% of the original 90 ticks, or 1.05 seconds at 60 FPS. */
@@ -219,27 +227,28 @@ public class GameSettings {
 
   /** How many ticks a newly raised shield turns attacks back. */
   public static final int PARRY_TICKS = 15;
-  /** How many ticks a shield can be held up after that: one second. */
-  public static final int SHIELD_TICKS = 120;
-  /** How much of the damage gets through a shield: 40% does not. */
-  public static final double SHIELD_DAMAGE_SHARE = 0.6;
+  /**
+   * How many ticks a shield can be held up at most, its parry included: three seconds. Let go of
+   * sooner, it is lowered at once.
+   */
+  public static final int SHIELD_TICKS = 180;
+  /** How much defense a raised shield adds to its holder's own. */
+  public static final int SHIELD_DEFENSE_BONUS = 5;
+  /** How much magic resist, in percent, a raised shield adds to its holder's own. */
+  public static final int SHIELD_MAGIC_RESIST_BONUS = 40;
+  /** How much slower than usual whoever holds up a shield walks: half as fast. */
+  public static final double SHIELD_SLOWDOWN = 0.5;
   /** How many ticks a lowered shield cannot be raised again: one and a half seconds. */
   public static final int SHIELD_COOLDOWN = 90;
-  /** How many ticks someone whose attack was turned back is stunned. */
-  public static final int STUN_TICKS = 90;
+  /** How many ticks someone whose attack was turned back is stunned: one and a half seconds. */
+  public static final int PARRY_STUN_TICKS = 90;
   /**
    * How many ticks a player who parries cannot be hurt, and is purified of harmful statuses:
    * one and a half seconds.
    */
   public static final int PARRY_REWARD_TICKS = 90;
-  /** How many ticks a bound entity cannot walk, jump or raise a shield, unless told otherwise. */
-  public static final int BIND_TICKS = 180;
-  /** How many ticks dark magic drains hp, unless told otherwise: five seconds. */
-  public static final int DRAIN_TICKS = 300;
   /** How many ticks dark magic takes to drain one hp: one second. */
   public static final int DRAIN_TICKS_PER_HP = 60;
-  /** How long burning lasts unless said otherwise: 3 seconds. */
-  public static final int BURN_TICKS = 180;
   /** How many ticks apart a burning entity loses each hp: half a second. */
   public static final int BURN_TICKS_PER_HP = 30;
   /** How much faster a burning entity moves, as a share of its usual speed: half as fast again. */
@@ -248,8 +257,6 @@ public class GameSettings {
   public static final double IN_WATER_SLOWDOWN = 0.3;
   /** About how many ticks a burning entity runs one way before it chooses again. */
   public static final int BURN_CHOOSING_TICKS = 30;
-  /** How long being shocked by an electromagnetic blast lasts: five seconds. */
-  public static final int SHOCK_TICKS = 5 * FPS;
   /** How much slower a shocked entity moves, as a share of its usual speed. */
   public static final double SHOCK_SLOWDOWN = 0.8;
 
@@ -339,34 +346,33 @@ public class GameSettings {
   /** How many ticks a zombie waits between attacks: one second. */
   public static final int ZOMBIE_ATTACK_COOLDOWN = 60;
 
+  // A creeper: a little critter that runs at players it sees and bursts into goo by them.
   public static final int CREEPER_HP = 7;
   /** How many hp it takes off every physical hit. */
   public static final int CREEPER_DEFENSE = 1;
   /** What percentage of every magic hit it takes off. */
   public static final int CREEPER_MAGIC_RESIST = 0;
-  public static final double CREEPER_WALKING_SPEED = PLAYER_WALKING_SPEED;
-  /** Running makes a creeper faster by half as much as it does a player. */
-  public static final double CREEPER_RUN_COEFFICIENT = 1.6;
-  /** How far away a creeper notices the player, in pixels: 5 blocks. */
-  public static final int CREEPER_SIGHT_RANGE = 5 * 64;
-  /** How close to the player a creeper starts to stroll around them, in pixels: 4 blocks. */
-  public static final int CREEPER_STROLL_RANGE = 4 * 64;
-  /** How close a creeper that only follows the player comes, in pixels. */
-  public static final int CREEPER_FOLLOW_DISTANCE = 96;
-  /** How many ticks a creeper strolls for: 2 seconds. */
-  public static final int CREEPER_STROLL_TICKS = 120;
-  /** How many ticks a strolling creeper goes one way for. */
-  public static final int CREEPER_TURN_TICKS = 40;
-  /** How many ticks a creeper waits before it strolls again: 5 seconds. */
-  public static final int CREEPER_COOLDOWN = 300;
-  /** How many ticks after it starts running a creeper explodes: 1.3 seconds. */
-  public static final int CREEPER_FUSE_TICKS = 78;
-  public static final int CREEPER_DAMAGE = 18;
-  public static final double CREEPER_KNOCKBACK = 3 * PLAYER_KNOCKBACK;
-  /** How far apart an explosion gets weaker, in pixels (0.3 blocks), and by how much. */
-  public static final double CREEPER_DECAY_DISTANCE = 0.3 * 64;
-  public static final int CREEPER_DAMAGE_DECAY = 5;
-  public static final double CREEPER_KNOCKBACK_DECAY = 0.8 * PLAYER_KNOCKBACK;
+  /** How much faster than a player walks a creeper goes, as a share of that: 23%. */
+  public static final double CREEPER_PACE_OVER_PLAYER = 0.23;
+  /** How far a creeper notices players from, in pixels: 5 blocks. */
+  public static final double CREEPER_SIGHT_RANGE = 5 * 64;
+  /** How big a creeper is, in pixels. */
+  public static final int CREEPER_WIDTH = 54;
+  public static final int CREEPER_HEIGHT = 36;
+  /** How near its middle a player must come for a creeper to burst, in pixels: 1 block. */
+  public static final double CREEPER_BURST_REACH = 64;
+
+  // Goo, which a creeper bursts into.
+  /** How long goo lies on the ground before it dries up: 3 seconds. */
+  public static final int GOO_TICKS = 3 * 60;
+  /** How much slower whoever wades through goo moves, as a share of their speed: 55%. */
+  public static final double GOO_SLOWDOWN = 0.55;
+  /** How much magic damage goo does for every {@link #GOO_DAMAGE_TICKS} spent in it. */
+  public static final int GOO_DAMAGE = 1;
+  /** How long someone must stand in goo, in all, each time it hurts them: half a second. */
+  public static final int GOO_DAMAGE_TICKS = 30;
+  /** How far across the square of ground goo covers is, both ways, in pixels: 3 blocks. */
+  public static final int GOO_SIZE = 3 * 64;
 
   // A laser sniper: an exiled machine soldier who aims a long rifle from afar.
   public static final int LASER_SNIPER_HP = 10;
@@ -416,7 +422,8 @@ public class GameSettings {
   public static final int SLIME_ATTACK = 2;
   /** How many ticks a slime waits between attacks: half a zombie's. */
   public static final int SLIME_ATTACK_COOLDOWN = ZOMBIE_ATTACK_COOLDOWN / 2;
-  public static final int SLIME_SIGHT_RANGE = CREEPER_SIGHT_RANGE;
+  /** How far away a slime notices the player, in pixels: 5 blocks. */
+  public static final int SLIME_SIGHT_RANGE = 5 * 64;
   /** How close to a slime someone is hurt by it, in pixels between their boxes. */
   public static final int SLIME_TOUCH_RANGE = 6;
   /** How far one hop takes a slime, in pixels: two and a half blocks, or 1.3 for a small one. */
@@ -515,23 +522,48 @@ public class GameSettings {
   /** How many ticks its web binds whom it hits: two seconds at 60 FPS. */
   public static final int BAT_WEB_STATUS_TICKS = 120;
 
-  // A sandworm lies under the ground, breathing above it while no player is near.
+  // A sandworm lurks under the ground until a player comes very near, then comes out and grabs.
   public static final int SANDWORM_HP = 20;
   /** How many hp it takes off every physical hit. */
   public static final int SANDWORM_DEFENSE = 3;
   /** What percentage of every magic hit it takes off. */
   public static final int SANDWORM_MAGIC_RESIST = 10;
-  public static final int SANDWORM_ATTACK = 7;
-  public static final int SANDWORM_ATTACK_COOLDOWN = ZOMBIE_ATTACK_COOLDOWN;
   public static final double SANDWORM_WALKING_SPEED = 2;
   /**
-   * Beyond this, in pixels, it comes up to breathe; within it, it hides: 9 blocks, so that a
-   * player sees it breathe well within the screen.
+   * Beyond this, in pixels, it stays out of the ground, breathing, still; within it, it goes under
+   * and straight at the player: 5 blocks.
    */
-  public static final int SANDWORM_BREATHE_RANGE = 9 * 64;
-  /** Within this, in pixels, it comes up and attacks: 6 blocks. */
-  public static final int SANDWORM_HUNT_RANGE = 6 * 64;
-  public static final int SANDWORM_ATTACK_RANGE = 64;
+  public static final int SANDWORM_BREATHE_RANGE = 5 * 64;
+  /** Within this, in pixels, of its middle it comes out of the ground: a block and a half. */
+  public static final int SANDWORM_LURK_RANGE = 3 * 64 / 2;
+  /** Out of the ground, it goes back under once the player is this far, in pixels: 3 blocks. */
+  public static final int SANDWORM_SURFACE_RANGE = 3 * 64;
+  /** How far ahead its grab reaches, in pixels: a block. */
+  public static final int SANDWORM_GRAB_RANGE = 64;
+  /** How long it rears up before it grabs, in ticks: a quarter of a second. */
+  public static final int SANDWORM_GRAB_WINDUP_TICKS = 15;
+  /** How long it waits after a grab before it may grab again, in ticks: two seconds. */
+  public static final int SANDWORM_GRAB_COOLDOWN = 120;
+  /** How long whom it grabbed has to break free before it swallows them, in ticks: six seconds. */
+  public static final int SANDWORM_GRAB_TICKS = 6 * 60;
+  /** How much hp whom it holds loses at a time, as it gnaws, whatever their defense. */
+  public static final int SANDWORM_GRAB_DAMAGE = 4;
+  /** How often whom it holds loses that, in ticks: every half second. */
+  public static final int SANDWORM_GRAB_DAMAGE_EVERY_TICKS = 30;
+  /** How many times whom it holds presses the shield key to break free. */
+  public static final int SANDWORM_GRAB_ESCAPE_PRESSES = 9;
+  /** How long it takes to swallow them, in ticks: its animation of it. They die once it is over. */
+  public static final int SANDWORM_SWALLOW_TICKS = 46;
+  /** How long one swallowed is not seen at most, in ticks, unless they come back to life first. */
+  public static final int SWALLOWED_TICKS = 10 * 60 * 60;
+  /** How far in front of its feet it holds whom it grabbed, in pixels: in its mouth. */
+  public static final int SANDWORM_MOUTH_REACH = 30;
+  /** How hard it is thrown back from whoever breaks free of it. */
+  public static final double SANDWORM_ESCAPE_REPEL = 500;
+  /** How long it is stunned by whoever breaks free of it, in ticks: two seconds. */
+  public static final int SANDWORM_ESCAPE_STUN_TICKS = 120;
+  /** How long breaking free of a grab is seen, in ticks. */
+  public static final int BREAK_FREE_TICKS = 24;
   public static final int SANDWORM_WIDTH = 48;
   public static final int SANDWORM_HEIGHT = 56;
 
@@ -608,8 +640,8 @@ public class GameSettings {
   public static final int DARK_BOLT_RANGE = SHADOW_MAGE_SIGHT_RANGE + 64;
   public static final int DARK_BOLT_TOUCH_RADIUS = 9;
   public static final double DARK_BOLT_KNOCKBACK = 20;
-  /** How many ticks her dark magic drains whom it hits. */
-  public static final int DARK_BOLT_STATUS_TICKS = DRAIN_TICKS;
+  /** How many ticks her dark magic drains whom it hits: five seconds. */
+  public static final int DARK_BOLT_STATUS_TICKS = 300;
 
   /** How far away sounds can be heard, getting quieter on the way, in pixels: 12 blocks. */
   public static final double HEARING_DISTANCE = 12 * 64;
@@ -630,4 +662,27 @@ public class GameSettings {
    * terrace but not two. The half tick of gravity makes up for moving in whole ticks.
    */
   public static final double JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT) + GRAVITY / 2;
+
+  // Fixtures: things fixed to places in the world, such as save points.
+  /** How far apart save points stand, about: one in each square of this many blocks a side. */
+  public static final int SAVE_POINT_SPACING_BLOCKS = 50;
+  /** How far from the middle of its square a save point may stand, across and up, in blocks. */
+  public static final int SAVE_POINT_SCATTER_BLOCKS = 18;
+  /** How many blocks a save point covers, across and up. */
+  public static final int SAVE_POINT_BLOCKS = 2;
+  /** How big a save point is drawn, in pixels: as big as the blocks it covers. */
+  public static final int SAVE_POINT_SIZE = SAVE_POINT_BLOCKS * 64;
+  /** How far below its save point a player comes back to life, in pixels. */
+  public static final int SAVE_POINT_RESPAWN_OFFSET = 24;
+  /** How near a player's feet must be to a save point's foot to light it, in pixels. */
+  public static final int SAVE_POINT_REACH = 160;
+  /**
+   * How far the sounds fixtures make on and on are heard, getting quieter on the way, in
+   * pixels: 5 blocks.
+   */
+  public static final double FIXTURE_HEARING_DISTANCE = 5 * 64;
+  /** How loud the sound a fixture makes on and on is right beside it, from 0 to 1. */
+  public static final double FIXTURE_SOUND_VOLUME = 0.5;
+  /** How far from the player fixtures are kept in the world, in pixels: well beyond the view. */
+  public static final int FIXTURE_KEEP_DISTANCE = 20 * 64;
 }

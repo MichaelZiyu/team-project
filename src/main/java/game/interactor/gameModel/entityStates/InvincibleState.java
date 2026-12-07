@@ -1,15 +1,8 @@
 package game.interactor.gamemodel.entitystates;
 
-import game.settings.GameSettings;
-
 /** Being safe from every attack, with golden light streaming from the body. */
 public final class InvincibleState extends PositiveStatus {
   private static final long serialVersionUID = 1L;
-
-  /** Creates invincibility for {@link GameSettings#INVINCIBLE_TICKS} ticks. */
-  public InvincibleState() {
-    this(GameSettings.INVINCIBLE_TICKS);
-  }
 
   /**
    * Creates invincibility.

@@ -20,7 +20,7 @@ import java.awt.geom.Rectangle2D;
  * thrusts at where they stood, then is back where she was. Her thrust reaches far and wide, as a
  * band of shadow shows; a player who leaves its way in time is missed.
  */
-public class ShadowMage extends Mob {
+public class ShadowMage extends HostileMob {
   private static final long serialVersionUID = 1L;
 
   private static final String CAST = "cast";
@@ -237,12 +237,12 @@ public class ShadowMage extends Mob {
   }
 
   @Override
-  public int getDefense() {
+  protected int getBaseDefense() {
     return GameSettings.SHADOW_MAGE_DEFENSE;
   }
 
   @Override
-  public int getMagicResist() {
+  protected int getBaseMagicResist() {
     return GameSettings.SHADOW_MAGE_MAGIC_RESIST;
   }
 }

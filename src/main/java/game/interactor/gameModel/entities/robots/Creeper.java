@@ -1,51 +1,35 @@
 package game.interactor.gamemodel.entities.robots;
 
 import game.data.LoadTextureBoundary;
-import game.interactor.gamemodel.Skin;
 import game.interactor.gamemodel.Sound;
 import game.interactor.gamemodel.entities.EntityStats;
 import game.interactor.gamemodel.entities.EntityType;
-import game.interactor.gamemodel.entities.SkinWearer;
 import game.interactor.gamemodel.entitystates.StatusState;
+import game.interactor.gamemodel.fixtures.FixtureType;
+import game.interactor.gamemodel.systems.InteractiveSystem;
 import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
-import game.interactor.interactions.Attack;
-import game.interactor.interactions.ExplosionAttack;
+import game.interactor.outputdata.commands.PlaceCommand;
 import game.settings.GameSettings;
-import java.util.List;
+import java.awt.geom.Rectangle2D;
 
 /**
- * A mob that looks almost like a player, in one of the players' skins, chosen at random. It
- * follows the player it sees; once close, it strolls around them as if it meant no harm, then
- * runs at them and blows itself up.
- *
- * <p>It wears the skin's own images of standing and walking, and a creeper's of lighting its fuse
- * in that skin, and of blowing up, which is the same in every skin.
+ * A little critter, Claude's mascot, that wanders about until it sees a player within {@link
+ * GameSettings#CREEPER_SIGHT_RANGE}, then goes after them, a little faster than a player walks.
+ * A player who comes within {@link GameSettings#CREEPER_BURST_REACH} of its middle bursts it: it
+ * hurts no one, but splatters at once into goo ({@link
+ * game.interactor.gamemodel.fixtures.Goo}) all over the ground around it, which slows whoever
+ * wades through it and hurts them for the time they spend in it, until it dries up.
  */
-public class Creeper extends Mob implements SkinWearer {
+public class Creeper extends Mob {
   private static final long serialVersionUID = 1L;
 
   private static final String TEXTURES = "textures/mobs/creeper";
 
-  private static final String IGNITING = "ignite";
-  private static final String EXPLOSION = "explode";
+  /** Its animation of bursting into goo. */
+  static final String BURST = "burst";
 
-  private enum Command {
-    RELAX,
-    TRACK,
-    STROLL,
-    DASH,
-    EXPLODE
-  }
-
-  private Command command = Command.RELAX;
-
-  /** How many ticks it has followed its command for. */
-  private int commandTicks;
-
-  /** Which way around the player it strolls: 1 or -1. */
-  private int strollSide = 1;
-
-  private Skin skin = Skin.values()[(int) (Math.random() * Skin.values().length)];
+  /** Whether a player came near, and it is bursting. */
+  private boolean bursting;
 
   /**
    * Creates a creeper.
@@ -56,9 +40,9 @@ public class Creeper extends Mob implements SkinWearer {
   public Creeper(String id, LoadTextureBoundary textureLoader) {
     super(new EntityStats(
         GameSettings.CREEPER_HP,
-        GameSettings.CREEPER_DAMAGE,
-        GameSettings.CREEPER_RUN_COEFFICIENT,
-        GameSettings.CREEPER_WALKING_SPEED
+        0,
+        1,
+        GameSettings.PLAYER_WALKING_SPEED * (1 + GameSettings.CREEPER_PACE_OVER_PLAYER)
     ), id, textureLoader);
   }
 
@@ -67,140 +51,80 @@ public class Creeper extends Mob implements SkinWearer {
     return EntityType.CREEPER;
   }
 
+  /**
+   * Goes after the player nearest it if it sees them, or else wanders about; bursts once they
+   * are within reach, and is gone once that has been seen.
+   */
   @Override
   public void act(InteractiveEntity player) {
-    commandTicks++;
-    switch (command) {
-      case RELAX -> relax(player);
-      case TRACK -> track(player);
-      case STROLL -> stroll(player);
-      case DASH -> dash(player);
-      case EXPLODE -> explode();
-      default -> {
-        // Nothing to do.
+    if (bursting) {
+      if (!stateManager.isBusy()) {
+        stats.setHp(0);
       }
-    }
-  }
-
-  private void start(Command next) {
-    command = next;
-    commandTicks = 0;
-  }
-
-  private void relax(InteractiveEntity player) {
-    if (isNear(player, GameSettings.CREEPER_SIGHT_RANGE)) {
-      start(Command.TRACK);
+    } else if (isWithinBurstReach(player)) {
+      burst();
+    } else if (isNear(player, GameSettings.CREEPER_SIGHT_RANGE)) {
+      pursue(player);
     } else {
       wander();
     }
   }
 
-  private void track(InteractiveEntity player) {
-    if (!isNear(player, GameSettings.CREEPER_SIGHT_RANGE)) {
-      start(Command.RELAX);
-    } else if (canAttack() && isNear(player, GameSettings.CREEPER_STROLL_RANGE)) {
-      start(Command.STROLL);
-    } else if (isNear(player, GameSettings.CREEPER_FOLLOW_DISTANCE)) {
-      stand();
-    } else {
-      pursue(player);
+  /** Returns whether a player is within reach of its middle. */
+  private boolean isWithinBurstReach(InteractiveEntity player) {
+    if (!player.isTargetable() || !isCollidable()) {
+      return false;
     }
+    Rectangle2D mine = getBox();
+    Rectangle2D theirs = player.getBox();
+    return Math.hypot(theirs.getCenterX() - mine.getCenterX(),
+        theirs.getCenterY() - mine.getCenterY()) <= GameSettings.CREEPER_BURST_REACH;
   }
 
-  /** Walks across the way to the player, now and then turning around, then lights its fuse. */
-  private void stroll(InteractiveEntity player) {
-    // Further than where it starts, as strolling takes it a little further away.
-    if (!isNear(player, GameSettings.CREEPER_SIGHT_RANGE)) {
-      startCooldown();
-      start(Command.TRACK);
-    } else if (commandTicks > GameSettings.CREEPER_STROLL_TICKS
-        && stateManager.startPose(IGNITING)) {
-      makeSound(Sound.CREEPER_IGNITE);
-      start(Command.DASH);
-    } else {
-      if (commandTicks % GameSettings.CREEPER_TURN_TICKS == 1) {
-        strollSide = Math.random() < 0.5 ? 1 : -1;
-      }
-      walkAround(player, strollSide);
-    }
+  /**
+   * Splatters, as everyone near sees and hears, its goo covering the ground around its middle
+   * at once: a player running past is caught in it.
+   */
+  private void burst() {
+    bursting = true;
+    stand();
+    stateManager.perform(BURST);
+    makeSound(Sound.GOO_SPLAT);
+    Rectangle2D box = getBox();
+    InteractiveSystem.announce(
+        new PlaceCommand(FixtureType.GOO, box.getCenterX(), box.getCenterY()));
   }
 
-  private void dash(InteractiveEntity player) {
-    pursue(player);
-    stateManager.startRunning();
-    if (commandTicks >= GameSettings.CREEPER_FUSE_TICKS) {
-      stateManager.perform(EXPLOSION);
-      makeSound(Sound.CREEPER_EXPLODE);
-      strike();
-      start(Command.EXPLODE);
-    }
-  }
-
-  /** Dies once the explosion has been seen. */
-  private void explode() {
-    if (!stateManager.isBusy()) {
-      stats.setHp(0);
-    }
-  }
-
-  /** Does nothing to a creeper that has already blown up. */
+  /** Nothing more happens to a creeper that is bursting. */
   @Override
   public void addStatus(StatusState status) {
-    if (!stateManager.getAnimationName().equals(EXPLOSION)) {
+    if (!bursting) {
       super.addStatus(status);
     }
   }
 
   @Override
-  protected int getAttackCooldown() {
-    return GameSettings.CREEPER_COOLDOWN;
-  }
-
-  @Override
-  protected Attack getAttack() {
-    return new ExplosionAttack(
-        stats.getAttack(), GameSettings.CREEPER_DAMAGE_DECAY,
-        GameSettings.CREEPER_KNOCKBACK, GameSettings.CREEPER_KNOCKBACK_DECAY,
-        GameSettings.CREEPER_DECAY_DISTANCE);
-  }
-
-  @Override
   public int getWidth() {
-    return GameSettings.PLAYER_WIDTH;
+    return GameSettings.CREEPER_WIDTH;
   }
 
   @Override
   public int getHeight() {
-    return GameSettings.PLAYER_HEIGHT;
-  }
-
-  @Override
-  public Skin getSkin() {
-    return skin == null ? Skin.DEFAULT : skin; // Saved before creepers wore skins.
-  }
-
-  @Override
-  public void setSkin(Skin skin) {
-    if (skin != getSkin()) {
-      this.skin = skin;
-      loadTexture();
-    }
+    return GameSettings.CREEPER_HEIGHT;
   }
 
   @Override
   public void loadTexture() {
-    stateManager.loadTexture(List.of(
-        TEXTURES + "/" + getSkin().getId(), TEXTURES, getSkin().getTexturePath()),
-        getWidth(), getHeight());
+    stateManager.loadTexture(TEXTURES, GameSettings.CREEPER_WIDTH, GameSettings.CREEPER_HEIGHT);
   }
 
   @Override
-  public int getDefense() {
+  protected int getBaseDefense() {
     return GameSettings.CREEPER_DEFENSE;
   }
 
   @Override
-  public int getMagicResist() {
+  protected int getBaseMagicResist() {
     return GameSettings.CREEPER_MAGIC_RESIST;
   }
 }

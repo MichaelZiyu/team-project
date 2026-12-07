@@ -52,7 +52,7 @@ final class PhysicsSystem {
   }
 
   private void collide(Collidable a, Collidable b) {
-    if (!a.isCollidable() || !b.isCollidable()) {
+    if (!a.isCollidable() || !b.isCollidable() || a.isAttachedTo(b) || b.isAttachedTo(a)) {
       return;
     }
     // In the air, on the ground and under it, bodies pass each other by.

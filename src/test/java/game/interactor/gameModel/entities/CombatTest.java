@@ -1108,6 +1108,59 @@ class CombatTest {
     assertEquals("staff", player.getHeldItem().getName(), "an empty slot does nothing");
   }
 
+  /** Shoots an electro arrow from a zombie away to the right, straight at the player. */
+  private Zombie shootElectroArrowAtPlayer() {
+    Zombie shooter = zombieAt(600, 0);
+    InteractiveSystem.announce(new SummonCommand(BulletType.ELECTRO_ARROW, shooter.getId(),
+        200, player.getSeenBox().getCenterY(), -1, 0));
+    return shooter;
+  }
+
+  @Test
+  void electroArrowSticksInThoseWithoutAShieldUp() {
+    shootElectroArrowAtPlayer();
+    run(10, player);
+    assertEquals(1, InteractiveSystem.getBullets().size(), "stuck in them");
+    assertTrue(player.getStats().getHp() < GameSettings.PLAYER_HP);
+  }
+
+  @Test
+  void electroArrowBlockedByAShieldIsGoneWithoutBursting() {
+    player.raiseShield();
+    run(GameSettings.PARRY_TICKS + 1, player); // Blocking, no longer parrying.
+    assertFalse(player.isParrying());
+    shootElectroArrowAtPlayer();
+    run(10, player);
+    assertTrue(InteractiveSystem.getBullets().isEmpty(), "gone, not stuck");
+    int blocked = player.getStats().getHp();
+    assertTrue(blocked < GameSettings.PLAYER_HP, "the shield takes only some of it");
+    run(GameSettings.ELECTRO_ARROW_FUSE_TICKS + 10, player);
+    assertEquals(blocked, player.getStats().getHp(), "no blast follows");
+    assertEquals(0, player.getStateMachine().getStatusTicksLeft(StatusType.SHOCK), "or shock");
+  }
+
+  @Test
+  void electroArrowParriedIsGoneAndItsShooterStunned() {
+    player.raiseShield();
+    Zombie shooter = shootElectroArrowAtPlayer();
+    run(6, player);
+    assertTrue(InteractiveSystem.getBullets().isEmpty(), "gone, not stuck");
+    assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
+    run(2, player);
+    assertFalse(shooter.getStateMachine().canAct(), "the shooter is stunned");
+  }
+
+  @Test
+  void anotherComputersPlayerHoldsTheirShieldUpWhileSeenToHoldIt() {
+    Player other = new Player("other", new TextureFactory());
+    other.loadTexture();
+    other.follow(100, 0);
+    other.show("shieldleft");
+    assertTrue(other.isShieldRaised());
+    other.show("moveleft");
+    assertFalse(other.isShieldRaised());
+  }
+
   @Test
   void newlyRaisedShieldStunsTheAttackerAndThenNothingHurtsForMoment() {
     Zombie one = zombieAt(400, 0);
@@ -1121,54 +1174,138 @@ class CombatTest {
     assertTrue(other.getStateMachine().canAct(), "only the parried attacker is stunned");
     assertFalse(one.getStateMachine().canAct());
     double[] before = one.getLocation().clone();
-    run(GameSettings.STUN_TICKS / 2, one);
+    run(GameSettings.PARRY_STUN_TICKS / 2, one);
     assertEquals(before[0], one.getLocation()[0], "stunned");
-    run(GameSettings.STUN_TICKS, one);
+    run(GameSettings.PARRY_STUN_TICKS, one);
     assertTrue(one.getStateMachine().canAct());
     assertTrue(one.getLocation()[0] < before[0], "walking again");
   }
 
   @Test
-  void parryMakesThePlayerInvincibleAndPureAndReadiesTheShieldAgain() {
+  void parryMakesThePlayerInvincibleAndPureWhileTheShieldStaysUpOnlyBlocking() {
     Zombie zombie = zombieAt(400, 0);
-    player.addStatus(StatusType.DRAIN.create());
+    player.addStatus(StatusType.DRAIN.create(GameSettings.DARK_BOLT_STATUS_TICKS));
     player.raiseShield();
     hitPlayer(zombie.getId(), 3);
     assertTrue(player.isInvincible());
     assertTrue(player.getStateMachine().getStatuses().stream()
         .noneMatch(StatusState::isHarmful), "purified");
-    player.addStatus(StatusType.BIND.create());
+    player.addStatus(StatusType.BIND.create(GameSettings.BAT_WEB_STATUS_TICKS));
     assertTrue(player.getStateMachine().getStatuses().stream()
         .noneMatch(StatusState::isHarmful), "and kept pure");
     assertFalse(player.isParrying());
+    assertTrue(player.isShieldRaised(), "the shield stays up");
+    assertTrue(player.isBlocking());
     player.lowerShield();
     player.raiseShield();
-    assertTrue(player.isParrying(), "no cooldown after a parry");
+    assertFalse(player.isShieldRaised(), "lowered, it rests first");
+    assertFalse(player.isParrying());
 
-    player.lowerShield();
     run(GameSettings.PARRY_REWARD_TICKS + 1, player);
     assertFalse(player.isInvincible());
-    player.addStatus(StatusType.BIND.create());
+    player.addStatus(StatusType.BIND.create(GameSettings.BAT_WEB_STATUS_TICKS));
     assertTrue(player.getStateMachine().getStatuses().stream()
         .anyMatch(StatusState::isHarmful), "pure no longer");
   }
 
   @Test
-  void shieldThenTakesFortyPercentUntilItGetsTooHeavy() {
+  void aShieldParriesOnlyAsItIsRaisedHoweverLongItIsHeldOrWhereverTheyTurn() {
+    player.setGround(Ground.FLAT);
+    player.raiseShield();
+    hitPlayer("someone", 3);
+    assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp(), "parried");
+    for (int tick = 0; tick < GameSettings.SHIELD_TICKS - 5; tick++) {
+      player.raiseShield(); // The key held down repeats.
+      if (tick % 20 == 0) {
+        player.startMovingLeft();
+      } else if (tick % 20 == 10) {
+        player.stopMovingLeft();
+        player.startMovingRight();
+      }
+      assertFalse(player.isParrying(), "no new parry at tick " + tick);
+      run(1, player);
+      assertTrue(player.getStateMachine().isPosing("shield"),
+          "held still, never flashing again, at tick " + tick);
+    }
+    assertTrue(player.isShieldRaised());
+    run(GameSettings.PARRY_REWARD_TICKS, player);
+    hitPlayer("someone", 10);
+    assertTrue(player.getStats().getHp() < GameSettings.PLAYER_HP, "only blocked");
+  }
+
+  @Test
+  void shieldCanBeHeldUpToThreeSecondsAndIsLoweredTheMomentItIsLetGoOf() {
+    assertEquals(3 * GameSettings.FPS, GameSettings.SHIELD_TICKS);
+    player.raiseShield();
+    run(30, player);
+    assertEquals(1 - 30.0 / GameSettings.SHIELD_TICKS, player.getShieldTimeLeft(), 1e-9);
+    player.lowerShield();
+    assertFalse(player.isShieldRaised(), "at once");
+    assertEquals(0, player.getShieldTimeLeft());
+    assertEquals(1, player.getShieldCooldownLeft(), 1e-9);
+    run(GameSettings.SHIELD_COOLDOWN / 2, player);
+    assertEquals(0.5, player.getShieldCooldownLeft(), 1e-9);
+    run(GameSettings.SHIELD_COOLDOWN / 2, player);
+    assertEquals(0, player.getShieldCooldownLeft());
+
+    player.raiseShield();
+    assertTrue(player.getStateMachine().isPosing("parry"), "flashing as it is raised");
+    run(GameSettings.PARRY_TICKS + 1, player);
+    assertTrue(player.getStateMachine().isPosing("shield"), "then held still");
+    run(GameSettings.SHIELD_TICKS - GameSettings.PARRY_TICKS - 2, player);
+    assertTrue(player.isShieldRaised(), "held three seconds");
+    run(2, player);
+    assertFalse(player.isShieldRaised(), "and no longer");
+  }
+
+  @Test
+  void aRaisedShieldAddsDefenseAndMagicResistOnlyWhileItIsUp() {
+    assertEquals(GameSettings.PLAYER_DEFENSE, player.getDefense());
+    assertEquals(GameSettings.PLAYER_MAGIC_RESIST, player.getMagicResist());
+    player.raiseShield();
+    run(GameSettings.PARRY_TICKS + 1, player);
+    assertEquals(GameSettings.PLAYER_DEFENSE + GameSettings.SHIELD_DEFENSE_BONUS,
+        player.getDefense());
+    assertEquals(GameSettings.PLAYER_MAGIC_RESIST + GameSettings.SHIELD_MAGIC_RESIST_BONUS,
+        player.getMagicResist());
+
+    hitPlayer("someone", 10);
+    int physical = 10 - GameSettings.PLAYER_DEFENSE - GameSettings.SHIELD_DEFENSE_BONUS;
+    assertEquals(GameSettings.PLAYER_HP - physical, player.getStats().getHp(), "10 - (1 + 5)");
+    InteractiveSystem.execute(List.of(
+        new HitCommand("me", "someone", 10, 0, 0, false).as(DamageType.MAGIC)));
+    int magic = 10 * (100 - GameSettings.PLAYER_MAGIC_RESIST
+        - GameSettings.SHIELD_MAGIC_RESIST_BONUS) / 100;
+    assertEquals(GameSettings.PLAYER_HP - physical - magic, player.getStats().getHp(),
+        "40% of the magic off");
+    hitPlayer("someone", 2);
+    assertEquals(GameSettings.PLAYER_HP - physical - magic - 1, player.getStats().getHp(),
+        "still at least 1");
+
+    player.lowerShield();
+    assertEquals(GameSettings.PLAYER_DEFENSE, player.getDefense(), "gone with the shield");
+    assertEquals(GameSettings.PLAYER_MAGIC_RESIST, player.getMagicResist());
+  }
+
+  @Test
+  void behindTheShieldThePlayerWalksAtHalfSpeedCannotRunAndItGetsTooHeavy() {
+    player.setGround(Ground.FLAT);
     player.raiseShield();
     player.startMovingRight();
     run(GameSettings.PARRY_TICKS + 1, player);
-    hitPlayer("someone", 10);
-    // Nine past the player's defense, and sixty percent of that past the shield.
-    assertEquals(GameSettings.PLAYER_HP - 5, player.getStats().getHp());
-    for (int i = 0; i < 5; i++) {
-      hitPlayer("someone", 1);
-    }
-    assertEquals(GameSettings.PLAYER_HP - 8, player.getStats().getHp(), "fractions add up");
     assertEquals("shieldright", player.getStateMachine().getAnimationName());
-    assertEquals(0, player.getLocation()[0]);
+    assertFalse(player.getStateMachine().isRunning(), "no running behind a shield");
+    double from = player.getLocation()[0];
+    run(10, player);
+    double shielded = player.getLocation()[0] - from;
+    assertTrue(shielded > 0, "walking on behind it");
 
-    run(GameSettings.SHIELD_TICKS + 2, player);
+    run(GameSettings.SHIELD_TICKS, player);
+    assertFalse(player.isShieldRaised(), "too heavy");
+    from = player.getLocation()[0];
+    run(10, player);
+    assertEquals(shielded * 2, player.getLocation()[0] - from, 1e-6, "at half the speed");
+
     player.raiseShield(); // Still the same press.
     assertEquals("moveright", player.getStateMachine().getAnimationName());
     player.lowerShield();
@@ -1177,7 +1314,7 @@ class CombatTest {
     player.lowerShield();
     run(GameSettings.SHIELD_COOLDOWN, player);
     player.raiseShield();
-    assertEquals("shieldright", player.getStateMachine().getAnimationName());
+    assertEquals("parryright", player.getStateMachine().getAnimationName());
   }
 
   @Test
@@ -1187,7 +1324,7 @@ class CombatTest {
     assertTrue(player.getStateMachine().isBusy());
     player.raiseShield();
     assertTrue(player.isParrying());
-    assertEquals("shieldright", player.getStateMachine().getAnimationName());
+    assertEquals("parryright", player.getStateMachine().getAnimationName());
     player.lowerShield();
     player.stopAttacking();
 
@@ -1213,9 +1350,22 @@ class CombatTest {
   }
 
   @Test
+  void holdingTheAttackKeyThePlayerParriesTheMomentTheShieldKeyIsPressed() {
+    player.attack();
+    player.attack(); // Held down: the key repeats.
+    assertEquals("attackright-sword", player.getStateMachine().getAnimationName());
+    player.raiseShield();
+    assertTrue(player.isParrying(), "at once, in the middle of the attack");
+    player.attack();
+    player.attack(); // Still held down: it does not lower the shield.
+    assertTrue(player.isParrying());
+    assertEquals("parryright", player.getStateMachine().getAnimationName());
+  }
+
+  @Test
   void stunnedPlayerCanDoNothing() {
     player.getStats().setHp(5);
-    player.addStatus(StatusType.STUN.create());
+    player.addStatus(StatusType.STUN.create(GameSettings.PARRY_STUN_TICKS));
     player.useSlot(POTION_SLOT);
     player.startMovingRight();
     player.attack();
@@ -1251,7 +1401,7 @@ class CombatTest {
         new HitCommand("me", "zombie-1", 4, -72.0, 0.5, true),
         new HitCommand("me", "zombie-1", 4, -72.0, 0.5, true).as(DamageType.MAGIC),
         new HitCommand("me", "m", 4, 0, 0, false, StatusType.STUN, 9, DamageType.MAGIC),
-        new StatusCommand(StatusType.STUN, "me"),
+        new StatusCommand(StatusType.STUN, "me", GameSettings.PARRY_STUN_TICKS),
         new SummonCommand(BulletType.ARCANE_PULSE, "me", 12.5, -3, -0.7, 0.7),
         new SummonCommand(BulletType.ARCANE_PULSE, "zombie-1", 1, 2, 1, 0, 0, "me"),
         new CutCommand("me", 12.5, -3))) {

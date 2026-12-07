@@ -10,6 +10,7 @@ import game.interactor.gamemodel.systems.InteractiveSystem;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import game.settings.GameSettings;
 
 class StatusEffectsTest {
 
@@ -41,13 +42,13 @@ class StatusEffectsTest {
   @Test
   void everyStatusIsSeenAtOnceOverTheEntityAsItIs() {
     assertEquals(0, countEffects());
-    player.addStatus(StatusType.STUN.create());
+    player.addStatus(StatusType.STUN.create(GameSettings.PARRY_STUN_TICKS));
     player.addStatus(new Dizzy());
-    player.addStatus(StatusType.SHIELD.create());
-    assertEquals(2, countEffects(), "a shield has no effect of its own");
+    player.addStatus(StatusType.SHIELD.create(GameSettings.SHIELD_TICKS));
+    assertEquals(3, countEffects(), "a shield's dome round them too");
     assertEquals("rest", player.getStateMachine().getAnimationName());
 
-    player.addStatus(StatusType.STUN.create());
-    assertEquals(2, countEffects(), "stunned for longer, not twice");
+    player.addStatus(StatusType.STUN.create(GameSettings.PARRY_STUN_TICKS));
+    assertEquals(3, countEffects(), "stunned for longer, not twice");
   }
 }

@@ -9,6 +9,7 @@ import game.interactor.gamemodel.cave.render.CavePlayerSprite;
 import game.interactor.gamemodel.cave.render.SideCaveScene;
 import game.interactor.gamemodel.entities.Entity;
 import game.interactor.gamemodel.entitystates.EntityStateMachine;
+import game.interactor.gamemodel.systems.systemboundaries.WorldSpot;
 import game.interactor.gamemodel.terrain.CaveEntrance;
 import game.interactor.gamemodel.terrain.Terrain;
 import game.interactor.gamemodel.terrain.TerrainCoordinates;
@@ -90,6 +91,16 @@ public class Caves extends Scene {
    */
   public boolean isInCave() {
     return visit != null;
+  }
+
+  /**
+   * Returns where the player comes back up out of the cave they are in.
+   *
+   * @return the spot, in the overworld, or null if they are not in a cave
+   */
+  public WorldSpot wayOut() {
+    Visit now = visit;
+    return now == null ? null : new WorldSpot(now.returnX(), now.returnY());
   }
 
   /** Ends the player's visit to a cave, if any, leaving it to the caller where they go. */

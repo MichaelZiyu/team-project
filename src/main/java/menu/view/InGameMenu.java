@@ -28,8 +28,8 @@ import javax.swing.SwingConstants;
  * playing. For now it holds one: Activate multiplayer, with a dot that is green while the player
  * is connected to the server, and so could be joined, and red otherwise.
  *
- * <p>It only shows things: it reports the toggle, and is told how the connection stands. M or
- * Escape, pressed while it has the keyboard, closes it.
+ * <p>It only shows things: it reports the toggle, and is told how the connection stands. Escape,
+ * pressed while it has the keyboard, closes it.
  */
 public final class InGameMenu extends JPanel {
 
@@ -57,7 +57,7 @@ public final class InGameMenu extends JPanel {
    * Creates the menu.
    *
    * @param onMultiplayerToggled told true when the player switches multiplayer on, false off
-   * @param onClose run when the player presses M or Escape to close the menu
+   * @param onClose run when the player presses Escape to close the menu
    */
   public InGameMenu(Consumer<Boolean> onMultiplayerToggled, Runnable onClose) {
     this(onMultiplayerToggled, on -> {}, onClose);
@@ -68,7 +68,7 @@ public final class InGameMenu extends JPanel {
    *
    * @param onMultiplayerToggled told true when the player switches multiplayer on, false off
    * @param onDebugToggled told true when the player switches the debug menu on, false off
-   * @param onClose run when the player presses M or Escape to close the menu
+   * @param onClose run when the player presses Escape to close the menu
    */
   public InGameMenu(
       Consumer<Boolean> onMultiplayerToggled,
@@ -82,7 +82,7 @@ public final class InGameMenu extends JPanel {
    *
    * @param onMultiplayerToggled told true when the player switches multiplayer on, false off
    * @param onDebugToggled told true when the player switches the debug menu on, false off
-   * @param onClose run when the player presses M or Escape to close the menu
+   * @param onClose run when the player presses Escape to close the menu
    * @param onSaveAndQuit run by Save and Quit (Leave World for a visitor)
    */
   public InGameMenu(
@@ -98,7 +98,7 @@ public final class InGameMenu extends JPanel {
    *
    * @param onMultiplayerToggled told true when the player switches multiplayer on, false off
    * @param onDebugToggled told true when the player switches the debug menu on, false off
-   * @param onClose run when the player presses M or Escape to close the menu
+   * @param onClose run when the player presses Escape to close the menu
    * @param onSaveAndQuit run by Save and Quit (Leave World for a visitor)
    * @param onSkin run by Skin, to choose the player's skin
    */
@@ -116,7 +116,7 @@ public final class InGameMenu extends JPanel {
    *
    * @param onMultiplayerToggled told true when the player switches multiplayer on, false off
    * @param onDebugToggled told true when the player switches the debug menu on, false off
-   * @param onClose run when the player presses M or Escape to close the menu
+   * @param onClose run when the player presses Escape to close the menu
    * @param onSaveAndQuit run by Save and Quit (Leave World for a visitor)
    * @param onSkin run by Skin, to choose the player's skin
    * @param onWiki run by Wiki, to read about the game's weapons and mobs
@@ -180,13 +180,12 @@ public final class InGameMenu extends JPanel {
     options.add(buttonRow);
     add(options, BorderLayout.CENTER);
 
-    JLabel hint = new JLabel("M or Esc to close", SwingConstants.CENTER);
+    JLabel hint = new JLabel("Esc to close", SwingConstants.CENTER);
     hint.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
     hint.setForeground(BORDER);
     add(hint, BorderLayout.SOUTH);
 
     setFocusable(true);
-    bindClose(KeyEvent.VK_M, onClose);
     bindClose(KeyEvent.VK_ESCAPE, onClose);
     showConnection(Connection.OFF);
   }

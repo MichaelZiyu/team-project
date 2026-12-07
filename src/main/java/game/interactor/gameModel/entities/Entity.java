@@ -5,18 +5,23 @@ import game.interactor.gamemodel.Skin;
 import game.interactor.gamemodel.Sound;
 import game.interactor.gamemodel.Texture;
 import game.interactor.gamemodel.entitystates.EntityStateMachine;
+import game.interactor.gamemodel.entitystates.Grab;
 import game.interactor.gamemodel.entitystates.InWaterState;
 import game.interactor.gamemodel.entitystates.StatusState;
 import game.interactor.gamemodel.entitystates.StatusType;
+import game.interactor.gamemodel.entitystates.SystemStatus;
 import game.interactor.gamemodel.entitystates.TargetLock;
 import game.interactor.gamemodel.systems.InteractiveSystem;
 import game.interactor.gamemodel.systems.inventorysystem.Inventory;
 import game.interactor.gamemodel.systems.systemboundaries.Altitude;
+import game.interactor.gamemodel.systems.systemboundaries.Collidable;
 import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
+import game.interactor.outputdata.commands.GrabCommand;
 import game.interactor.outputdata.commands.SoundCommand;
 import game.interactor.outputdata.commands.StatusCommand;
 import game.settings.GameSettings;
 import java.io.Serializable;
+import java.util.List;
 
 /** Physics body with inventory, statistics and a movement/status state manager. */
 public abstract class Entity extends PhysicsBody implements Serializable, InteractiveEntity {
@@ -40,6 +45,9 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
 
   /** How many ticks are left until the next step is heard. */
   private transient int stepTicks;
+
+  /** Another's grab holding this entity; null while none does. */
+  private transient Hold hold;
 
   /**
    * Creates an entity.
@@ -143,9 +151,31 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
   @Override
   public void takeDamage(int damage) {
     if (damage > 0 && stats.getHp() > 0) {
-      makeSound(stateManager.getDamageShare() < 1 ? Sound.BLOCK : Sound.HURT);
+      makeSound(isBlocking() ? Sound.BLOCK : Sound.HURT);
     }
-    stats.takeDamage(damage * stateManager.getDamageShare());
+    stats.takeDamage(damage);
+  }
+
+  /** Its defense: its own, and as much again as its statuses, such as a raised shield, add. */
+  @Override
+  public final int getDefense() {
+    return getBaseDefense() + stateManager.getDefenseBonus();
+  }
+
+  /** Its magic resist: its own, and as much again as its statuses add. */
+  @Override
+  public final int getMagicResist() {
+    return getBaseMagicResist() + stateManager.getMagicResistBonus();
+  }
+
+  /** Returns how many hp the entity takes off every physical hit of its own, under no status. */
+  protected int getBaseDefense() {
+    return 0;
+  }
+
+  /** Returns what percentage of every magic hit the entity takes off of its own. */
+  protected int getBaseMagicResist() {
+    return 0;
   }
 
   @Override
@@ -160,7 +190,7 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
 
   @Override
   public boolean isBlocking() {
-    return stateManager.getDamageShare() < 1;
+    return stateManager.isBlocking();
   }
 
   /** Does nothing: only players gain experience. */
@@ -180,10 +210,104 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
     InteractiveSystem.announce(new StatusCommand(type, getId(), ticks));
   }
 
-  /** Jumps, unless something holds the entity in place. */
+  @Override
+  public void grabbedBy(InteractiveEntity holder, Grab grab) {
+    if (hold != null) {
+      return;
+    }
+    // Held in front of the holder, the way it was from them when grabbed.
+    double right = getLocation()[0] - holder.getLocation()[0];
+    double up = getLocation()[1] - holder.getLocation()[1];
+    double length = Math.hypot(right, up);
+    double wayRight = length == 0 ? 1 : right / length;
+    double wayUp = length == 0 ? 0 : up / length;
+    List<SystemStatus> statuses = grab.statuses(() -> {
+      double[] at = holder.getLocation();
+      return new double[] {
+        at[0] + wayRight * grab.getReach(), at[1] + wayUp * grab.getReach()};
+    });
+    statuses.forEach(this::addStatus);
+    hold = new Hold(grab, holder, statuses);
+  }
+
+  @Override
+  public boolean isGrabbed() {
+    return hold != null;
+  }
+
+  /** Returns the grab holding this entity, or null while none does. */
+  public Hold getHold() {
+    return hold;
+  }
+
+  /**
+   * Struggles against the grab holding the entity, if one does, as the shield key is pressed
+   * once. Enough presses break it: every status it put the entity under ends, its holder is
+   * thrown off, and everyone sees the entity burst free.
+   */
+  public void struggle() {
+    if (hold == null) {
+      return;
+    }
+    hold.struggle();
+    if (hold.isBrokenFree()) {
+      Hold broken = hold;
+      endHold();
+      giveStatus(StatusType.BREAK_FREE, GameSettings.BREAK_FREE_TICKS);
+      makeSound(Sound.BREAK_FREE);
+      InteractiveSystem.announce(new GrabCommand(broken.getHolder().getId(), getId(),
+          broken.getGrab(), GrabCommand.Phase.ESCAPED));
+    }
+  }
+
+  private void endHold() {
+    hold.release(stateManager);
+    hold = null;
+  }
+
+  /**
+   * Keeps up a grab holding the entity: once its time to break free runs out, everyone is told
+   * what that leads to, such as being swallowed; it lets go once it no longer holds.
+   */
+  private void checkHold() {
+    if (hold == null) {
+      return;
+    }
+    if (hold.tick()) {
+      Grab grab = hold.getGrab();
+      giveStatus(grab.getUnescaped(), grab.getUnescapedTicks());
+    }
+    if (hold.isOver(stateManager.getStatuses())) {
+      endHold();
+    }
+  }
+
+  /** Returns whether the entity is held by another, or holds it, so they never push apart. */
+  @Override
+  public boolean isAttachedTo(Collidable other) {
+    return hold != null && hold.isHeldBy(other) || holds(other);
+  }
+
+  /** Returns whether the entity holds another in its grab. Only those that grab do. */
+  protected boolean holds(Collidable other) {
+    return false;
+  }
+
+  /** Nobody goes after one not seen at all, such as swallowed. */
+  @Override
+  public boolean isTargetable() {
+    return InteractiveEntity.super.isTargetable() && !isHidden();
+  }
+
+  /** Returns whether the entity is not seen at all, such as while swallowed. */
+  public boolean isHidden() {
+    return stateManager.hidesBody();
+  }
+
+  /** Jumps, unless something keeps the entity from jumping. */
   @Override
   public void jump() {
-    if (!stateManager.isHeldInPlace()) {
+    if (!stateManager.isKeptFromJumping()) {
       boolean onGround = isOnGround();
       super.jump();
       if (onGround && !isOnGround()) {
@@ -272,6 +396,11 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
   public void tick() {
     if (isLocal()) {
       super.tick();
+      double[] anchor = stateManager.getAnchor();
+      if (anchor != null) { // Held there, whatever moved it.
+        setLocation(anchor[0], anchor[1]);
+        knockBack(0, 0);
+      }
     } else {
       remoteMotion.move(this, stats.getWalkingSpeed() * stats.getRunCoefficient());
       // Their own computer moves them across; here they stand on the ground under them,
@@ -283,8 +412,10 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
       }
     }
     stateManager.setAirborne(!isOnGround());
+    stateManager.observeHp(stats.getHp());
     loseHp(); // Every tick a status lasts, before it runs out.
     stateManager.tick();
+    checkHold();
     if (isLocal() && stateManager.isHovering()
         && stateManager.getStatusTicksLeft(StatusType.INVINCIBLE) <= 1) {
       // Charging up where a hammer threw it: renewed until the charge is over, never
@@ -293,7 +424,7 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
     }
     if (isInWater()) {
       // For the next tick only: given again every tick it is still in water.
-      stateManager.addStatus(new InWaterState());
+      stateManager.addStatus(new InWaterState(1));
     }
     applyMovementState();
     if (isCollidable()) { // In a cave, it moves another way.
@@ -304,7 +435,7 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
 
   /** Loses the hp its statuses take, such as to dark magic, unless nothing can hurt it. */
   private void loseHp() {
-    double loss = stateManager.getHpLossPerTick();
+    double loss = stateManager.getHpLossPerTick(stats.getHp());
     // Its own computer decides; the others are told its hp.
     if (loss > 0 && isLocal() && !isInvincible()) {
       stats.takeDamage(loss);
@@ -360,7 +491,7 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
    * neither its statistics nor its statuses.
    */
   public boolean isConcealed() {
-    return getAltitude() == Altitude.UNDERGROUND;
+    return getAltitude() == Altitude.UNDERGROUND || isHidden();
   }
 
   /** Returns what is written above the entity, over its statistics; null for nothing. */

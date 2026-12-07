@@ -10,15 +10,19 @@ import game.interactor.gamemodel.bullets.BulletType;
 import game.interactor.gamemodel.bullets.Trail;
 import game.interactor.gamemodel.entitystates.StatusType;
 import game.interactor.gamemodel.systems.systemboundaries.Altitude;
+import game.interactor.gamemodel.systems.systemboundaries.Grabber;
 import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
 import game.interactor.gamemodel.systems.systemboundaries.PhysicsCommand;
 import game.interactor.interactions.Attack;
 import game.interactor.interactions.Interaction;
 import game.interactor.outputdata.commands.CutCommand;
+import game.interactor.outputdata.commands.GrabCommand;
 import game.interactor.outputdata.commands.HitCommand;
 import game.interactor.outputdata.commands.KillCommand;
+import game.interactor.outputdata.commands.PlaceCommand;
 import game.interactor.outputdata.commands.SoundCommand;
 import game.interactor.outputdata.commands.StatusCommand;
+import game.settings.GameSettings;
 import game.interactor.outputdata.commands.SummonCommand;
 import game.interactor.outputdata.commands.SystemCommand;
 import java.awt.geom.Rectangle2D;
@@ -310,6 +314,10 @@ final class EntityInteractionSystem {
         case CutCommand cut -> cut(cut);
         case SoundCommand made ->
             sounds.play(made.sound(), made.skin(), made.x(), made.y());
+        case GrabCommand grab -> settle(grab, entities);
+        case PlaceCommand placed -> {
+          // Fixtures are put in the world by the fixture system.
+        }
       }
     }
   }
@@ -329,9 +337,7 @@ final class EntityInteractionSystem {
       return;
     }
     if (target.isParrying()) {
-      target.makeSound(Sound.PARRY);
-      announce(new StatusCommand(StatusType.STUN, hit.attackerId()));
-      target.parried();
+      parry(target, hit.attackerId());
       return;
     }
     if (target.isInvincible()) {
@@ -349,6 +355,54 @@ final class EntityInteractionSystem {
     }
     physics.submit(new PhysicsCommand(
         target, hit.knockbackX(), hit.knockbackY(), hit.launch()));
+  }
+
+  /** The target turns an attack back: nothing happens to them, and their attacker is stunned. */
+  private void parry(InteractiveEntity target, String attackerId) {
+    target.makeSound(Sound.PARRY);
+    announce(new StatusCommand(StatusType.STUN, attackerId, GameSettings.PARRY_STUN_TICKS));
+    target.parried();
+  }
+
+  /**
+   * Carries out a step of a grab on the computer that decides about the one it happens to: the
+   * target's decides whether the grab holds them, or they parry it, or a raised shield keeps it
+   * off; the holder's, that it holds
+   * on, or is thrown off.
+   */
+  private void settle(GrabCommand grab, Collection<InteractiveEntity> entities) {
+    List<InteractiveEntity> holders = find(grab.holderId(), entities);
+    List<InteractiveEntity> targets = find(grab.targetId(), entities);
+    if (holders.isEmpty() || targets.isEmpty()) {
+      return;
+    }
+    InteractiveEntity holder = holders.getFirst();
+    InteractiveEntity target = targets.getFirst();
+    switch (grab.phase()) {
+      case ATTEMPT -> {
+        if (!target.isLocal() || !target.isCollidable() || target.isGrabbed()) {
+          return;
+        }
+        if (target.isParrying()) {
+          parry(target, grab.holderId());
+        } else if (target.isBlocking()) {
+          target.makeSound(Sound.BLOCK); // A raised shield keeps the grab off.
+        } else if (!target.isInvincible()) {
+          target.grabbedBy(holder, grab.grab());
+          announce(grab.at(GrabCommand.Phase.CAUGHT));
+        }
+      }
+      case CAUGHT -> {
+        if (holder.isLocal() && holder instanceof Grabber grabber) {
+          grabber.hold(target);
+        }
+      }
+      case ESCAPED -> {
+        if (holder.isLocal() && holder instanceof Grabber grabber) {
+          grabber.loseHold(target);
+        }
+      }
+    }
   }
 
   private void summon(

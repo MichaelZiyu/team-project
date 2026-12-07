@@ -16,8 +16,8 @@ import java.util.List;
 
 /**
  * The wiki's pages about statuses, one for each kind seen over an entity, its picture the effect
- * shown. What a status does is read off one of its kind, and how long it lasts from the game's
- * own settings.
+ * shown. What a status does is read off one of its kind; how long it lasts is up to what puts an
+ * entity under it, told of where that is.
  */
 public final class StatusPages {
 
@@ -35,25 +35,23 @@ public final class StatusPages {
   /** Makes a page about every kind of status seen over an entity, in the game's order. */
   public List<WikiPage> pages() {
     return Arrays.stream(StatusType.values())
-        .filter(type -> type.create().getTexturePath() != null)
+        .filter(type -> sample(type).getTexturePath() != null)
         .map(this::page)
         .toList();
   }
 
   /** Makes a kind of status's page. */
   WikiPage page(StatusType type) {
-    StatusState status = type.create();
+    StatusState status = sample(type);
     List<Stat> stats = List.of(
         new Stat("Kind", status.isHarmful() ? "Negative" : "Positive"),
-        new Stat("Usual duration", seconds(type.getDefaultTicks())),
         new Stat("Can move", yesOrNo(!status.preventsMoving())),
         new Stat("Can act", yesOrNo(!status.preventsActing())),
         new Stat("Can raise shield", yesOrNo(
             !status.preventsShielding() && !status.preventsActing())),
         new Stat("Speed", speed(status.getSpeedBonus())),
         new Stat("HP loss", hpLoss(status.getHpLossPerTick())),
-        new Stat("Damage taken", status.preventsHarm()
-            ? "None" : percent(status.getDamageShare())));
+        new Stat("Damage taken", damageTaken(status)));
     List<Section> sections = new ArrayList<>(sections(type));
     if (status.isHarmful()) {
       sections.add(new Section("Keeping it off",
@@ -65,6 +63,11 @@ public final class StatusPages {
         StatusEffects.WIDTH, StatusEffects.HEIGHT), stats, sections);
   }
 
+  /** Returns a status of a kind, to read what it does off: how long it lasts does not matter. */
+  private static StatusState sample(StatusType type) {
+    return type.create(1);
+  }
+
   private static String title(StatusType type) {
     return switch (type) {
       case STUN -> "Stunned";
@@ -74,8 +77,27 @@ public final class StatusPages {
       case DRAIN -> "Drained";
       case BURN -> "Burning";
       case SHOCK -> "Shocked";
+      case SHIELD -> "Shielding";
+      case PARRY -> "Parrying";
+      case BREAK_FREE -> "Breaking free";
       default -> type.name();
     };
+  }
+
+  /** How much harder the status makes the entity to hurt, such as "+5 defense", or "Normal". */
+  private static String damageTaken(StatusState status) {
+    if (status.preventsHarm()) {
+      return "None";
+    }
+    List<String> bonuses = new ArrayList<>();
+    if (status.getDefenseBonus() != 0) {
+      bonuses.add(String.format(java.util.Locale.ROOT, "%+d defense", status.getDefenseBonus()));
+    }
+    if (status.getMagicResistBonus() != 0) {
+      bonuses.add(String.format(java.util.Locale.ROOT, "%+d%% magic resist",
+          status.getMagicResistBonus()));
+    }
+    return bonuses.isEmpty() ? "Normal" : String.join(", ", bonuses);
   }
 
   private static String yesOrNo(boolean yes) {
@@ -101,7 +123,7 @@ public final class StatusPages {
                   + "down."),
           new Section("Where it comes from",
               "Parrying an attack stuns whoever made it for "
-                  + seconds(GameSettings.STUN_TICKS) + ". A golem's rock "
+                  + seconds(GameSettings.PARRY_STUN_TICKS) + ". A golem's rock "
                   + "stuns for " + seconds(GameSettings.GOLEM_ROCK_STATUS_TICKS)
                   + ", and the wave of a charged moonlight sword for "
                   + seconds(GameSettings.SWORD_WAVE_STUN_TICKS) + "."));
@@ -162,7 +184,31 @@ public final class StatusPages {
           new Section("Where it comes from",
               "The blast of an electromagnetic arrow shocks everyone within "
                   + Units.blocks(GameSettings.ELECTRO_BLAST_RADIUS) + " for "
-                  + seconds(GameSettings.SHOCK_TICKS) + "."));
+                  + seconds(GameSettings.ELECTRO_ARROW_SHOCK_TICKS) + "."));
+      case SHIELD -> List.of(
+          new Section("What it does",
+              "A dome of light closes round you, whichever way a blow comes from: you "
+                  + "have " + GameSettings.SHIELD_DEFENSE_BONUS + " more defense and "
+                  + GameSettings.SHIELD_MAGIC_RESIST_BONUS + "% more magic resist, no "
+                  + "blow puts a status on you, and nothing can grab you. You walk "
+                  + percent(GameSettings.SHIELD_SLOWDOWN) + " slower and cannot run."),
+          new Section("Where it comes from",
+              "Holding the shield key up, for at most "
+                  + seconds(GameSettings.SHIELD_TICKS) + "; letting go lowers it at once."));
+      case PARRY -> List.of(
+          new Section("What it does",
+              "A golden flash: the next attack is turned back, its attacker stunned for "
+                  + seconds(GameSettings.PARRY_STUN_TICKS) + "."),
+          new Section("Where it comes from",
+              "Raising a shield, for its first " + seconds(GameSettings.PARRY_TICKS)
+                  + ", once each time it is raised."));
+      case BREAK_FREE -> List.of(
+          new Section("What it does",
+              "Seen as you burst out of a grab."),
+          new Section("Where it comes from",
+              "Pressing the shield key "
+                  + GameSettings.SANDWORM_GRAB_ESCAPE_PRESSES
+                  + " times while a sandworm holds you in its mouth."));
       default -> List.of();
     };
   }

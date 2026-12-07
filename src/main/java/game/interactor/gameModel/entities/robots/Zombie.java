@@ -79,12 +79,12 @@ public class Zombie extends Brawler {
   }
 
   @Override
-  public int getDefense() {
+  protected int getBaseDefense() {
     return GameSettings.ZOMBIE_DEFENSE;
   }
 
   @Override
-  public int getMagicResist() {
+  protected int getBaseMagicResist() {
     return GameSettings.ZOMBIE_MAGIC_RESIST;
   }
 }

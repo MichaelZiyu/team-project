@@ -12,11 +12,6 @@ import game.interactor.gamemodel.entitystates.StatusType;
 public record StatusCommand(StatusType status, String targetId, int ticks)
     implements SystemCommand {
 
-  /** A status for as long as its kind usually lasts. */
-  public StatusCommand(StatusType status, String targetId) {
-    this(status, targetId, status.getDefaultTicks());
-  }
-
   @Override
   public String format() {
     return "status," + status + "," + targetId + "," + ticks;

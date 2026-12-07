@@ -183,18 +183,19 @@ public final class OperationPages {
         new Stat("Raise shield", "Hold K"),
         new Stat("Lower shield", "Let go of K"),
         new Stat("Parry window", seconds(GameSettings.PARRY_TICKS)),
-        new Stat("Damage blocked", percent(1 - GameSettings.SHIELD_DAMAGE_SHARE))),
+        new Stat("While raised", "+" + GameSettings.SHIELD_DEFENSE_BONUS + " defense, +"
+            + GameSettings.SHIELD_MAGIC_RESIST_BONUS + "% magic resist")),
         List.of(
           new Section("Blocking",
-            "Hold K to raise your shield: you stand still behind it, and "
-                + percent(1 - GameSettings.SHIELD_DAMAGE_SHARE)
-                + " of each blow does not get through, nor does any status "
-                + "it would put on you. Let go of K to lower it."),
+            "Hold K to raise your shield: you walk slowly behind it, with "
+                + GameSettings.SHIELD_DEFENSE_BONUS + " more defense and "
+                + GameSettings.SHIELD_MAGIC_RESIST_BONUS + "% more magic resist, "
+                + "and no blow puts a status on you. Let go of K to lower it."),
           new Section("Parrying",
             "Raise it just before a blow or a bullet lands: for the first "
                 + seconds(GameSettings.PARRY_TICKS)
                 + " the shield turns it back. You take nothing, the attacker "
-                + "is stunned for " + seconds(GameSettings.STUN_TICKS)
+                + "is stunned for " + seconds(GameSettings.PARRY_STUN_TICKS)
                 + ", and you are invincible and purified for "
                 + seconds(GameSettings.PARRY_REWARD_TICKS) + "."),
           new Section("More",

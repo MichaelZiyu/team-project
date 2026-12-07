@@ -15,7 +15,7 @@ import game.settings.GameSettings;
  * apart down the middle, and the maggots ({@link Maggot}) crawl out of it, which is the end of
  * it. Killed before that, it is simply dead.
  */
-public class FissionBeast extends Mob {
+public class FissionBeast extends HostileMob {
   private static final long serialVersionUID = 1L;
 
   private static final String SPLIT = "split";
@@ -100,12 +100,12 @@ public class FissionBeast extends Mob {
   }
 
   @Override
-  public int getDefense() {
+  protected int getBaseDefense() {
     return GameSettings.FISSION_BEAST_DEFENSE;
   }
 
   @Override
-  public int getMagicResist() {
+  protected int getBaseMagicResist() {
     return GameSettings.FISSION_BEAST_MAGIC_RESIST;
   }
 }

@@ -19,8 +19,8 @@ public class Entities extends Scene {
 
   private final Set<Entity> entities = new HashSet<>();
 
-  /** Things standing among the characters, such as trees; none until set. */
-  private transient StandingProps props;
+  /** Things standing among the characters, such as trees and save points; none until set. */
+  private transient List<StandingProps> props = List.of();
 
   /** The ground everyone stands on; level until set. */
   private transient Ground ground;
@@ -51,6 +51,9 @@ public class Entities extends Scene {
     List<StandingProps.Standing> standings = new ArrayList<>();
 
     for (Entity entity : entities) {
+      if (entity.isHidden()) {
+        continue; // Such as swallowed.
+      }
       double[] location = entity.getLocation();
       Texture animation = entity.getTexture();
 
@@ -78,11 +81,11 @@ public class Entities extends Scene {
     for (RenderableData.RenderableItem item : items) {
       standing.add(new StandingProps.Prop(item, item.y()));
     }
-    if (props != null) {
-      standing.addAll(props.propsAround(cameraX, cameraY, items));
+    for (StandingProps some : props()) {
+      standing.addAll(some.propsAround(cameraX, cameraY, items));
       // Raised ground in front of a character goes just over them: after them at the same
       // depth, which the sort, being stable, keeps.
-      standing.addAll(props.coverings(standings));
+      standing.addAll(some.coverings(standings));
     }
     standing.sort((a, b) -> Integer.compare(b.depthY(), a.depthY()));
     List<RenderableData.RenderableItem> sorted = new ArrayList<>();
@@ -94,13 +97,18 @@ public class Entities extends Scene {
   }
 
   /**
-   * Sets the things that stand among the characters, such as trees,
+   * Sets the things that stand among the characters, such as trees and save points,
    * to be drawn together with them, sorted by depth.
    *
-   * @param props the things, or null for none
+   * @param props where the things come from; none for nothing
    */
-  public void standAmong(StandingProps props) {
-    this.props = props;
+  public void standAmong(StandingProps... props) {
+    this.props = List.of(props);
+  }
+
+  /** Returns where the things standing among the characters come from; none if not set. */
+  private List<StandingProps> props() {
+    return props == null ? List.of() : props; // Loaded from a save, before it is set.
   }
 
   /**

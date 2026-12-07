@@ -19,7 +19,7 @@ import game.settings.GameSettings;
  * within reach of them, it spits a web at them, which goes after them and binds them if it hits.
  * It cannot move while it spits.
  */
-public class Bat extends Mob {
+public class Bat extends HostileMob {
   private static final long serialVersionUID = 1L;
 
   private static final String SHOOT = "shoot";
@@ -200,12 +200,12 @@ public class Bat extends Mob {
   }
 
   @Override
-  public int getDefense() {
+  protected int getBaseDefense() {
     return GameSettings.BAT_DEFENSE;
   }
 
   @Override
-  public int getMagicResist() {
+  protected int getBaseMagicResist() {
     return GameSettings.BAT_MAGIC_RESIST;
   }
 }

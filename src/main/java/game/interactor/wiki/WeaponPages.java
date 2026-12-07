@@ -74,40 +74,41 @@ public final class WeaponPages {
         new Stat("Type", "Shield"),
         new Stat("Key", "Hold K"),
         new Stat("Parry window", seconds(GameSettings.PARRY_TICKS)),
-        new Stat("Damage blocked", percent(1 - GameSettings.SHIELD_DAMAGE_SHARE)),
+        new Stat("While raised", "+" + GameSettings.SHIELD_DEFENSE_BONUS + " defense, +"
+            + GameSettings.SHIELD_MAGIC_RESIST_BONUS + "% magic resist"),
         new Stat("Hold time", seconds(GameSettings.SHIELD_TICKS)),
         new Stat("Cooldown", seconds(GameSettings.SHIELD_COOLDOWN)),
-        new Stat("Attacker stunned", seconds(GameSettings.STUN_TICKS)),
+        new Stat("Attacker stunned", seconds(GameSettings.PARRY_STUN_TICKS)),
         new Stat("Parry reward", seconds(GameSettings.PARRY_REWARD_TICKS)));
     List<Section> sections = List.of(
         new Section("How to use",
             "Hold K to raise the shield and let go to lower it. You can raise it "
                 + "at any time, even in the middle of an attack, which it "
-                + "ends. While it is up you stand still: you cannot walk "
-                + "or jump."),
+                + "ends. While it is up you walk "
+                + percent(GameSettings.SHIELD_SLOWDOWN) + " slower and cannot run."),
         new Section("Parry",
             "For the first " + seconds(GameSettings.PARRY_TICKS)
                 + " after you raise it, the shield turns every attack back: "
                 + "you take no damage, and whoever made the attack, even "
                 + "with a bullet, is stunned for "
-                + seconds(GameSettings.STUN_TICKS)
+                + seconds(GameSettings.PARRY_STUN_TICKS)
                 + ". So press K just before a blow or a bullet lands."),
         new Section("Parry reward",
             "A parry makes you invincible and purified for "
                 + seconds(GameSettings.PARRY_REWARD_TICKS)
                 + ": nothing hurts you, and harmful statuses such as being "
                 + "stunned, bound or set on fire are taken away and kept "
-                + "off. The shield comes down at once, ready to raise again "
-                + "with no cooldown, to parry the next blow."),
+                + "off. The parry ends at once, while the shield stays up, "
+                + "only blocking: there is one parry each time it is raised."),
         new Section("Blocking",
-            "After the parry window, the raised shield only blocks: "
-                + percent(1 - GameSettings.SHIELD_DAMAGE_SHARE)
-                + " of the damage does not get through, and the blow puts "
-                + "no status on you. You can hold it up for "
-                + seconds(GameSettings.SHIELD_TICKS)
-                + " more, then it gets too heavy and comes down."),
+            "After the parry window, the raised shield only blocks: you have "
+                + GameSettings.SHIELD_DEFENSE_BONUS + " more defense and "
+                + GameSettings.SHIELD_MAGIC_RESIST_BONUS + "% more magic resist, "
+                + "no blow puts a status on you, and nothing can grab you. You can "
+                + "hold it up for at most " + seconds(GameSettings.SHIELD_TICKS)
+                + " in all, then it gets too heavy and comes down."),
         new Section("Cooldown",
-            "Once it comes down without a parry, whether you let go of K or "
+            "Once it comes down, whether you let go of K or "
                 + "held it too long, it cannot be raised again for "
                 + seconds(GameSettings.SHIELD_COOLDOWN) + "."),
         new Section("Limits",
@@ -356,7 +357,7 @@ public final class WeaponPages {
                 + " later: everyone within "
                 + blocks(GameSettings.ELECTRO_BLAST_RADIUS) + " takes "
                 + GameSettings.ELECTRO_BLAST_DAMAGE + " damage and is shocked "
-                + "for " + seconds(GameSettings.SHOCK_TICKS) + ", moving "
+                + "for " + seconds(GameSettings.ELECTRO_ARROW_SHOCK_TICKS) + ", moving "
                 + percent(GameSettings.SHOCK_SLOWDOWN) + " slower, with "
                 + "sparks crackling over them. The blast knocks no one "
                 + "away."),

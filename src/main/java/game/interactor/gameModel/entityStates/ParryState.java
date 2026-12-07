@@ -1,15 +1,11 @@
 package game.interactor.gamemodel.entitystates;
 
-import game.settings.GameSettings;
-
-/** Having just raised a shield: every attack is turned back on whoever makes it. */
+/**
+ * Having just raised a shield: every attack is turned back on whoever makes it. Its dome's rim
+ * flashes gold meanwhile.
+ */
 public final class ParryState extends PositiveStatus {
   private static final long serialVersionUID = 1L;
-
-  /** Creates a parry for {@link GameSettings#PARRY_TICKS} ticks. */
-  public ParryState() {
-    this(GameSettings.PARRY_TICKS);
-  }
 
   /**
    * Creates a parry.
@@ -23,5 +19,10 @@ public final class ParryState extends PositiveStatus {
   @Override
   public boolean parries() {
     return true;
+  }
+
+  @Override
+  public String getTexturePath() {
+    return "textures/status/parry";
   }
 }

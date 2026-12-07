@@ -18,12 +18,15 @@ final class RobotInteractionSystem {
     }
   }
 
-  /** Finds the nearest player, choosing one out of reach only if all of them are. */
+  /**
+   * Finds the nearest player, choosing one who cannot be gone after, such as a dead one, only if
+   * none can: then every mob treats them as out of its sight.
+   */
   private static Optional<InteractiveEntity> findNearestPlayer(
       InteractiveEntity robot, Collection<InteractiveEntity> entities) {
     return entities.stream()
         .filter(entity -> entity.getTeam() == Team.PLAYERS)
-        .min(Comparator.comparing(InteractiveEntity::isCollidable, Comparator.reverseOrder())
+        .min(Comparator.comparing(InteractiveEntity::isTargetable, Comparator.reverseOrder())
             .thenComparingDouble(robot::distanceTo));
   }
 }

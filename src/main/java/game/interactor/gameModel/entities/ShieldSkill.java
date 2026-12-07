@@ -6,13 +6,18 @@ import game.interactor.gamemodel.entitystates.ShieldState;
 import game.settings.GameSettings;
 
 /**
- * The skill of holding up a shield: it turns attacks back at first, then only takes some of their
- * damage, until it is lowered or gets too heavy. Then it cannot be raised for a while. It can be
- * raised at any time otherwise, even in the middle of an attack.
+ * The skill of holding up a shield: it turns attacks back the moment it is raised, and only then,
+ * once; after that it only takes some of their damage, until it is lowered or gets too heavy.
+ * Whenever it is lowered it cannot be raised for a while, so a new parry takes a new raise after
+ * that rest. It can be raised at any time otherwise, even in the middle of an attack.
  */
 final class ShieldSkill {
 
-  private static final String POSE = "shield";
+  /** The pose of holding the shield up, as everyone sees it. */
+  static final String POSE = "shield";
+
+  /** The pose of the shield's parry, flashing, held only while it lasts as it is raised. */
+  static final String PARRY_POSE = "parry";
 
   private final EntityStateMachine user;
 
@@ -27,17 +32,21 @@ final class ShieldSkill {
   }
 
   /**
-   * Raises the shield, ending any attack, unless something keeps the user from acting or it is
-   * still resting from the last time.
+   * Raises the shield at once, ending any attack and setting any charge aside, unless something
+   * keeps the user from acting or it is still resting from the last time.
    *
    * @return whether it was raised
    */
   boolean raise() {
-    if (shield != null || cooldown > 0 || !user.canUseShield() || !user.takePose(POSE)) {
+    if (shield != null || cooldown > 0 || !user.canUseShield()) {
       return false;
     }
-    shield = new ShieldState();
-    parry = new ParryState();
+    user.keepChargeAside(); // Not lost: charging again goes on from there.
+    if (!user.takePose(PARRY_POSE)) {
+      return false;
+    }
+    shield = new ShieldState(GameSettings.SHIELD_TICKS);
+    parry = new ParryState(GameSettings.PARRY_TICKS);
     user.addStatus(shield);
     user.addStatus(parry);
     return true;
@@ -47,17 +56,50 @@ final class ShieldSkill {
   void lower() {
     if (shield != null) {
       user.removeStatus(shield);
-      user.removeStatus(parry);
+      if (parry != null) {
+        user.removeStatus(parry);
+        parry = null;
+      }
       user.endPose();
       shield = null;
       cooldown = GameSettings.SHIELD_COOLDOWN;
     }
   }
 
-  /** Lowers the shield after a parry, ready to raise again at once. */
+  /**
+   * Ends the parry, once it has turned an attack back or its moment is over: the shield stays
+   * up, only blocking, seen held still rather than flashing.
+   */
   void endParried() {
-    lower();
-    cooldown = 0;
+    if (parry == null) {
+      return;
+    }
+    user.removeStatus(parry);
+    parry = null;
+    if (shield != null && user.isPosing(PARRY_POSE)) {
+      user.takePose(POSE);
+    }
+  }
+
+  /**
+   * Returns how much of the rest the shield still needs before it can be raised again, from 1, as
+   * it is lowered, to 0, ready.
+   */
+  double getCooldownLeft() {
+    return cooldown / (double) GameSettings.SHIELD_COOLDOWN;
+  }
+
+  /**
+   * Returns how much longer the raised shield can be held up, from 1, as it is raised, to 0, too
+   * heavy; 0 while it is not raised.
+   */
+  double getTimeLeft() {
+    return shield == null ? 0 : shield.getRemainingTicks() / (double) GameSettings.SHIELD_TICKS;
+  }
+
+  /** Returns whether someone is seen holding a shield up, parrying with it or not. */
+  static boolean isSeenRaised(EntityStateMachine seen) {
+    return seen.isPosing(POSE) || seen.isPosing(PARRY_POSE);
   }
 
   void tick() {
@@ -66,6 +108,8 @@ final class ShieldSkill {
     }
     if (shield != null && shield.isOver()) {
       lower();
+    } else if (parry != null && parry.isOver()) {
+      endParried();
     }
   }
 }

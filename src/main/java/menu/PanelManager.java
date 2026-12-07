@@ -4,11 +4,15 @@ import common.InitializeGameData;
 import common.InputBuffer;
 import game.controller.GameController;
 import game.controller.GameControllerBoundary;
+import game.controller.WorldMapScreens;
 import game.data.GamePersistenceBoundary;
 import game.data.GameStorage;
 import game.data.TextureFactory;
 import game.gameoutput.GameRenderer;
 import game.interactor.World;
+import game.interactor.outputdata.MapObject.SavePointObject;
+import game.interactor.outputdata.TravelOffer;
+import game.interactor.outputdata.WorldAtlas;
 import game.interactor.gamemodel.Skin;
 import game.interactor.gamemodel.Sound;
 import game.interactor.gamemodel.Texture;
@@ -47,6 +51,7 @@ import menu.usecase.deleteworld.DeleteWorldInteractor;
 import menu.usecase.deleteworld.SaveDeleter;
 import menu.usecase.saveworld.SaveWorldInteractor;
 import menu.view.DeathMenu;
+import menu.view.WorldMapMenu;
 import menu.view.InGameMenu;
 import menu.view.MultiplayerMenuPanel;
 import menu.view.NewWorldPanel;
@@ -106,6 +111,7 @@ public class PanelManager {
   /** The wiki's pages about mobs, made before the game runs. */
   private List<WikiMenu.Entry> mobPages = List.of();
   private DeathMenu deathMenu;
+  private WorldMapMenu mapMenu;
   private GameControllerBoundary playingController;
   private World playingWorld;
   private String playingName;
@@ -197,7 +203,9 @@ public class PanelManager {
     if (inGameMenu == null || deathMenu.isVisible()) {
       return;
     }
-    if (skinMenu.isVisible()) {
+    if (mapMenu.isVisible()) {
+      closeMapMenu();
+    } else if (skinMenu.isVisible()) {
       closeSkinMenu();
     } else if (wikiMenu.isVisible()) {
       closeWikiMenu();
@@ -234,8 +242,68 @@ public class PanelManager {
     inGameMenu.setVisible(false);
     skinMenu.setVisible(false);
     wikiMenu.setVisible(false);
+    mapMenu.closeMap();
+    mapMenu.setVisible(false);
     playingController.setPaused(false);
     openOverGame(deathMenu);
+  }
+
+  /**
+   * The player pressed M: shows the map around them, unless another menu is open, when the map
+   * is closed at once. The world stands still meanwhile, unless others are in it.
+   */
+  private void openMap(WorldAtlas atlas) {
+    if (!canOpenMapMenu()) {
+      atlas.close();
+      return;
+    }
+    mapMenu.showMap(atlas);
+    openMapMenu();
+  }
+
+  /**
+   * The player used a save point they lit: shows where they may travel, unless another menu is
+   * open, when its map is closed at once. The world stands still meanwhile, unless others are in
+   * it.
+   */
+  private void openTravelMenu(TravelOffer offer) {
+    if (!canOpenMapMenu()) {
+      offer.atlas().close();
+      return;
+    }
+    mapMenu.offerTravel(offer);
+    openMapMenu();
+  }
+
+  /** Returns whether there is a game and no menu is open over it. */
+  private boolean canOpenMapMenu() {
+    return mapMenu != null && !deathMenu.isVisible() && !inGameMenu.isVisible()
+        && !skinMenu.isVisible() && !wikiMenu.isVisible() && !mapMenu.isVisible();
+  }
+
+  private void openMapMenu() {
+    openOverGame(mapMenu);
+    playingController.setPaused(true);
+  }
+
+  /** The map's Transport: takes the player to the save point chosen. */
+  private void transport(SavePointObject destination) {
+    if (playingController == null) {
+      return;
+    }
+    playingController.requestTravel(destination.arrivalX(), destination.arrivalY());
+    closeMapMenu();
+  }
+
+  /** Hides the map, which forgets all it generated, and gives the keyboard back to the game. */
+  private void closeMapMenu() {
+    if (mapMenu == null) {
+      return;
+    }
+    mapMenu.closeMap();
+    mapMenu.setVisible(false);
+    playingController.setPaused(false);
+    playingPanel.requestFocusInWindow();
   }
 
   /** The death menu's Respawn. */
@@ -636,8 +704,20 @@ public class PanelManager {
     WikiMenu wiki = new WikiMenu(GameSettings.FPS, this::closeWikiMenu);
     List<List<WikiMenu.Entry>> mobs = new java.util.ArrayList<>();
     DeathMenu death = new DeathMenu(this::respawn, this::saveAndQuit);
+    WorldMapMenu maps = new WorldMapMenu(GameSettings.FPS, this::transport, this::closeMapMenu);
     GameControllerBoundary controller = new GameController(world, renderer, input,
-        () -> gameEnded(renderer), this::toggleInGameMenu, this::openDeathMenu);
+        () -> gameEnded(renderer), this::toggleInGameMenu, this::openDeathMenu,
+        new WorldMapScreens() {
+          @Override
+          public void showMap(WorldAtlas atlas) {
+            openMap(atlas);
+          }
+
+          @Override
+          public void offerTravel(TravelOffer offer) {
+            openTravelMenu(offer);
+          }
+        });
 
     new SwingWorker<Void, Void>() {
       @Override
@@ -671,6 +751,7 @@ public class PanelManager {
           wikiMenu = wiki;
           mobPages = mobs.getFirst();
           deathMenu = death;
+          mapMenu = maps;
           playingController = controller;
           playingWorld = world;
           playingName = name;
@@ -683,7 +764,7 @@ public class PanelManager {
             controller.setMultiplayer(visit, false);
             menu.showConnection(InGameMenu.Connection.CONNECTED);
           }
-          gameScreen = new GameScreen(panel, menu, skins, wiki, death);
+          gameScreen = new GameScreen(panel, menu, skins, wiki, death, maps);
           navigation.requestScreen(ScreenId.GAME);
           renderer.start();
           // Before the game starts: a player who is dead already gets the death menu,
@@ -736,6 +817,11 @@ public class PanelManager {
     }
     wikiMenu = null;
     deathMenu = null;
+    if (mapMenu != null) {
+      mapMenu.closeMap(); // Forgets all its map generated.
+      mapMenu.setVisible(false); // Stops its map moving.
+    }
+    mapMenu = null;
     playingPanel = null;
     playingInput = null;
     heldKeys = null;

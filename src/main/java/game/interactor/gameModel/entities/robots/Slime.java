@@ -14,7 +14,7 @@ import game.settings.GameSettings;
  * touches, without showing an attack. Killed while it is not stunned, a big one splits into small
  * ones ({@link SmallSlime}).
  */
-public class Slime extends Mob {
+public class Slime extends HostileMob {
   private static final long serialVersionUID = 1L;
 
   /** How many ticks a hop is in the air, as high as a jump goes. */
@@ -61,7 +61,7 @@ public class Slime extends Mob {
 
   @Override
   public void act(InteractiveEntity player) {
-    if (canAttack() && player.isCollidable()
+    if (canAttack() && player.isTargetable()
         && gapTo(player) <= GameSettings.SLIME_TOUCH_RANGE) {
       makeSound(Sound.SLIME_LAND);
       strike();
@@ -154,12 +154,12 @@ public class Slime extends Mob {
   }
 
   @Override
-  public int getDefense() {
+  protected int getBaseDefense() {
     return GameSettings.SLIME_DEFENSE;
   }
 
   @Override
-  public int getMagicResist() {
+  protected int getBaseMagicResist() {
     return GameSettings.SLIME_MAGIC_RESIST;
   }
 }

@@ -3,6 +3,7 @@ package game.interactor.wiki;
 import static game.interactor.wiki.Units.blocks;
 import static game.interactor.wiki.Units.blocksPerSecond;
 import static game.interactor.wiki.Units.oneDecimal;
+import static game.interactor.wiki.Units.percent;
 import static game.interactor.wiki.Units.seconds;
 
 import game.data.LoadTextureBoundary;
@@ -63,9 +64,6 @@ public final class MobPages {
   /** Returns the mob standing still, bigger than in the world. */
   private Texture picture(EntityType type, Mob mob) {
     String folder = "textures/mobs/" + type.name().toLowerCase(Locale.ROOT).replace("_", "");
-    if (type == EntityType.CREEPER) {
-      folder += "/default"; // It looks like a player, in a skin of theirs.
-    }
     return loader.loadTexture(folder + "/rest",
         mob.getWidth() * PICTURE_SCALE, mob.getHeight() * PICTURE_SCALE);
   }
@@ -95,29 +93,21 @@ public final class MobPages {
                   + seconds(GameSettings.ZOMBIE_ATTACK_COOLDOWN) + "."));
       case CREEPER -> List.of(
           new Section("Behavior",
-              "Looks almost like a player, in one of the players' skins. It "
-                  + "notices you within "
-                  + blocks(GameSettings.CREEPER_SIGHT_RANGE)
-                  + " and follows you. Once within "
-                  + blocks(GameSettings.CREEPER_STROLL_RANGE)
-                  + ", it strolls around you as if it meant no harm for "
-                  + seconds(GameSettings.CREEPER_STROLL_TICKS) + "."),
-          new Section("Explosion",
-              "Then it lights its fuse and runs at you, "
-                  + oneDecimal(GameSettings.CREEPER_RUN_COEFFICIENT)
-                  + " times as fast as it walks, and blows itself up "
-                  + seconds(GameSettings.CREEPER_FUSE_TICKS)
-                  + " later: " + GameSettings.CREEPER_DAMAGE
-                  + " physical damage right next to it, "
-                  + GameSettings.CREEPER_DAMAGE_DECAY + " less for every "
-                  + blocks(GameSettings.CREEPER_DECAY_DISTANCE)
-                  + " further away, and a knockback of "
-                  + blocks(GameSettings.CREEPER_KNOCKBACK)
-                  + ". Run as soon as you hear the fuse."),
+              "A little critter, Claude's mascot. It notices you within "
+                  + blocks(GameSettings.CREEPER_SIGHT_RANGE) + " and comes after you, "
+                  + percent(GameSettings.CREEPER_PACE_OVER_PLAYER)
+                  + " faster than you walk, but never attacks."),
+          new Section("Goo",
+              "Come within " + blocks(GameSettings.CREEPER_BURST_REACH)
+                  + " of it and it bursts at once into goo, covering "
+                  + blocks(GameSettings.GOO_SIZE) + " each way for "
+                  + seconds(GameSettings.GOO_TICKS) + ". Wading through it slows you by "
+                  + percent(GameSettings.GOO_SLOWDOWN) + ", and every "
+                  + seconds(GameSettings.GOO_DAMAGE_TICKS) + " you spend in it, in all, does "
+                  + GameSettings.GOO_DAMAGE + " magic damage."),
           new Section("Tip",
-              "If you get out of its sight while it strolls, it waits "
-                  + seconds(GameSettings.CREEPER_COOLDOWN)
-                  + " before it strolls again."));
+              "Jumping, or leaving the goo, pauses the count; it carries on where it stopped "
+                  + "when you step back in."));
       case LASER_SNIPER -> List.of(
           new Section("Behavior",
               "An exiled machine soldier. She sees further than any other mob, "
@@ -213,18 +203,26 @@ public final class MobPages {
                   + "slash can cut the web out of the air."));
       case SANDWORM -> List.of(
           new Section("Behavior",
-              "Lives under the ground. While nobody is within "
+              "While nobody is within "
                   + blocks(GameSettings.SANDWORM_BREATHE_RANGE)
-                  + ", it puts its head out to breathe. Come closer and it "
-                  + "dives: under the ground nothing reaches it, and it shows "
-                  + "only as stirring sand."),
-          new Section("Attack",
-              "Within " + blocks(GameSettings.SANDWORM_HUNT_RANGE)
-                  + ", it comes out and bites from within "
-                  + blocks(GameSettings.SANDWORM_ATTACK_RANGE) + " for "
-                  + GameSettings.SANDWORM_ATTACK + " physical damage, once every "
-                  + seconds(GameSettings.SANDWORM_ATTACK_COOLDOWN)
-                  + ", until you get away. Hit it while it is out."));
+                  + ", it keeps its head out of the ground, breathing, still. "
+                  + "Come closer and it dives, and comes straight at you under "
+                  + "the ground, where nothing reaches it, showing only as "
+                  + "stirring sand. Within "
+                  + blocks(GameSettings.SANDWORM_LURK_RANGE) + " it bursts out."),
+          new Section("Grab",
+              "It has no bite of its own: within "
+                  + blocks(GameSettings.SANDWORM_GRAB_RANGE)
+                  + " it rears up for a moment, then grabs. Parry it as it does. "
+                  + "Caught, you are held in its mouth: you cannot move, attack "
+                  + "or shield, and lose " + GameSettings.SANDWORM_GRAB_DAMAGE
+                  + " hp every " + seconds(GameSettings.SANDWORM_GRAB_DAMAGE_EVERY_TICKS)
+                  + ", though never the last. Press K "
+                  + GameSettings.SANDWORM_GRAB_ESCAPE_PRESSES
+                  + " times within " + seconds(GameSettings.SANDWORM_GRAB_TICKS)
+                  + " to break free, which throws it off you, stunned for "
+                  + seconds(GameSettings.SANDWORM_ESCAPE_STUN_TICKS)
+                  + ". Otherwise it swallows you whole."));
       case GOLEM -> List.of(
           new Section("Behavior",
               "A mossy stone colossus: slow, and "

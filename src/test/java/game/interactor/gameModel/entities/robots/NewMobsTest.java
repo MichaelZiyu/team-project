@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import game.data.TextureFactory;
-import game.interactor.gamemodel.Skin;
 import game.interactor.gamemodel.bullets.Bullet;
 import game.interactor.gamemodel.bullets.BulletType;
 import game.interactor.gamemodel.entities.Entity;
@@ -21,10 +20,7 @@ import game.interactor.gamemodel.weather.Ground;
 import game.interactor.inputdata.WorldState;
 import game.settings.GameSettings;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -95,7 +91,7 @@ class NewMobsTest {
     assertTrue(slime.takeOffspring().isEmpty(), "only once");
 
     Slime stunned = at(new Slime("stunned", new TextureFactory()), 0, 0);
-    stunned.addStatus(StatusType.STUN.create());
+    stunned.addStatus(StatusType.STUN.create(GameSettings.PARRY_STUN_TICKS));
     stunned.getStats().setHp(0);
     stunned.updateDead();
     assertTrue(stunned.takeOffspring().isEmpty());
@@ -124,28 +120,6 @@ class NewMobsTest {
     assertEquals(0, near.getStats().getHp());
     assertTrue(far.takeOffspring().isEmpty());
     assertEquals(GameSettings.FISSION_BEAST_HP, far.getStats().getHp());
-  }
-
-  @Test
-  void sandwormBreathesWhilePlayersAreFarHidesNearerAndComesOutClose() {
-    Sandworm worm = at(new Sandworm("worm", new TextureFactory()), 0, 0);
-    player.setLocation(GameSettings.SANDWORM_BREATHE_RANGE + 200, 0);
-    run(120, player, worm);
-    assertEquals(Altitude.GROUND, worm.getAltitude());
-    assertTrue(worm.getStateMachine().getAnimationName().startsWith("breathe"),
-        worm.getStateMachine().getAnimationName());
-
-    player.setLocation(worm.getLocation()[0]
-        + (GameSettings.SANDWORM_BREATHE_RANGE + GameSettings.SANDWORM_HUNT_RANGE) / 2.0, 0);
-    run(60, player, worm);
-    assertEquals(Altitude.UNDERGROUND, worm.getAltitude());
-    assertTrue(worm.isConcealed());
-    assertTrue(worm.getStateMachine().getAnimationName().endsWith("-burrowed"),
-        worm.getStateMachine().getAnimationName());
-
-    player.setLocation(worm.getLocation()[0] + GameSettings.SANDWORM_HUNT_RANGE / 2.0, 0);
-    run(60, player, worm);
-    assertEquals(Altitude.GROUND, worm.getAltitude());
   }
 
   @Test
@@ -233,10 +207,10 @@ class NewMobsTest {
   void statusesLastTwiceAsLongOnLaserSniper() {
     player.setLocation(1e6, 0);
     LaserSniper sniper = at(new LaserSniper("sniper", new TextureFactory()), 0, 0);
-    sniper.addStatus(StatusType.STUN.create());
-    run(GameSettings.STUN_TICKS + 1, player, sniper);
+    sniper.addStatus(StatusType.STUN.create(GameSettings.PARRY_STUN_TICKS));
+    run(GameSettings.PARRY_STUN_TICKS + 1, player, sniper);
     assertTrue(sniper.getStateMachine().isStunned());
-    run(GameSettings.STUN_TICKS, player, sniper);
+    run(GameSettings.PARRY_STUN_TICKS, player, sniper);
     assertFalse(sniper.getStateMachine().isStunned());
   }
 
@@ -447,37 +421,21 @@ class NewMobsTest {
   }
 
   @Test
-  void creeperWearsTheSkinOfPlayer() {
-    Set<Skin> worn = new HashSet<>();
-    for (int i = 0; i < 100; i++) {
-      worn.add(new Creeper("creeper " + i, new TextureFactory()).getSkin());
-    }
-    assertFalse(worn.contains(null));
-    assertEquals(Set.of(Skin.values()), worn);
-  }
-
-  @Test
-  void mobsMarkAndCreepersSkinReachTheOtherPlayers() {
+  void mobsMarksReachTheOtherPlayers() {
     LaserSniper sniper = at(new LaserSniper("sniper", new TextureFactory()), 0, 0);
     sniper.showMark(new Mark(Mark.Kind.LOCK, -12.5, 3e-5, 64.0));
     ShadowMage mage = at(new ShadowMage("mage", new TextureFactory()), 0, 0);
     mage.showMark(new Mark(Mark.Kind.THRUST, 180.5, 32, 0, 120));
-    Creeper creeper = at(new Creeper("creeper", new TextureFactory()), 0, 0);
-    Skin skin = Arrays.stream(Skin.values()).filter(one -> one != Skin.DEFAULT).findFirst()
-        .orElseThrow();
-    creeper.setSkin(skin);
     Bat bat = at(new Bat("bat", new TextureFactory()), 0, 0);
     run(30, bat);
     WorldState state = new WorldState();
     state.addEntity(sniper);
     state.addEntity(mage);
-    state.addEntity(creeper);
     state.addEntity(bat);
     assertEquals(sniper.getMark(),
         WorldState.parse((String) state.getState().get("sniper")).mark());
     assertEquals(mage.getMark(), WorldState.parse((String) state.getState().get("mage")).mark(),
         "how wide too");
-    assertEquals(skin, WorldState.parse((String) state.getState().get("creeper")).skin());
     Double flying = WorldState.parse((String) state.getState().get("bat")).elevation();
     assertTrue(flying != null && flying > 0, "a bat is seen in the air");
   }

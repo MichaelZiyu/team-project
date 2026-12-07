@@ -13,7 +13,8 @@ import java.util.List;
  * The electromagnetic bow's arrow. It flies fast and straight, and sticks in the first one it
  * touches, going about with them, or else in the ground where it comes down. Either way it is set
  * off: a while later it bursts into an electromagnetic blast, which hurts everyone around it and
- * shocks them, slowing them down, without knocking anyone away.
+ * shocks them, slowing them down, without knocking anyone away. One that hits a shield held up,
+ * blocking or parrying, glances off it and is gone, never to burst.
  */
 final class ElectroArrow extends Bullet {
   private static final long serialVersionUID = 1L;
@@ -87,10 +88,22 @@ final class ElectroArrow extends Bullet {
     return true;
   }
 
-  /** Sticks in someone, hurting them and knocking them on the way it flew, and is set off. */
+  /**
+   * Sticks in someone, hurting them and knocking them on the way it flew, and is set off; or,
+   * if they hold a shield up, hits it and is gone, as every computer sees.
+   */
   @Override
   public List<HitCommand> stickInto(InteractiveEntity target) {
     final double[] heading = getHeading();
+    List<HitCommand> hit = List.of(new HitCommand(target.getId(), getOwner().getId(),
+        GameSettings.ELECTRO_ARROW_DAMAGE,
+        heading[0] * GameSettings.ELECTRO_ARROW_KNOCKBACK,
+        heading[1] * GameSettings.ELECTRO_ARROW_KNOCKBACK,
+        false));
+    if (target.isShieldRaised()) {
+      end(); // Blocked or parried, as the shield decides.
+      return hit;
+    }
     Point2D middle = middleOf(target);
     offset = new double[] {
       Math.max(-SINK, Math.min(SINK, getLocation()[0] - middle.getX())),
@@ -98,11 +111,7 @@ final class ElectroArrow extends Bullet {
     stuckIn = target;
     setVelocity(new double[] {0, 0});
     fuse = GameSettings.ELECTRO_ARROW_FUSE_TICKS;
-    return List.of(new HitCommand(target.getId(), getOwner().getId(),
-        GameSettings.ELECTRO_ARROW_DAMAGE,
-        heading[0] * GameSettings.ELECTRO_ARROW_KNOCKBACK,
-        heading[1] * GameSettings.ELECTRO_ARROW_KNOCKBACK,
-        false));
+    return hit;
   }
 
   @Override
@@ -123,7 +132,7 @@ final class ElectroArrow extends Bullet {
         .filter(target -> gapToSeen(target) <= GameSettings.ELECTRO_BLAST_RADIUS)
         .map(target -> new HitCommand(target.getId(), getOwner().getId(),
             GameSettings.ELECTRO_BLAST_DAMAGE, 0, 0, false,
-            StatusType.SHOCK, GameSettings.SHOCK_TICKS))
+            StatusType.SHOCK, GameSettings.ELECTRO_ARROW_SHOCK_TICKS))
         .toList();
   }
 

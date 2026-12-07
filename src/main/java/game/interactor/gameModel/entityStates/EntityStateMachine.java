@@ -278,7 +278,7 @@ public class EntityStateMachine implements Serializable {
       return false;
     }
     Integer left = putAwayCharges().remove(item);
-    state = new ChargeState(movement, lock, item,
+    state = new ChargeState(movement, lock, item, chargeTicks,
         left == null ? chargeTicks : Math.min(left, chargeTicks),
         hovers ? 0 : walkingShare, hovers, onCharged);
     return true;
@@ -321,6 +321,14 @@ public class EntityStateMachine implements Serializable {
   /** Returns the enemy a charging entity aims at, or null if there is none. */
   public Collidable getTarget() {
     return state instanceof ChargeState charge ? charge.getTarget() : null;
+  }
+
+  /**
+   * Returns how far the item being charged is charged: from 0 as it starts to 1 once it is
+   * charged, staying 1 until let go of; 0 if nothing is being charged.
+   */
+  public double getChargeProgress() {
+    return state instanceof ChargeState charge ? charge.getProgress() : 0;
   }
 
   /** Returns whether the entity holds an item that is charged by now. */
@@ -375,6 +383,21 @@ public class EntityStateMachine implements Serializable {
     return true;
   }
 
+  /**
+   * Returns whether the entity is seen holding a pose, whichever way it faces.
+   *
+   * @param pose what its four animations' folder names start with, such as "shield"
+   */
+  public boolean isPosing(String pose) {
+    String shown = getAnimationName();
+    for (Direction direction : Direction.values()) {
+      if (Animation.posing(pose, direction).equals(shown)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** Stops holding a pose. Other actions go on. */
   public void endPose() {
     if (!state.isBusy()) {
@@ -410,8 +433,48 @@ public class EntityStateMachine implements Serializable {
   }
 
   /** Returns how much hp the entity loses each tick to its statuses, which may be a part of one. */
-  public double getHpLossPerTick() {
-    return statusStateSet.stream().mapToDouble(StatusState::getHpLossPerTick).sum();
+  /**
+   * Returns how much hp the entity loses this tick, to every status it is under: those that
+   * spare its life take no more than leaves it one hp.
+   *
+   * @param hp how much hp it has now
+   */
+  public double getHpLossPerTick(int hp) {
+    double lethal = statusStateSet.stream()
+        .filter(status -> !status.sparesLife())
+        .mapToDouble(StatusState::getHpLossPerTick).sum();
+    double sparing = statusStateSet.stream()
+        .filter(StatusState::sparesLife)
+        .mapToDouble(StatusState::getHpLossPerTick).sum();
+    return lethal + Math.min(sparing, Math.max(0, hp - 1));
+  }
+
+  /**
+   * Notes how much hp the entity has, once a tick, before the statuses count it down.
+   *
+   * @param hp how much hp it has now
+   */
+  public void observeHp(int hp) {
+    statusStateSet.forEach(status -> status.observeHp(hp));
+    statusStateSet.removeIf(StatusState::isOver);
+  }
+
+  /** Returns whether a status keeps the entity from being seen at all. */
+  public boolean hidesBody() {
+    return statusStateSet.stream().anyMatch(StatusState::hidesBody);
+  }
+
+  /**
+   * Returns where a status keeps the entity, whatever else moves it, if any does.
+   *
+   * @return the middle of its feet, in world pixels, or null
+   */
+  public double[] getAnchor() {
+    return statusStateSet.stream()
+        .map(StatusState::getAnchor)
+        .filter(Objects::nonNull)
+        .findFirst()
+        .orElse(null);
   }
 
   /**
@@ -490,16 +553,29 @@ public class EntityStateMachine implements Serializable {
         .orElse(0);
   }
 
-  /** Returns how much of the damage done to the entity gets through, from 0 to 1. */
-  public double getDamageShare() {
-    return statusStateSet.stream()
-        .mapToDouble(StatusState::getDamageShare)
-        .reduce(1, (a, b) -> a * b);
+  /** Returns whether one of the entity's statuses blocks attacks, as a raised shield does. */
+  public boolean isBlocking() {
+    return statusStateSet.stream().anyMatch(StatusState::blocks);
+  }
+
+  /** Returns how much defense the entity's statuses add, all together. */
+  public int getDefenseBonus() {
+    return statusStateSet.stream().mapToInt(StatusState::getDefenseBonus).sum();
+  }
+
+  /** Returns how much magic resist the entity's statuses add, all together. */
+  public int getMagicResistBonus() {
+    return statusStateSet.stream().mapToInt(StatusState::getMagicResistBonus).sum();
   }
 
   /** Returns whether the entity can neither walk nor jump. */
   public boolean isHeldInPlace() {
     return statusStateSet.stream().anyMatch(StatusState::preventsMoving);
+  }
+
+  /** Returns whether the entity cannot jump, though it may walk. */
+  public boolean isKeptFromJumping() {
+    return statusStateSet.stream().anyMatch(StatusState::preventsJumping);
   }
 
   /**
@@ -580,7 +656,8 @@ public class EntityStateMachine implements Serializable {
 
   /** Returns whether the entity runs: it is asked to, and walks at its usual speed. */
   public boolean isRunning() {
-    return movement.isRunning() && getWalkingShare() >= 1;
+    return movement.isRunning() && getWalkingShare() >= 1
+        && statusStateSet.stream().noneMatch(StatusState::preventsRunning);
   }
 
   /** Starts walking up. */

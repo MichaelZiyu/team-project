@@ -36,7 +36,7 @@ class WorldRespawnTest {
   void respawningRestoresThePlayerAtTheOrigin() throws ReflectiveOperationException {
     Player player = player(world);
     player.setLocation(900, -700);
-    player.addStatus(new StunState());
+    player.addStatus(new StunState(GameSettings.PARRY_STUN_TICKS));
     player.knockBack(100, 0);
     player.takeDamage(1000);
     world.tick();

@@ -2,6 +2,7 @@ package game.interactor.gamemodel.scene;
 
 import game.data.LoadTextureBoundary;
 import game.interactor.World;
+import game.interactor.gamemodel.terrain.SavePointSites;
 import game.interactor.gamemodel.terrain.OverworldTerrain;
 import game.interactor.gamemodel.terrain.Terrain;
 import game.interactor.gamemodel.terrain.TerrainGround;
@@ -24,7 +25,7 @@ import java.util.function.Supplier;
 
 /**
  * Responsible for holding and managing anything that appears on the map: for now, the overworld's
- * terrain, generated from the world's seed.
+ * terrain, generated from the world's seed, its trees, and where its save points stand.
  *
  * <p>The terrain is painted a chunk at a time around the camera ({@link TerrainChunks}), in the
  * light of the time of day and the weather, which comes from {@link Filter#terrainLight}. Its
@@ -35,6 +36,7 @@ public class GameMap extends Scene implements StandingProps {
 
   private transient Terrain terrain;
   private transient Trees treesModel;
+  private transient SavePointSites savePointSites;
   private transient Supplier<TerrainLight> light;
   private transient TerrainChunks chunks;
   private transient RippleTiles ripples;
@@ -104,6 +106,7 @@ public class GameMap extends Scene implements StandingProps {
 
     Trees terrainTrees = new Trees(terrain, seed);
     this.treesModel = terrainTrees;
+    this.savePointSites = new SavePointSites(terrain, terrainTrees, seed);
     TerrainImages images = new TerrainImages(textures);
 
     this.chunks = TerrainChunks.create(
@@ -143,6 +146,15 @@ public class GameMap extends Scene implements StandingProps {
    */
   public Trees trees() {
     return treesModel;
+  }
+
+  /**
+   * Returns where the save points stand on the terrain.
+   *
+   * @return the save points' places
+   */
+  public SavePointSites savePointSites() {
+    return savePointSites;
   }
 
   /**

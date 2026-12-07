@@ -133,10 +133,7 @@ class ActionSoundTest {
     assertEquals(files(Sound.SHIELD), listen(5));
     hitPlayer();
     assertEquals(files(Sound.PARRY), listen(GameSettings.PARRY_REWARD_TICKS + 1));
-    player.lowerShield();
-    player.raiseShield();
-    assertEquals(files(Sound.SHIELD), listen(GameSettings.PARRY_TICKS + 1));
-    hitPlayer();
+    hitPlayer(); // The shield stays up after its parry, only blocking.
     assertEquals(files(Sound.BLOCK), listen(5));
   }
 
@@ -154,19 +151,18 @@ class ActionSoundTest {
   }
 
   @Test
-  void creeperHissesThenExplodes() {
+  void creeperSplatsWhenSteppedOn() {
     Creeper creeper = new Creeper("creeper", new TextureFactory());
     creeper.loadTexture();
-    creeper.setLocation(150, 0);
+    creeper.setGround(Ground.FLAT);
+    creeper.setLocation(player.getLocation()[0], player.getLocation()[1]);
     List<String> sounds = new ArrayList<>();
-    for (int i = 0; i < 400; i++) {
+    for (int i = 0; i < 60; i++) {
       creeper.tick();
       sounds.addAll(listen(1));
     }
-    sounds.remove(Sound.HURT.getFile());
-    // Its steps, in whichever player's skin it wears.
     sounds.removeIf(sound -> sound.matches("actions/([a-z]+/)?step-[0-9]"));
-    assertEquals(files(Sound.CREEPER_IGNITE, Sound.CREEPER_EXPLODE), sounds);
+    assertEquals(files(Sound.GOO_SPLAT), sounds);
   }
 
   @Test

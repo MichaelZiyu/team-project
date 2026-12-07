@@ -60,9 +60,11 @@ class WorldAttackTest {
     for (int i = 0; i < ATTACK_TICKS; i++) {
       world.tick();
       press(world, "+j"); // Attacking again has to wait.
+      WorldState.EntityState now = me(world);
       assertEquals(
           new WorldState.EntityState(start.x(), start.y(), "attackright-sword", start.hp(),
-          start.type(), null, start.wielding(), 0, 0, Skin.DEFAULT), me(world));
+          start.type(), null, start.wielding(), 0, 0, Skin.DEFAULT, null, now.cooldown()), now);
+      assertTrue(now.cooldown() > 0, "the sword cools down");
     }
     world.tick();
     assertEquals("moveright", me(world).animation());

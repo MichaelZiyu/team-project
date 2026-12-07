@@ -15,7 +15,7 @@ import game.settings.GameSettings;
  * move it. Close to a player, it raises its fists, rooted, then slams the ground, hurting everyone
  * around where they land alike; from afar, now and then it throws a rock, which stuns.
  */
-public class Golem extends Mob {
+public class Golem extends HostileMob {
   private static final long serialVersionUID = 1L;
 
   private static final String WINDUP = "windup";
@@ -167,12 +167,12 @@ public class Golem extends Mob {
   }
 
   @Override
-  public int getDefense() {
+  protected int getBaseDefense() {
     return GameSettings.GOLEM_DEFENSE;
   }
 
   @Override
-  public int getMagicResist() {
+  protected int getBaseMagicResist() {
     return GameSettings.GOLEM_MAGIC_RESIST;
   }
 }

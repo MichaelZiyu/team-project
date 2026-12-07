@@ -1,29 +1,21 @@
 package game.interactor.gamemodel.entities.robots;
 
 import game.data.LoadTextureBoundary;
-import game.interactor.gamemodel.Sound;
-import game.interactor.gamemodel.bullets.BulletType;
 import game.interactor.gamemodel.entities.Entity;
 import game.interactor.gamemodel.entities.EntityStats;
 import game.interactor.gamemodel.entities.EntityType;
 import game.interactor.gamemodel.entities.Mark;
 import game.interactor.gamemodel.entitystates.StatusState;
-import game.interactor.gamemodel.systems.InteractiveSystem;
-import game.interactor.gamemodel.systems.inventorysystem.InventorySystem;
 import game.interactor.gamemodel.systems.systemboundaries.Altitude;
 import game.interactor.gamemodel.systems.systemboundaries.InteractiveEntity;
 import game.interactor.gamemodel.systems.systemboundaries.Team;
-import game.interactor.interactions.Attack;
-import game.interactor.interactions.Interaction;
-import game.interactor.outputdata.commands.SummonCommand;
 import game.settings.GameSettings;
-import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A monster. Each kind decides what to do in {@link #act}, out of the
- * abilities all mobs have here.
+ * A creature of the world that decides for itself what to do. Each kind decides in {@link #act},
+ * out of the ways of moving all mobs have here; those that attack are {@link HostileMob}s.
  *
  * <p>Only the host's computer decides what its mobs do: the others are told where each is, the
  * animation it shows, and the {@link Mark} it shows, if any. Whatever else a mob makes, such as
@@ -44,9 +36,6 @@ public abstract class Mob extends Entity implements Robot {
   public record Offspring(
       EntityType type, double x, double y, double knockbackX, double knockbackY) {
   }
-
-  /** How many ticks are left until the mob may attack again. */
-  private int cooldown;
 
   /** Whether the mob, with nothing to do, is walking about, and for how many more ticks. */
   private boolean wandering;
@@ -69,12 +58,6 @@ public abstract class Mob extends Entity implements Robot {
   protected Mob(EntityStats stats, String id, LoadTextureBoundary textureLoader) {
     super(stats, id, textureLoader);
   }
-
-  /** Returns how many ticks the mob waits between attacks. */
-  protected abstract int getAttackCooldown();
-
-  /** Returns how the mob attacks. */
-  protected abstract Attack getAttack();
 
   @Override
   public Team getTeam() {
@@ -107,11 +90,6 @@ public abstract class Mob extends Entity implements Robot {
       status.lengthen(getStatusSensitivity());
     }
     super.addStatus(status);
-  }
-
-  /** Returns the sound of the mob's attack. */
-  protected Sound getAttackSound() {
-    return Sound.PUNCH;
   }
 
   /**
@@ -164,76 +142,14 @@ public abstract class Mob extends Entity implements Robot {
     this.mark = mark;
   }
 
-  @Override
-  public void tick() {
-    super.tick();
-    if (cooldown > 0) {
-      cooldown--;
-    }
-  }
-
-  /**
-   * Returns whether the mob has cooled down from its last attack.
-   *
-   * @return true if it may attack again
-   */
-  protected boolean canAttack() {
-    return cooldown == 0;
-  }
-
-  /** Attacks the way the mob faces, if it can act. */
-  protected void attack() {
-    if (startAttack(InventorySystem.EMPTY_HANDS)) {
-      makeSound(getAttackSound());
-      strike();
-      startCooldown();
-    }
-  }
-
-  /** Does what the mob's attack does, without showing it. */
-  protected final void strike() {
-    strike(getAttack());
-  }
-
-  /** Does what an attack does, the way the mob faces, without showing it. */
-  protected final void strike(Attack attack) {
-    InteractiveSystem.broadcast(new Interaction(this, stateManager.getFacing(), attack));
-  }
-
-  /**
-   * Shoots a bullet from the mob's middle at the middle of a target, as far as it is now: it
-   * vanishes there if it touches no one on the way.
-   *
-   * @param bullet the kind of bullet
-   * @param target whom it is aimed at
-   * @param height how high up the mob it leaves from, as a share of its height
-   */
-  protected final void shoot(BulletType bullet, InteractiveEntity target, double height) {
-    // Straight across the picture, from where the mob is drawn to where the target is.
-    double fromX = getLocation()[0];
-    double fromY = getLocation()[1] + getElevation() + getHeight() * height;
-    Rectangle2D aim = target.getSeenBox();
-    double right = aim.getCenterX() - fromX;
-    double up = aim.getCenterY() - fromY;
-    double distance = Math.max(Math.hypot(right, up), 1);
-    // A kind that homes in goes after the target; the others fly straight there.
-    InteractiveSystem.announce(new SummonCommand(bullet, getId(), fromX, fromY,
-        right / distance, up / distance, distance, target.getId()));
-  }
-
   /** Turns to face an entity, without walking. */
   protected final void face(InteractiveEntity target) {
     stateManager.face(distanceRight(target), distanceUp(target));
   }
 
-  /** Makes the mob wait before it may attack again. */
-  protected final void startCooldown() {
-    cooldown = getAttackCooldown();
-  }
-
   /** Returns whether an entity is within a distance, in pixels, and not out of reach. */
   protected boolean isNear(InteractiveEntity other, double distance) {
-    return other.isCollidable()
+    return other.isTargetable()
         && Math.hypot(distanceRight(other), distanceUp(other)) <= distance;
   }
 

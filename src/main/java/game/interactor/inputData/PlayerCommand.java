@@ -62,8 +62,9 @@ public class PlayerCommand {
   /** Interaction and lifecycle commands, with NULL representing an unmapped input. */
   public enum OtherCommandType implements CommandType {
 
-    // character interaction
+    // character interaction: using what is near, such as lighting a save point
     INTERACT,
+    CANCEL_INTERACT,
     ATTACK,
     CANCEL_ATTACK,
     TRANSFORM,
@@ -78,6 +79,13 @@ public class PlayerCommand {
 
     // the in-game menu, which the outer application shows
     MENU,
+
+    // a map of the world, which the outer application shows
+    MAP,
+
+    // showing or hiding information about the game, such as where the player is
+    TOGGLE_INFO,
+    CANCEL_TOGGLE_INFO,
 
     // invalid command
     NULL
@@ -100,8 +108,12 @@ public class PlayerCommand {
       Map.entry("+k", OtherCommandType.SHIELD),
       Map.entry("-k", OtherCommandType.CANCEL_SHIELD),
       Map.entry("+space", OtherCommandType.JUMP),
+      Map.entry("+f", OtherCommandType.INTERACT),
+      Map.entry("-f", OtherCommandType.CANCEL_INTERACT),
+      Map.entry("+t", OtherCommandType.TOGGLE_INFO),
+      Map.entry("-t", OtherCommandType.CANCEL_TOGGLE_INFO),
       Map.entry("+esc", OtherCommandType.MENU),
-      Map.entry("+m", OtherCommandType.MENU),
+      Map.entry("+m", OtherCommandType.MAP),
       Map.entry("+1", SlotCommandType.SELECT_SLOT_1),
       Map.entry("+2", SlotCommandType.SELECT_SLOT_2),
       Map.entry("+3", SlotCommandType.SELECT_SLOT_3),

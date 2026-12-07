@@ -58,14 +58,14 @@ class StatusTest {
     for (StatusType type : StatusType.values()) {
       boolean harmful = type == StatusType.STUN || type == StatusType.BIND
           || type == StatusType.DRAIN || type == StatusType.BURN || type == StatusType.SHOCK;
-      assertEquals(harmful, type.create().isHarmful(), type.name());
+      assertEquals(harmful, type.create(1).isHarmful(), type.name());
     }
   }
 
   @Test
   void burningPlayerRunsAboutFastLosingHpAndCanNeitherActNorShield() {
     player.takeUp(WeaponKind.MELEE, 0);
-    player.addStatus(StatusType.BURN.create());
+    player.addStatus(StatusType.BURN.create(GameSettings.SPEAR_BURN_TICKS));
     player.attack();
     player.raiseShield();
     double[] start = player.getLocation().clone();
@@ -86,7 +86,7 @@ class StatusTest {
     assertEquals(running * (1 + GameSettings.BURN_SPEED_BONUS), fastest, 1e-6,
         "faster than it can run");
 
-    run(GameSettings.BURN_TICKS);
+    run(GameSettings.SPEAR_BURN_TICKS);
     double[] stopped = player.getLocation().clone();
     run(5);
     assertEquals(stopped[0], player.getLocation()[0], 1e-9, "it stops once the fire is out");
@@ -117,10 +117,10 @@ class StatusTest {
 
   @Test
   void statusesAreTheGamesOwnHarmfulOrHelpful() {
-    assertTrue(new InWaterState() instanceof SystemStatus);
-    assertFalse(new InWaterState().isHarmful());
-    assertTrue(StatusType.BURN.create() instanceof NegativeStatus);
-    assertTrue(StatusType.PURIFY.create() instanceof PositiveStatus);
+    assertTrue(new InWaterState(1) instanceof SystemStatus);
+    assertFalse(new InWaterState(1).isHarmful());
+    assertTrue(StatusType.BURN.create(GameSettings.SPEAR_BURN_TICKS) instanceof NegativeStatus);
+    assertTrue(StatusType.PURIFY.create(GameSettings.PARRY_REWARD_TICKS) instanceof PositiveStatus);
   }
 
   @Test
@@ -146,11 +146,11 @@ class StatusTest {
   @Test
   void statusesAddTheirSharesOfSpeedAndEachTakesOnlyItsOwnAway() {
     player.setGround(WATER);
-    player.addStatus(StatusType.BURN.create());
+    player.addStatus(StatusType.BURN.create(GameSettings.SPEAR_BURN_TICKS));
     run(2);
     double both = 1 + GameSettings.BURN_SPEED_BONUS - GameSettings.IN_WATER_SLOWDOWN;
     assertEquals(both, player.getStatusSpeedCoefficient(), 1e-9);
-    player.addStatus(StatusType.PURIFY.create());
+    player.addStatus(StatusType.PURIFY.create(GameSettings.PARRY_REWARD_TICKS));
     assertEquals(1 - GameSettings.IN_WATER_SLOWDOWN, player.getStatusSpeedCoefficient(), 1e-9,
         "the fire's share alone is gone");
     assertEquals(1, inWater(), "purifying leaves the game's own be");
@@ -161,25 +161,25 @@ class StatusTest {
 
   @Test
   void purifyingTakesEveryHarmfulStatusAwayButNotTheGamesOwn() {
-    player.addStatus(StatusType.STUN.create());
-    player.addStatus(StatusType.BIND.create());
-    player.addStatus(StatusType.DRAIN.create());
-    player.addStatus(StatusType.INVINCIBLE.create());
-    player.addStatus(StatusType.PURIFY.create());
+    player.addStatus(StatusType.STUN.create(GameSettings.PARRY_STUN_TICKS));
+    player.addStatus(StatusType.BIND.create(GameSettings.BAT_WEB_STATUS_TICKS));
+    player.addStatus(StatusType.DRAIN.create(GameSettings.DARK_BOLT_STATUS_TICKS));
+    player.addStatus(StatusType.INVINCIBLE.create(GameSettings.INVINCIBLE_TICKS));
+    player.addStatus(StatusType.PURIFY.create(GameSettings.PARRY_REWARD_TICKS));
     assertEquals(2, statuses().size(), statuses().toString());
     assertTrue(statuses().stream().noneMatch(StatusState::isHarmful));
     assertTrue(player.isInvincible());
 
-    player.addStatus(StatusType.BIND.create());
+    player.addStatus(StatusType.BIND.create(GameSettings.BAT_WEB_STATUS_TICKS));
     assertTrue(statuses().stream().noneMatch(StatusState::isHarmful), "none stays on");
     run(GameSettings.PARRY_REWARD_TICKS + 1);
-    player.addStatus(StatusType.BIND.create());
+    player.addStatus(StatusType.BIND.create(GameSettings.BAT_WEB_STATUS_TICKS));
     assertTrue(statuses().stream().anyMatch(BindState.class::isInstance), "once it is over");
   }
 
   @Test
   void boundPlayerCannotWalkJumpOrShieldButTurnsAndAttacks() {
-    player.addStatus(StatusType.BIND.create());
+    player.addStatus(StatusType.BIND.create(GameSettings.BAT_WEB_STATUS_TICKS));
     player.startMovingRight();
     player.jump();
     run(10);
@@ -198,8 +198,8 @@ class StatusTest {
 
   @Test
   void boundPlayerIsFreeAgainAfterThreeSeconds() {
-    player.addStatus(StatusType.BIND.create());
-    run(GameSettings.BIND_TICKS + 1);
+    player.addStatus(StatusType.BIND.create(GameSettings.BAT_WEB_STATUS_TICKS));
+    run(GameSettings.BAT_WEB_STATUS_TICKS + 1);
     player.startMovingRight();
     run(10);
     assertTrue(player.getLocation()[0] > 0);
@@ -207,19 +207,19 @@ class StatusTest {
 
   @Test
   void drainTakesAnHpEverySecondForFiveSeconds() {
-    player.addStatus(StatusType.DRAIN.create());
+    player.addStatus(StatusType.DRAIN.create(GameSettings.DARK_BOLT_STATUS_TICKS));
     run(3 * GameSettings.DRAIN_TICKS_PER_HP + 1);
     assertEquals(GameSettings.PLAYER_HP - 3, player.getStats().getHp());
-    run(GameSettings.DRAIN_TICKS);
+    run(GameSettings.DARK_BOLT_STATUS_TICKS);
     assertEquals(
-        GameSettings.PLAYER_HP - GameSettings.DRAIN_TICKS / GameSettings.DRAIN_TICKS_PER_HP,
+        GameSettings.PLAYER_HP - GameSettings.DARK_BOLT_STATUS_TICKS / GameSettings.DRAIN_TICKS_PER_HP,
         player.getStats().getHp());
   }
 
   @Test
   void anInvinciblePlayerIsNotDrained() {
     player.addStatus(StatusType.INVINCIBLE.create(10 * GameSettings.DRAIN_TICKS_PER_HP));
-    player.addStatus(StatusType.DRAIN.create());
+    player.addStatus(StatusType.DRAIN.create(GameSettings.DARK_BOLT_STATUS_TICKS));
     run(2 * GameSettings.DRAIN_TICKS_PER_HP + 1);
     assertEquals(GameSettings.PLAYER_HP, player.getStats().getHp());
   }

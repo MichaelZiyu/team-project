@@ -29,6 +29,14 @@ public interface Collidable {
   boolean isLocal();
 
   /**
+   * Returns whether the body is held to another, such as in its mouth, or holds it: two bodies
+   * held together never push each other apart. Either of them may say so.
+   */
+  default boolean isAttachedTo(Collidable other) {
+    return false;
+  }
+
+  /**
    * Adds to the speed the body is pushed at during its next tick.
    *
    * @param x the speed to the right, in pixels per tick
