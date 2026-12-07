@@ -10,12 +10,14 @@ import game.interactor.gamemodel.entities.Player;
 import game.interactor.gamemodel.entitystates.BreakFreeState;
 import game.interactor.gamemodel.entitystates.DevourState;
 import game.interactor.gamemodel.entitystates.Grab;
+import game.interactor.gamemodel.entitystates.StatusType;
 import game.interactor.gamemodel.systems.InteractiveSystem;
 import game.interactor.gamemodel.systems.systemboundaries.Altitude;
 import game.interactor.gamemodel.weather.Ground;
 import game.interactor.outputdata.commands.GrabCommand;
 import game.interactor.outputdata.commands.SystemCommand;
 import game.settings.GameSettings;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -156,6 +158,34 @@ class SandwormGrabTest {
   }
 
   @Test
+  void aBoundPlayerIsGrabbedAndStillBoundOnceFreeIfTheBindHasNotRunOut() {
+    int bind = 2 * GameSettings.SANDWORM_GRAB_TICKS;
+    player.addStatus(StatusType.BIND.create(bind));
+    player.setLocation(80, 0);
+    runUntilGrabbed();
+    int left = player.getStateMachine().getStatusTicksLeft(StatusType.BIND);
+    assertTrue(left > 0 && left < bind, "the bind runs on as usual: " + left);
+    run(30);
+    assertEquals(left - 30, player.getStateMachine().getStatusTicksLeft(StatusType.BIND));
+    for (int i = 0; i < GameSettings.SANDWORM_GRAB_ESCAPE_PRESSES; i++) {
+      pressK();
+    }
+    assertFalse(player.isGrabbed(), "free of the grab");
+    assertTrue(player.getStateMachine().getStatusTicksLeft(StatusType.BIND) > 0, "still bound");
+    assertTrue(player.getStateMachine().isHeldInPlace());
+  }
+
+  @Test
+  void boundBehindARaisedShieldTheShieldComesDownAndTheGrabHolds() {
+    player.setLocation(80, 0);
+    player.raiseShield();
+    player.addStatus(StatusType.BIND.create(2 * GameSettings.SANDWORM_GRAB_TICKS));
+    assertFalse(player.isShieldRaised(), "a bind keeps a shield down");
+    assertFalse(player.isBlocking());
+    runUntilGrabbed();
+  }
+
+  @Test
   void aParryTurnsTheGrabBack() {
     player.setLocation(80, 0);
     for (int i = 0; i < 400
@@ -245,6 +275,8 @@ class SandwormGrabTest {
     run(8);
     assertTrue(player.isHidden(), "swallowed: not seen");
     assertTrue(player.isConcealed());
+    assertTrue(new MobGenerator().strays(List.of(player, worm)).isEmpty(),
+        "the world keeps it while it swallows them");
     assertTrue(player.getStats().getHp() > 0, "not dead yet");
     assertEquals("swallow", worm.getStateMachine().getAnimationName());
     for (int i = 0; i < 10; i++) {
@@ -253,6 +285,8 @@ class SandwormGrabTest {
     assertTrue(player.getStats().getHp() > 0 && player.isGrabbed(), "too late to break free");
     run(GameSettings.SANDWORM_SWALLOW_TICKS);
     assertEquals(0, player.getStats().getHp(), "dead once it is swallowed");
+    assertTrue(new MobGenerator().strays(List.of(player, worm)).isEmpty(),
+        "and while they are dead");
     assertTrue(player.isHidden(), "and not seen while dead");
     player.respawn();
     run(1);

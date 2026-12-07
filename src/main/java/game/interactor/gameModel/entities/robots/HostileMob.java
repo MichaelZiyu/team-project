@@ -53,12 +53,13 @@ public abstract class HostileMob extends Mob {
   }
 
   /**
-   * Returns whether the mob has cooled down from its last attack.
+   * Returns whether the mob has cooled down from its last attack, and no status, such as just
+   * having been knocked back, keeps it from attacking.
    *
    * @return true if it may attack again
    */
   protected boolean canAttack() {
-    return cooldown == 0;
+    return cooldown == 0 && !stateManager.isKeptFromAttacking();
   }
 
   /** Attacks the way the mob faces, if it can act. */

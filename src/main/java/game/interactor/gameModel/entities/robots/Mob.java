@@ -147,10 +147,20 @@ public abstract class Mob extends Entity implements Robot {
     stateManager.face(distanceRight(target), distanceUp(target));
   }
 
-  /** Returns whether an entity is within a distance, in pixels, and not out of reach. */
+  /**
+   * Returns whether an entity the mob may go after is within a distance, in pixels: not one out
+   * of reach, such as dead or swallowed, however close.
+   */
   protected boolean isNear(InteractiveEntity other, double distance) {
-    return other.isTargetable()
-        && Math.hypot(distanceRight(other), distanceUp(other)) <= distance;
+    return other.isTargetable() && isWithin(other, distance);
+  }
+
+  /**
+   * Returns whether an entity is within a distance, in pixels, whatever it is doing: where it is,
+   * not whether the mob may go after it.
+   */
+  boolean isWithin(InteractiveEntity other, double distance) {
+    return Math.hypot(distanceRight(other), distanceUp(other)) <= distance;
   }
 
   /**

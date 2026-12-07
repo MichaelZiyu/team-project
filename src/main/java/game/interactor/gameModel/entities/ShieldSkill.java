@@ -106,8 +106,8 @@ final class ShieldSkill {
     if (cooldown > 0) {
       cooldown--;
     }
-    if (shield != null && shield.isOver()) {
-      lower();
+    if (shield != null && (shield.isOver() || !user.canUseShield())) {
+      lower(); // Too heavy, or something such as a bind keeps it down.
     } else if (parry != null && parry.isOver()) {
       endParried();
     }

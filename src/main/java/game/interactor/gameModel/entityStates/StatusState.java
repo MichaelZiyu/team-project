@@ -122,6 +122,14 @@ public abstract sealed class StatusState implements Serializable
     return false;
   }
 
+  /**
+   * Returns whether the entity cannot attack, nor start charging a weapon: whenever it cannot act,
+   * and maybe otherwise, as just after a knockback, while it can still raise a shield.
+   */
+  public boolean preventsAttacking() {
+    return preventsActing();
+  }
+
   /** Returns whether the entity cannot run: whenever it cannot move, and maybe otherwise. */
   public boolean preventsRunning() {
     return preventsMoving();

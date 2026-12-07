@@ -225,6 +225,12 @@ public class GameSettings {
   public static final int POTION_HEALING = 8;
   public static final int STARTING_POTIONS = 5;
 
+  /**
+   * How many ticks an entity cannot attack after it is knocked back, afresh with every knockback:
+   * a fifth of a second.
+   */
+  public static final int KNOCKED_BACK_TICKS = 12;
+
   /** How many ticks a newly raised shield turns attacks back. */
   public static final int PARRY_TICKS = 15;
   /**
@@ -312,11 +318,11 @@ public class GameSettings {
   /** How many zombies, creepers, slimes and bats are generated together, at least and most. */
   public static final int ZOMBIE_MIN_GROUP = 3;
   public static final int ZOMBIE_MAX_GROUP = 5;
-  public static final int CREEPER_MIN_GROUP = 1;
-  public static final int CREEPER_MAX_GROUP = 3;
+  public static final int CREEPER_MIN_GROUP = 3;
+  public static final int CREEPER_MAX_GROUP = 5;
   public static final int SLIME_MAX_GROUP = 2;
   public static final int BAT_MIN_GROUP = 1;
-  public static final int BAT_MAX_GROUP = 2;
+  public static final int BAT_MAX_GROUP = 3;
 
   /**
    * How many ticks a mob with nothing to do walks for, then rests for, on average: between half
@@ -533,7 +539,7 @@ public class GameSettings {
    * Beyond this, in pixels, it stays out of the ground, breathing, still; within it, it goes under
    * and straight at the player: 5 blocks.
    */
-  public static final int SANDWORM_BREATHE_RANGE = 5 * 64;
+  public static final int SANDWORM_BREATHE_RANGE = 7 * 64;
   /** Within this, in pixels, of its middle it comes out of the ground: a block and a half. */
   public static final int SANDWORM_LURK_RANGE = 3 * 64 / 2;
   /** Out of the ground, it goes back under once the player is this far, in pixels: 3 blocks. */

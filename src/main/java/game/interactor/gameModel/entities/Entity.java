@@ -4,6 +4,7 @@ import game.data.LoadTextureBoundary;
 import game.interactor.gamemodel.Skin;
 import game.interactor.gamemodel.Sound;
 import game.interactor.gamemodel.Texture;
+import game.interactor.gamemodel.entitystates.KnockedBackState;
 import game.interactor.gamemodel.entitystates.EntityStateMachine;
 import game.interactor.gamemodel.entitystates.Grab;
 import game.interactor.gamemodel.entitystates.InWaterState;
@@ -186,6 +187,16 @@ public abstract class Entity extends PhysicsBody implements Serializable, Intera
   @Override
   public boolean isInvincible() {
     return stateManager.isInvincible();
+  }
+
+  /** Knocked back anywhere, it cannot attack for a moment, afresh with every knockback. */
+  @Override
+  public void knockBack(double x, double y) {
+    super.knockBack(x, y);
+    if (x != 0 || y != 0) {
+      // Only attacking is kept from it: how it moves is no different.
+      stateManager.addStatus(new KnockedBackState(GameSettings.KNOCKED_BACK_TICKS));
+    }
   }
 
   @Override

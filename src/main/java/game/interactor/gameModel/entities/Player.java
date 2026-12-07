@@ -445,12 +445,17 @@ public class Player extends Entity implements SkinWearer, FixtureUser {
     giveStatus(StatusType.INVINCIBLE, GameSettings.INVINCIBLE_TICKS);
   }
 
+  /**
+   * A status that keeps the player from acting or from shielding, such as a bind, lowers the
+   * shield once it takes hold: not one kept off, as by being purified.
+   */
   @Override
   public void addStatus(StatusState status) {
-    if (status.preventsActing()) {
+    super.addStatus(status);
+    if ((status.preventsActing() || status.preventsShielding())
+        && stateManager.getStatuses().contains(status)) {
       shield.lower();
     }
-    super.addStatus(status);
   }
 
   public void setServerId(String serverId) {

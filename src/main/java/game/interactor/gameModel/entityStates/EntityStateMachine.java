@@ -217,7 +217,7 @@ public class EntityStateMachine implements Serializable {
    * @return whether the attack started
    */
   public boolean startAttack(String item) {
-    if (!canAct()) {
+    if (!canAttack()) {
       return false;
     }
     attack(item);
@@ -596,8 +596,18 @@ public class EntityStateMachine implements Serializable {
    * @param cutsAttacksShort whether it may cut an attack short, as in the air after a hammer
    */
   public boolean canStartUsing(boolean cutsAttacksShort) {
-    return canAct() || cutsAttacksShort && state instanceof AttackState
-        && statusStateSet.stream().noneMatch(StatusState::preventsActing);
+    return canAttack() || cutsAttacksShort && state instanceof AttackState
+        && !isKeptFromAttacking();
+  }
+
+  /** Returns whether the entity is free to attack: free to act, and not kept from attacking. */
+  public boolean canAttack() {
+    return canAct() && !isKeptFromAttacking();
+  }
+
+  /** Returns whether one of the entity's statuses keeps it from attacking, busy or not. */
+  public boolean isKeptFromAttacking() {
+    return statusStateSet.stream().anyMatch(StatusState::preventsAttacking);
   }
 
   /** Returns how many more ticks the attack or other action under way lasts: 0 for none. */

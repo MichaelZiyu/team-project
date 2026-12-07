@@ -212,7 +212,7 @@ public final class MobGenerator {
         .filter(Mob.class::isInstance)
         .map(Mob.class::cast)
         .filter(mob -> players.stream().noneMatch(
-            player -> mob.isNear(player, GameSettings.MOB_DESPAWN_DISTANCE)))
+            player -> mob.isWithin(player, GameSettings.MOB_DESPAWN_DISTANCE)))
         .toList();
   }
 
@@ -220,7 +220,7 @@ public final class MobGenerator {
   private static Map<EntityType, Long> mobsAround(Player player, Collection<Entity> entities) {
     return entities.stream()
         .filter(entity -> entity instanceof Mob mob
-            && mob.isNear(player, GameSettings.SIMULATION_DISTANCE))
+            && mob.isWithin(player, GameSettings.SIMULATION_DISTANCE))
         .collect(Collectors.groupingBy(Entity::getType,
             () -> new EnumMap<>(EntityType.class), Collectors.counting()));
   }
