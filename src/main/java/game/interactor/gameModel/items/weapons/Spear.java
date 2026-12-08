@@ -96,6 +96,12 @@ public final class Spear extends ChargedWeapon {
     thrown.put(user, 0);
   }
 
+  /** Thrown, it can still be called back at once: its user waits only once it is back. */
+  @Override
+  protected void afterFiring(Entity user) {
+    // The wait starts as it comes back into their hand.
+  }
+
   @Override
   protected void strike(Entity user) {
     // It is only ever thrown.

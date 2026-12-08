@@ -147,12 +147,12 @@ public class GameSettings {
   public static final int CHARGED_HAMMER_STUN_TICKS = 3 * FPS;
 
   /** An electromagnetic bow, charged for half a second, and its arrow. */
-  public static final int ELECTRO_BOW_CHARGE_TICKS = (int) Math.round(0.3 * FPS);
+  public static final int ELECTRO_BOW_CHARGE_TICKS = (int) Math.round(0.24 * FPS);
   public static final double ELECTRO_BOW_CHARGE_WALKING_SHARE = 0.5;
   /** How far away a bow being charged turns to an enemy by itself: as far as the others. */
   public static final int ELECTRO_BOW_LOCK_RANGE = 10 * 64;
   /** A bow can be charged again as soon as its shot is over. */
-  public static final int ELECTRO_BOW_ATTACK_INTERVAL = 0;
+  public static final int ELECTRO_BOW_ATTACK_INTERVAL = (int) Math.round(1 * FPS);
   /** How far a shot kicks its archer back, the other way from it, in pixels. */
   public static final double ELECTRO_BOW_RECOIL = 300;
   /** How high a shot throws its archer up from where they are, in pixels: two blocks. */

@@ -63,6 +63,15 @@ public abstract class ChargedWeapon extends RangedWeapon {
           there.getCenterX(), there.getCenterY());
     }
     fire(user, body.getCenterX(), body.getCenterY(), aim, enemy);
+    afterFiring(user);
+  }
+
+  /**
+   * Starts its user's wait once it has fired: by default its attack interval at once, as a
+   * weapon swung does once its swing is over.
+   */
+  protected void afterFiring(Entity user) {
+    startCooldown(user);
   }
 
   /**

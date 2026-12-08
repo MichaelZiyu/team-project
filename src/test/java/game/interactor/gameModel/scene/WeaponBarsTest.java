@@ -93,7 +93,8 @@ class WeaponBarsTest {
     run(GameSettings.STAFF_CHARGE_TICKS + 1);
     player.stopAttacking();
     run(2);
-    assertTrue(drawn().isEmpty());
+    assertTrue(drawn().stream().allMatch(bar -> yellowPixels(bar) == 0),
+        "no charge bar: at most the cooldown's, while its shot is under way");
   }
 
   @Test
